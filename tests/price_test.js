@@ -9,7 +9,7 @@ Object.entries(expect).forEach(([id,p])=>{
   const C = DATA.CLASSES[id];
   assert(C && C.price===p, `${id} 招募价 → ${p}💰（V214 除平民外再降 10）`);
 });
-assert(DATA.VISITOR.recruitCost.gold===75 && DATA.VISITOR.recruitCost.food===20, '流浪者招募 75💰+20🍞');
+assert(DATA.VISITOR.recruitCost.gold===60 && DATA.VISITOR.recruitCost.food===20, '流浪者招募 60💰+20🍞');
 const low = Object.entries(DATA.CLASSES).filter(([k,c])=>c.price<50);
 assert(low.length===0, '所有职业价格保持合理（≥50）');
 

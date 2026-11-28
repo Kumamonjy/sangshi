@@ -1257,7 +1257,7 @@ DATA.VISITOR = {
   buyPrice: 2.5,  // 回收单价（金币/份）：玩家卖资源给商人
   sellPrice: 3,   // 出售单价（金币/份）：玩家向商人买资源
   amt:   { metal:[15,25], food:[10,18], wood:[10,16], fabric:[10,16], med:[2,4] },
-  recruitCost: { gold:75, food:20 },                      // 流浪者招募价（职业天赋随机，V259 100→75）
+  recruitCost: { gold:60, food:20 },                      // 流浪者招募价（职业天赋随机，V260 75→60）
 };
 DATA.LAB = {
   name:'实验室', icon:'🧪',
@@ -1766,7 +1766,7 @@ const Game = {
     Game.renderHome();          // 主界面资源面板即时刷新
     UI.openVisitors();
   },
-  /* 流浪者招募：75金+20食物，职业天赋当日固定（无人数上限） */
+  /* 流浪者招募：60金+20食物，职业天赋当日固定（无人数上限） */
   recruitWanderer() {
     const g = Game.g;
     const v = g.visitors;
@@ -2407,7 +2407,7 @@ const UI = {
     UI.renderBuild();   // 营地场景与建筑卡（含重伤角标、访客热点、天气压暗）
   },
 
-  /* ---- 家园访客：流动商人（回收/出售各一笔）+ 流浪者（75金+20食物招募） ---- */
+  /* ---- 家园访客：流动商人（回收/出售各一笔）+ 流浪者（60金+20食物招募） ---- */
   openVisitors() {
     const g = Game.g;
     const v = g.visitors;

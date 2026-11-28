@@ -76,6 +76,15 @@ const mkB=(units)=>({ units, selected:units[0], terrain:Array.from({length:Battl
   Battle.applyStatus(w1, 'bleed', 3, 'u1');
   await Battle.bleedTick(w1);
   assert(w1.hp===200-P(200*0.06), 'T4 流血6%');
+  // T4b-d V258 休息不触发流血：手动休息与 AI 自动休息路径均无 bleedTick 挂点
+  const hpBefore = w1.hp;
+  w1.side = 'ally';
+  await Battle.cmdDefend(w1);
+  assert(w1.hp===hpBefore && w1.sts.bleed, 'T4b 休息后不掉血、流血状态仍在');
+  assert(!html.includes('Battle.bleedTick(u);   // 休息也是一次行动'), 'T4c 手动休息流血挂点已移除');
+  assert(!html.includes("bleedTick(u);   // 休息也是一次行动（补齐手动休息的流血结算）"), 'T4d AI 自动休息流血挂点已移除');
+  await Battle.doMove(w1, w1.row, w1.col+1===Battle.COLS? w1.col-1 : w1.col+1, w1.col+1===Battle.COLS);
+  assert(w1.hp===hpBefore-P(w1.maxHp*0.06), 'T4e 移动后仍触发流血 6%');
 
   // ===== T5 燃烧：8%血 + 8%体力 =====
   const w2 = mkZ(3,6); w2.hp = 200; w2.maxHp = 200; w2.stamina = 100; w2.maxStamina = 100; b.units.push(w2);

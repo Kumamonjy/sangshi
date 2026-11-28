@@ -1350,7 +1350,7 @@ const DUTY_WORK = {
 /* 战斗状态系统：持续时间由施加的技能决定 */
 DATA.STATUSES = {
   poison: { name:'中毒', icon:'☠️', color:'#9be26e', dmgPct:0.10, bad:true, desc:'每回合损失 10% 生命值' },
-  bleed:  { name:'流血', icon:'🩸', color:'#ff8a70', dmgPct:0.06, bad:true, desc:'每次行动损失 6% 生命值' },
+  bleed:  { name:'流血', icon:'🩸', color:'#ff8a70', dmgPct:0.06, bad:true, desc:'每次行动（移动/攻击/技能）损失 6% 生命值，休息不触发' },
   burn:   { name:'燃烧', icon:'🔥', color:'#ffb347', dmgPct:0.08, bad:true, desc:'每回合损失 8% 生命值和体力值' },
   weak:   { name:'虚弱', icon:'🥀', color:'#b08cd0', atkMod:-0.20, bad:true, desc:'攻击力降低 20%' },
   heal:   { name:'治愈', icon:'💚', color:'#8fd08f', healPct:0.05, desc:'每回合恢复 5% 生命值' },
@@ -3581,7 +3581,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">🧱 <b>废墟翻找</b>：站在废墟旁点击攻击选择废墟（消耗 1 次攻击），每处限翻 1 次，随机获得 1-2 种物资（金币/食物/金属/布料/药物）。</div>
       </div>`;
     /* 状态页与 DATA.STATUSES 全量对应；持续时间由施加的技能决定 */
-    const STATUS_WHEN = { poison:'每回合结束', bleed:'每次行动后', burn:'每回合结束', weak:'持续生效', heal:'每回合结束', regen:'每回合结束', strong:'持续生效', lame:'持续生效', stun:'被眩晕的回合（无法行动）', root:'持续生效（无法移动，可攻击/技能/休息）', frozen:'被冰冻的回合（无法行动）' };
+    const STATUS_WHEN = { poison:'每回合结束', bleed:'每次行动后（移动/攻击/技能，休息除外）', burn:'每回合结束', weak:'持续生效', heal:'每回合结束', regen:'每回合结束', strong:'持续生效', lame:'持续生效', stun:'被眩晕的回合（无法行动）', root:'持续生效（无法移动，可攻击/技能/休息）', frozen:'被冰冻的回合（无法行动）' };
     const statusRows = Object.entries(DATA.STATUSES).map(([k,S])=>
       `<tr><td><span style="color:${S.color}">${S.icon} ${S.name}</span></td><td>${S.desc}</td><td>${STATUS_WHEN[k]}</td></tr>`
     ).join('');
@@ -4825,7 +4825,7 @@ const Battle = {
     Battle.subtitle('💤 休息');
     b.mode=null; b.moveSet=null; b.targetSet=null;
     Battle.renderMap(); Battle.renderPanels(); Battle.renderInfo(u);
-    if (u.sts && u.sts.bleed) Battle.bleedTick(u);   // 休息也是一次行动
+    // V258 休息不触发流血掉血（休息是恢复行为；移动/攻击/技能仍触发）
     Battle.checkAllActed();
   },
   cmdCancel() {
@@ -5198,7 +5198,7 @@ const Battle = {
       if (Battle.b.terrain[r] && Battle.isBarrelLike(Battle.b.terrain[r][c])) await Battle.explodeBarrel(r, c, src);
     }
   },
-  /* 流血：每次行动（移动/攻击/技能/休息）后结算 6% 生命 */
+  /* 流血：每次行动（移动/攻击/技能）后结算 6% 生命；休息不触发（V258） */
   async bleedTick(u) {
     if (!u.sts || !u.sts.bleed || u.hp<=0) return;
     Battle.statusDamage(u, 'bleed', '流血');
@@ -6047,7 +6047,7 @@ const Battle = {
       u.isDefending = true; u.hasAttacked = true; u.hasMoved = true;
       u.stamina = Math.min(u.maxStamina, u.stamina+4);
       Battle.log(`💤 ${u.name} 原地休息，恢复 4 点体力`, '');
-      if (u.sts && u.sts.bleed) await Battle.bleedTick(u);   // 休息也是一次行动（补齐手动休息的流血结算）
+      // V258 休息不触发流血掉血（与手动休息一致）
       Battle.checkBattleEnd();
       Battle.renderMap(); Battle.renderPanels();
     }

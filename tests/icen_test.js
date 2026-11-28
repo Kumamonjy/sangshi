@@ -61,14 +61,27 @@ const g = Game.g;
   assert(Battle.b.fire['7,7']>0 && !Battle.b.ice['7,7'], 'T4f 冰区外的油桶火焰保留（覆盖仅限重叠格）');
   assert(Battle.b.log.some(e=>e.msgs.some(x=>x.m.includes('连锁炸裂'))), 'T4g 连锁炸裂字幕入战斗记录');
 
-  // ===== T5 踩冰：进入冰格立即冰冻 1 回合；已冻不重刷 =====
+  // ===== T5 冰面（V257 改版）：站上移动力钳 1，踏入不再冰冻；爆炸冰冻(frozen)机制保留 =====
   Battle.b.units = [u]; u.row=5; u.col=4; u.sts = {};
   Battle.b.ice = { '5,5': 2 }; Battle.b.fire = {};
+  assert(Battle.effMove(u)===3, 'T5a-0 站普通格移动力 3');
   await Battle.doMove(u, 5, 5);
-  assert(u.row===5 && u.col===5 && u.sts.frozen && u.sts.frozen.t===1, 'T5a 踩冰立即冰冻 1 回合');
+  assert(u.row===5 && u.col===5 && !(u.sts && u.sts.frozen), 'T5a 踏入冰面不再冰冻（V257 效果替换）');
+  assert(Battle.effMove(u)===1, 'T5b 站冰面移动力钳制为 1');
+  assert(Battle.reachable(u) && Object.keys(Battle.reachable(u)).every(k=>Battle.reachable(u)[k]<=1), 'T5b-b 冰面上移动范围全部 ≤1 步');
+  u.row=5; u.col=7;   // 离开冰面（5,7 不在 3×3 冰区内：冰区行 4-6）
+  assert(Battle.effMove(u)===3, 'T5c 离开冰面移动力恢复 3');
+  u.row=5; u.col=5; u.sts = { lame:{t:2} };   // 冰面 + 瘸腿叠加
+  assert(Battle.effMove(u)===1, 'T5d 冰面+瘸腿叠加仍为 1（限制最强生效）');
+  u.sts = { frozen:{t:1} };   // 冰面 + 冰冻状态（液氮爆炸施加）
+  assert(Battle.effMove(u)===1, 'T5e 冰冻状态站冰面数值仍 1（行动入口拦截优先，无法行动）');
+  u.sts = { root:{t:1} };     // 冰面 + 禁锢状态
+  assert(Battle.effMove(u)===1, 'T5f 禁锢状态站冰面数值 1（行动入口拦截移动，优先级最高）');
+  u.sts = {};
+  assert(!html.includes('if (Battle.iceAt(r,c)) Battle.freezeHit(u);'), 'T5g doMove 踩冰挂点已移除（V257）');
+  assert(html.includes('Battle.iceAt(u.row, u.col)) m = Math.min(m, 1)'), 'T5h effMove 冰面钳制挂点存在');
   Battle.freezeHit(u);
-  assert(u.sts.frozen.t===1, 'T5b 已冰冻不重刷时长');
-  assert(html.includes('if (Battle.iceAt(r,c)) Battle.freezeHit(u);'), 'T5c doMove 踩冰挂点');
+  assert(u.sts.frozen && u.sts.frozen.t===1, 'T5i freezeHit 仍由液氮爆炸路径使用（机制保留）');
 
   // ===== T6 冰面衰减：回合结束 -1，归零融化 =====
   Battle.b.ice = { '1,1':2, '2,2':1 };

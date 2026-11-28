@@ -4530,18 +4530,21 @@ const Battle = {
       return;
     }
     skillBtn.disabled = !(u.side==='ally' && Battle.unitSkills(u).length);
-    const acted = u.side==='ally' ? (u.hasAttacked ? (u.hasMoved ? ' <span class="tag">行动完毕</span>' : ' <span class="tag yellow">已攻击 · 还可移动</span>') : '') : '';   // 敌方不显示行动标签（丧尸无此概念，残留标记会误导）
+    /* V256 行动状态（已攻击/还可移动）移入展开层：默认两行只留关键属性，避免长标签挤竖名字 */
+    const actInfo = u.side==='ally'
+      ? (u.hasAttacked ? (u.hasMoved ? '✅ 行动完毕（已攻击 + 已移动）' : '🗡️ 已攻击 · 还可移动') : '⏳ 尚未行动（可移动 + 攻击 / 技能 / 休息）')
+      : '—— 由 AI 行动';
     const stsHtml = (u.sts && Object.keys(u.sts).length)
       ? Object.entries(u.sts).map(([k,v])=>`<span style="color:${DATA.STATUSES[k].color};margin-right:8px">${DATA.STATUSES[k].icon} ${DATA.STATUSES[k].name} ${v.t}回合</span>`).join('')
       : '✅ 无异常状态';
-    el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b>${u.name}</b> <span class="tag ${u.side==='enemy'?'red':''}">${u.clsTag} Lv.${u.level}</span>${u.isDefending?'<span class="tag yellow">💤 休息中</span>':''}${acted}</div>
+    el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b style="white-space:nowrap">${u.name}</b> <span class="tag ${u.side==='enemy'?'red':''}">${u.clsTag} Lv.${u.level}</span>${u.isDefending?'<span class="tag yellow">💤 休息中</span>':''}</div>
       <div class="u-stats">
         <span>❤️<b>${u.hp}/${u.maxHp}</b></span>
         ${u.side==='ally'?`<span>⚡<b>${u.stamina}/${u.maxStamina}</b></span>`:''}
         <span>🗡️<b>${Battle.effAtk(u)}</b>${u.sts&&u.sts.strong?'<i style="color:var(--green2);font-style:normal;font-size:11px">▲</i>':(u.sts&&u.sts.weak?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':'')}</span><span>🛡️<b>${u.def}</b></span>
         <span>👟<b>${Battle.effMove(u)}</b>${u.sts&&u.sts.lame?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}</span><span>🎯<b>${Battle.effRange(u)}</b></span>
       </div>
-      <div class="u-extra"><div class="hint" style="margin-top:4px">${stsHtml}</div></div>`;
+      <div class="u-extra"><div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}</div></div>`;
   },
 
   /* ---------- 日志与字幕 ---------- */

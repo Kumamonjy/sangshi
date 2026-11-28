@@ -41,6 +41,14 @@ const mkB=(units)=>({ units, selected:units[0], terrain:Array.from({length:Battl
   z.sts = { burn:{t:3}, poison:{t:2} }; Battle.infoOpen = true; Battle.renderInfo(z);
   assert(ui.innerHTML.includes('燃烧 3回合') && ui.innerHTML.includes('中毒 2回合'), 'T1i 展开后显示状态详情（图标+名称+回合）');
   z.sts = {}; Battle.infoOpen = false;
+  // T1j-k V256 行动状态移入展开层：第 1 行只有名字+职业标签，行动信息（已攻击/还可移动）收进 u-extra
+  z.hasAttacked = true; z.hasMoved = false; z.side = 'ally'; Battle.renderInfo(z);
+  const nameHtml = (ui.innerHTML.match(/<div class="u-name"[^>]*>([\s\S]*?)<\/div>/)||[])[1]||'';
+  assert(!nameHtml.includes('已攻击') && nameHtml.includes('Lv.'), 'T1j 第 1 行只有名字+职业标签，无行动标签');
+  assert(ui.innerHTML.includes('u-extra'), 'T1j-b 展开区结构存在（行动信息在其中，CSS 控制显隐）');
+  Battle.infoOpen = true; Battle.renderInfo(z);
+  assert(ui.innerHTML.includes('已攻击 · 还可移动'), 'T1k 展开层显示行动状态（V256 移入展开）');
+  z.hasAttacked = false; z.hasMoved = false; z.side = 'enemy'; Battle.infoOpen = false; Battle.renderInfo(z);
 
   // ===== T2 瘸腿与保底移速 =====
   Battle.applyStatus(nurse, 'lame', 3, null);

@@ -1149,16 +1149,18 @@ DATA.PRODUCE = {
   },
   painkiller: {
     building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:10, mats:{ med:2, gold:5 },
+    matsByBuilding:{ hospitalLv:{ med:2, gold:10 } },   // V253 分通道价：医院生产 10💰，实验室保持 5💰
     noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产止痛药', action2:'生产止痛药',
     buildToast:'需要先建造医院或实验室',
-    lackMsg:'💊 材料不足：生产 1 粒止痛药需要 2💊药物 + 5💰金币',
+    lackMsg:lv=>`💊 材料不足：生产 1 粒止痛药需要 ${Game.matsStr(Game.produceMats('painkiller', lv))}`,
     okMsg:c=>`💊 ${c.name} 制成了 1 粒止痛药放入背包（剩 ${c.stamina}⚡）`,
   },
   firstaid: {
     building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:15, mats:{ med:2, gold:10 },
+    matsByBuilding:{ hospitalLv:{ med:2, gold:20 } },   // V253 分通道价：医院生产 20💰，实验室保持 10💰
     noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产急救丸', action2:'生产急救丸',
     buildToast:'需要先建造医院或实验室',
-    lackMsg:'⛑️ 材料不足：生产 1 枚急救丸需要 2💊药物 + 10💰金币',
+    lackMsg:lv=>`⛑️ 材料不足：生产 1 枚急救丸需要 ${Game.matsStr(Game.produceMats('firstaid', lv))}`,
     okMsg:c=>`⛑️ ${c.name} 制成了 1 枚急救丸放入背包（剩 ${c.stamina}⚡）`,
   },
 };
@@ -2047,10 +2049,10 @@ const Game = {
     const g = this.g;
     const P = Game.produceConfig(id);
     if (!P) return { ok:false };
-    const mats = P.craft ? (Game.craftCost(id) || P.mats) : P.mats;   // 工坊打造：材料按工坊等级打折
     const chans = (Array.isArray(P.building)?P.building:[P.building]).map((lv,i)=>({ lv, duty:Array.isArray(P.duty)?P.duty[i]:P.duty }));
     const chan = chans.find(ch=>(g[ch.lv]||0) > 0);
     if (!chan) return { ok:false, why:P.buildToast, P };
+    const mats = P.craft ? (Game.craftCost(id) || P.mats) : Game.produceMats(id, chan.lv);   // V253 按通道取材料价
     const st = Game.produceStamina(P, chan.lv);
     let worker = null;
     if (chan.duty) {
@@ -2060,8 +2062,14 @@ const Game = {
       if ((worker.stamina||0) < st) return { ok:false, why:`${worker.name} 体力不足 ${st}⚡，无法${P.action2||P.action||'生产'}`, P };
     }
     const lack = Game.costLackText(mats);
-    if (lack) return { ok:false, why:P.lackMsg || lack, lack:true, P };
+    if (lack) return { ok:false, why:(typeof P.lackMsg==='function'?P.lackMsg(chan.lv):P.lackMsg) || lack, lack:true, P };
     return { ok:true, mats, worker, P, stamina:st };
+  },
+  /* 分通道材料价（V253）：双通道生产道具可按建筑覆盖 mats（如止痛药/急救丸医院贵、实验室便宜）；未覆盖回落 P.mats */
+  produceMats(id, lvKey) {
+    const P = Game.produceConfig(id);
+    if (!P) return null;
+    return (P.matsByBuilding && P.matsByBuilding[lvKey]) || P.mats;
   },
   /* 生产体力消耗：医院/实验室每升一级 -2⚡（最低 5）；其余建筑按基础值 */
   produceStamina(P, lvKey) {
@@ -2690,9 +2698,9 @@ const UI = {
           const sPain = Game.produceStamina(DATA.PRODUCE.painkiller, 'labLv');
           const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'labLv');
           labBody = `<div class="row" style="margin-top:10px;flex-wrap:wrap">
-          <button class="btn primary" ${chkAnt.ok?'':'disabled'} title="${chkAnt.why||''}" onclick="Game.makeAntidote()">💉 生产解毒针（${sAnt}⚡ + ${Game.matsStr(DATA.PRODUCE.antidote.mats)}）</button>
-          <button class="btn primary" ${chkPain.ok?'':'disabled'} title="${chkPain.why||''}" onclick="Game.makePainkiller()">💊 生产止痛药（${sPain}⚡ + ${Game.matsStr(DATA.PRODUCE.painkiller.mats)}）</button>
-          <button class="btn primary" ${chkAid.ok?'':'disabled'} title="${chkAid.why||''}" onclick="Game.makeFirstaid()">⛑️ 生产急救丸（${sAid}⚡ + ${Game.matsStr(DATA.PRODUCE.firstaid.mats)}）</button>
+          <button class="btn primary" ${chkAnt.ok?'':'disabled'} title="${chkAnt.why||''}" onclick="Game.makeAntidote()">💉 生产解毒针（${sAnt}⚡ + ${Game.matsStr(Game.produceMats('antidote','labLv'))}）</button>
+          <button class="btn primary" ${chkPain.ok?'':'disabled'} title="${chkPain.why||''}" onclick="Game.makePainkiller()">💊 生产止痛药（${sPain}⚡ + ${Game.matsStr(Game.produceMats('painkiller','labLv'))}）</button>
+          <button class="btn primary" ${chkAid.ok?'':'disabled'} title="${chkAid.why||''}" onclick="Game.makeFirstaid()">⛑️ 生产急救丸（${sAid}⚡ + ${Game.matsStr(Game.produceMats('firstaid','labLv'))}）</button>
           ${(!chkAnt.ok||!chkPain.ok||!chkAid.ok)?`<span style="color:var(--red2);font-size:12px">${chkAnt.why||chkPain.why||chkAid.why}</span>`:''}
         </div>`
             + upRow(g.labLv, L, "Game.upgradeBuilding('lab')", `<span class="tag yellow">生产体力 ${sAid}⚡</span>`)
@@ -2716,9 +2724,9 @@ const UI = {
           const sPain = Game.produceStamina(DATA.PRODUCE.painkiller, 'hospitalLv');
           const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'hospitalLv');
           hospBody = `<div class="row" style="margin-top:10px;flex-wrap:wrap">
-          <button class="btn primary" ${chkBan.ok?'':'disabled'} title="${chkBan.why||''}" onclick="Game.makeBandage()">🩹 生产绷带（${sBan}⚡ + ${Game.matsStr(DATA.PRODUCE.bandage.mats)}）</button>
-          <button class="btn primary" ${chkPain.ok?'':'disabled'} title="${chkPain.why||''}" onclick="Game.makePainkiller()">💊 生产止痛药（${sPain}⚡ + ${Game.matsStr(DATA.PRODUCE.painkiller.mats)}）</button>
-          <button class="btn primary" ${chkAid.ok?'':'disabled'} title="${chkAid.why||''}" onclick="Game.makeFirstaid()">⛑️ 生产急救丸（${sAid}⚡ + ${Game.matsStr(DATA.PRODUCE.firstaid.mats)}）</button>
+          <button class="btn primary" ${chkBan.ok?'':'disabled'} title="${chkBan.why||''}" onclick="Game.makeBandage()">🩹 生产绷带（${sBan}⚡ + ${Game.matsStr(Game.produceMats('bandage','hospitalLv'))}）</button>
+          <button class="btn primary" ${chkPain.ok?'':'disabled'} title="${chkPain.why||''}" onclick="Game.makePainkiller()">💊 生产止痛药（${sPain}⚡ + ${Game.matsStr(Game.produceMats('painkiller','hospitalLv'))}）</button>
+          <button class="btn primary" ${chkAid.ok?'':'disabled'} title="${chkAid.why||''}" onclick="Game.makeFirstaid()">⛑️ 生产急救丸（${sAid}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}）</button>
           ${(!chkBan.ok||!chkPain.ok||!chkAid.ok)?`<span style="color:var(--red2);font-size:12px">${chkBan.why||chkPain.why||chkAid.why}</span>`:''}
         </div>`
             + upRow(g.hospitalLv, H, "Game.upgradeBuilding('hospital')", `<span class="tag yellow">生产体力 ${sAid}⚡</span>`)
@@ -3597,11 +3605,14 @@ const UI = {
     const PROD_B = { kitchenLv:'厨房', hospitalLv:'医院', labLv:'实验室' };
     const prodMap = {};
     Object.entries(DATA.PRODUCE).forEach(([pid,P])=>{
-      const mats = [['food','🍞'],['fabric','🧵'],['metal','⚙️'],['med','💊'],['gold','💰']]
-        .filter(([k])=>P.mats[k]).map(([k,ic])=>`${P.mats[k]}${ic}`).join('<br>');
-      const bs = [].concat(P.building).map(b=>PROD_B[b]).join('/');
-      prodMap[pid] = (pid==='bread' ? '厨房烤面包' : bs+'生产') + `：${P.stamina}⚡` + (mats?`<br>${mats}`:'')
-        + (pid==='firstaid'?'（营地使用可解除重伤）':'');
+      const fmt = m => [['food','🍞'],['fabric','🧵'],['metal','⚙️'],['med','💊'],['gold','💰']]
+        .filter(([k])=>m[k]).map(([k,ic])=>`${m[k]}${ic}`).join('<br>');
+      /* V253 分通道价：matsByBuilding 覆盖的建筑单独一行显示通道价 */
+      const lines = [].concat(P.building).map(b=>{
+        const m = (P.matsByBuilding && P.matsByBuilding[b]) || P.mats;
+        return `${pid==='bread'?'厨房烤面包':PROD_B[b]+'生产'}：${P.stamina}⚡` + (fmt(m)?`<br>${fmt(m)}`:'');
+      });
+      prodMap[pid] = lines.join('<br>') + (pid==='firstaid'?'<br>（营地使用可解除重伤）':'');
     });
     const eqSlot = UI.wikiEquipSlot || 'all';
     /* 金币排序：金币↑/↓ 按工坊制造金币升/降序，无配方装备固定排尾，再点一次恢复默认 */

@@ -52,14 +52,16 @@ const g = Game.g;
   const exp3 = Math.max(1, Math.round(100 - t3.def));
   assert(t3.hp===t3.maxHp-exp3 && axe.cds['横扫千军']===2, 'T5 CD 期间照常普攻（100攻-防；回合开始 CD 3→2）');
 
-  // ===== T6 敌我不分？不——sweep2 只打敌方 =====
+  // ===== T6 无差别：同伴在扇形内同样受击（摆第二幸存者确保 AI 评估横扫 > 普攻） =====
   const mate = Battle.mkZombie('walker', 6, 6, 1);
-  b.units.push(mate);
+  const bait = Battle.mkAlly({ uid:'p9', name:'诱饵', cls:'civilian', level:1, exp:0, av:'🧍',
+    hp:300, maxHp:300, stamina:100, maxStamina:100, atk:20, def:0, range:1, move:3, critRate:0, critDmg:150 }, 6, 7);
+  b.units.push(mate, bait);
   const mh0 = mate.hp;
   axe.cds = {};
   b.selected = axe;
   await Battle.zombieAct(axe);
-  assert(mate.hp===mh0, 'T6 横扫不误伤丧尸同伴');
+  assert(mate.hp<mh0, 'T6 横扫无差别：丧尸同伴在范围内同样受击（V262）');
 
   // ===== T7 百科敌图鉴收录 =====
   UI.wikiTab = 'enemy'; UI.openWiki();

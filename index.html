@@ -715,7 +715,7 @@ DATA.CLASSES = {
     food:2,
     skills:[
       { name:'近身格斗', desc:'消耗40体力，对1格内一名敌人造成 150% 攻击力的伤害，自身进入「强力」状态持续 2 回合（攻击力 +20%）。', cost:40, cd:3, type:'attack', shape:'target', mult:1.5, range:1, selfStrong:2 },
-      { name:'奔袭', desc:'消耗40体力，选择2格范围内一个空格飞扑过去（落点即新站位，不消耗移动步数），对以该格为中心的十字范围（含中心共5格）内所有敌人造成 80% 攻击力的伤害。', cost:40, cd:4, type:'attack', shape:'aoe', range:2, area:1, mult:0.8, emptyCell:true },
+      { name:'奔袭', desc:'消耗40体力，选择2格范围内一个空格飞扑过去（落点即新站位，不消耗移动步数），对以该格为中心的十字范围（含中心共5格）内所有单位（敌我双方）造成 80% 攻击力的伤害。', cost:40, cd:4, type:'attack', shape:'aoe', range:2, area:1, mult:0.8, emptyCell:true },
     ],
     base:{ maxHp:230, maxStamina:120, atk:40, def:5, range:1, move:4, critRate:5, critDmg:150 },
     price:150
@@ -725,7 +725,7 @@ DATA.CLASSES = {
     avatars:['🥊','🤼','💪','🤜','👊','🦾'],
     food:2,
     skills:[
-      { name:'横扫千军', desc:'消耗25体力，对周围 1 格内（曼哈顿距离，即上下左右四向）的所有敌人各造成 100% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep', area:1, mult:1.0 },
+      { name:'横扫千军', desc:'消耗25体力，对周围 1 格内（曼哈顿距离，即上下左右四向）的所有单位（敌我双方）各造成 100% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep', area:1, mult:1.0 },
       { name:'近身格斗', desc:'消耗40体力，对1格内一名敌人造成 150% 攻击力的伤害，自身进入「强力」状态持续 2 回合（攻击力 +20%）。', cost:40, cd:3, type:'attack', shape:'target', mult:1.5, range:1, selfStrong:2 },
     ],
     base:{ maxHp:260, maxStamina:120, atk:50, def:10, range:1, move:3, critRate:10, critDmg:180 },
@@ -736,7 +736,7 @@ DATA.CLASSES = {
     avatars:['🏹','🦅','🎯','🪃','🐗','🦌'],
     food:2,
     skills:[
-      { name:'百步穿杨', desc:'消耗30体力，选择一个方向，贯穿直线上 4 格内的所有敌人，各造成 80% 攻击力的伤害（弹道无视障碍物）。', cost:30, cd:3, type:'attack', shape:'line', lineLen:4, mult:0.8 },
+      { name:'百步穿杨', desc:'消耗30体力，选择一个方向，贯穿直线上 4 格内的所有单位（敌我双方，队友挡道也会被击中），各造成 80% 攻击力的伤害（弹道无视障碍物）。', cost:30, cd:3, type:'attack', shape:'line', lineLen:4, mult:0.8 },
       { name:'精准射击', desc:'消耗25体力，对4格内一名敌人造成 150% 攻击力的伤害（可越障远程狙击）。', cost:25, cd:3, type:'attack', shape:'target', mult:1.5, range:4 },
     ],
     base:{ maxHp:250, maxStamina:110, atk:50, def:5, range:3, move:3, critRate:5, critDmg:150 },
@@ -747,7 +747,7 @@ DATA.CLASSES = {
     avatars:['👨‍🍳','🍳','🥘','🍲','🍜','🥢'],
     food:2,
     skills:[
-      { name:'泼火锅汤', desc:'消耗30体力，选择一个方向，泼出滚烫汤水，对身前 3×1 直线范围内的所有敌人造成 90% 攻击力的伤害。', cost:30, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.9 },
+      { name:'泼火锅汤', desc:'消耗30体力，选择一个方向，泼出滚烫汤水，对身前 3×1 直线范围内的所有单位（敌我双方）造成 90% 攻击力的伤害。', cost:30, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.9 },
       { name:'美味料理', desc:'消耗25体力，喂食1格内一名友方，为其恢复 15 点体力。', cost:25, cd:3, type:'regen', shape:'target', regenAmt:15, range:1 },
     ],
     base:{ maxHp:250, maxStamina:110, atk:30, def:10, range:1, move:2, critRate:5, critDmg:150 },
@@ -818,7 +818,7 @@ DATA.ZOMBIES = {
              skills:[{ name:'凶猛撕咬', desc:'对 1 格内一名敌人造成 120% 攻击力的伤害，并使其陷入流血状态持续 2 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, bleed:{turns:2} }] },
   brute:   { name:'肥胖丧尸', icon:'🧌', desc:'臃肿膨胀的变异体，皮糙肉厚，是移动的肉盾。会释放腐臭横扫，波及周围所有敌人。',
              base:{ maxHp:300, atk:40, def:20, range:1, move:2, critRate:5, critDmg:150 }, exp:14, gold:[3,5], weight:20,
-             skills:[{ name:'腐臭横扫', desc:'对周围 1 格内（上下左右四向）的所有敌人各造成 110% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep', area:1, mult:1.1 }] },
+             skills:[{ name:'腐臭横扫', desc:'对周围 1 格内（上下左右四向）的所有单位（敌我双方）各造成 110% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep', area:1, mult:1.1 }] },
   licker:  { name:'长舌丧尸', icon:'👅', desc:'舌头肌肉化的猎手，可以从远处突袭猎物。长舌能缠住猎物，令其动弹不得。',
              base:{ maxHp:220, atk:40, def:5, range:3, move:3, critRate:5, critDmg:150 }, exp:14, gold:[3,4], weight:15,
              skills:[{ name:'长舌捆绑', desc:'选择 3 格范围内的一名敌人，造成 120% 攻击力的伤害，并使其陷入禁锢状态持续 1 回合（无法移动，仍可攻击 / 技能 / 休息）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:3, root:{turns:1} }] },
@@ -831,10 +831,10 @@ DATA.ZOMBIES = {
              base:{ maxHp:200, atk:35, def:5, range:1, move:1, critRate:5, critDmg:150 }, exp:16, gold:[3,4], gasMult:1.1 },
   acid:    { name:'强酸丧尸', icon:'☣️', desc:'腺体充满腐蚀性酸液的变异体，能从远处朝人群「喷吐强酸」——酸液泼溅成十字，敌我不分，连同伴都可能被一起腐蚀；落点区域残留毒雾，持续散发毒气。',
              base:{ maxHp:180, atk:10, def:5, range:3, move:3, critRate:5, critDmg:150 }, exp:18, gold:[4,6], weight:10,
-             skills:[{ name:'喷吐强酸', desc:'选择 3 格内任意一格，对以落点为中心的十字范围（含中心共 5 格）内所有单位（敌我双方）造成 200% 攻击力的伤害，并使其陷入中毒状态 1 回合；命中区域残留毒气 2 回合，踩上或停留会中毒 1 回合。', cost:0, cd:3, type:'attack', shape:'aoe', range:3, area:1, mult:2.0, poison:{turns:1}, gas:{turns:2, poisonTurns:1}, hitsAll:true }] },
+             skills:[{ name:'喷吐强酸', desc:'选择 3 格内任意一格，对以落点为中心的十字范围（含中心共 5 格）内所有单位（敌我双方）造成 200% 攻击力的伤害，并使其陷入中毒状态 1 回合；命中区域残留毒气 2 回合，踩上或停留会中毒 1 回合。', cost:0, cd:3, type:'attack', shape:'aoe', range:3, area:1, mult:2.0, poison:{turns:1}, gas:{turns:2, poisonTurns:1} }] },
   sting:   { name:'毒刺丧尸', icon:'🦂', desc:'背甲耸起毒刺的高阶变异体，能在远处将带毒尖刺成排射出——毒刺飞射贯穿一条直线，命中的幸存者都会陷入中毒。威胁多个后排目标，优先拉出其直线弹道！',
              base:{ maxHp:200, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:24, gold:[5,8], weight:12,
-             skills:[{ name:'毒刺飞射', desc:'选择一个方向，对直线 3 格内的所有敌人造成 80% 攻击力的穿刺伤害，并使其陷入中毒（2 回合）。', cost:0, cd:4, type:'attack', shape:'line', lineLen:3, mult:0.8, poison:{turns:2} }] },
+             skills:[{ name:'毒刺飞射', desc:'选择一个方向，对直线 3 格内的所有单位（敌我双方）造成 80% 攻击力的穿刺伤害，并使其陷入中毒（2 回合）。', cost:0, cd:4, type:'attack', shape:'line', lineLen:3, mult:0.8, poison:{turns:2} }] },
   shrieker:{ name:'尖啸者', icon:'📢', desc:'喉部畸变的哀嚎者，受伤后会发出刺耳尖啸：在周围 2 格随机空格召唤游荡丧尸增援（仅生命值不满时尖啸，冷却 5 回合）——优先集火它！',
              base:{ maxHp:150, atk:25, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0,
              skill:{ name:'尖啸', icon:'📢', desc:'在周围 2 格的随机空格召唤 2 只游荡丧尸增援（仅生命值不满时可用）。', cost:0, cd:5, type:'summon', range:2, summonType:'walker', summonCount:2, requireHpLost:true } },
@@ -851,12 +851,12 @@ DATA.ZOMBIES = {
              skills:[{ name:'绑架', desc:'对 1 格内一名敌人造成 120% 攻击力的伤害，并使其陷入禁锢状态持续 1 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, root:{turns:1} }] },
   raider_drunk:{ name:'酒鬼', icon:'🍾', species:'raider', desc:'劫掠者团伙里的疯子，整天酒瓶不离手。会朝人群「投掷燃烧瓶」——火焰不分敌我，连同伴都可能被一起烧到！',
              base:{ maxHp:250, atk:55, def:10, range:2, move:3, critRate:10, critDmg:180 }, exp:28, gold:[6,9], weight:0,
-             skills:[{ name:'投掷燃烧瓶', desc:'向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 40 点伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合。', cost:0, cd:4, type:'attack', shape:'aoe', range:2, area:1, fixedDmg:40, burn:{turns:2}, fire:{turns:2}, hitsAll:true }] },
+             skills:[{ name:'投掷燃烧瓶', desc:'向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 40 点伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合。', cost:0, cd:4, type:'attack', shape:'aoe', range:2, area:1, fixedDmg:40, burn:{turns:2}, fire:{turns:2} }] },
   raider_gunner:{ name:'劫掠枪手', icon:'🎯', species:'raider', desc:'劫掠者团伙里的神枪手，端着一杆捡来的老式步枪在远处点杀猎物。射程可达 3 格，专挑脆皮角色下手——别在开阔地带落单。',
              base:{ maxHp:220, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:25, gold:[5,8], weight:0 },
   raider_axe:{ name:'斧王', icon:'🪓', species:'raider', desc:'劫掠者团伙中最令人闻风丧胆的悍将，一柄巨斧重逾百斤，攻高皮厚但行动迟缓。会使用「横扫千军」——巨斧横挥 3×2 范围，多人站位时伤害成倍叠加，切勿扎堆！',
              base:{ maxHp:300, atk:100, def:15, range:2, move:2, critRate:15, critDmg:200 }, exp:30, gold:[7,10], weight:0,
-             skills:[{ name:'横扫千军', desc:'选择一个方向，对身前 3×2 范围内的所有敌人造成 70% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:2, mult:0.7 }] },
+             skills:[{ name:'横扫千军', desc:'选择一个方向，对身前 3×2 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:2, mult:0.7 }] },
   behemoth:{ name:'暴君变异体', icon:'😈', desc:'区域霸主级变异体，见识过它的人类寥寥无几。毁灭重击能一下撕碎防线。',
              base:{ maxHp:510, atk:43, def:19, range:2, move:3, critRate:5, critDmg:150 }, exp:90, gold:[10,10], weight:0, boss:true,
              skills:[{ name:'毁灭重击', desc:'对 2 格内一名敌人造成 180% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'target', mult:1.8, range:2 }] }
@@ -978,7 +978,7 @@ DATA.EQUIPS = {
             skill:{ name:'电击', desc:'消耗25体力，对 1 格内的一名敌人造成 80% 攻击力的伤害并眩晕 1 回合。', cost:25, cd:3, type:'attack', shape:'target', mult:0.8, range:1, stun:{turns:1} },
             desc:'攻击力 +20，射程 1；自带技能「电击」：1 格内单体 80% 伤害并眩晕 1 回合（冷却 3 回合，消耗 25 体力）；警用装备，不可打造，仅探险掉落' },
   spear:  { id:'spear',  name:'长矛', slot:'weapon', icon:'🔱', stats:{atk:15}, range:2,
-            skill:{ name:'穿刺', desc:'消耗20体力，选择一个方向，对直线上 2 格内的所有敌人造成 100% 攻击力的伤害。', cost:20, cd:2, type:'attack', shape:'line', lineLen:2, mult:1.0 },
+            skill:{ name:'穿刺', desc:'消耗20体力，选择一个方向，对直线上 2 格内的所有单位（敌我双方）造成 100% 攻击力的伤害。', cost:20, cd:2, type:'attack', shape:'line', lineLen:2, mult:1.0 },
             desc:'攻击力 +15，射程 2（远程）；自带技能「穿刺」：直线 2 格 100% 伤害（冷却 2 回合，消耗 20 体力）' },
   pistol: { id:'pistol', name:'手枪', slot:'weapon', icon:'🔫', stats:{atk:35, critRate:3}, range:3,
             skill:{ name:'火力压制', desc:'消耗25体力，对3格内一名敌人造成 160% 攻击力的伤害（可跨地形远程打击）。', cost:25, cd:3, type:'attack', shape:'target', mult:1.6, range:3 },
@@ -986,10 +986,10 @@ DATA.EQUIPS = {
   dagger: { id:'dagger', name:'匕首', slot:'weapon', icon:'🗡️', stats:{atk:12}, range:1,
             desc:'攻击力 +12，射程 1' },
   shovel: { id:'shovel', name:'铁锹', slot:'weapon', icon:'⛏️', stats:{atk:18}, range:2,
-            skill:{ name:'挥扫', desc:'消耗25体力，选择一个方向，对身前 3×1 范围内的所有敌人造成 70% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.7 },
+            skill:{ name:'挥扫', desc:'消耗25体力，选择一个方向，对身前 3×1 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.7 },
             desc:'攻击力 +18，射程 2（中距）；自带「挥扫」：横扫身前 3×1 范围，70% 攻击力伤害（冷却 3 回合，消耗 25 体力）' },
   hammer: { id:'hammer', name:'大铁锤', slot:'weapon', icon:'🔨', stats:{atk:28, move:-1, stamina:-10}, range:2,
-            skill:{ name:'挥扫', desc:'消耗25体力，选择一个方向，对身前 3×1 范围内的所有敌人造成 70% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.7 },
+            skill:{ name:'挥扫', desc:'消耗25体力，选择一个方向，对身前 3×1 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.7 },
             desc:'攻击力 +28，移速 -1，体力值 -10，射程 2（中距）；自带「挥扫」：横扫身前 3×1 范围，70% 攻击力伤害（冷却 3 回合，消耗 25 体力）' },
   woodshield: { id:'woodshield', name:'木盾', slot:'weapon', icon:'🛡️', stats:{hp:50, def:15, stamina:-10, move:-1}, range:1,
             desc:'生命值 +50，防御力 +15，体力值 -10，移动 -1，射程 1；纯防御盾牌（武器槽），无攻击力加成——坦克定位，输出交给队友' },
@@ -1032,7 +1032,7 @@ DATA.EQUIPS = {
             skill:{ name:'服用急救丸', desc:'为 1 格内一名友方（含自己）恢复 60 点生命。使用后消耗 1 枚急救丸。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:60, mult:0, range:1, includeSelf:true, equipSkill:true, eqName:'急救丸' },
             desc:'消耗品 · 不提供属性；自带技能「服用急救丸」：为 1 格内一名友方（含自己）恢复 60 点生命，使用后消耗 1 枚；营地中使用还可解除重伤' },
   molotov: { id:'molotov', name:'燃烧瓶', slot:'item', icon:'🔥', consumable:true,
-            skill:{ name:'投掷燃烧瓶', desc:'消耗15体力，向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 40 点伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合，踩上去会被点燃。使用后消耗 1 个燃烧瓶。', cost:15, cd:1, type:'attack', shape:'aoe', range:2, area:1, fixedDmg:40, burn:{turns:2}, fire:{turns:2}, hitsAll:true, equipSkill:true, eqName:'燃烧瓶' },
+            skill:{ name:'投掷燃烧瓶', desc:'消耗15体力，向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 40 点伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合，踩上去会被点燃。使用后消耗 1 个燃烧瓶。', cost:15, cd:1, type:'attack', shape:'aoe', range:2, area:1, fixedDmg:40, burn:{turns:2}, fire:{turns:2}, equipSkill:true, eqName:'燃烧瓶' },
             desc:'消耗品 · 不提供属性；自带技能「投掷燃烧瓶」：向 2 格内一格投掷，对十字 5 格内所有角色（含敌我双方）造成 40 点伤害并附加燃烧 2 回合，落点残留火焰 2 回合；使用后消耗 1 个' },
   cigarette: { id:'cigarette', name:'香烟', slot:'item', icon:'🚬', consumable:true,
             skill:{ name:'抽烟', desc:'使用后恢复 15 点体力，并进入调息状态 2 回合（每回合恢复 5% 体力）。使用后消耗 1 支香烟。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:15, range:1, includeSelf:true, selfOnly:true, regenStatus:{turns:2}, equipSkill:true, eqName:'香烟' },
@@ -1055,7 +1055,7 @@ DATA.TOWERS = {
   ballista: { id:'ballista', name:'弩塔', icon:'🎯', lvKey:'towerBallistaLv', opKey:'towerBallistaOp', maxLv:5,
     buildCost:{ gold:60, wood:20, metal:15 }, upgradeCost:150,
     hp:180, atk:40, def:10, range:2, critRate:0.05, critDmg:1.5,
-    skill:{ name:'穿射', desc:'沿上下左右一个方向，对直线 2 格内所有敌人造成 100% 攻击力的伤害。冷却 3 回合。无体力消耗。', cost:0, cd:3, type:'attack', shape:'line', lineLen:2, mult:1.0 },
+    skill:{ name:'穿射', desc:'沿上下左右一个方向，对直线 2 格内所有单位（敌我双方）造成 100% 攻击力的伤害。冷却 3 回合。无体力消耗。', cost:0, cd:3, type:'attack', shape:'line', lineLen:2, mult:1.0 },
     desc:'固定弩机，无法移动，每回合自动攻击；技能「穿射」可贯穿一条直线上的所有敌人（冷却 3 回合）；需指派操作员才能参战。' },
 };
 /* ═════════════════════════════════════════════════════════════════════
@@ -3693,6 +3693,7 @@ const UI = {
         · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离保留已拾取物资但无通关奖励；全员倒下则物资减半<br>
         · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：90% 双倍物资 / 10% 特殊饰品<br>
         · 地形互动：废墟可翻找 1 次、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆<br>
+        · <b>范围攻击技一律无差别</b>：直线贯穿（百步穿杨/毒刺飞射/穿射等）、横扫（腐臭横扫/泼火锅汤/横扫千军等）、落点范围（奔袭/燃烧瓶/喷吐强酸）都会命中范围内的<b>所有单位（敌我双方）</b>——队友挡道同样会被波及，开火前注意走位！<br>
         · 油桶爆炸/燃烧瓶会在<b>地面残留火焰 2 回合</b>：踩上或停留在火焰中会<b>燃烧 2 回合</b>（每回合掉生命与体力）<br>
         · 液氮桶炸裂会在<b>地面残留冰面 2 回合</b>：站在冰面上的单位<b>移动力视为 1</b>（离开后恢复；冰冻/禁锢状态优先级更高）<br>
         · 毒气桶炸裂会在<b>地面残留毒气 3 回合</b>：踩上或停留在毒气中会<b>中毒 3 回合</b>（每回合损 10% 生命，可用解毒针解除）；强酸丧尸的「喷吐强酸」也会残留毒气 2 回合，踩中中毒 1 回合；冰面/火焰/毒气互相覆盖（后出现的覆盖先前的）<br>
@@ -4755,8 +4756,8 @@ const Battle = {
     if (sk.shape==='sweep') {
       const victims = Battle.cellsAround(u.row, u.col, sk.area||1)
         .map(([r,c])=>Battle.unitAt(r,c))
-        .filter(t=>t&&t.side==='enemy'&&t.hp>0);
-      if (!victims.length) { UI.toast('周围 1 格内（曼哈顿距离）没有丧尸'); return; }
+        .filter(t=>t&&t.hp>0&&t!==u);   // V262 无差别：友军同范围内也会被扫到（横扫不扫自己）
+      if (!victims.length) { UI.toast('周围 1 格内（曼哈顿距离）没有目标'); return; }
       return Battle.execSkill(u, { sk, targets:victims });
     }
     if (sk.shape==='regenAoe') {
@@ -5479,10 +5480,10 @@ const Battle = {
         await Battle.sleep(220);
       }
       hitCells = Battle.cellsAround(p.cell[0], p.cell[1], sk.area||1);
-      // hitsAll：燃烧瓶等无差别范围技，敌我不分全部命中
+      // V262 范围攻击技统一无差别：十字/圈范围内所有单位（敌我双方）全部命中
       victims = hitCells
         .map(([r,c])=>Battle.unitAt(r,c))
-        .filter(t=>t&&t.hp>0&&(sk.hitsAll||t.side!==u.side));
+        .filter(t=>t&&t.hp>0);
     } else if (p.dir) {
       const dr = Math.sign(p.dir[0]-u.row), dc = Math.sign(p.dir[1]-u.col);
       if (sk.shape==='sweep2') {
@@ -5491,13 +5492,13 @@ const Battle = {
         cells.forEach(([rr,cc])=>{
           hitCells.push([rr,cc]);
           const t = Battle.unitAt(rr,cc);
-          if (t && t.side!==u.side && t.hp>0) victims.push(t);
+          if (t && t.hp>0) victims.push(t);   // V262 无差别：范围内所有单位
         });
       } else {
         hitCells = Battle.lineCells(u.row, u.col, dr, dc, sk.lineLen||3);
         victims = hitCells
           .map(([r,c])=>Battle.unitAt(r,c))
-          .filter(t=>t&&t.side!==u.side&&t.hp>0);
+          .filter(t=>t&&t.hp>0);   // V262 无差别：直线贯穿所有单位，队友挡道会被波及
       }
     }
     if (victims.length) {
@@ -5950,7 +5951,7 @@ const Battle = {
       await Battle.castTargeted(u, sk, cast.target);   // 指定类型技能统一入口（与玩家同一管线）
     } else if (cast.shape==='sweep') {
       const victims = Battle.cellsAround(u.row, u.col, sk.area||1)
-        .map(([r,c])=>Battle.unitAt(r,c)).filter(t=>t&&t.side!==u.side&&t.hp>0);
+        .map(([r,c])=>Battle.unitAt(r,c)).filter(t=>t&&t.hp>0&&t!==u);   // V262 无差别（不扫自己）
       await Battle.execSkill(u, { sk, targets:victims });
     } else if (cast.shape==='aoe') {
       await Battle.execSkill(u, { sk, cell:cast.cell });

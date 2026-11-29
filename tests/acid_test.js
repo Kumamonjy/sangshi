@@ -16,7 +16,7 @@ const g = Game.g;
   const sk = A.skills[0];
   assert(sk.name==='喷吐强酸' && sk.shape==='aoe' && sk.range===3 && sk.area===1, 'T1e 技能：十字 5 格，射程 3');
   assert(sk.mult===2.0 && sk.poison.turns===1 && sk.cd===3 && sk.cost===0, 'T1f 200% 攻击力 + 中毒 1 回合 + CD3 无消耗');
-  assert(sk.gas.turns===2 && sk.gas.poisonTurns===1 && sk.hitsAll===true, 'T1g 残留毒气 2 回合（踩中中毒 1）+ 敌我不分');
+  assert(sk.gas.turns===2 && sk.gas.poisonTurns===1 && !sk.hitsAll, 'T1g 残留毒气 2 回合（踩中中毒 1）；无差别由 V262 结算层统一（hitsAll 已删）');
 
   // ===== T2 出场池：2★以上丧尸图有概率，营地/1★ 图不出现，权重腾挪保持 100 =====
   const Z = id => DATA.ZONES.find(z=>z.id===id);

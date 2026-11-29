@@ -20,7 +20,7 @@ function mkB(units){
   // ===== T2 技能：复刻玩家燃烧瓶（CD4 / 无消耗）=====
   const bs = DATA.EQUIPS.molotov.skill, ds = DK.skills[0];
   assert(ds.name==='投掷燃烧瓶' && ds.shape==='aoe' && ds.range===2 && ds.area===1, 'T2a 投掷燃烧瓶：十字 5 格（2 格射程）');
-  assert(ds.fixedDmg===40 && ds.burn && ds.burn.turns===2 && ds.fire && ds.fire.turns===2 && ds.hitsAll===true, 'T2b 40 点伤害 + 燃烧 2 + 火焰 2 + 敌我不分');
+  assert(ds.fixedDmg===40 && ds.burn && ds.burn.turns===2 && ds.fire && ds.fire.turns===2 && !ds.hitsAll, 'T2b 40 点伤害 + 燃烧 2 + 火焰 2（敌我不分由 V262 结算层统一）');
   assert(ds.cost===0 && ds.cd===4, 'T2c 敌方版无消耗 / CD 4');
   assert(bs && bs.fixedDmg===ds.fixedDmg && bs.burn.turns===ds.burn.turns && bs.fire.turns===ds.fire.turns, 'T2d 与玩家燃烧瓶参数对齐');
 

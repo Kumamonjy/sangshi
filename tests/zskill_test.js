@@ -147,8 +147,8 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   freshBattle([a10], [zt, zn]);
   zt.cds = {};
   await Battle.execSkill(zt, { sk:{ name:'测试震荡', cost:0, cd:1, type:'attack', shape:'aoe', range:1, area:1, mult:1 }, cell:[5,4] });
-  assert(a10.hp<a10.maxHp, 'T12a 丧尸 AOE 命中玩家（相对 side 过滤）');
-  assert(zn.hp===zn.maxHp, 'T12b 同阵营丧尸不被误伤');
+  assert(a10.hp<a10.maxHp, 'T12a 丧尸 AOE 命中玩家');
+  assert(zn.hp<zn.maxHp, 'T12b 无差别：同阵营丧尸在范围内同样受击（V262）');
 
   // ---- T13 百科收录 ----
   try { UI.wikiTab='enemy'; UI.openWiki(); } catch(e) { console.log('wiki err', e.message); }

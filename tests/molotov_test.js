@@ -18,7 +18,7 @@ const [s1, s2] = g.chars;
   assert(sk.cost === 15 && sk.cd === 1, 'T2b 消耗 15 体力 / 冷却 1 回合（V211 消耗品统一 CD1）');
   assert(sk.fixedDmg === 40, 'T2c 固定 40 点伤害（无视防御）');
   assert(sk.burn && sk.burn.turns === 2, 'T2d 附加燃烧 2 回合');
-  assert(sk.hitsAll === true, 'T2e 敌我不分（hitsAll）');
+  assert(html.includes('内所有角色（敌我双方）'), 'T2e 敌我不分（V262 结算层统一，desc 声明敌我双方）');
 
   // ===== T3 工坊配方 =====
   const r = DATA.RECIPES.find(x => x.id === 'molotov');

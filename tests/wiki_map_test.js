@@ -38,7 +38,7 @@ assert(body.includes('<span style="color:var(--yellow)">含顶级装备</span>')
 assert(!body.includes('装备掉落分层'), 'T6d 探险规则不再重复掉落介绍');
 
 // T7 规则说明
-['6 人', '15⚡', '精品物资箱', '不消耗天数', '出战平均等级'].forEach(k=>{
+['8 人', '15⚡', '精品物资箱', '不消耗天数', '出战平均等级'].forEach(k=>{
   assert(body.includes(k), `T7 规则含「${k}」`);
 });
 

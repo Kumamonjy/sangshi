@@ -3328,7 +3328,7 @@ const UI = {
   },
   renderTeam() {
     const g = Game.g, z = UI.teamZone;
-    const lim = 6;
+    const lim = 8;
     document.getElementById('team-limit').textContent = `目标区域：${z.icon} ${z.name}（危险度 ${'★'.repeat(z.danger)}）｜ 最多 ${lim} 人出战 ｜ 每人消耗 15 ⚡体力，战后另扣 回合数×2⚡`;
     const available = g.chars.filter(Game.canBattle);
     const warn = document.getElementById('team-stamina-warn');
@@ -3358,7 +3358,7 @@ const UI = {
     const i = UI.teamSelected.indexOf(id);
     if (i>=0) UI.teamSelected.splice(i,1);
     else {
-      if (UI.teamSelected.length>=6) { UI.toast('最多选择 6 人出战'); return; }
+      if (UI.teamSelected.length>=8) { UI.toast('最多选择 8 人出战'); return; }
       UI.teamSelected.push(id);
     }
     UI.renderTeam();
@@ -3704,7 +3704,7 @@ const UI = {
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
-        · 编队最多 <b>6 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
+        · 编队最多 <b>8 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
         · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离保留已拾取物资但无通关奖励；全员倒下则物资减半<br>
         · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：90% 双倍物资 / 10% 特殊饰品<br>
         · 地形互动：废墟可翻找 1 次、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆<br>
@@ -4042,9 +4042,9 @@ const Battle = {
     if (units.length < 2) return true;
     return Battle.rainReach(b).size === units.length;
   },
-  /* 我方从底部出生（最多 6 人，按固定列号就近落位） */
+  /* 我方从底部出生（最多 8 人，按固定列号就近落位；列号对称铺开，第 9+ 人走 5+i 兜底） */
   spawnTeam(b, team) {
-    const cols = [4,6,3,7];
+    const cols = [4,6,3,7,5,2,8,1];
     team.forEach((c,i)=>{
       const r0 = 11 + (i>1?1:0), c0 = cols[i]!==undefined ? cols[i] : 5+i;
       const pos = Battle.nearFree(b, r0, c0) || {r:r0,c:c0};

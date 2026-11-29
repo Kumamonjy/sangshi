@@ -297,16 +297,31 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .blast-fx { position:absolute; pointer-events:none; }
 .blast-fx .blast-core {
   position:absolute; inset:0; border-radius:50%;
-  background:radial-gradient(circle,#fffbe0 0%,#ffd257 30%,#ff8a2a 55%,rgba(255,80,20,0) 74%);
+  background:radial-gradient(circle,#fffbe0 0%,var(--bc,#ffd257) 30%,var(--bc2,#ff8a2a) 55%,rgba(255,80,20,0) 74%);
   animation:blastCore .55s ease-out forwards;
 }
 .blast-fx .blast-ring {
-  position:absolute; inset:-6%; border-radius:50%; border:2px solid rgba(255,168,64,.95);
-  box-shadow:0 0 16px 5px rgba(255,110,40,.75), inset 0 0 10px rgba(255,210,110,.85);
+  position:absolute; inset:-6%; border-radius:50%; border:2px solid var(--bc2,#ff8a2a);
+  box-shadow:0 0 16px 5px var(--bc2,#ff8a2a), inset 0 0 10px rgba(255,210,110,.85);
   animation:blastRing .6s ease-out forwards;
 }
 @keyframes blastCore { 0%{transform:scale(.2); opacity:1;} 55%{transform:scale(1.15); opacity:.95;} 100%{transform:scale(1.7); opacity:0;} }
 @keyframes blastRing { 0%{transform:scale(.3); opacity:1;} 100%{transform:scale(2.5); opacity:0;} }
+/* V263 技能特效：直线贯穿光束（clip-path 由近端向远端展开再淡出，不占 transform 通道以免覆盖 rotate） */
+@keyframes beamRun { 0%{opacity:0; clip-path:inset(0 100% 0 0);} 28%{opacity:1; clip-path:inset(0 0 0 0);} 70%{opacity:.9; clip-path:inset(0 0 0 0);} 100%{opacity:0; clip-path:inset(0 0 0 0);} }
+.beam-fx {
+  position:absolute; height:6px; margin-top:-3px; border-radius:4px; transform-origin:0 50%;
+  pointer-events:none; z-index:32;
+  background:linear-gradient(90deg, rgba(255,255,255,0), var(--bc,#ffd76b) 22%, #fff 50%, var(--bc,#ffd76b) 78%, rgba(255,255,255,0));
+  box-shadow:0 0 10px 2px var(--bc,#ffd76b);
+  animation:beamRun .5s ease-out forwards;
+}
+/* V263 覆盖格波纹亮光（直线沿途 / 横扫扫掠由近及远推进） */
+@keyframes cellGlow { 0%{box-shadow:inset 0 0 0 0 transparent; background:transparent;} 35%{box-shadow:inset 0 0 14px 3px var(--bc,#ffd76b); background:rgba(255,255,255,.14);} 100%{box-shadow:inset 0 0 0 0 transparent; background:transparent;} }
+.cell.fx-glowcell { animation:cellGlow .34s ease-out; z-index:8; }
+/* V263 横扫挥砍摆动（施放者小幅度转体） */
+@keyframes sweepSwing { 0%{transform:rotate(0);} 40%{transform:rotate(14deg) translate(3px,-2px);} 100%{transform:rotate(0);} }
+.unit.sweep-anim { animation:sweepSwing .3s ease-out; }
 @keyframes mapShake { 0%,100%{transform:translate(0,0);} 20%{transform:translate(-3px,2px);} 45%{transform:translate(3px,-2px);} 70%{transform:translate(-2px,1px);} }
 .map-wrap.map-shake { animation:mapShake .32s ease-out; }
 /* 残留火焰地形：橙红底色 + 呼吸光晕 + 跳动火苗 */
@@ -4625,9 +4640,11 @@ const Battle = {
     el.classList.add(cls);
     setTimeout(()=>el.classList.remove(cls), ms);
   },
-  /* 油桶爆炸特效：白热核心 + 扩散火环 + 地图震屏。
-     挂在 .map-wrap 的独立特效层上，不会因 renderMap 重建格子而消失 */
-  fxBlast(row, col) {
+  /* 爆炸特效：白热核心 + 扩散环 + 震屏。
+     挂在 .map-wrap 的独立特效层上，不会因 renderMap 重建格子而消失。
+     V263 参数化：color 主色（核心中段）/ color2 环色，默认保持油桶橙色；shake 关闭时不震屏 */
+  fxBlast(row, col, color, color2, shake) {
+    const c1 = color || '#ffd257', c2 = color2 || '#ff8a2a';
     const map = document.getElementById('battle-map');
     if (!map) return;
     const wrap = map.parentElement;
@@ -4640,10 +4657,11 @@ const Battle = {
     const size = cr.width || cell.offsetWidth || 36;
     const fx = document.createElement('div');
     fx.className = 'blast-fx';
-    fx.style.cssText = `left:${cr.left-wr.left}px;top:${cr.top-wr.top}px;width:${size}px;height:${size}px;`;
+    fx.style.cssText = `left:${cr.left-wr.left}px;top:${cr.top-wr.top}px;width:${size}px;height:${size}px;--bc:${c1};--bc2:${c2};`;
     fx.innerHTML = '<i class="blast-ring"></i><i class="blast-core"></i>';
     layer.appendChild(fx);
     setTimeout(()=>fx.remove(), 700);
+    if (shake === false) return;   // V263 技能落点可关震屏（轻量表现）
     wrap.classList.remove('map-shake'); void wrap.offsetWidth;
     wrap.classList.add('map-shake');
     clearTimeout(Battle._shakeT);
@@ -4665,8 +4683,10 @@ const Battle = {
    * 用首尾格子的 offsetLeft/offsetTop 精确计算（自动含 grid gap 与地图 padding，不依赖常量） */
   async fxProjectile(att, def, icon) {
     const map = document.getElementById('battle-map');
+    const dRow = Array.isArray(def) ? def[0] : def.row;   // V263 支持落点坐标 [r,c]（AOE 投掷）
+    const dCol = Array.isArray(def) ? def[1] : def.col;
     const c1 = map && map.children[att.row*Battle.COLS + att.col];
-    const c2 = map && map.children[def.row*Battle.COLS + def.col];
+    const c2 = map && map.children[dRow*Battle.COLS + dCol];
     if (!c1 || !c2) return;
     const p = document.createElement('div');
     p.className = 'projectile';
@@ -4678,6 +4698,68 @@ const Battle = {
     p.style.transform = `translate(${(c2.offsetLeft||0)-(c1.offsetLeft||0)}px, ${(c2.offsetTop||0)-(c1.offsetTop||0)}px)`;
     await Battle.sleep(190);
     p.remove();
+  },
+  /* ---------- V263 技能特效体系（全部挂在 execSkill 公共通道，玩家/AI 自动统一） ---------- */
+  /* 技能特效配色：fxColor 显式指定 > 火=橙 > 酸/毒=绿 > 穿刺=蓝白 > 默认金 */
+  fxColorOf(sk) {
+    if (sk.fxColor) return sk.fxColor;
+    if (sk.fire) return '#ff9040';
+    if (sk.gas || sk.poison) return '#8ee060';
+    if (sk.pierce) return '#7fd0ff';
+    return '#ffd76b';
+  },
+  /* 单格延时亮光：波纹推进的基本单元（delay 按距离递增，形成由近及远扫过感） */
+  fxCellGlow(r, c, color, ms, delay) {
+    setTimeout(()=>{
+      const map = document.getElementById('battle-map');
+      const cell = map && map.children[r*Battle.COLS + c];
+      if (!cell) return;
+      cell.style.setProperty('--bc', color || '#ffd76b');
+      cell.classList.remove('fx-glowcell'); void cell.offsetWidth;
+      cell.classList.add('fx-glowcell');
+      setTimeout(()=>cell.classList.remove('fx-glowcell'), ms || 340);
+    }, delay || 0);
+  },
+  /* 直线贯穿：光束从施放者格心拉到末端格心，沿途格子依次亮起（V263 百步穿杨等直线技专属） */
+  async fxBeam(u, cells, color) {
+    if (!cells || !cells.length) return;
+    const map = document.getElementById('battle-map');
+    if (!map) return;
+    const wrap = map.parentElement;
+    const last = cells[cells.length-1];
+    const c1 = map.children[u.row*Battle.COLS + u.col];
+    const c2 = map.children[last[0]*Battle.COLS + last[1]];
+    if (!wrap || !c1 || !c2) return;
+    let layer = wrap.querySelector('.battle-fx-layer');
+    if (!layer) { layer = document.createElement('div'); layer.className = 'battle-fx-layer'; wrap.appendChild(layer); }
+    const x1 = (c1.offsetLeft||0) + (c1.offsetWidth||0)/2, y1 = (c1.offsetTop||0) + (c1.offsetHeight||0)/2;
+    const x2 = (c2.offsetLeft||0) + (c2.offsetWidth||0)/2, y2 = (c2.offsetTop||0) + (c2.offsetHeight||0)/2;
+    const beam = document.createElement('div');
+    beam.className = 'beam-fx';
+    beam.style.cssText = `left:${x1}px;top:${y1}px;width:${Math.hypot(x2-x1,y2-y1)}px;--bc:${color||'#ffd76b'};transform:rotate(${Math.atan2(y2-y1,x2-x1)}rad);`;
+    layer.appendChild(beam);
+    cells.forEach(([r,c],i)=>Battle.fxCellGlow(r, c, color, 300, i*45));   // 沿途依次亮起
+    setTimeout(()=>beam.remove(), 550);
+    await Battle.sleep(200);
+  },
+  /* 横扫/环形波纹：施放者挥砍摆动 + 覆盖格由近及远依次亮起（V263 sweep2/sweep 专属） */
+  async fxSweep(u, cells, color) {
+    if (!cells || !cells.length) return;
+    const map = document.getElementById('battle-map');
+    const el = map && map.children[u.row*Battle.COLS + u.col];
+    const unitEl = el && el.querySelector('.unit');
+    if (unitEl) {
+      unitEl.classList.remove('sweep-anim'); void unitEl.offsetWidth;
+      unitEl.classList.add('sweep-anim');
+      setTimeout(()=>unitEl.classList.remove('sweep-anim'), 320);
+    }
+    let maxD = 1;
+    cells.forEach(([r,c])=>{
+      const d = Math.abs(r-u.row) + Math.abs(c-u.col);
+      if (d > maxD) maxD = d;
+      Battle.fxCellGlow(r, c, color, 300, (d-1)*70);
+    });
+    await Battle.sleep(maxD*70 + 80);
   },
   toggleSpeed() {
     const b = Battle.b;
@@ -5478,6 +5560,11 @@ const Battle = {
         Battle.fxAt(u.row, u.col, 'hit-white', 300);
         Battle.renderMap(); Battle.renderPanels();
         await Battle.sleep(220);
+      } else if (!sk.emptyCell) {
+        // V263 AOE 落点技：投掷弹道飞向落点 → 落点爆发（颜色随技能属性：酸绿/火橙/默认金）
+        const fxc = Battle.fxColorOf(sk);
+        await Battle.fxProjectile(u, p.cell, sk.icon || (sk.gas?'🧪':sk.fire?'🔥':'✦'));
+        Battle.fxBlast(p.cell[0], p.cell[1], fxc, fxc);
       }
       hitCells = Battle.cellsAround(p.cell[0], p.cell[1], sk.area||1);
       // V262 范围攻击技统一无差别：十字/圈范围内所有单位（敌我双方）全部命中
@@ -5489,6 +5576,7 @@ const Battle = {
       if (sk.shape==='sweep2') {
         // sangshi 横扫：沿方向 sweepLen 格 × 垂直 sweepWid 格（sweepCells 统一计算，从距离 1 开始）
         const cells = Battle.sweepCells(u, dr, dc, sk);
+        await Battle.fxSweep(u, cells, Battle.fxColorOf(sk));   // V263 挥砍摆动 + 覆盖格由近及远波纹
         cells.forEach(([rr,cc])=>{
           hitCells.push([rr,cc]);
           const t = Battle.unitAt(rr,cc);
@@ -5496,12 +5584,26 @@ const Battle = {
         });
       } else {
         hitCells = Battle.lineCells(u.row, u.col, dr, dc, sk.lineLen||3);
+        await Battle.fxBeam(u, hitCells, Battle.fxColorOf(sk));   // V263 直线贯穿光束 + 沿途依次亮起
         victims = hitCells
           .map(([r,c])=>Battle.unitAt(r,c))
           .filter(t=>t&&t.hp>0);   // V262 无差别：直线贯穿所有单位，队友挡道会被波及
       }
     }
     if (victims.length) {
+      // V263 起手特效：单体/多体指定类 —— 远程弹道（并行）或近身前冲+横扫波（统一通道，玩家与 AI 一致）
+      if (p.target || p.targets) {
+        const ts = p.targets || victims;
+        const far = ts.filter(t=>Math.max(Math.abs(t.row-u.row),Math.abs(t.col-u.col))>1);   // 切比雪夫距离：斜角近身格也算近身（妙手神偷/环形横扫含斜角）
+        if (far.length) {
+          const icon = sk.icon || (u.side==='ally'?'✦':'🟢');
+          far.forEach(t=>Battle.fxProjectile(u, t, icon));   // 并行弹道，飞行期间开始结算
+          await Battle.sleep(190);
+        } else {
+          Battle.fxLunge(u, ts[0]);
+          if (ts.length>1) await Battle.fxSweep(u, ts.map(t=>[t.row,t.col]), Battle.fxColorOf(sk));
+        }
+      }
       for (const t of victims) {
         if (sk.fixedDmg) {
           // 固定伤害技能（护士·注射毒药）：无视防御、不暴击
@@ -5943,11 +6045,9 @@ const Battle = {
       await Battle.sleep(320);
       return;
     }
-    // 攻击技能：与玩家共用 execSkill 结算（暴击/状态/击杀/字幕全通道一致）
+    // 攻击技能：与玩家共用 execSkill 结算（暴击/状态/击杀/字幕/特效全通道一致；弹道前冲由 execSkill 统一表现）
     const cast = act.cast;
     if (cast.shape==='target' || cast.shape==='ring1') {
-      if (cast.target && Battle.manhattan(u,cast.target)<=1) Battle.fxLunge(u, cast.target);
-      else if (cast.target) await Battle.fxProjectile(u, cast.target, '🟢');
       await Battle.castTargeted(u, sk, cast.target);   // 指定类型技能统一入口（与玩家同一管线）
     } else if (cast.shape==='sweep') {
       const victims = Battle.cellsAround(u.row, u.col, sk.area||1)

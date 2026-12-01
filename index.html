@@ -315,20 +315,15 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 #battle-map {
   display:grid; gap:2px; background:#0c100a; padding:4px; border-radius:8px;
   border:1px solid #1a2013; touch-action:manipulation; position:relative;
-  /* V265 氛围：外落影压出战场纵深 */
-  box-shadow:0 6px 22px rgba(0,0,0,.55), inset 0 0 14px rgba(0,0,0,.5);
-}
-/* V265 暗角 vignette：边缘压暗聚焦战场中心（特效层之上，不影响交互） */
-#battle-map::after {
-  content:''; position:absolute; inset:-2px; border-radius:10px; pointer-events:none; z-index:40;
-  background:radial-gradient(ellipse at 50% 46%, transparent 58%, rgba(8,10,5,.40) 100%);
+  /* V265 氛围：内暗角压出战场纵深（V267 性能：vignette 改由本层 inset shadow 承担，移除全图叠加的 ::after radial 层） */
+  box-shadow:0 6px 22px rgba(0,0,0,.55), inset 0 0 22px rgba(0,0,0,.55);
 }
 .cell {
   position:relative; width:var(--cs,40px); height:var(--cs,40px);
   border-radius:4px; background:#2c3323; display:flex; align-items:center; justify-content:center;
   font-size:18px; transition:background .12s, box-shadow .12s;
-  /* V265 立体地砖：顶部受光一线 + 底部压暗 + 落影 */
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 3px rgba(0,0,0,.30), 0 1px 2px rgba(0,0,0,.25);
+  /* V265 立体地砖：顶部受光一线 + 底部压暗（V267 性能：去掉每格外落影，143 格 × 外阴影显著拖慢战斗渲染） */
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 3px rgba(0,0,0,.30);
 }
 .cell.walk { background:#333d28; }
 .cell.water { background:#26404d; }
@@ -340,23 +335,18 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .cell.gas { background:#31491f; }
 /* ===== V265 地形纹理层（::before 质感叠加，icon/单位在其上层） ===== */
 .cell .terr { position:absolute; font-size:16px; opacity:.85; pointer-events:none; z-index:2; }
-.cell.walk::before {   /* 草地：斜向草纹 + 草丛亮点 */
+.cell.walk::before {   /* 草地：斜向草纹（V267 性能：纹理层数精简） */
   content:''; position:absolute; inset:0; border-radius:4px; pointer-events:none; z-index:1;
-  background:repeating-linear-gradient(45deg, rgba(255,255,255,.028) 0 2px, transparent 2px 6px),
-    radial-gradient(circle at 30% 40%, rgba(150,190,90,.10) 0 3px, transparent 4px),
-    radial-gradient(circle at 72% 65%, rgba(150,190,90,.08) 0 2px, transparent 3px); }
-.cell.water::before {  /* 水面：双色波纹缓慢流动 */
+  background:repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 6px),
+    radial-gradient(circle at 72% 65%, rgba(150,190,90,.09) 0 2px, transparent 3px); }
+.cell.water::before {  /* 水面：静态双色波纹（V267 性能：砍掉 background-position 流动动画，其每帧重绘全格） */
   content:''; position:absolute; inset:0; border-radius:4px; pointer-events:none; z-index:1;
   background:repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(90deg, rgba(120,180,220,.10) 0 3px, transparent 3px 8px);
-  animation:waterFlow 3.2s linear infinite; }
-@keyframes waterFlow { 0%{background-position:0 0,0 0;} 100%{background-position:0 5px,8px 0;} }
+    linear-gradient(180deg, rgba(120,180,220,.12), transparent 55%); }
 .cell.rubble::before { /* 碎石：散布石块斑 */
   content:''; position:absolute; inset:0; border-radius:4px; pointer-events:none; z-index:1;
   background:radial-gradient(circle at 22% 30%, rgba(200,180,140,.16) 0 3px, transparent 4px),
-    radial-gradient(circle at 60% 22%, rgba(200,180,140,.12) 0 2px, transparent 3px),
-    radial-gradient(circle at 75% 68%, rgba(160,140,100,.16) 0 3px, transparent 4px),
-    radial-gradient(circle at 38% 78%, rgba(160,140,100,.12) 0 2px, transparent 3px); }
+    radial-gradient(circle at 75% 68%, rgba(160,140,100,.16) 0 3px, transparent 4px); }
 .cell.ruin::before {   /* 废墟：残垣砖缝 + 斜向受光 */
   content:''; position:absolute; inset:0; border-radius:4px; pointer-events:none; z-index:1;
   background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 9px),
@@ -372,11 +362,11 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .cell.toxic::before, .cell.gas::before { /* 毒气：浮游毒泡 */
   content:''; position:absolute; inset:0; border-radius:4px; pointer-events:none; z-index:1;
   background:radial-gradient(circle at 30% 35%, rgba(150,220,90,.13) 0 4px, transparent 5px),
-    radial-gradient(circle at 68% 60%, rgba(150,220,90,.10) 0 3px, transparent 4px),
-    radial-gradient(circle at 55% 22%, rgba(150,220,90,.08) 0 2px, transparent 3px); }
-/* V265 火光动态照明：火焰格向外呼吸发光（::after 独立通道，不与 fx 动画冲突） */
-@keyframes fireLight { 0%,100%{box-shadow:0 0 10px 3px rgba(255,120,30,.42);} 50%{box-shadow:0 0 16px 5px rgba(255,150,50,.60);} }
-.cell.fire::after { content:''; position:absolute; inset:-4px; border-radius:8px; pointer-events:none; z-index:0; animation:fireLight 1.1s ease-in-out infinite; }
+    radial-gradient(circle at 68% 60%, rgba(150,220,90,.10) 0 3px, transparent 4px); }
+/* V265 火光动态照明：火焰格向外呼吸发光（V267 性能：固定 box-shadow + opacity 呼吸，走 GPU 合成零重绘） */
+@keyframes fireLight { 0%,100%{opacity:.5;} 50%{opacity:1;} }
+.cell.fire::after { content:''; position:absolute; inset:-4px; border-radius:8px; pointer-events:none; z-index:0;
+  box-shadow:0 0 14px 4px rgba(255,130,35,.55); animation:fireLight 1.1s ease-in-out infinite; }
 @keyframes fxBoom { 0%{box-shadow:inset 0 0 0 0 rgba(255,150,60,.95); background:rgba(255,170,70,.6);} 60%{box-shadow:inset 0 0 18px 8px rgba(255,110,40,.7);} 100%{box-shadow:inset 0 0 0 0 rgba(255,90,40,0); background:transparent;} }
 .cell.fx-boom { animation:fxBoom .5s ease-out; z-index:7; }
 /* 油桶爆炸：白热核心 + 扩散火环 + 地图震屏（独立特效层，不会被 renderMap 冲掉） */
@@ -5389,10 +5379,13 @@ const Battle = {
     await Battle.sleep(300);
   },
   /* 回合结算：每回合开始时对所有存活单位结算 毒/燃/治愈/调息 并递减全部状态计时 */
-  tickStatuses() {
+  /* 回合状态结算：毒/燃/治愈/调息 + 全部状态计时递减。
+     V267 分阵营递减：状态在「拥有者阵营的回合结束」时递减——敌方回合结束只递减敌方，
+     我方回合结束只递减我方。否则敌人给我方上的 1 回合眩晕/禁锢会在敌方回合结束瞬间被清空，形同虚设 */
+  tickStatuses(side) {
     const b = Battle.b;
     let dirty = false;
-    b.units.filter(u=>u.hp>0).forEach(u=>{
+    b.units.filter(u=>u.hp>0 && (!side || u.side===side)).forEach(u=>{
       if (!u.sts || !Object.keys(u.sts).length) return;
       if (u.sts.poison) { Battle.statusDamage(u, 'poison', '毒发'); dirty = true; }
       // 自爆丧尸毒发身亡时引爆
@@ -5925,6 +5918,7 @@ const Battle = {
     }
     /* 防御工事自动开火（玩家行动结束后、丧尸行动前） */
     if (!b.over) { await Battle.towerPhase(); if (b.over) return; }
+    Battle.tickStatuses('ally');   // V267 我方状态在我方回合结束递减（毒发/燃烧/治愈/眩晕计时）
     b.phase = 'enemy';
     b.mode=null; b.moveSet=null; b.targetSet=null; b.selected=null;
     Battle.renderPanels(); Battle.renderInfo(null); Battle.renderMap();
@@ -5944,9 +5938,9 @@ const Battle = {
       if (b.over) return;
       await Battle.sleep(260);
     }
-    /* 回合状态结算：毒/燃/治愈/调息 + 全部状态计时递减 */
+    /* 回合状态结算：敌方状态递减（毒/燃/治愈 + 眩晕计时）；我方的已在我方回合结束处理（V267 分阵营） */
     await Battle.sleep(200);
-    Battle.tickStatuses();
+    Battle.tickStatuses('enemy');
     Battle.tickIce();           // 冰冻地形 -1 回合（融化了就移除）
     Battle.tickFire();          // 火焰地形 -1 回合；仍在火中的单位持续点燃
     Battle.tickGas();           // 毒气地形 -1 回合（V242）；仍在毒气中的单位持续吸入

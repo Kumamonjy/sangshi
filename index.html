@@ -4677,7 +4677,7 @@ const Battle = {
     const b = Battle.b;
     const html = b.log.map(e=>`<div class="log-entry"><div class="log-turn">回合 ${e.turn}</div>${e.msgs.map(x=>`<div class="log-msg ${x.c}">· ${x.m}</div>`).join('')}</div>`).join('')
       || '<div class="wiki-p">暂无战斗记录</div>';
-    UI.modal(`<h3>📜 战斗记录</h3>${html}${UI.closeRow()}`);
+    UI.modal(`<h3>📜 战斗记录<span class="close-x" onclick="UI.closeModal()">✕</span></h3>${html}${UI.closeRow()}`);
   },
   /* 顶栏物资箱：弹窗查看本场战利品（V220 从我方面板迁出） */
   showLoot() {

@@ -14,9 +14,10 @@ assert(body.includes('🗺️ 探险地图（8 张）'), 'T2 地图页标题显�
 assert(DATA.ZONES.every(z=>body.includes(z.name)) && body.includes('废弃加油站') && body.includes('林场'),
   'T3 七个区域（含加油站/林场）全部列出');
 
-// T4 产出：危险度星数、主/次产出区间
-assert(body.includes('★★★★') && body.includes('💰 12-20') && body.includes('🪵 6-10'),
-  'T4a 军事基地 4★ / 加油站金币（12-20）/ 林场木材产出区间');
+// T4 产出：危险度星数、主/次产出区间（V270 星级系数折算：林场 d2 ×1.2）
+const fw = DATA.ZONES.find(z=>z.id==='forest').main.wood;
+assert(body.includes('★★★★') && body.includes('💰 12-20') && body.includes(`🪵 ${Math.round(fw[0]*1.2)}-${Math.round(fw[1]*1.2)}`),
+  'T4a 军事基地 4★ / 加油站金币（d1 原值 12-20）/ 林场木材折算区间');
 assert(!body.includes('解锁'), 'T4b 地图页不再显示解锁天数');
 
 // T5 敌情：概率构成 + Boss 标注

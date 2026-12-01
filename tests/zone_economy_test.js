@@ -31,12 +31,13 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   assert(hospital.main.med[0]===5 && hospital.main.med[1]===9, 'T2a 医院主产药 5-9（原 4-7）');
   assert(factory.sub.med && factory.sub.med[0]===1 && factory.sub.med[1]===2, 'T2b 工厂副产药 1-2');
   assert(street.sub.med && street.sub.med[0]===1 && street.sub.med[1]===2, 'T2c 商业街副产药 1-2');
-  // zoneRewards 实际发放区间抽查（与 finish 一致：先 zoneDef 归一再发放）
+  // zoneRewards 实际发放区间抽查（与 finish 一致：先 zoneDef 归一再发放；V270 星级系数折算）
+  const mb = Battle.starMult(base.danger), mh = Battle.starMult(hospital.danger);
   for (let i=0;i<50;i++){
     const rb = Battle.zoneRewards(Battle.zoneDef({id:'base'}));
-    assert(rb.gold>=28 && rb.gold<=45, 'T2d 基地实发金币在 28-45 区间');
+    assert(rb.gold>=Math.round(28*mb) && rb.gold<=Math.round(45*mb), `T2d 基地实发金币在 4★ 折算区间（${Math.round(28*mb)}-${Math.round(45*mb)}）`);
     const rh = Battle.zoneRewards(Battle.zoneDef({id:'hospital'}));
-    assert(rh.med>=5 && rh.med<=9, 'T2e 医院实发药在 5-9 区间');
+    assert(rh.med>=Math.round(5*mh) && rh.med<=Math.round(9*mh), `T2e 医院实发药在 2★ 折算区间（${Math.round(5*mh)}-${Math.round(9*mh)}）`);
   }
 
   // ===== T3 掉落池分层：rollDropEquip 统一入口 =====

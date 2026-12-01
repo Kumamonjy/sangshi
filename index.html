@@ -999,6 +999,9 @@ DATA.ZONES = [
     terrain:{ water:6, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
 ];
 
+/* V270 星级区分度：地图危险度越高，通关产出系数越高（main/sub 统一折算，探索页/百科/结算同源显示） */
+DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
+
 /* 顶级装备分层：危险度 ≤2 的区域探险不掉落（需深入 d3+ 区域获取或工坊打造）；运动鞋（V237）首件移速+1；
    V241 区域专属掉落（DROP_ONLY）：不进任何通用掉落池，仅由 exclusiveEquip 区域产出——
    水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（必掉装备中约三成） */
@@ -3371,15 +3374,19 @@ const UI = {
     const el = document.getElementById('zone-list');
     el.innerHTML = DATA.ZONES.map(z=>{
       const Z = Battle.zoneDef(z);
-      const mainStr = UI.lootRangeStr(Z.main), subStr = UI.lootRangeStr(Z.sub), terrStr = UI.terrainStr(Z.terrain);
+      const m = Battle.starMult(z.danger);
+      const mainStr = UI.lootRangeStr(Z.main, z.danger), subStr = UI.lootRangeStr(Z.sub, z.danger), terrStr = UI.terrainStr(Z.terrain);
+      const dz = z.danger - 2;   // V270 星级强度修正：-1/0/+1/+2（0 级为基准不显示）
+      const strTag = dz===0 ? '' : `　<b style="color:${dz>0?'var(--red2)':'var(--green2)'}">丧尸强度 ${dz>0?'+':''}${dz} 级</b>`;
+      const multTag = m>1 ? `<span class="tag yellow">星级产出 ×${m}</span>` : '';
       return `<div class="zone-card" onclick="UI.openTeam('${z.id}')">
         <div class="zic">${z.icon}</div>
         <div style="flex:1">
-          <div class="zt">${z.name} <span class="danger-stars">${'★'.repeat(z.danger)}</span></div>
+          <div class="zt">${z.name} <span class="danger-stars">${'★'.repeat(z.danger)}</span>${multTag}</div>
           <div class="zd">${z.desc}</div>
           <div class="zd" style="margin-top:4px"><b style="color:var(--txt)">主要产出：</b>${mainStr}<br><b style="color:var(--txt)">次要产出：</b>${subStr}　＋ 战斗中拾取物资箱</div>
           <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">战场地形：</b>${terrStr}</div>
-          <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">敌人数量：</b>🧟 ${Z.count[0]}~${Z.count[1]} 只${Z.boss?' ＋ 👑 首领×1':''}</div>
+          <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">敌人数量：</b>🧟 ${Z.count[0]}~${Z.count[1]} 只${Z.boss?' ＋ 👑 首领×1':''}${strTag}</div>
         </div>
         <div style="color:var(--green2)">›</div>
       </div>`;
@@ -3388,8 +3395,9 @@ const UI = {
   },
   resIcon(k){ return {gold:'💰',med:'💊',metal:'⚙️',food:'🍞',fabric:'🧵',wood:'🪵'}[k]||k; },
   resName(k){ return DATA.RES_NAMES[k]||k; },
-  /* 产出区间串：{gold:[4,8]} → 「💰 4-8」 */
-  lootRangeStr(tbl){ return Object.entries(tbl||{}).map(([k,v])=>`${UI.resIcon(k)} ${v[0]}-${v[1]}`).join('　'); },
+  /* 产出区间串：{gold:[4,8]} → 「💰 4-8」；传 danger 时按星级系数折算显示（V270） */
+  lootRangeStr(tbl, danger){ const m = Battle.starMult(danger);
+    return Object.entries(tbl||{}).map(([k,v])=>`${UI.resIcon(k)} ${Math.max(1,Math.round(v[0]*m))}-${Math.max(1,Math.round(v[1]*m))}`).join('　'); },
   /* 地形配方串：{water:10} → 「🌊10」 */
   terrainStr(tbl){ return Object.entries(tbl||{}).map(([k,v])=>`${terrainIcon(DATA.TERRAIN[k]||{})}${v}`).join(' '); },
   /* 共享渲染片段：材料清单 / 弹窗关闭行 / 角色属性行（全属性 full=true 含攻击防御射程移速暴击） */
@@ -3761,7 +3769,7 @@ const UI = {
         return `<tr>
           <td><b>${z.icon} ${z.name}</b><br><span style="font-size:11px">${z.desc}</span></td>
           <td>${'★'.repeat(Z.danger)}</td>
-          <td>${UI.lootRangeStr(Z.main)}<br>＋ ${UI.lootRangeStr(Z.sub)}</td>
+          <td>${UI.lootRangeStr(Z.main, Z.danger)}<br>＋ ${UI.lootRangeStr(Z.sub, Z.danger)}</td>
           <td style="white-space:nowrap">${dropStr(z)}</td>
         </tr>`;
       }).join('');
@@ -4147,10 +4155,14 @@ const Battle = {
     }
   },
   /* 区域通关产出：主产出 + 次产出，同名资源合并 */
+  /* 星级产出系数（V270）：无该星配置或未传 → ×1（兼容旧测试直接构造的参数） */
+  starMult(d){ return DATA.STAR_REWARD[d] || 1; },
+  /* 区域通关产出：主产出 + 次产出，同名资源合并；按地图星级系数折算（V270 区分度） */
   zoneRewards(Z) {
+    const m = Battle.starMult(Z.danger);
     const out = {};
     [Z.main, Z.sub].forEach(tbl=>Object.entries(tbl||{}).forEach(([k,v])=>{
-      out[k] = (out[k]||0) + rnd(v[0], v[1]);
+      out[k] = (out[k]||0) + rnd(Math.max(1,Math.round(v[0]*m)), Math.max(1,Math.round(v[1]*m)));
     }));
     return out;
   },
@@ -4196,8 +4208,8 @@ const Battle = {
     // 出战消耗体力
     team.forEach(c=>{ c.stamina = Math.max(0, c.stamina - 15); });
 
-    // 丧尸等级 = 出战角色平均等级 - 1（向下取整，最低 1）
-    const zLevel = Math.max(1, Math.floor(team.reduce((s,c)=>s+c.level,0) / Math.max(1,team.length)) - 1);
+    // 丧尸等级 = 出战角色平均等级 - 1 + 星级修正（V270 区分度：1★-2 / 2★-1 基准 / 3★±0 / 4★+1，向下取整最低 1）
+    const zLevel = Math.max(1, Math.floor(team.reduce((s,c)=>s+c.level,0) / Math.max(1,team.length)) - 1 + (Z.danger - 2));
 
     const b = Battle.b = {
       zone, zoneCfg:Z, zLevel, speed:1, turn:1, phase:'player',

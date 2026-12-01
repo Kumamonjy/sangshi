@@ -65,7 +65,7 @@ const g = Game.g;
   assert(hits>=90 && hits<=300, `T6b 军事基地专属加权（30%×50%≈15%/战）1200 次命中 ${hits}（期望≈180）`);
   hits = 0;
   for (let i=0;i<1000;i++) { const e = Battle.rollDropEquip(CAMP); if (e && e.id==='stunbaton') hits++; }
-  assert(hits>=180 && hits<=450, `T6c 野外营地必掉装备中 30% 为警棍，1000 次命中 ${hits}（期望≈300）`);
+  assert(hits>=75 && hits<=170, `T6c 野外营地 40% 掉装备、掉装备时 30% 为警棍（1000 次命中 ${hits}，期望≈120）`);
 
   // ===== T7 百科收录：获取途径显示「探险掉落」 =====
   UI.wikiTab = 'equip'; UI.openWiki();

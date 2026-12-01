@@ -986,16 +986,16 @@ DATA.ZONES = [
     main:{wood:[6,10]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], pool:{walker:24, runner:25, brute:18, licker:15, bomber:10, acid:8}, boss:false,
     terrain:{ water:6, rubble:20, ruin:8, crate:5, iceN:5 } },
   { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——金币丰厚，但守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为匪首珍藏的电击警棍）。',
-    main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], pool:{raider_mug:28, raider_snatcher:22, raider_thug:18, raider_drunk:16, raider_gunner:16}, boss:false, gearDrop:true, exclusiveEquip:['stunbaton',0.3],
+    main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], pool:{raider_mug:28, raider_snatcher:22, raider_thug:18, raider_drunk:16, raider_gunner:16}, boss:false, gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:7, rubble:6, ruin:4, crate:4, barrel:10 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。深处偶尔能听到沉重的脚步声……',
-    main:{metal:[5,9]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], pool:{walker:15, runner:15, brute:26, licker:15, bomber:8, behemoth:5, shrieker:5, sting:5, acid:6}, boss:false, dropRate:0.25,
+    main:{metal:[5,9]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], pool:{walker:15, runner:15, brute:26, licker:15, bomber:8, behemoth:5, shrieker:5, sting:5, acid:6}, boss:false, dropRate:0.30,
     terrain:{ water:4, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], pool:{runner:6, brute:11, licker:6, savage:10, bomber:7, gasbag:6, shrieker:5, witch:3, sting:4, acid:5, raider_mug:8, raider_thug:8, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:4}, boss:false, dropRate:0.25, exclusiveEquip:'crystalshoes',
+    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], pool:{runner:6, brute:11, licker:6, savage:10, bomber:7, gasbag:6, shrieker:5, witch:3, sting:4, acid:5, raider_mug:8, raider_thug:8, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:4}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
-    main:{metal:[7,11]}, sub:{med:[2,4],gold:[28,45],fabric:[1,2]}, count:[6,8], pool:{brute:9, licker:6, runner:10, savage:11, bomber:5, gasbag:4, shrieker:5, witch:3, sting:6, acid:5, raider_mug:7, raider_thug:8, raider_snatcher:6, raider_drunk:7, raider_gunner:5, raider_axe:3}, boss:true, dropRate:0.3, exclusiveEquip:['stunbaton',0.5],
+    main:{metal:[7,11]}, sub:{med:[2,4],gold:[28,45],fabric:[1,2]}, count:[6,8], pool:{brute:9, licker:6, runner:10, savage:11, bomber:5, gasbag:4, shrieker:5, witch:3, sting:6, acid:5, raider_mug:7, raider_thug:8, raider_snatcher:6, raider_drunk:7, raider_gunner:5, raider_axe:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:6, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
 ];
 
@@ -3609,7 +3609,7 @@ const UI = {
     const secBuild = `
       <div class="wiki-sec panel"><h4>🧰 装备与工坊</h4>
         <div class="wiki-p">
-        · 每名角色 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>；初始无装备，工坊制造后到人物信息点击格位穿卸，探险胜利掉落装备（普通区域 20%、超市 15%、工厂/商业街 25%、军事基地 30%、加油站 10% 只掉武器、野外营地必掉一件；水晶鞋仅商业街——掉装备时约半数，电击警棍仅军事基地（约半数）与野外营地（约三成））；新档背包自带 2 布衣、2 布鞋、2 石块<br>
+        · 每名角色 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>；初始无装备，工坊制造后到人物信息点击格位穿卸，探险胜利掉落装备（普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备；水晶鞋仅商业街——掉装备时约半数，电击警棍仅军事基地（约半数）与野外营地（约三成））；新档背包自带 2 布衣、2 布鞋、2 石块<br>
         · 全部配方成本、升级（+20%/级，最高 +5）与分解（返 50%）规则见「🧰 装备」页表格<br>
         · 材料来源：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街
         </div>
@@ -3760,7 +3760,10 @@ const UI = {
         const exIds = Array.isArray(Z.exclusiveEquip) ? [Z.exclusiveEquip[0]] : (Z.exclusiveEquip ? [Z.exclusiveEquip] : []);
         const hasTop = Z.danger > 2 || exIds.some(id => (DATA.TOP_EQUIPS||[]).includes(id));
         const top = hasTop ? '<span style="color:var(--yellow)">含顶级装备</span>' : '<span style="color:var(--txt2)">不含顶级装备</span>';
-        if (Z.gearDrop) return `<b style="color:var(--yellow)">100%</b> 必掉一件<br>${top}`;
+        if (Z.gearDrop) {
+          const gr = Math.round((Z.gearRate!=null ? Z.gearRate : 1)*100);
+          return `<b style="color:var(--yellow)">${gr}%</b> 掉全池装备<br>${top}`;
+        }
         const rate = Math.round((Z.dropRate||0.2)*100);
         return `${rate}% · ${Z.dropSlot==='weapon'?'仅武器':'全类型'}<br>${top}`;
       };
@@ -4172,12 +4175,14 @@ const Battle = {
     const r = (Z && Z.gold) || [1,1];
     return rnd(r[0], r[1]);
   },
-  /* 装备掉落统一入口：普通区域默认 20% 概率随机一件（区域可配 dropRate）；gearDrop 区域（野外营地）必掉一件（全池含特殊饰品）；
+  /* 装备掉落统一入口：普通区域默认 20% 概率随机一件（区域可配 dropRate）；gearDrop 区域按 gearRate 概率掉一件（全池含特殊饰品，缺省 1=必掉）；
      区域可配 dropSlot 限定装备槽位（加油站=weapon 只掉武器）；危险度 ≤2 的区域排除顶级武器；
      V241 DROP_ONLY 装备（水晶鞋/电击警棍）不进通用池，仅由 exclusiveEquip 区域产出；zone 可传区域对象或 id 字符串 */
   rollDropEquip(zone) {
     const Z = Battle.zoneDef(typeof zone==='string' ? {id:zone} : zone);
-    if (!(Z && Z.gearDrop) && Math.random() >= (Z && Z.dropRate!=null ? Z.dropRate : 0.2)) return null;
+    if (Z && Z.gearDrop) {   // V271 gearDrop 区域：按 gearRate 概率掉落（营地 40%），未配置 gearRate 保持必掉
+      if (Math.random() >= (Z.gearRate!=null ? Z.gearRate : 1)) return null;
+    } else if (Math.random() >= (Z && Z.dropRate!=null ? Z.dropRate : 0.2)) return null;
     const top = DATA.TOP_EQUIPS || [], only = DATA.DROP_ONLY || [];
     let pool = Object.keys(DATA.EQUIPS);
     if (Z && Z.dropSlot) pool = pool.filter(id=>DATA.EQUIPS[id].slot===Z.dropSlot);

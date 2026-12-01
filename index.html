@@ -1483,14 +1483,13 @@ const Game = {
 
   /* 创建全新游戏状态 */
   newGame() {
-    uidCounter = 1;
+    uidCounter = 1007;   // 动态 uid 从初始装备硬编码段（e1001-e1006）之上起，避免撞号（V272 存档审计）
     const g = {
       day: 1,
       weather: 'sunny',
       res: { gold: 500, med: 3, metal: 3, food: 12, fabric: 3, wood: 3 },
       chars: [],
       seenMilestones: [],
-      hordeWarning: false,   // 已废弃（V223 删除尸潮预警 A/B 选项），保留字段兼容老存档
       hordeDone: 0,          // 最近一次已守住的尸潮天数（当天不再重复触发）
       kitchenLv: 0,
       kitchenChef: null,
@@ -2412,6 +2411,10 @@ const Game = {
     if (Game.g.labChef === undefined) Game.g.labChef = null;
     if (typeof Game.g.hospitalLv !== 'number') Game.g.hospitalLv = 0;
     if (Game.g.hospitalDoc === undefined) Game.g.hospitalDoc = null;
+    // V272 存档完整性兜底：其余后加字段补默认值（老档缺字段会导致里程碑检查崩溃 / 尸潮重复触发）
+    if (!Array.isArray(Game.g.seenMilestones)) Game.g.seenMilestones = [];
+    if (typeof Game.g.hordeDone !== 'number') Game.g.hordeDone = 0;
+    if (typeof Game.g.tutorial !== 'boolean') Game.g.tutorial = false;   // 老玩家不重置教程标记
     Game.g.chars.filter(c=>!c.dead).forEach(c=>{
       if (!c.equip || typeof c.equip !== 'object') c.equip = { ...DATA.EMPTY_EQUIP };
     });

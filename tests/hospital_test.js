@@ -62,26 +62,26 @@ function mkB(units){
   Game.assignHospital(doc.id);
   doc.stamina = doc.maxStamina; g.res.fabric = 5; g.res.med = 10;
   const fab0 = g.res.fabric, med0 = g.res.med, st0 = doc.stamina;
-  Game.makeBandage();
+  Game.produce('bandage');
   assert(g.res.fabric===fab0-2 && g.res.med===med0-1 && doc.stamina===st0-10, 'T5a 扣除 10⚡+2🧵+1💊');
   assert(g.bagInst.filter(x=>x.id==='bandage').length===1, 'T5b 背包 +1 绷带');
 
   // ===== T6 生产反路径 =====
   g.bagInst = g.bagInst.filter(x=>x.id!=='bandage');
   g.res.fabric = 1;
-  Game.makeBandage();
+  Game.produce('bandage');
   assert(!g.bagInst.some(x=>x.id==='bandage'), 'T6a 布料 1 个（不足 2）拒绝');
   g.res.fabric = 5; g.res.med = 0;
-  Game.makeBandage();
+  Game.produce('bandage');
   assert(!g.bagInst.some(x=>x.id==='bandage'), 'T6b 药物不足拒绝');
   g.res.med = 10; doc.injured = true;
-  Game.makeBandage();
+  Game.produce('bandage');
   assert(!g.bagInst.some(x=>x.id==='bandage'), 'T6c 重伤拒绝');
   doc.injured = false; doc.stamina = 5;
-  Game.makeBandage();
+  Game.produce('bandage');
   assert(!g.bagInst.some(x=>x.id==='bandage'), 'T6d 体力不足 10 拒绝');
   doc.stamina = 100; g.hospitalDoc = null;
-  Game.makeBandage();
+  Game.produce('bandage');
   assert(!g.bagInst.some(x=>x.id==='bandage'), 'T6e 无医务员拒绝');
   Game.assignHospital(doc.id);
 
@@ -119,8 +119,12 @@ function mkB(units){
   UI.campSel='hospital';
   UI.renderBuild();
   const bh = elems['build-page'].innerHTML;
-  assert(bh.includes('Game.buildHospital()') || bh.includes('Game.makeBandage()'), 'T9a 建筑页医院卡渲染');
-  assert(bh.includes('Game.makeBandage()') && bh.includes('10⚡ + 2🧵 + 1💊'), 'T9b 医院卡生产按钮与材料说明');
+  assert(bh.includes('UI.openHospitalModal()'), 'T9a 建筑页医院卡渲染（含指派/生产快捷入口，V273）');
+  assert(!bh.includes('Game.makeBandage()') && bh.includes('UI.openHospitalModal()'), 'T9b 旧生产按钮已删除，生产走「💊 生产」弹窗（V273）');
+  UI.openHospitalModal();
+  const mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('绷带') && mh.includes('🧵×2'), 'T9b2 医院弹窗产物清单与材料说明');
+  UI.closeModal();
   UI.renderDuty();
   const dh = elems['duty-page'].innerHTML;
   assert(dh.includes('Game.unassignHospital()') && dh.includes('医院当值'), 'T9c 职务页医院面板渲染');

@@ -65,8 +65,10 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   g.hospitalLv = 1;
   UI.campSel='hospital';
   UI.renderBuild();
-  const bh = Object.values(elems).map(e=>e.innerHTML).join('');
-  assert(bh.includes('makeFirstaid') && bh.includes('生产急救丸'), 'T9 医院卡含急救丸生产按钮');
+  UI.openHospitalModal();
+  const mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('急救丸') && mh.includes('生产'), 'T9 医院生产弹窗含急救丸（V273 旧按钮已删，统一走弹窗）');
+  UI.closeModal();
 
   // T10 打造也走 canProduce：无工匠时 craft club 拦截
   const sm = Game.createChar('civilian','工匠甲'); sm.stamina = 9999; g.chars.push(sm);

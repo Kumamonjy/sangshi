@@ -67,8 +67,16 @@ const g = Game.g;
   assert(body.includes('尚未建造'), 'T7 医院未建造时弹窗提示');
   g.hospitalLv = 1; g.hospitalDoc = doc0.id;
 
-  // ===== T8 面板警告文字保留（原快捷生产按钮链路不受影响） =====
-  assert(html.includes('Game.makeBandage()') && html.includes('Game.makePainkiller()') && html.includes('Game.makeFirstaid()'), 'T8 原三快捷生产按钮保留');
+  // ===== T8 旧三生产按钮已删除（统一走「💊 生产」弹窗），生产链路走 Game.produce =====
+  UI.campSel = 'hospital'; UI.renderBuild();
+  const panel2 = document.getElementById('build-page').innerHTML;
+  assert(!panel2.includes('Game.makeBandage()'), 'T8a 面板不再有旧「生产绷带」按钮');
+  assert(!panel2.includes('Game.makePainkiller()') && !panel2.includes('Game.makeFirstaid()'), 'T8b 面板不再有旧「止痛药/急救丸」按钮');
+  assert(panel2.includes('UI.openHospitalModal()'), 'T8c 面板保留「指派/生产」快捷入口');
+  assert(html.includes("Game.produce('${id}')"), 'T8d 弹窗生产链路统一走 Game.produce');
+  UI.openHospitalModal();
+  body = elems['modal-body'].innerHTML;
+  assert(body.includes('绷带') && body.includes('止痛药') && body.includes('急救丸'), 'T8e 弹窗产物清单完整');
 
   console.log('--- done ---');
   process.exit(0);

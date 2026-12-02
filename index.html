@@ -2250,7 +2250,6 @@ const Game = {
   buildHospital(){ Game.buildBuilding('hospital'); },
   assignHospital(cid){ Game.assignDuty('hospital', cid); },
   unassignHospital(){ Game.unassignDuty('hospital'); },
-  makeBandage(){ Game.produce('bandage'); },
   buildDorm(){ Game.buildBuilding('dorm'); },
   upgradeDorm(){ Game.upgradeBuilding('dorm'); },
   assignBed(cid){ Game.assignDuty('bed', cid); },
@@ -2824,19 +2823,11 @@ const UI = {
           hospBody = buildRow(H, 'Game.buildHospital()', '建造医院');
         } else {
           const doc = g.hospitalDoc ? g.chars.find(c=>c.id===g.hospitalDoc && !c.dead) : null;
-          const chkBan = Game.canProduce('bandage'), chkPain = Game.canProduce('painkiller'), chkAid = Game.canProduce('firstaid');
-          const sBan = Game.produceStamina(DATA.PRODUCE.bandage, 'hospitalLv');
-          const sPain = Game.produceStamina(DATA.PRODUCE.painkiller, 'hospitalLv');
           const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'hospitalLv');
+          /* V273 生产入口统一走「💊 生产」弹窗（旧三按钮已删除） */
           hospBody = `<div class="row" style="margin-top:10px">
           <button class="btn" style="flex:1" onclick="UI.openHospitalModal(true)">👤 指派${doc?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
           <button class="btn" style="flex:1" onclick="UI.openHospitalModal()">💊 生产</button>
-        </div>
-        <div class="row" style="margin-top:8px;flex-wrap:wrap">
-          <button class="btn primary" ${chkBan.ok?'':'disabled'} title="${chkBan.why||''}" onclick="Game.makeBandage()">🩹 生产绷带（${sBan}⚡ + ${Game.matsStr(Game.produceMats('bandage','hospitalLv'))}）</button>
-          <button class="btn primary" ${chkPain.ok?'':'disabled'} title="${chkPain.why||''}" onclick="Game.makePainkiller()">💊 生产止痛药（${sPain}⚡ + ${Game.matsStr(Game.produceMats('painkiller','hospitalLv'))}）</button>
-          <button class="btn primary" ${chkAid.ok?'':'disabled'} title="${chkAid.why||''}" onclick="Game.makeFirstaid()">⛑️ 生产急救丸（${sAid}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}）</button>
-          ${(!chkBan.ok||!chkPain.ok||!chkAid.ok)?`<span style="color:var(--red2);font-size:12px">${chkBan.why||chkPain.why||chkAid.why}</span>`:''}
         </div>`
             + upRow(g.hospitalLv, H, "Game.upgradeBuilding('hospital')", `<span class="tag yellow">生产体力 ${sAid}⚡</span>`)
             + (doc ? `<div class="wiki-p" style="margin-top:8px">⚕️ 医务员：<b>${doc.name}</b>（⚡ ${doc.stamina}/${Game.effSt(doc)}${doc.injured?'，重伤停产':''}）</div>` : '');
@@ -3184,12 +3175,12 @@ const UI = {
           <div class="craft-ic">${e.icon}</div>
           <div class="craft-info">
             <div class="craft-nm"><b>${e.name}</b> <span class="tag yellow">消耗品</span>${chk.ok?'':` <span style="color:var(--red2);font-size:11px">${chk.why||''}</span>`}</div>
-            <div class="craft-sub">${e.skill?UI.skillBrief(e.skill):''}</div>
+            <div class="craft-sub">${st}⚡ + ${UI.fmtMats(mats)}${e.skill?`　${UI.skillBrief(e.skill)}`:''}</div>
           </div>
           <div class="craft-act">
             <button class="btn primary small" ${chk.ok?'':'disabled'} title="${chk.why||''}" onclick="Game.produce('${id}');UI.renderHospitalModal()">生产</button>
           </div>
-        </div>`;
+        </div>`;;
       }).join('')}
       ${UI.closeRow()}`);
   },

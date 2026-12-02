@@ -2828,7 +2828,11 @@ const UI = {
           const sBan = Game.produceStamina(DATA.PRODUCE.bandage, 'hospitalLv');
           const sPain = Game.produceStamina(DATA.PRODUCE.painkiller, 'hospitalLv');
           const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'hospitalLv');
-          hospBody = `<div class="row" style="margin-top:10px;flex-wrap:wrap">
+          hospBody = `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openHospitalModal(true)">👤 指派${doc?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          <button class="btn" style="flex:1" onclick="UI.openHospitalModal()">💊 生产</button>
+        </div>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap">
           <button class="btn primary" ${chkBan.ok?'':'disabled'} title="${chkBan.why||''}" onclick="Game.makeBandage()">🩹 生产绷带（${sBan}⚡ + ${Game.matsStr(Game.produceMats('bandage','hospitalLv'))}）</button>
           <button class="btn primary" ${chkPain.ok?'':'disabled'} title="${chkPain.why||''}" onclick="Game.makePainkiller()">💊 生产止痛药（${sPain}⚡ + ${Game.matsStr(Game.produceMats('painkiller','hospitalLv'))}）</button>
           <button class="btn primary" ${chkAid.ok?'':'disabled'} title="${chkAid.why||''}" onclick="Game.makeFirstaid()">⛑️ 生产急救丸（${sAid}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}）</button>
@@ -3137,6 +3141,53 @@ const UI = {
           </div>
           <div class="craft-act">
             <button class="btn primary small" ${ok?'':'disabled'} onclick="Game.craft('${r.id}')">制造</button>
+          </div>
+        </div>`;
+      }).join('')}
+      ${UI.closeRow()}`);
+  },
+  /* V273 医院快捷弹窗：指派医务人员 + 生产消耗品（仿工坊打造弹窗，面板一键直达，免绕「职务指派」页） */
+  openHospitalModal(assign) { UI.hospAssign = !!assign; UI.renderHospitalModal(); },
+  toggleHospAssign() { UI.hospAssign = !UI.hospAssign; UI.renderHospitalModal(); },
+  quickAssignHospital(cid) { Game.assignHospital(cid); UI.hospAssign = false; UI.renderHospitalModal(); },
+  renderHospitalModal() {
+    const g = Game.g;
+    if (!(g.hospitalLv > 0)) { UI.modal(`<h3>🏥 医院</h3><div class="wiki-p">医院尚未建造——先在营地面板建造医院。</div>` + UI.closeRow()); return; }
+    const doc = g.hospitalDoc ? g.chars.find(c=>c.id===g.hospitalDoc && !c.dead) : null;
+    const sBan = Game.produceStamina(DATA.PRODUCE.bandage, 'hospitalLv');
+    const items = ['bandage','painkiller','firstaid'].filter(id=>{ const P = DATA.PRODUCE[id]; return P && (Array.isArray(P.building)?P.building:[P.building]).includes('hospitalLv'); });
+    UI.modal(`<h3>🏥 医院 Lv.${g.hospitalLv}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派医生或护士当值，生产消耗品直接入背包；升级每级生产体力 -2⚡（当前 ${sBan}⚡ 起步）。</div>
+      <div class="wiki-p" style="margin-top:4px;font-size:12px">
+        <div class="row" style="gap:6px">
+          <span style="flex:1;min-width:0">${doc
+            ? `⚕️ 医务员：<b>${doc.name}</b>（⚡ ${doc.stamina}/${Game.effSt(doc)}${doc.injured?'，<span style="color:var(--red2)">重伤停产</span>':''}）`
+            : '<span style="color:var(--red2)">⚠️ 未指派医务人员——点右侧按钮直接安排当值</span>'}</span>
+          <button class="btn small" onclick="UI.toggleHospAssign()">${doc?'🔄 更换':'👤 指派'}</button>
+        </div>
+        ${UI.hospAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && (c.cls==='doctor'||c.cls==='nurse') && c.id!==g.hospitalDoc).map(c=>{
+          const duty = Game.dutyOf(c.id);
+          return `<div class="pick-row" onclick="UI.quickAssignHospital('${c.id}')">
+            <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+            <b>${c.name}</b>
+            <span style="color:var(--txt2)">${DATA.CLASSES[c.cls].name}　⚡${c.stamina}</span>
+            ${c.injured?'<span class="tag red">重伤</span>':''}
+            ${duty?`<span class="tag yellow" style="margin-left:auto">${duty}</span>`:''}
+          </div>`; }).join('') || `<div class="wiki-p" style="font-size:12px">没有可指派的医生或护士——去广播站招募（医生 ${DATA.CLASSES.doctor.price}💰 / 护士 ${DATA.CLASSES.nurse.price}💰）</div>`}</div>` : ''}
+      </div>
+      ${items.map(id=>{
+        const P = DATA.PRODUCE[id], e = DATA.EQUIPS[id];
+        const chk = Game.canProduce(id);
+        const st = Game.produceStamina(P, 'hospitalLv');
+        const mats = Game.produceMats(id, 'hospitalLv');
+        return `<div class="craft-row" style="${chk.ok?'':'opacity:.55'}">
+          <div class="craft-ic">${e.icon}</div>
+          <div class="craft-info">
+            <div class="craft-nm"><b>${e.name}</b> <span class="tag yellow">消耗品</span>${chk.ok?'':` <span style="color:var(--red2);font-size:11px">${chk.why||''}</span>`}</div>
+            <div class="craft-sub">${e.skill?UI.skillBrief(e.skill):''}</div>
+          </div>
+          <div class="craft-act">
+            <button class="btn primary small" ${chk.ok?'':'disabled'} title="${chk.why||''}" onclick="Game.produce('${id}');UI.renderHospitalModal()">生产</button>
           </div>
         </div>`;
       }).join('')}

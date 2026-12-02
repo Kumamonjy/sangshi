@@ -2746,11 +2746,12 @@ const UI = {
         `指派厨师当值，每日产出食物（Lv.1~5 → ${[1,2,3,4,5].map(l=>K.out(l)).join('/')} 份），厨师每天耗 ${K.workCost}⚡；可烤面包（1🍞+10⚡）。`,
         lv === 0
           ? buildRow(K, 'Game.buildKitchen()', '建造厨房')
-          : upRow(lv, K, 'Game.upgradeKitchen()', `<span class="tag yellow">每日产出 ${K.out(lv)} 🍞</span>`)
-            + `<div class="row" style="margin-top:8px">
-          <button class="btn small" ${canCook?'':'disabled'} onclick="Game.cookBread()">🥖 烤面包（1 🍞食物 + 10⚡ → 背包 +1 面包）</button>
+          : `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openKitchenModal(true)">👤 指派${chef?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          <button class="btn" style="flex:1" onclick="UI.openKitchenModal()">🥖 烤面包</button>
         </div>`
-            + occNote(chef ? `👨‍🍳 当值厨师：<b>${chef.name}</b>（⚡ ${chef.stamina}/${Game.effSt(chef)}）` : null, '⚠️ 未指派厨师，厨房空转没有产出。', dutyHint('人员安排')));
+            + upRow(lv, K, 'Game.upgradeKitchen()', `<span class="tag yellow">每日产出 ${K.out(lv)} 🍞</span>`)
+            + occNote(chef ? `👨‍🍳 厨师：<b>${chef.name}</b>（⚡ ${chef.stamina}/${Game.effSt(chef)}${chef.injured?'，重伤停产':''}）` : null, '⚠️ 未指派厨师，厨房空转没有产出。', ''));
 
       // 寝室
       const Dm = DATA.DORM;
@@ -2761,10 +2762,11 @@ const UI = {
         `每级 1 个床位，入住者每日额外 +${Dm.regenAmt}⚡+${Dm.regenAmt}❤️（重伤睡满自愈），不影响出战。`,
         dlv === 0
           ? buildRow(Dm, 'Game.buildDorm()', '建造寝室')
-          : upRow(dlv, Dm, 'Game.upgradeDorm()', `<span class="tag yellow">床位 ${beds.length}/${dlv}</span>`)
-            + `<div class="row" style="margin-top:8px;gap:8px"><button class="btn small" onclick="UI.toggleDormPick()">🛏️ ${UI.dormPick?'收起列表':'入住 / 换人'}</button><span style="font-size:12px;color:var(--txt2)">也可在「职务指派」中安排</span></div>`
-            + (UI.dormPick ? UI.dormPickList() : '')
-            + occNote(bedNames.length ? '🛏️ 入住：'+bedNames.join('、') : null, '⚠️ 床位全部空置。', dutyHint('入住/退房')));
+          : `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openDormModal()">🛏️ 入住管理${beds.length?'':` <span style="color:var(--red2)">⚠️</span>`}</button>
+        </div>`
+            + upRow(dlv, Dm, 'Game.upgradeDorm()', `<span class="tag yellow">床位 ${beds.length}/${dlv}</span>`)
+            + occNote(bedNames.length ? '🛏️ 入住：'+bedNames.join('、') : null, '⚠️ 床位全部空置。', ''));
 
       // 健身房
       const Dg = DATA.GYM;
@@ -2775,8 +2777,11 @@ const UI = {
         `每级 1 个训练位，训练者每日 -${Dg.staminaCost}⚡ 换 +${Dg.expAmt} 经验，不影响出战（重伤或体力不足自动停训）。`,
         glv === 0
           ? buildRow(Dg, 'Game.buildGym()', '建造健身房')
-          : upRow(glv, Dg, 'Game.upgradeGym()', `<span class="tag yellow">训练位 ${slots.length}/${glv}</span>`)
-            + occNote(gymNames.length ? '🏋️ 训练中：'+gymNames.join('、') : null, '⚠️ 训练位全部空置。', dutyHint('指派/撤下')));
+          : `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openGymModal()">🏋️ 训练管理${slots.length?'':` <span style="color:var(--red2)">⚠️</span>`}</button>
+        </div>`
+            + upRow(glv, Dg, 'Game.upgradeGym()', `<span class="tag yellow">训练位 ${slots.length}/${glv}</span>`)
+            + occNote(gymNames.length ? '🏋️ 训练中：'+gymNames.join('、') : null, '⚠️ 训练位全部空置。', ''));
 
       // 农场
       const F = DATA.FARM;
@@ -2786,8 +2791,11 @@ const UI = {
         `指派任意职业耕作（每日 -${F.workCost}⚡），Lv.1~5 每日产出 ${[1,2,3,4,5].map(l=>F.out(l)).join('/')} 份食物。`,
         flv === 0
           ? buildRow(F, 'Game.buildFarm()', '建造农场')
-          : upRow(flv, F, 'Game.upgradeFarm()', `<span class="tag yellow">每日产出 ${F.out(flv)} 🍞</span>`)
-            + occNote(fw ? `🌾 耕作：<b>${fw.name}</b>（⚡ ${fw.stamina}/${Game.effSt(fw)}）` : null, '⚠️ 无人耕作，农场没有产出。', dutyHint('人员安排')));
+          : `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openFarmModal(true)">👤 指派${fw?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+        </div>`
+            + upRow(flv, F, 'Game.upgradeFarm()', `<span class="tag yellow">每日产出 ${F.out(flv)} 🍞</span>`)
+            + occNote(fw ? `🌾 耕作者：<b>${fw.name}</b>（⚡ ${fw.stamina}/${Game.effSt(fw)}${fw.injured?'，重伤停产':''}）` : null, '⚠️ 无人耕作，农场没有产出。', ''));
 
       // 实验室：建造 + 生产（可升级：每级生产体力 -2⚡）
       const L = DATA.LAB;
@@ -2797,15 +2805,11 @@ const UI = {
           labBody = buildRow(L, 'Game.buildLab()', '建造实验室');
         } else {
           const sci = g.labChef ? g.chars.find(c=>c.id===g.labChef && !c.dead) : null;
-          const chkAnt = Game.canProduce('antidote'), chkPain = Game.canProduce('painkiller'), chkAid = Game.canProduce('firstaid');
-          const sAnt = Game.produceStamina(DATA.PRODUCE.antidote, 'labLv');
-          const sPain = Game.produceStamina(DATA.PRODUCE.painkiller, 'labLv');
           const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'labLv');
-          labBody = `<div class="row" style="margin-top:10px;flex-wrap:wrap">
-          <button class="btn primary" ${chkAnt.ok?'':'disabled'} title="${chkAnt.why||''}" onclick="Game.makeAntidote()">💉 生产解毒针（${sAnt}⚡ + ${Game.matsStr(Game.produceMats('antidote','labLv'))}）</button>
-          <button class="btn primary" ${chkPain.ok?'':'disabled'} title="${chkPain.why||''}" onclick="Game.makePainkiller()">💊 生产止痛药（${sPain}⚡ + ${Game.matsStr(Game.produceMats('painkiller','labLv'))}）</button>
-          <button class="btn primary" ${chkAid.ok?'':'disabled'} title="${chkAid.why||''}" onclick="Game.makeFirstaid()">⛑️ 生产急救丸（${sAid}⚡ + ${Game.matsStr(Game.produceMats('firstaid','labLv'))}）</button>
-          ${(!chkAnt.ok||!chkPain.ok||!chkAid.ok)?`<span style="color:var(--red2);font-size:12px">${chkAnt.why||chkPain.why||chkAid.why}</span>`:''}
+          /* V275 生产入口统一走「💊 生产」弹窗（与医院同构） */
+          labBody = `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab', true)">👤 指派${sci?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab')">💊 生产</button>
         </div>`
             + upRow(g.labLv, L, "Game.upgradeBuilding('lab')", `<span class="tag yellow">生产体力 ${sAid}⚡</span>`)
             + (sci ? `<div class="wiki-p" style="margin-top:8px">🔬 实验员：<b>${sci.name}</b>（⚡ ${sci.stamina}/${Game.effSt(sci)}${sci.injured?'，重伤停产':''}）</div>` : '');
@@ -2826,8 +2830,8 @@ const UI = {
           const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'hospitalLv');
           /* V273 生产入口统一走「💊 生产」弹窗（旧三按钮已删除） */
           hospBody = `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openHospitalModal(true)">👤 指派${doc?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
-          <button class="btn" style="flex:1" onclick="UI.openHospitalModal()">💊 生产</button>
+          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('hospital', true)">👤 指派${doc?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('hospital')">💊 生产</button>
         </div>`
             + upRow(g.hospitalLv, H, "Game.upgradeBuilding('hospital')", `<span class="tag yellow">生产体力 ${sAid}⚡</span>`)
             + (doc ? `<div class="wiki-p" style="margin-top:8px">⚕️ 医务员：<b>${doc.name}</b>（⚡ ${doc.stamina}/${Game.effSt(doc)}${doc.injured?'，重伤停产':''}）</div>` : '');
@@ -2840,23 +2844,20 @@ const UI = {
       // 工坊：建造 + 制造装备（可升级：每级 -10% 材料消耗）
       const W = DATA.WORKSHOP;
       const wlv = g.workshopLv || 0;
+      const smith = g.workshopChef ? g.chars.find(c=>c.id===g.workshopChef && !c.dead) : null;
       CARDS.workshop = () => {
         const wBody = wlv === 0
           ? buildRow(W, 'Game.buildWorkshop()', '建造工坊')
-          : `<div class="row" style="margin-top:10px;flex-wrap:wrap">
-          <span class="tag yellow">💰 ${g.res.gold}</span><span class="tag blue">⚙️ ${g.res.metal||0}</span><span class="tag blue">🧵 ${g.res.fabric||0}</span><span class="tag blue">🪵 ${g.res.wood||0}</span>
-        </div>
-        ${( ()=>{ const smith = g.workshopChef ? g.chars.find(c=>c.id===g.workshopChef && !c.dead) : null;
-          return `<div class="wiki-p" style="margin-top:8px">${smith
-            ? `⚒️ 工匠：<b>${smith.name}</b>（⚡ ${smith.stamina}/${Game.effSt(smith)}${smith.injured?'，重伤停产':''}）`
-            : '<span style="color:var(--red2);font-size:12px">⚠️ 尚未指派工匠——去「职务指派」安排一名成员当值（不限职业）后才能打造</span>'}</div>`; })() }
-        <div class="row" style="margin-top:10px">
-          <button class="btn primary" style="flex:1" onclick="UI.openCraftModal()">🔨 打造</button>
+          : `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openCraftModal()">🔨 打造</button>
           <button class="btn" style="flex:1" onclick="UI.openUpgradeModal()">⬆️ 升级</button>
           <button class="btn" style="flex:1" onclick="UI.openSalvageModal()">♻️ 分解</button>
+          <button class="btn" style="flex:1" onclick="UI.openDuty()">👤 工匠${smith?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
         </div>
-        ${upRow(wlv, W, "Game.upgradeBuilding('workshop')", wlv>1?`<span class="tag yellow">材料 -${(wlv-1)*10}%</span>`:'')}
-        <div class="wiki-p" style="font-size:12px;color:var(--txt2);margin-top:8px">打造/升级消耗工匠体力；升级每级 +20%（上限 +5）；分解返还 50% 材料；工坊每级材料 -10%。</div>`;
+        <div class="wiki-p" style="margin-top:8px">${smith
+            ? `⚒️ 工匠：<b>${smith.name}</b>（⚡ ${smith.stamina}/${Game.effSt(smith)}${smith.injured?'，<span style="color:var(--red2)">重伤停产</span>':''}）`
+            : '<span style="color:var(--red2)">⚠️ 尚未指派工匠——点「👤 工匠」安排当值后才能打造</span>'}</div>
+        ${upRow(wlv, W, "Game.upgradeBuilding('workshop')", wlv>1?`<span class="tag yellow">材料 -${(wlv-1)*10}%</span>`:'')}`;
         return cardShell('🏭', '工坊', wlv, wlv>0,
           `消耗金币/木材/布料/金属制造装备与消耗品；每升一级材料消耗 -10%。`,
           wBody);
@@ -2883,12 +2884,11 @@ const UI = {
               <button class="btn primary" style="margin-top:8px" ${Game.canAfford(T.buildCost)?'':'disabled'} onclick="Game.buildTower('${k}')">🏰 建造${T.name}</button>
               <div class="wiki-p" style="margin-top:8px;font-size:12px;color:var(--txt2)">建成后需指派操作员（15⚡/次，操作员不可出战）才能参战：随机落在战场底部两行，无体力、不可移动、每回合自动攻击；被摧毁只在本场消失，下次探索重新出现。</div>`
             : `${stats}
-              ${T.skill?`<div class="wiki-p" style="margin-top:8px">🎯 技能「${T.skill.name}」：${T.skill.desc}</div>`:''}
-              <div class="wiki-p" style="margin-top:8px">👤 操作员：${opState}${op&&op.stamina>=15?'':'　<span style="color:var(--red2)">— 需指派后才能参战</span>'}</div>
-              <div class="row" style="margin-top:6px"><button class="btn small" onclick="UI.openDuty()">${op?'更换 / 撤职操作员':'去指派操作员'}</button></div>
-              <div class="wiki-p" style="margin-top:6px;font-size:12px;color:var(--txt2)">每次参战消耗操作员 15⚡；操作员本人不可出战。</div>
-              ${upRow(lv, { upgradeCost:T.upgradeCost, maxLv:T.maxLv }, `Game.upTower('${k}')`, lv>1?`<span class="tag yellow">属性 +${(lv-1)*10}%</span>`:'')}
-              <div class="wiki-p" style="margin-top:8px;font-size:12px;color:var(--txt2)">每级生命/攻击 +10%；战斗中无需操作，每回合自动选择射程内最近敌人开火。</div>`;
+              <div class="wiki-p" style="margin-top:8px">👤 操作员：${opState}</div>
+              <div class="row" style="margin-top:6px">
+                <button class="btn" style="flex:1" onclick="UI.openTowerModal('${k}', true)">👤 操作员</button>
+              </div>
+              ${upRow(lv, { upgradeCost:T.upgradeCost, maxLv:T.maxLv }, `Game.upTower('${k}')`, lv>1?`<span class="tag yellow">属性 +${(lv-1)*10}%</span>`:'')}`;
           return cardShell(T.icon, T.name, lv, lv>0, T.desc, body);
         };
       });
@@ -3137,40 +3137,46 @@ const UI = {
       }).join('')}
       ${UI.closeRow()}`);
   },
-  /* V273 医院快捷弹窗：指派医务人员 + 生产消耗品（仿工坊打造弹窗，面板一键直达，免绕「职务指派」页） */
-  openHospitalModal(assign) { UI.hospAssign = !!assign; UI.renderHospitalModal(); },
-  toggleHospAssign() { UI.hospAssign = !UI.hospAssign; UI.renderHospitalModal(); },
-  quickAssignHospital(cid) { Game.assignHospital(cid); UI.hospAssign = false; UI.renderHospitalModal(); },
-  renderHospitalModal() {
-    const g = Game.g;
-    if (!(g.hospitalLv > 0)) { UI.modal(`<h3>🏥 医院</h3><div class="wiki-p">医院尚未建造——先在营地面板建造医院。</div>` + UI.closeRow()); return; }
-    const doc = g.hospitalDoc ? g.chars.find(c=>c.id===g.hospitalDoc && !c.dead) : null;
-    const sBan = Game.produceStamina(DATA.PRODUCE.bandage, 'hospitalLv');
-    const items = ['bandage','painkiller','firstaid'].filter(id=>{ const P = DATA.PRODUCE[id]; return P && (Array.isArray(P.building)?P.building:[P.building]).includes('hospitalLv'); });
-    UI.modal(`<h3>🏥 医院 Lv.${g.hospitalLv}</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派医生或护士当值，生产消耗品直接入背包；升级每级生产体力 -2⚡（当前 ${sBan}⚡ 起步）。</div>
+  /* V275 建筑快捷弹窗（医院/实验室通用）：指派当值 + 生产消耗品（首屏只留大类按钮，操作进弹窗） */
+  BUILDING_MODAL: {
+    hospital: { name:'医院', icon:'🏥', lvKey:'hospitalLv', dutyKey:'hospitalDoc', dutyLabel:'医务员', cls:['doctor','nurse'], assignCall:'assignHospital', produce:['bandage','painkiller','firstaid'], lvHint:'升级每级生产体力 -2⚡', recruit:'医生/护士' },
+    lab:      { name:'实验室', icon:'🧪', lvKey:'labLv', dutyKey:'labChef', dutyLabel:'实验员', cls:['scientist'], assignCall:'assignLab', produce:['antidote','painkiller','firstaid'], lvHint:'升级每级生产体力 -2⚡', recruit:'科学家' },
+  },
+  openBuildingModal(key, assign) { UI.bmKey = key; UI.bmAssign = !!assign; UI.renderBuildingModal(); },
+  toggleBuildingAssign() { UI.bmAssign = !UI.bmAssign; UI.renderBuildingModal(); },
+  quickAssignBuilding(cid) { const C = UI.BUILDING_MODAL[UI.bmKey]; if (C) Game[C.assignCall](cid); UI.bmAssign = false; UI.renderBuildingModal(); },
+  renderBuildingModal() {
+    const g = Game.g, C = UI.BUILDING_MODAL[UI.bmKey || 'hospital'];
+    if (!C) return;
+    if (!((g[C.lvKey]||0) > 0)) { UI.modal(`<h3>${C.icon} ${C.name}</h3><div class="wiki-p">${C.name}尚未建造——先在营地面板建造${C.name}。</div>` + UI.closeRow()); return; }
+    const duty = g[C.dutyKey] ? g.chars.find(c=>c.id===g[C.dutyKey] && !c.dead) : null;
+    const first = C.produce[0];
+    const st0 = Game.produceStamina(DATA.PRODUCE[first], C.lvKey);
+    const items = C.produce.filter(id=>{ const P = DATA.PRODUCE[id]; return P && (Array.isArray(P.building)?P.building:[P.building]).includes(C.lvKey); });
+    UI.modal(`<h3>${C.icon} ${C.name} Lv.${g[C.lvKey]}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派${C.recruit}当值，生产消耗品直接入背包；${C.lvHint}（当前 ${st0}⚡ 起步）。</div>
       <div class="wiki-p" style="margin-top:4px;font-size:12px">
         <div class="row" style="gap:6px">
-          <span style="flex:1;min-width:0">${doc
-            ? `⚕️ 医务员：<b>${doc.name}</b>（⚡ ${doc.stamina}/${Game.effSt(doc)}${doc.injured?'，<span style="color:var(--red2)">重伤停产</span>':''}）`
-            : '<span style="color:var(--red2)">⚠️ 未指派医务人员——点右侧按钮直接安排当值</span>'}</span>
-          <button class="btn small" onclick="UI.toggleHospAssign()">${doc?'🔄 更换':'👤 指派'}</button>
+          <span style="flex:1;min-width:0">${duty
+            ? `${C.name==='医院'?'⚕️':'🔬'} ${C.dutyLabel}：<b>${duty.name}</b>（⚡ ${duty.stamina}/${Game.effSt(duty)}${duty.injured?'，<span style="color:var(--red2)">重伤停产</span>':''}）`
+            : `<span style="color:var(--red2)">⚠️ 未指派${C.dutyLabel}——点右侧按钮直接安排当值</span>`}</span>
+          <button class="btn small" onclick="UI.toggleBuildingAssign()">${duty?'🔄 更换':'👤 指派'}</button>
         </div>
-        ${UI.hospAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && (c.cls==='doctor'||c.cls==='nurse') && c.id!==g.hospitalDoc).map(c=>{
-          const duty = Game.dutyOf(c.id);
-          return `<div class="pick-row" onclick="UI.quickAssignHospital('${c.id}')">
+        ${UI.bmAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && C.cls.includes(c.cls) && c.id!==g[C.dutyKey]).map(c=>{
+          const d2 = Game.dutyOf(c.id);
+          return `<div class="pick-row" onclick="UI.quickAssignBuilding('${c.id}')">
             <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
             <b>${c.name}</b>
             <span style="color:var(--txt2)">${DATA.CLASSES[c.cls].name}　⚡${c.stamina}</span>
             ${c.injured?'<span class="tag red">重伤</span>':''}
-            ${duty?`<span class="tag yellow" style="margin-left:auto">${duty}</span>`:''}
-          </div>`; }).join('') || `<div class="wiki-p" style="font-size:12px">没有可指派的医生或护士——去广播站招募（医生 ${DATA.CLASSES.doctor.price}💰 / 护士 ${DATA.CLASSES.nurse.price}💰）</div>`}</div>` : ''}
+            ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
+          </div>`; }).join('') || `<div class="wiki-p" style="font-size:12px">没有可指派的${C.recruit}——去广播站招募（${C.cls.map(cl=>`${DATA.CLASSES[cl].name} ${DATA.CLASSES[cl].price}💰`).join(' / ')}）</div>`}</div>` : ''}
       </div>
       ${items.map(id=>{
         const P = DATA.PRODUCE[id], e = DATA.EQUIPS[id];
         const chk = Game.canProduce(id);
-        const st = Game.produceStamina(P, 'hospitalLv');
-        const mats = Game.produceMats(id, 'hospitalLv');
+        const st = Game.produceStamina(P, C.lvKey);
+        const mats = Game.produceMats(id, C.lvKey);
         return `<div class="craft-row" style="${chk.ok?'':'opacity:.55'}">
           <div class="craft-ic">${e.icon}</div>
           <div class="craft-info">
@@ -3178,10 +3184,178 @@ const UI = {
             <div class="craft-sub">${st}⚡ + ${UI.fmtMats(mats)}${e.skill?`　${UI.skillBrief(e.skill)}`:''}</div>
           </div>
           <div class="craft-act">
-            <button class="btn primary small" ${chk.ok?'':'disabled'} title="${chk.why||''}" onclick="Game.produce('${id}');UI.renderHospitalModal()">生产</button>
+            <button class="btn primary small" ${chk.ok?'':'disabled'} title="${chk.why||''}" onclick="Game.produce('${id}');UI.renderBuildingModal()">生产</button>
           </div>
-        </div>`;;
+        </div>`;
       }).join('')}
+      ${UI.closeRow()}`);
+  },
+  /* 医院弹窗旧入口（兼容保留） */
+  openHospitalModal(assign) { UI.openBuildingModal('hospital', assign); },
+  toggleHospAssign() { UI.toggleBuildingAssign(); },
+  quickAssignHospital(cid) { UI.bmKey = 'hospital'; UI.quickAssignBuilding(cid); },
+  renderHospitalModal() { UI.renderBuildingModal(); },
+  /* V275 厨房快捷弹窗：指派厨师 + 烤面包 */
+  openKitchenModal(assign) { UI.kmAssign = !!assign; UI.renderKitchenModal(); },
+  toggleKitchenAssign() { UI.kmAssign = !UI.kmAssign; UI.renderKitchenModal(); },
+  quickAssignKitchen(cid) { Game.assignKitchen(cid); UI.kmAssign = false; UI.renderKitchenModal(); },
+  renderKitchenModal() {
+    const g = Game.g;
+    if (!(g.kitchenLv > 0)) { UI.modal(`<h3>🍳 厨房</h3><div class="wiki-p">厨房尚未建造——先在营地面板建造厨房。</div>` + UI.closeRow()); return; }
+    const K = DATA.KITCHEN;
+    const chef = g.kitchenChef ? g.chars.find(c=>c.id===g.kitchenChef && !c.dead) : null;
+    const canCook = chef && !chef.injured && chef.stamina>=10 && g.res.food>=1;
+    UI.modal(`<h3>🍳 厨房 Lv.${g.kitchenLv}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派厨师当值每日产出食物（当前 Lv.${g.kitchenLv} → 每日 ${K.out(g.kitchenLv)} 🍞）；可消耗食物烤面包入背包。</div>
+      <div class="wiki-p" style="margin-top:4px;font-size:12px">
+        <div class="row" style="gap:6px">
+          <span style="flex:1;min-width:0">${chef
+            ? `👨‍🍳 厨师：<b>${chef.name}</b>（⚡ ${chef.stamina}/${Game.effSt(chef)}${chef.injured?'，<span style="color:var(--red2)">重伤停产</span>':''}）`
+            : '<span style="color:var(--red2)">⚠️ 未指派厨师——点右侧按钮直接安排当值</span>'}</span>
+          <button class="btn small" onclick="UI.toggleKitchenAssign()">${chef?'🔄 更换':'👤 指派'}</button>
+        </div>
+        ${UI.kmAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && c.cls==='chef' && c.id!==g.kitchenChef).map(c=>{
+          const d2 = Game.dutyOf(c.id);
+          return `<div class="pick-row" onclick="UI.quickAssignKitchen('${c.id}')">
+            <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+            <b>${c.name}</b>
+            <span style="color:var(--txt2)">${DATA.CLASSES[c.cls].name}　⚡${c.stamina}</span>
+            ${c.injured?'<span class="tag red">重伤</span>':''}
+            ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
+          </div>`; }).join('') || `<div class="wiki-p" style="font-size:12px">没有可指派的厨师——去广播站招募（厨师 ${DATA.CLASSES.chef.price}💰）</div>`}</div>` : ''}
+      </div>
+      <div class="craft-row" style="${canCook?'':'opacity:.55'}">
+        <div class="craft-ic">🥖</div>
+        <div class="craft-info">
+          <div class="craft-nm"><b>烤面包</b> <span class="tag yellow">消耗品</span></div>
+          <div class="craft-sub">1🍞食物 + 10⚡ → 背包 +1 面包${canCook?'':`　<span style="color:var(--red2);font-size:11px">${!chef?'未指派厨师':chef.injured?'厨师重伤':'体力或食物不足'}</span>`}</div>
+        </div>
+        <div class="craft-act">
+          <button class="btn primary small" ${canCook?'':'disabled'} onclick="Game.cookBread();UI.renderKitchenModal()">烤制</button>
+        </div>
+      </div>
+      ${UI.closeRow()}`);
+  },
+  /* V275 农场快捷弹窗：指派耕作者（耕作为每日自动产出） */
+  openFarmModal(assign) { UI.fmAssign = !!assign; UI.renderFarmModal(); },
+  toggleFarmAssign() { UI.fmAssign = !UI.fmAssign; UI.renderFarmModal(); },
+  quickAssignFarm(cid) { Game.assignFarm(cid); UI.fmAssign = false; UI.renderFarmModal(); },
+  renderFarmModal() {
+    const g = Game.g;
+    if (!(g.farmLv > 0)) { UI.modal(`<h3>🌾 农场</h3><div class="wiki-p">农场尚未建造——先在营地面板建造农场。</div>` + UI.closeRow()); return; }
+    const F = DATA.FARM;
+    const fw = g.farmWorker ? g.chars.find(c=>c.id===g.farmWorker && !c.dead) : null;
+    UI.modal(`<h3>🌾 农场 Lv.${g.farmLv}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派任意职业耕作（每日 -${F.workCost}⚡），Lv.${g.farmLv} 每日自动产出 ${F.out(g.farmLv)} 🍞食物。</div>
+      <div class="wiki-p" style="margin-top:4px;font-size:12px">
+        <div class="row" style="gap:6px">
+          <span style="flex:1;min-width:0">${fw
+            ? `🌾 耕作者：<b>${fw.name}</b>（⚡ ${fw.stamina}/${Game.effSt(fw)}${fw.injured?'，<span style="color:var(--red2)">重伤停产</span>':''}）`
+            : '<span style="color:var(--red2)">⚠️ 无人耕作——点右侧按钮直接安排当值</span>'}</span>
+          <button class="btn small" onclick="UI.toggleFarmAssign()">${fw?'🔄 更换':'👤 指派'}</button>
+        </div>
+        ${UI.fmAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && c.id!==g.farmWorker).map(c=>{
+          const d2 = Game.dutyOf(c.id);
+          return `<div class="pick-row" onclick="UI.quickAssignFarm('${c.id}')">
+            <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+            <b>${c.name}</b>
+            <span style="color:var(--txt2)">${DATA.CLASSES[c.cls].name}　⚡${c.stamina}</span>
+            ${c.injured?'<span class="tag red">重伤</span>':''}
+            ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
+          </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px">没有可指派的成员</div>'}</div>` : ''}
+      </div>
+      ${fw?`<div class="row" style="margin-top:8px"><button class="btn small" onclick="Game.unassignFarm();UI.renderFarmModal()">撤职耕作者</button></div>`:''}
+      ${UI.closeRow()}`);
+  },
+  /* V275 寝室/健身房管理弹窗：入住/退房、指派训练位 */
+  openDormModal() { UI.renderDormModal(); },
+  openGymModal() { UI.renderGymModal(); },
+  renderDormModal() {
+    const g = Game.g, Dm = DATA.DORM;
+    if (!(g.dormLv > 0)) { UI.modal(`<h3>🛏️ 寝室</h3><div class="wiki-p">寝室尚未建造——先在营地面板建造寝室。</div>` + UI.closeRow()); return; }
+    const beds = (g.dormBeds||[]).filter(id=>g.chars.some(c=>c.id===id&&!c.dead));
+    UI.modal(`<h3>🛏️ 寝室 Lv.${g.dormLv}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每级 1 个床位，入住者每日额外 +${Dm.regenAmt}⚡+${Dm.regenAmt}❤️（重伤睡满自愈），不影响出战。</div>
+      <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">床位 ${beds.length}/${g.dormLv}</span></div>
+      ${beds.map(id=>{
+        const c = g.chars.find(x=>x.id===id&&!x.dead); if (!c) return '';
+        return `<div class="pick-row">
+          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <b>${c.name}</b>
+          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
+          ${c.injured?'<span class="tag red">重伤（睡满自愈）</span>':''}
+          <button class="btn small" style="margin-left:auto" onclick="Game.unassignBed('${c.id}');UI.renderDormModal()">退房</button>
+        </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px;color:var(--txt2)">床位全部空置。</div>'}
+      ${beds.length < g.dormLv ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g.dormBeds||[]).includes(c.id)).map(c=>{
+        const d2 = Game.dutyOf(c.id);
+        return `<div class="pick-row" onclick="Game.assignBed('${c.id}');UI.renderDormModal()">
+          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <b>${c.name}</b>
+          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
+          ${c.injured?'<span class="tag red">重伤</span>':''}
+          ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
+        </div>`; }).join('')}</div>` : ''}
+      ${UI.closeRow()}`);
+  },
+  renderGymModal() {
+    const g = Game.g, Dg = DATA.GYM;
+    if (!(g.gymLv > 0)) { UI.modal(`<h3>🏋️ 健身房</h3><div class="wiki-p">健身房尚未建造——先在营地面板建造健身房。</div>` + UI.closeRow()); return; }
+    const slots = (g.gymSlots||[]).filter(id=>g.chars.some(c=>c.id===id&&!c.dead));
+    UI.modal(`<h3>🏋️ 健身房 Lv.${g.gymLv}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每级 1 个训练位，训练者每日 -${Dg.staminaCost}⚡ 换 +${Dg.expAmt} 经验，不影响出战（重伤或体力不足自动停训）。</div>
+      <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">训练位 ${slots.length}/${g.gymLv}</span></div>
+      ${slots.map(id=>{
+        const c = g.chars.find(x=>x.id===id&&!x.dead); if (!c) return '';
+        const stop = c.injured||c.stamina<Dg.staminaCost;
+        return `<div class="pick-row">
+          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <b>${c.name}</b>
+          <span style="color:var(--txt2)">Lv.${c.level}　⚡${c.stamina}</span>
+          ${stop?'<span class="tag red">停训</span>':'<span class="tag blue">训练中</span>'}
+          <button class="btn small" style="margin-left:auto" onclick="Game.unassignGym('${c.id}');UI.renderGymModal()">撤下</button>
+        </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px;color:var(--txt2)">训练位全部空置。</div>'}
+      ${slots.length < g.gymLv ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g.gymSlots||[]).includes(c.id)).map(c=>{
+        const d2 = Game.dutyOf(c.id); const bad = c.injured||c.stamina<Dg.staminaCost;
+        return `<div class="pick-row" onclick="Game.assignGym('${c.id}');UI.renderGymModal()">
+          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <b>${c.name}</b>
+          <span style="color:var(--txt2)">Lv.${c.level}　⚡${c.stamina}</span>
+          ${bad?'<span class="tag red">⚡不足/重伤</span>':''}
+          ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
+        </div>`; }).join('')}</div>` : ''}
+      ${UI.closeRow()}`);
+  },
+  /* V275 防御工事操作员弹窗：指派/撤职（任意职业，参战耗 15⚡，操作员不可出战） */
+  openTowerModal(k, assign) { UI.twKey = k; UI.twAssign = !!assign; UI.renderTowerModal(); },
+  toggleTowerAssign() { UI.twAssign = !UI.twAssign; UI.renderTowerModal(); },
+  quickAssignTower(cid) { Game.assignTowerOp(UI.twKey, cid); UI.twAssign = false; UI.renderTowerModal(); },
+  renderTowerModal() {
+    const g = Game.g, k = UI.twKey || 'arrow', T = DATA.TOWERS[k];
+    if (!((g[T.lvKey]||0) > 0)) { UI.modal(`<h3>${T.icon} ${T.name}</h3><div class="wiki-p">${T.name}尚未建造。</div>` + UI.closeRow()); return; }
+    const opId = g[T.opKey] || null;
+    const op = opId ? g.chars.find(c=>c.id===opId && !c.dead) : null;
+    const opDead = opId && !op;
+    UI.modal(`<h3>${T.icon} ${T.name} Lv.${g[T.lvKey]} · 操作员</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每次参战消耗操作员 15⚡；操作员本人不可出战。塔随机落在战场底部两行，无体力、不可移动，每回合自动攻击射程内最近敌人；被摧毁只在本场消失。${T.skill?`技能「${T.skill.name}」：${T.skill.desc}`:''}</div>
+      <div class="wiki-p" style="margin-top:4px;font-size:12px">
+        <div class="row" style="gap:6px">
+          <span style="flex:1;min-width:0">${op
+            ? `👤 操作员：<b>${op.name}</b>（⚡ ${op.stamina}/${Game.effSt(op)}${op.stamina<15?'　<span style="color:var(--red2)">⚡不足，无法参战</span>':''}）`
+            : `<span style="color:var(--red2)">${opDead?'操作员已阵亡——':'⚠️ 操作员空缺——'}需指派后才能参战</span>`}</span>
+          <button class="btn small" onclick="UI.toggleTowerAssign()">${op?'🔄 更换':'👤 指派'}</button>
+        </div>
+        ${UI.twAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && c.id!==opId).map(c=>{
+          const d2 = Game.dutyOf(c.id);
+          return `<div class="pick-row" onclick="UI.quickAssignTower('${c.id}')">
+            <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+            <b>${c.name}</b>
+            <span style="color:var(--txt2)">${DATA.CLASSES[c.cls].name}　⚡${c.stamina}</span>
+            ${c.injured?'<span class="tag red">重伤</span>':''}
+            ${c.stamina<15?'<span class="tag red">⚡不足</span>':''}
+            ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
+          </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px">没有可指派的成员</div>'}</div>` : ''}
+      </div>
+      ${op?`<div class="row" style="margin-top:8px"><button class="btn small" onclick="Game.unassignTowerOp('${k}');UI.renderTowerModal()">撤职操作员</button></div>`:''}
       ${UI.closeRow()}`);
   },
   openUpgradeModal() {

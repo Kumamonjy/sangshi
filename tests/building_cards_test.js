@@ -1,0 +1,106 @@
+/* V275 建筑首屏大类化：各建筑面板只留「功能大类按钮 + 升级行 + 一行状态」，操作/详情进弹窗 */
+const { setup, assert } = require('./_helper.js');
+const { Game, Battle, UI, DATA, elems, html } = setup();
+Game.g = Game.newGame(); Game.currentSlot = 1;
+const g = Game.g;
+
+(async () => {
+  // 准备：各建筑 Lv1 + 各职业角色
+  ['kitchenLv','dormLv','gymLv','farmLv','hospitalLv','labLv'].forEach(k=>g[k]=1);
+  g.workshopLv = 1;
+  const mk = (cls,name)=>{ const c = Game.createChar(cls,name); c.stamina=100; c.injured=false; g.chars.push(c); return c; };
+  const chef = mk('chef','厨子阿福'), sci = mk('scientist','科学怪人'), doc = mk('doctor','华大夫'),
+        farm = mk('civilian','农夫老张'), sol = mk('soldier','兵哥'), nur = mk('nurse','南护士');
+  g.res.food = 50; g.res.gold = 500; g.res.med = 30;
+  Game.assignKitchen(chef.id); Game.assignFarm(farm.id); Game.assignLab(sci.id);   // 预先指派（一人一岗，互不冲突）
+
+  const panel = () => { UI.renderBuild(); return elems['build-page'].innerHTML; };
+
+  // ===== T1 厨房：首屏大类按钮 + 状态行，操作进弹窗 =====
+  UI.campSel='kitchen';
+  let p = panel();
+  assert(p.includes('UI.openKitchenModal(true)') && p.includes('🥖 烤面包'), 'T1a 厨房首屏 [指派][烤面包]');
+  assert(!p.includes('Game.cookBread()'), 'T1b 首屏不再有旧烤面包执行按钮');
+  assert(p.includes('厨子阿福'), 'T1c 首屏一行状态显示厨师');
+  UI.openKitchenModal();
+  let mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('烤面包') && mh.includes('1🍞'), 'T1d 弹窗含烤面包行与成本');
+  assert(mh.includes('厨子阿福') && mh.includes('👨‍🍳'), 'T1e 弹窗显示当值厨师');
+  UI.closeModal();
+
+  // ===== T2 农场：首屏 [指派]，弹窗任意职业候选 =====
+  UI.campSel='farm';
+  p = panel();
+  assert(p.includes('UI.openFarmModal(true)') && p.includes('农夫老张'), 'T2a 农场首屏 [指派] + 状态行');
+  UI.openFarmModal(true);
+  mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('农夫老张') || mh.includes('兵哥'), 'T2b 弹窗候选含成员');
+  assert(mh.includes('任意职业'), 'T2c 农场弹窗说明任意职业');
+  UI.closeModal();
+
+  // ===== T3 健身房：首屏 [训练管理]，弹窗指派/撤下 =====
+  UI.campSel='gym';
+  p = panel();
+  assert(p.includes('UI.openGymModal()') && p.includes('🏋️ 训练管理'), 'T3a 健身房首屏 [训练管理]');
+  UI.openGymModal();
+  mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('训练位') && mh.includes('craft-pick'), 'T3b 弹窗显示训练位与候选');
+  Game.assignGym(sol.id);
+  UI.renderGymModal();
+  mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('兵哥') && mh.includes('训练中'), 'T3c 指派后弹窗显示训练中');
+  UI.closeModal();
+
+  // ===== T4 实验室：与医院同构 [指派][生产]，旧三按钮删除 =====
+  UI.campSel='lab';
+  p = panel();
+  assert(p.includes("UI.openBuildingModal('lab', true)") && p.includes('💊 生产'), 'T4a 实验室首屏 [指派][生产]');
+  assert(!p.includes('Game.makeAntidote()') && !p.includes('Game.makePainkiller()'), 'T4b 旧三生产按钮已删除');
+  assert(p.includes('科学怪人'), 'T4c 首屏一行状态显示实验员');
+  UI.openBuildingModal('lab');
+  mh = elems['modal-body'].innerHTML;
+  ['解毒针','止痛药','急救丸'].forEach(n=>assert(mh.includes(n), `T4d 弹窗产物含 ${n}`));
+  assert(!mh.includes('华大夫'), 'T4e 实验室弹窗候选不含非科学家（切换正确）');
+  UI.closeModal();
+
+  // ===== T5 医院回归：入口统一 openBuildingModal =====
+  UI.campSel='hospital';
+  p = panel();
+  assert(p.includes("UI.openBuildingModal('hospital', true)"), 'T5a 医院首屏入口统一');
+  UI.openBuildingModal('hospital', true);
+  mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('华大夫') && mh.includes('南护士'), 'T5b 医院弹窗候选含医生/护士');
+  UI.closeModal();
+
+  // ===== T6 防御工事：属性留首屏 + [操作员] 弹窗直选 =====
+  g.gold = 999; g.res.gold = 2000; g.res.wood = 100; g.res.metal = 100;
+  Game.buildTower('arrow'); Game.buildTower('ballista');
+  UI.campSel='defense';
+  p = panel();
+  assert(p.includes('❤️') && p.includes('🗡️'), 'T6a 属性标签留首屏');
+  assert(p.includes("UI.openTowerModal('arrow', true)"), 'T6b 首屏 [操作员] 弹窗入口');
+  assert(!p.includes('每回合自动选择射程内最近敌人开火'), 'T6c 机制长说明收进弹窗');
+  UI.openTowerModal('arrow', true);
+  mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('操作员') && mh.includes('15⚡'), 'T6d 弹窗含操作员说明与体力消耗');
+  assert(mh.includes('兵哥') && (mh.includes('南护士')||mh.includes('农夫老张')), 'T6e 塔候选任意职业');
+  UI.quickAssignTower(nur.id);
+  assert(g.towerArrowOp===nur.id, 'T6f 弹窗直选指派操作员');
+  UI.closeModal();
+
+  // ===== T7 工坊：四按钮 + 工匠状态行，资源 tag 与尾注删除 =====
+  UI.campSel='workshop';
+  p = panel();
+  assert(p.includes('🔨 打造') && p.includes('⬆️ 升级') && p.includes('♻️ 分解') && p.includes('👤 工匠'), 'T7a 工坊首屏四个大类入口');
+  assert(!p.includes('💰 ') || !p.includes(`💰 ${g.res.gold}</span>`), 'T7b 首屏资源 tag 行已删除');
+  assert(!p.includes('分解返还 50% 材料'), 'T7c 尾部长说明已删除');
+  assert(p.includes('⚒️ 工匠：') || p.includes('尚未指派工匠'), 'T7d 工匠状态行保留');
+
+  // ===== T8 寝室：首屏 [入住管理]（回归 dorm 断言的面板态） =====
+  UI.campSel='dorm';
+  p = panel();
+  assert(p.includes('UI.openDormModal()') && p.includes('🛏️ 入住管理'), 'T8 寝室首屏 [入住管理]');
+
+  console.log('--- done ---');
+  process.exit(0);
+})().catch(e=>{ console.error('TEST ERROR:', e.stack||e.message); process.exit(1); });

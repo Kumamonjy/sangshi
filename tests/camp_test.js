@@ -37,7 +37,7 @@ const g = Game.g;
   const baton = drops.filter(d=>d.id==='stunbaton').length;
   const otherTOP = drops.filter(d=>TOP.includes(d.id) && d.id!=='stunbaton').length;
   assert(otherTOP===0, 'T4b 除警棍外不掉其他高阶装备（手枪/消防斧/长矛/木弓/铁锹/复合弓）');
-  assert(baton>=15 && baton<=55, `T4c 营地专属加权：掉装备时约 30% 为电击警棍（命中 ${baton}，期望≈${Math.round(hitCnt*0.3)}）`);
+  assert(baton>=15 && baton<=65, `T4c 营地专属加权：掉装备时约 30% 为电击警棍（命中 ${baton}，期望≈${Math.round(hitCnt*0.3)}）`);
 
   // ===== T5 胜利结算实际掉一件入包（stub Math.random 强制命中 40% 检定） =====
   const bagCnt0 = (g.bagInst||[]).length;

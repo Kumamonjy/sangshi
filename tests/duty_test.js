@@ -64,7 +64,7 @@ const c3 = Game.createChar('civilian'); g.chars.push(c3);
   UI.renderBuild();
   const all = Object.values(elems).map(e=>e.innerHTML||'').join('');
   assert(!all.includes('队内厨师'), 'T5e 建筑页不再显示队内厨师卡片');
-  assert(all.includes('职务指派'), 'T5f 建筑页提示去指派页');
+  assert(all.includes('UI.openKitchenModal()'), 'T5f 建筑页厨房含「指派/烤面包」弹窗入口（V275 操作进弹窗）');
 
   console.log('--- done ---');
   process.exit(0);

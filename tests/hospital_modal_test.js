@@ -17,14 +17,14 @@ const g = Game.g;
   UI.campSel = 'hospital';   // 选中医院建筑
   UI.renderBuild();
   const panel = document.getElementById('build-page').innerHTML;
-  assert(panel.includes('UI.openHospitalModal(true)') && panel.includes('👤 指派'), 'T1a 面板含「👤 指派」按钮');
-  assert(panel.includes('UI.openHospitalModal()') && panel.includes('💊 生产'), 'T1b 面板含「💊 生产」按钮');
+  assert(panel.includes("UI.openBuildingModal('hospital', true)") && panel.includes('👤 指派'), 'T1a 面板含「👤 指派」按钮');
+  assert(panel.includes("UI.openBuildingModal('hospital')") && panel.includes('💊 生产'), 'T1b 面板含「💊 生产」按钮');
 
   // ===== T2 生产弹窗（默认收起指派列表） =====
   UI.openHospitalModal();
   let body = elems['modal-body'].innerHTML;
   assert(body.includes('🏥 医院 Lv.1'), 'T2a 弹窗标题含医院等级');
-  assert(body.includes('未指派医务人员'), 'T2b 未指派时弹窗显示警告引导');
+  assert(body.includes('未指派医务员'), 'T2b 未指派时弹窗显示警告引导');
   ['bandage','painkiller','firstaid'].forEach(id=>assert(body.includes(DATA.EQUIPS[id].name), `T2c 产物清单含 ${DATA.EQUIPS[id].name}`));
   assert(!body.includes('pick-row'), 'T2d 默认不展开指派候选列表');
 
@@ -72,7 +72,7 @@ const g = Game.g;
   const panel2 = document.getElementById('build-page').innerHTML;
   assert(!panel2.includes('Game.makeBandage()'), 'T8a 面板不再有旧「生产绷带」按钮');
   assert(!panel2.includes('Game.makePainkiller()') && !panel2.includes('Game.makeFirstaid()'), 'T8b 面板不再有旧「止痛药/急救丸」按钮');
-  assert(panel2.includes('UI.openHospitalModal()'), 'T8c 面板保留「指派/生产」快捷入口');
+  assert(panel2.includes("UI.openBuildingModal('hospital')"), 'T8c 面板保留「指派/生产」快捷入口');
   assert(html.includes("Game.produce('${id}')"), 'T8d 弹窗生产链路统一走 Game.produce');
   UI.openHospitalModal();
   body = elems['modal-body'].innerHTML;

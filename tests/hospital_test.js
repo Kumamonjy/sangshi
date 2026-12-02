@@ -119,8 +119,8 @@ function mkB(units){
   UI.campSel='hospital';
   UI.renderBuild();
   const bh = elems['build-page'].innerHTML;
-  assert(bh.includes('UI.openHospitalModal()'), 'T9a 建筑页医院卡渲染（含指派/生产快捷入口，V273）');
-  assert(!bh.includes('Game.makeBandage()') && bh.includes('UI.openHospitalModal()'), 'T9b 旧生产按钮已删除，生产走「💊 生产」弹窗（V273）');
+  assert(bh.includes("UI.openBuildingModal('hospital', true)") && bh.includes('💊 生产'), 'T9a 建筑页医院卡渲染（含指派/生产快捷入口）');
+  assert(!bh.includes('Game.makeBandage()') && bh.includes("UI.openBuildingModal('hospital')"), 'T9b 旧生产按钮已删除，生产走「💊 生产」弹窗');
   UI.openHospitalModal();
   const mh = elems['modal-body'].innerHTML;
   assert(mh.includes('绷带') && mh.includes('🧵×2'), 'T9b2 医院弹窗产物清单与材料说明');

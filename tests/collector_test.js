@@ -14,14 +14,14 @@ const g = Game.g;
   const COLS = DATA.COLLECTIBLES;
   assert(COLS.length===5 && COLS.filter(i=>i.type==='book').length===3 && COLS.filter(i=>i.type==='totem').length===2, 'T1b 藏品 5 条（3 书 + 2 图腾）');
   assert(COLS.every(b=>b.type!=='book' || DATA.TALENTS_ACQ.some(t=>t.id===b.talent)), 'T1c 每本书指向有效后天天赋');
-  assert(DATA.HALL.name==='收藏室' && DATA.HALL.buildCost===100 && DATA.HALL.maxLv===1, 'T1d 收藏室配置（100💰 单级）');
+  assert(DATA.HALL.name==='收藏室' && DATA.HALL.buildCost===50 && DATA.HALL.maxLv===1, 'T1d 收藏室配置（50💰 单级）');
   assert(DATA.HALL_LEARN_STAMINA===150 && DATA.HALL_DROP_RATE===0.08, 'T1e 研读 150⚡ / 掉落 8%');
   assert(g.hallLv===0 && Array.isArray(g.collectibles) && g.collectibles.length===0, 'T1f newGame 初始化收藏室字段');
 
   // ===== T2 建造收藏室 =====
   g.res.gold = 500;
   Game.buildBuilding('hall');
-  assert(g.hallLv===1 && g.res.gold===400, 'T2a 建造扣 100💰');
+  assert(g.hallLv===1 && g.res.gold===450, 'T2a 建造扣 50💰');
   UI.campSel='hall'; UI.renderBuild();
   const p2 = elems['build-page'].innerHTML;
   assert(p2.includes('📖 技能书') && p2.includes('🗿 图腾'), 'T2b 面板两大类按钮');

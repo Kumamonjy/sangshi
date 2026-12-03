@@ -1,5 +1,6 @@
 /* V282 炸弹狂人（💣 ⭐4 劫掠者）：200❤️/40⚔️/5🛡️/移3/射程1/暴击10%/180%；
-   「投掷手雷」range3 落点十字 5 格 200% 攻击力（敌我无差别），CD4；
+   「投掷手雷」range3 落点 AOE 200% 攻击力（敌我无差别），CD4；
+   V284 范围改 3×3 方形 9 格（含中心与斜角），sqArea 机制；
    投放商业街/军事基地（与斧王共享 4★×0~1 配额） */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
@@ -13,7 +14,7 @@ const g = Game.g;
   const b = B.base;
   assert(b.maxHp===200 && b.atk===40 && b.def===5 && b.move===3 && b.range===1 && b.critRate===10 && b.critDmg===180, 'T1b 属性 200❤️/40⚔️/5🛡️/移3/射程1/10%/180%');
   const sk = B.skills[0];
-  assert(sk.name==='投掷手雷' && sk.shape==='aoe' && sk.range===3 && sk.area===1 && sk.mult===2.0 && sk.cd===4, 'T1c 投掷手雷：range3 十字 5 格 200% CD4');
+  assert(sk.name==='投掷手雷' && sk.shape==='aoe' && sk.range===3 && sk.area===1 && sk.sqArea===1 && sk.mult===2.0 && sk.cd===4, 'T1c 投掷手雷：range3 方形 9 格（sqArea）200% CD4');
   assert(!sk.fire && !sk.poison && !sk.burn, 'T1d 纯爆炸伤害（无状态/无残留）');
   assert(B.exp===30 && B.gold[0]===7 && B.gold[1]===10, 'T1e exp30 / 赏金 7~10💰');
   assert(DATA.ZOMBIES.raider_axe.star===4 && B.boss!==true, 'T1f 与斧王同为 4★，非 Boss');
@@ -31,27 +32,38 @@ const g = Game.g;
   const z2 = Battle.mkZombie('raider_bomber', 0, 5, 5);
   assert(z2.hp===280 && z2.atk===56, `T3b 5 级成长 1.4x（❤️${z2.hp}/⚔️${z2.atk}）`);
 
-  // ===== T4 投掷手雷实战：十字 5 格 + 敌我无差别 =====
+  // ===== T4 投掷手雷实战：3×3 方形 9 格 + 敌我无差别 =====
   const mk = (cls,name,r,c) => { const ch=Game.createChar(cls,name,false); g.chars.push(ch); return Battle.mkAlly(ch, r, c); };
-  const a1 = mk('civilian','平A', 4, 5);      // 爆心正上（十字命中）
-  const a2 = mk('civilian','平B', 6, 8);      // 范围外
-  const mate = Battle.mkZombie('raider_mug', 5, 4, 1);   // 爆心左侧（十字命中，敌我无差别）
+  const a1 = mk('civilian','平A', 4, 5);      // 爆心正上（十字/方形均命中）
+  const a2 = mk('civilian','平B', 6, 8);      // 范围外（方形 rows4-6×cols4-6 之外）
+  const a3 = mk('civilian','平C', 6, 6);      // 爆心斜角（十字外，方形内）
+  const a4 = mk('civilian','平D', 4, 3);      // 方形外斜远端（rows4-6×cols4-6 之外）
+  const mate = Battle.mkZombie('raider_mug', 5, 4, 1);   // 爆心左侧（十字/方形均命中，敌我无差别）
   const zb = Battle.mkZombie('raider_bomber', 5, 5, 1);
-  Battle.b = { units:[a1, a2, mate, zb], selected:null,
+  Battle.b = { units:[a1, a2, a3, a4, mate, zb], selected:null,
     terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
     mode:null, turn:1, phase:'enemy', weather:'sunny', stats:{}, log:[], logEl:null,
     loot:{}, ruins:{}, over:false, subtitleT:null, zLevel:1, speed:1, zone:DATA.ZONES.find(z=>z.id==='base'), doubledReward:false, pendingSkill:null, targetMode:null };
-  const hp0 = { a1:a1.hp, a2:a2.hp, mate:mate.hp, zb:zb.hp };
+  const hp0 = { a1:a1.hp, a2:a2.hp, a3:a3.hp, a4:a4.hp, mate:mate.hp, zb:zb.hp };
   const origRnd = Math.random; Math.random = () => 0.99;   // 不暴击，伤害确定性
   await Battle.execSkill(zb, { sk, cell: [5,5] });   // 落点 = 自身格
   Math.random = origRnd;
   const dmg = hp0.a1 - a1.hp;
-  assert(dmg===Math.max(1, 80 - (a1.def||0)), `T4a 十字命中爆心上方平民 80−防御（实际 ${dmg}）`);
-  assert(a1.hp < hp0.a1 && mate.hp < hp0.mate, 'T4b 十字 5 格命中：上方角色+左侧同伴同伤（敌我无差别）');
-  assert(a2.hp === hp0.a2, 'T4c 范围外角色不受影响');
-  assert(zb.cds['投掷手雷']===4, 'T4d 进入 CD4');
+  assert(dmg===Math.max(1, 80 - (a1.def||0)), `T4a 方形命中爆心上方平民 80−防御（实际 ${dmg}）`);
+  assert(a1.hp < hp0.a1 && mate.hp < hp0.mate, 'T4b 9 格命中：上方角色+左侧同伴同伤（敌我无差别）');
+  assert(a3.hp < hp0.a3, 'T4c 斜角 (6,6) 命中（十字外、方形内——V284 扩展语义）');
+  assert(a4.hp === hp0.a4 && a2.hp === hp0.a2, 'T4d 方形外单位不受影响');
+  assert(zb.cds['投掷手雷']===4, 'T4e 进入 CD4');
 
-  // ===== T5 军事基地实战采样 =====
+  // ===== T5 方形格子生成 + AI 落点评估 =====
+  const sq = Battle.sqCellsAround(5,5,1);
+  assert(sq.length===9 && sq.some(c=>c[0]===6&&c[1]===6) && sq.some(c=>c[0]===5&&c[1]===5), 'T5a sqCellsAround 3×3 共 9 格（含中心与斜角）');
+  const cr = Battle.cellsAround(5,5,1);
+  assert(cr.length===5 && !cr.some(c=>c[0]===6&&c[1]===6), 'T5b cellsAround 仍为十字 5 格（其他 AOE 技不受影响）');
+  // AI 评估分流（V284）：aiSkill 评估处按 sk.sqArea 选方形落点
+  assert(html.includes("sk.sqArea ? Battle.sqCellsAround(r,c,sk.area||1)"), 'T5c AI 落点评估按 sqArea 分流（方形落点含斜角敌人）');
+
+  // ===== T6 军事基地实战采样 =====
   UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
   g.chars.forEach(c=>c.stamina=100);
   const base = DATA.ZONES.find(z=>z.id==='base');

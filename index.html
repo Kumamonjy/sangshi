@@ -973,7 +973,7 @@ DATA.ZOMBIES = {
              skills:[{ name:'破盾猛击', desc:'对 1 格内一名敌人造成 130% 攻击力的伤害。', cost:0, cd:3, type:'attack', shape:'target', mult:1.3, range:1 }] },
   raider_bomber:{ name:'炸弹狂人', icon:'💣', species:'raider', desc:'劫掠者的爆破专家，浑身挂满自制手雷，专爱把爆炸快递砸进人群最密的地方——十字 5 格 200% 攻击力的爆炸伤害惊人，且敌我无差别（他的同伴也会被炸）。血薄防低，是必须优先狙杀的高威胁目标！',
              base:{ maxHp:200, atk:40, def:5, range:1, move:3, critRate:10, critDmg:180 }, exp:30, gold:[7,10], weight:0,
-             skills:[{ name:'投掷手雷', desc:'选择 3 格内任意一格为目标，对以该格为中心的十字范围（含中心共 5 格）内所有单位（敌我双方）造成 200% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'aoe', range:3, area:1, mult:2.0 }] },
+             skills:[{ name:'投掷手雷', desc:'选择 3 格内任意一格为目标，对以该格为中心的周围一圈（3×3 共 9 格）内所有单位（敌我双方）造成 200% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'aoe', range:3, area:1, sqArea:1, mult:2.0 }] },
   raider_axe:{ name:'斧王', icon:'🪓', species:'raider', desc:'劫掠者团伙中最令人闻风丧胆的悍将，一柄巨斧重逾百斤，攻高皮厚但行动迟缓。会使用「横扫千军」——巨斧横挥 3×2 范围，多人站位时伤害成倍叠加，切勿扎堆！',
              base:{ maxHp:300, atk:100, def:15, range:2, move:2, critRate:15, critDmg:200 }, exp:30, gold:[7,10], weight:0,
              skills:[{ name:'横扫千军', desc:'选择一个方向，对身前 3×2 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:2, mult:0.7 }] },
@@ -4993,6 +4993,15 @@ const Battle = {
     }
     return out;
   },
+  /* 方形范围格（V284）：以 (r,c) 为中心 rad=1 时 3×3 共 9 格（含中心与斜角），供 sqArea 投掷技使用 */
+  sqCellsAround(r, c, rad) {
+    const out = [];
+    for (let dr=-rad; dr<=rad; dr++) for (let dc=-rad; dc<=rad; dc++) {
+      const rr=r+dr, cc=c+dc;
+      if (Battle.inMap(rr,cc)) out.push([rr,cc]);
+    }
+    return out;
+  },
 
   /* 直线格：直线技能用，dr/dc ∈ {-1,0,1} */
   lineCells(r, c, dr, dc, len) {
@@ -6130,7 +6139,7 @@ const Battle = {
         await Battle.fxProjectile(u, p.cell, sk.icon || (sk.gas?'🧪':sk.fire?'🔥':'✦'));
         Battle.fxBlast(p.cell[0], p.cell[1], fxc, fxc);
       }
-      hitCells = Battle.cellsAround(p.cell[0], p.cell[1], sk.area||1);
+      hitCells = sk.sqArea ? Battle.sqCellsAround(p.cell[0], p.cell[1], sk.area||1) : Battle.cellsAround(p.cell[0], p.cell[1], sk.area||1);   // V284 sqArea：方形 9 格投掷技
       // V262 范围攻击技统一无差别：十字/圈范围内所有单位（敌我双方）全部命中
       victims = hitCells
         .map(([r,c])=>Battle.unitAt(r,c))
@@ -6538,7 +6547,7 @@ const Battle = {
     if (sk.shape==='aoe') {
       let best=null;
       Battle.attackCells(u, sk.range||1).filter(([r,c])=>!sk.emptyCell || !Battle.unitAt(r,c)).forEach(([r,c])=>{
-        const vs = foesAt(Battle.cellsAround(r,c,sk.area||1));
+        const vs = foesAt(sk.sqArea ? Battle.sqCellsAround(r,c,sk.area||1) : Battle.cellsAround(r,c,sk.area||1));   // V284 sqArea：方形落点评估
         const poisonBonus = sk.poison ? vs.reduce((s,t)=>s+Math.round((t.maxHp||0)*0.1*(sk.poison.turns||2)),0) : 0;   // V261 毒附加期望价值计入评估（与 line 同构）
         const total = vs.reduce((s,t)=>s+dmgOf(t),0) + poisonBonus;
         if (!best || total>best.total) best={shape:'aoe', cell:[r,c], total};

@@ -45,7 +45,10 @@ const g = Game.g;
     terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
     mode:null, turn:1, phase:'enemy', weather:'sunny', stats:{}, log:[], logEl:null,
     loot:{}, ruins:{}, over:false, subtitleT:null, zLevel:1, speed:1, zone:market, doubledReward:false, pendingSkill:null, targetMode:null };
+  const hp0 = a1.hp;
+  const origRnd = Math.random; Math.random = () => 0.99;   // 不暴击，伤害确定性
   await Battle.execSkill(zr, { sk, target: a1 });
+  Math.random = origRnd;
   const dmg = a1.maxHp - a1.hp;
   assert(dmg===15, `T4a 鼠疫撕咬伤害 200%×10−防御5=15（实际 ${dmg}）`);
   assert(a1.sts.poison && a1.sts.poison.t===1, 'T4b 目标陷入中毒 1 回合');

@@ -70,7 +70,7 @@ const g = Game.g;
 
   // ===== T8 区域 pool：商业街 / 军事基地 =====
   const Z = DATA.ZONES;
-  assert(Z.find(z=>z.id==='street').pool.raider_axe===4 && Z.find(z=>z.id==='base').pool.raider_axe===3, 'T8 商业街权重4 / 军事基地权重3');
+  assert(Z.find(z=>z.id==='street').pool.raider_axe===2 && Z.find(z=>z.id==='base').pool.raider_axe===2, 'T8 商业街权重2 / 军事基地权重2（V282 与炸弹狂人共享 4★ 配额）');
 
   console.log('--- done ---');
   process.exit(0);

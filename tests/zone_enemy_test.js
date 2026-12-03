@@ -1,17 +1,17 @@
-/* V268 外出探索界面显示每张地图的敌人数量（🧟 N~M 只 + 首领标注），数据走 zoneDef 统一配方（老存档快照回查同步） */
+/* V280 外出探索界面显示每张地图的敌人星级构成（starMixStr：⭐×a~b 分区 + 首领标注），数据走 zoneDef 统一配方 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
 const g = Game.g;
 
 (async () => {
-  // ===== T1 每张地图卡片显示敌人数量区间 =====
+  // ===== T1 每张地图卡片显示敌人星级构成 =====
   UI.openZones();
   const body = elems['zone-list'].innerHTML;
+  assert(body.includes('敌人构成'), 'T1a 卡片改用「敌人构成」标注（V280）');
   for (const z of DATA.ZONES) {
-    const Z = Battle.zoneDef(z);
-    const tag = `🧟 ${Z.count[0]}~${Z.count[1]} 只`;
-    assert(body.includes(tag), `T1 ${z.name} 显示「${tag}」`);
+    const mixStr = UI.starMixStr(z);
+    assert(mixStr.includes('⭐') && body.includes(mixStr), `T1 ${z.name} 显示「${mixStr}」`);
   }
 
   // ===== T2 首领标注：boss 必出图显示「＋ 👑 首领×1」，普通图不显示 =====
@@ -22,13 +22,14 @@ const g = Game.g;
   const market = DATA.ZONES.find(z=>z.id==='market');
   assert(market && !Battle.zoneDef(market).boss, 'T2c 超市非 boss 图');
 
-  // ===== T3 数据驱动：老存档快照缺 count 字段时按 id 回查最新配方 =====
+  // ===== T3 数据驱动：老存档快照缺 starMix/count 字段时按 id 回查最新配方 =====
   const stale = { ...DATA.ZONES.find(z=>z.id==='forest') };
-  delete stale.count;
+  delete stale.starMix; delete stale.count;
   const fixed = Battle.zoneDef(stale);
-  assert(Array.isArray(fixed.count) && fixed.count.length===2, 'T3a 老快照回查 count 配方');
-  const ok = body.includes(`🧟 ${fixed.count[0]}~${fixed.count[1]} 只`);
+  assert(fixed.starMix && Object.keys(fixed.starMix).length, 'T3a 老快照回查 starMix 配方');
+  const ok = body.includes(UI.starMixStr(fixed));
   assert(ok, 'T3b 显示值与 zoneDef 配方一致（单点数据源）');
+  assert(UI.starMixStr({count:[4,6]}).includes('⭐×4~6'), 'T3c 无 starMix 时回退 count 显示');
 
   console.log('--- done ---');
   process.exit(0);

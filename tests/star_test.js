@@ -1,0 +1,92 @@
+/* V280 敌人星级：个体 ⭐1 炮灰 ~ ⭐4 王牌纯标签（不影响属性/收益），Boss 不分星；
+   地图敌人构成改星级配额制（starMix 各星区间掷骰 + 该星类型按权重抽取），无 starMix（尸潮）回退旧逻辑 */
+const { setup, assert } = require('./_helper.js');
+const { Game, Battle, UI, DATA, elems, html } = setup();
+Game.g = Game.newGame(); Game.currentSlot = 1;
+const g = Game.g;
+g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false)));
+
+(async () => {
+  // ===== T1 star 定义 =====
+  const Z = DATA.ZOMBIES;
+  assert(Z.walker.star===1 && Z.runner.star===1 && Z.rat.star===1, 'T1a ⭐1 炮灰：游荡/丧尸犬/老鼠');
+  assert(Z.brute.star===2 && Z.licker.star===2 && Z.bomber.star===2 && Z.gasbag.star===2 && Z.acid.star===2, 'T1b ⭐⭐ 主力 5 种');
+  assert(Z.savage.star===3 && Z.pouncer.star===3 && Z.chiller.star===3 && Z.sting.star===3 && Z.shrieker.star===3 && Z.witch.star===3
+    && Z.raider_mug.star===3 && Z.raider_thug.star===3 && Z.raider_snatcher.star===3 && Z.raider_drunk.star===3
+    && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3, 'T1c ⭐⭐⭐ 精英 13 种');
+  assert(Z.raider_axe.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王');
+  assert(!Z.behemoth.star && !Z.raider_boss.star && Object.values(Z).every(z=>!z.boss || !z.star), 'T1e Boss 不分星');
+
+  // ===== T2 starMix 配置：8 图齐备、区间合法、每星有对应类型、总数不超 count =====
+  const zones = DATA.ZONES;
+  assert(zones.length===8 && zones.every(z=>z.starMix && Object.keys(z.starMix).length>=1), 'T2a 8 图均配置 starMix');
+  let mixOK = true;
+  zones.forEach(z=>{
+    let tMin=0, tMax=0;
+    Object.entries(z.starMix).forEach(([st,[a,b]])=>{
+      if (a>b || a<0) mixOK=false;
+      tMin+=a; tMax+=b;
+      if (!Object.keys(z.pool).some(k=>(Z[k]||{}).star===Number(st))) mixOK=false;   // 该星在该图有类型可抽
+    });
+    if (tMin<z.count[0] || tMax>z.count[1]) mixOK=false;
+  });
+  assert(mixOK, 'T2b 各图区间合法、每星有类型、总数落在 count 内');
+  assert(DATA.HORDE.starMix===undefined, 'T2c 尸潮无 starMix（回退旧数量逻辑）');
+  const fac = zones.find(z=>z.id==='factory');
+  assert(fac.bonusPool && fac.bonusPool.behemoth===0.2, 'T2d 工厂保留暴君彩蛋池（bonusPool 配额外掷骰）');
+
+  // ===== T3 配额制生成 =====
+  const dist = zid => {
+    UI.teamSelected = g.chars.slice(0,3).map(c=>c.id);
+    g.chars.forEach(c=>c.stamina=100);
+    Battle.start(zones.find(x=>x.id===zid));
+    const es = Battle.b.units.filter(u=>u.side==='enemy');
+    const out = { stars:es.map(u=>u.star||0), boss:es.filter(u=>u.boss).length };
+    Battle.b = null;
+    return out;
+  };
+  let mOK=true;
+  for (let i=0;i<30;i++){ const d=dist('market'); if (d.stars.length<4||d.stars.length>5||d.stars.some(s=>s!==1)) mOK=false; }
+  assert(mOK, 'T3a 超市 4~5 只全为 ⭐1');
+  let hOK=true;
+  for (let i=0;i<40;i++){
+    const d=dist('hospital');
+    const s1=d.stars.filter(s=>s===1).length, s2=d.stars.filter(s=>s===2).length;
+    if (s1<2||s1>3||s2<3||s2>3||d.stars.some(s=>s>=3)||d.stars.length!==s1+s2) hOK=false;
+  }
+  assert(hOK, 'T3b 医院 ⭐×2~3 ＋ ⭐⭐×3（无 3★ 混入）');
+  let gOK=true;
+  for (let i=0;i<40;i++){
+    const d=dist('gas');
+    const s1=d.stars.filter(s=>s===1).length, s2=d.stars.filter(s=>s===2).length;
+    if (s1<3||s1>4||s2!==1) gOK=false;
+  }
+  assert(gOK, 'T3c 加油站 ⭐×3~4 ＋ ⭐⭐×1（自爆保留 1 只）');
+  let bOK=true;
+  for (let i=0;i<60;i++){
+    const d=dist('base');
+    if (d.boss!==1 || d.stars.filter(s=>s===4).length>1) bOK=false;
+  }
+  assert(bOK, 'T3d 军事基地必出暴君 Boss、⭐4 斧王 ≤1');
+  let cOK=true;
+  for (let i=0;i<40;i++){
+    const d=dist('camp');
+    const n=d.stars.filter(s=>s===3).length, boss=d.stars.filter(s=>s===0).length;
+    if (d.boss!==1 || boss!==1 || n<5||n>7 || d.stars.some(s=>s!==0&&s!==3)) cOK=false;
+  }
+  assert(cOK, 'T3e 营地 ⭐⭐⭐×5~7 ＋ 匪首（劫掠者全 3 星，Boss 无星）');
+
+  // ===== T4 展示层 =====
+  assert(Battle.mkZombie('raider_axe', 0, 5, 1).star===4 && Battle.mkZombie('rat', 0, 5, 1).star===1, 'T4a 单位携带 star 字段');
+  assert(html.includes('starMixStr'), 'T4b 探索界面敌人构成分区显示');
+  assert(html.includes('星级配额') && html.includes('BOSS'), 'T4c 百科星级说明 + 图鉴 Boss 独立标签');
+  UI.wikiTab='enemy'; UI.openWiki();
+  const wiki = elems['wiki-content'].innerHTML;
+  assert(wiki.includes('<th>星级</th>') && wiki.includes('★★★★'), 'T4d 图鉴表星级列渲染（斧王 4★）');
+  UI.openZones();
+  const zonesPage = elems['zone-list'] ? elems['zone-list'].innerHTML : '';
+  assert(zonesPage.includes('⭐') && zonesPage.includes('敌人构成'), 'T4e 探索界面敌人构成显示星标');
+
+  console.log('--- done ---');
+  process.exit(0);
+})().catch(e=>{ console.error('TEST ERROR:', e.stack||e.message); process.exit(1); });

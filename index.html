@@ -983,6 +983,17 @@ DATA.ZOMBIES = {
 /* 敌人种类标签：默认「zombie 丧尸」；劫掠者（raider）为人类敌人，用于图鉴分组与后续扩展 */
 Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIES[k].species='zombie'; });
 
+/* V280 敌人个体星级：纯标签（⭐1 炮灰 ~ ⭐4 王牌），不影响属性/收益；Boss 不分星。
+   地图敌人构成按 starMix 配额分层生成（每星数量区间内掷骰、再从该星类型按权重抽取，见 spawnEnemies） */
+{ const STAR_MAP = {
+  walker:1, runner:1, rat:1,
+  brute:2, licker:2, bomber:2, gasbag:2, acid:2,
+  savage:3, pouncer:3, chiller:3, sting:3, shrieker:3, witch:3,
+  raider_mug:3, raider_thug:3, raider_snatcher:3, raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3,
+  raider_axe:4,
+};
+  Object.entries(STAR_MAP).forEach(([k,st])=>{ if (DATA.ZOMBIES[k]) DATA.ZOMBIES[k].star = st; }); }
+
 /* 尸潮来袭：每 10 天（第 10/20/30 天）点「进入下一天」时强制守城一场；地图与探险一致，工事部署在中间一行 */
 DATA.HORDE = {
   name:'营地防线', icon:'🌊', interval:10, midRow:6, extra:3,
@@ -996,28 +1007,28 @@ DATA.HORDE = {
 
 DATA.ZONES = [
   { id:'market',  name:'废弃超市', icon:'🛒', danger:1, desc:'货架上还残留着末日前的物资，衣物货架或许还保有布料。',
-    main:{food:[8,14]}, sub:{gold:[4,8],fabric:[2,4]}, count:[4,5], pool:{walker:55, runner:35, rat:10}, boss:false, dropRate:0.15,
+    main:{food:[8,14]}, sub:{gold:[4,8],fabric:[2,4]}, count:[4,5], starMix:{1:[4,5]}, pool:{walker:55, runner:35, rat:10}, boss:false, dropRate:0.15,
     terrain:{ water:10, rubble:8, ruin:6, crate:8, barrel:1, iceN:2 } },
   { id:'gas',     name:'废弃加油站', icon:'⛽', danger:1, desc:'便利店收银台里还留着零钱，拆下来的木托盘堆在后院；遍地都是易爆的油桶，一点火星就会引发连环爆炸。',
-    main:{gold:[12,20]}, sub:{wood:[1,3],food:[2,4]}, count:[4,5], pool:{walker:60, runner:20, bomber:10, rat:10}, boss:false, dropRate:0.1, dropSlot:'weapon',
+    main:{gold:[12,20]}, sub:{wood:[1,3],food:[2,4]}, count:[4,5], starMix:{1:[3,4], 2:[1,1]}, pool:{walker:60, runner:20, bomber:10, rat:10}, boss:false, dropRate:0.1, dropSlot:'weapon',
     terrain:{ water:4, rubble:6, ruin:5, crate:7, barrel:20 } },
   { id:'hospital',name:'市中心医院', icon:'🏥', danger:2, desc:'药房或许还有没被搜刮的药品。',
-    main:{med:[5,9]}, sub:{food:[3,6],fabric:[1,3]}, count:[5,6], pool:{walker:13, runner:21, licker:25, bomber:10, shrieker:8, witch:5, acid:6, chiller:6, rat:6}, boss:false,
+    main:{med:[5,9]}, sub:{food:[3,6],fabric:[1,3]}, count:[5,6], starMix:{1:[2,3], 2:[3,3]}, pool:{walker:13, runner:21, licker:25, bomber:10, shrieker:8, witch:5, acid:6, chiller:6, rat:6}, boss:false,
     terrain:{ water:6, rubble:8, ruin:10, crate:7, barrel:2, iceN:7, toxic:4 } },
   { id:'forest',  name:'林场', icon:'🌲', danger:2, desc:'伐木场堆满原木与木托盘，木材取之不尽；但林间游荡着成群的丧尸。',
-    main:{wood:[6,10]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, boss:false,
+    main:{wood:[6,10]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], starMix:{1:[2,2], 2:[2,3], 3:[1,1]}, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, boss:false,
     terrain:{ water:6, rubble:20, ruin:8, crate:5, iceN:5 } },
   { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——匪首亲自坐镇，金币丰厚，但守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为匪首珍藏的电击警棍）。',
-    main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], pool:{raider_mug:20, raider_snatcher:22, raider_thug:18, raider_drunk:16, raider_gunner:14, raider_medic:10}, boss:true, bossType:'raider_boss', gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
+    main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{3:[5,7]}, pool:{raider_mug:20, raider_snatcher:22, raider_thug:18, raider_drunk:16, raider_gunner:14, raider_medic:10}, boss:true, bossType:'raider_boss', gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:7, rubble:6, ruin:4, crate:4, barrel:10 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。深处偶尔能听到沉重的脚步声……',
-    main:{metal:[5,9]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:8, chiller:5}, boss:false, dropRate:0.30,
+    main:{metal:[5,9]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:8, chiller:5}, boss:false, dropRate:0.30,
     terrain:{ water:4, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], pool:{runner:4, brute:9, licker:5, savage:8, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:4, raider_mug:7, raider_thug:7, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:4, armored:5, pouncer:4, raider_mg:3}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
+    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, pool:{runner:4, brute:9, licker:5, savage:8, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:4, raider_mug:7, raider_thug:7, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:4, armored:5, pouncer:4, raider_mg:3}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
-    main:{metal:[7,11]}, sub:{med:[2,4],gold:[28,45],fabric:[1,2]}, count:[6,8], pool:{brute:6, licker:5, runner:8, savage:9, bomber:5, gasbag:4, shrieker:5, witch:3, sting:5, acid:5, raider_mug:6, raider_thug:7, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:3, armored:5, raider_mg:4, raider_medic:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
+    main:{metal:[7,11]}, sub:{med:[2,4],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:9, bomber:5, gasbag:4, shrieker:5, witch:3, sting:5, acid:5, raider_mug:6, raider_thug:7, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:3, armored:5, raider_mg:4, raider_medic:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:6, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
 ];
 
@@ -3796,7 +3807,7 @@ const UI = {
           <div class="zd">${z.desc}</div>
           <div class="zd" style="margin-top:4px"><b style="color:var(--txt)">主要产出：</b>${mainStr}<br><b style="color:var(--txt)">次要产出：</b>${subStr}　＋ 战斗中拾取物资箱</div>
           <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">战场地形：</b>${terrStr}</div>
-          <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">敌人数量：</b>🧟 ${Z.count[0]}~${Z.count[1]} 只${Z.boss?' ＋ 👑 首领×1':''}${strTag}</div>
+          <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">敌人构成：</b>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}${strTag}</div>
         </div>
         <div style="color:var(--green2)">›</div>
       </div>`;
@@ -3804,6 +3815,11 @@ const UI = {
     UI.showScreen('scr-zones');
   },
   resIcon(k){ return {gold:'💰',med:'💊',metal:'⚙️',food:'🍞',fabric:'🧵',wood:'🪵'}[k]||k; },
+  /* V280 星级配额串：{1:[2,3],2:[3,4]} → 「⭐×2~3 · ⭐⭐×3~4」（a===b 只显示单个数） */
+  starMixStr(Z){
+    const mix = Z.starMix || { 1: Z.count };
+    return Object.entries(mix).map(([st,[a,b]])=>`${'⭐'.repeat(Number(st))}×${a===b?a:`${a}~${b}`}`).join('　');
+  },
   resName(k){ return DATA.RES_NAMES[k]||k; },
   /* 产出区间串：{gold:[4,8]} → 「💰 4-8」；传 danger 时按星级系数折算显示（V270） */
   lootRangeStr(tbl, danger){ const m = Battle.starMult(danger);
@@ -3982,7 +3998,7 @@ const UI = {
       const b = Z.base;
       const zsk = Z.skills || (Z.skill ? [Z.skill] : []);
       const skTxt = zsk.map(sk=>`<b>${sk.name}</b>：${sk.desc}`).join('<br>') || '—';
-      return `<tr><td><b>${Z.icon} ${Z.name}</b></td><td>${b.maxHp}</td><td>${b.atk}</td><td>${b.def}</td><td>${b.move}</td><td>${b.range}</td><td>✨${b.critRate}% / 💥${b.critDmg}%</td><td><b style="color:var(--yellow)">${Z.exp||15}</b></td><td><b style="color:var(--yellow)">${Z.gold?Z.gold[0]+'~'+Z.gold[1]:'1'}💰</b></td><td>${Z.desc}</td><td>${skTxt}</td></tr>`;
+      return `<tr><td><b>${Z.icon} ${Z.name}</b></td><td>${Z.star?`<span style="color:var(--yellow)">${'★'.repeat(Z.star)}</span>`:(Z.boss?'<span class="tag yellow">BOSS</span>':'—')}</td><td>${b.maxHp}</td><td>${b.atk}</td><td>${b.def}</td><td>${b.move}</td><td>${b.range}</td><td>✨${b.critRate}% / 💥${b.critDmg}%</td><td><b style="color:var(--yellow)">${Z.exp||15}</b></td><td><b style="color:var(--yellow)">${Z.gold?Z.gold[0]+'~'+Z.gold[1]:'1'}💰</b></td><td>${Z.desc}</td><td>${skTxt}</td></tr>`;
     };
     const zomGroups = [
       ['zombie','🧟 丧尸','成群出没的变异体，是末日的主要威胁'],
@@ -3991,7 +4007,7 @@ const UI = {
     const zomRows = zomGroups.map(([sp,label,tip])=>{
       const list = Object.entries(DATA.ZOMBIES).filter(([k,Z])=>(Z.species||'zombie')===sp);
       if (!list.length) return '';
-      return `<tr><td colspan="11" style="text-align:left;background:rgba(255,255,255,.07)"><b>${label}</b> <span style="color:var(--txt2);font-size:11px">${tip}</span></td></tr>` + list.map(zomRow).join('');
+      return `<tr><td colspan="12" style="text-align:left;background:rgba(255,255,255,.07)"><b>${label}</b> <span style="color:var(--txt2);font-size:11px">${tip}</span></td></tr>` + list.map(zomRow).join('');
     }).join('');
     const terRows = Object.entries(DATA.TERRAIN).filter(([k,t])=>t.desc||k==='plain').map(([k,t])=>
       `<tr><td><b>${terrainIcon(t)||'⬜'} ${t.name}</b></td><td>${t.desc||'无特殊效果'}</td></tr>`).join('');
@@ -4124,9 +4140,10 @@ const UI = {
       </div>`;
     const secZombie = `
       <div class="wiki-sec panel"><h4>⚔️ 敌人图鉴</h4>
-        <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:8%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:7%"><col style="width:6%"><col style="width:21%"><col style="width:21%"></colgroup><tr><th>类型</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>特性</th><th>技能</th></tr>${zomRows}</table></div>
+        <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:9%"><col style="width:6%"><col style="width:5%"><col style="width:21%"><col style="width:21%"></colgroup><tr><th>类型</th><th>星级</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>特性</th><th>技能</th></tr>${zomRows}</table></div>
         <div class="wiki-p" style="margin-top:4px">👉 表格可<b>左右滑动</b>查看完整内容</div>
         <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
+        <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人（如医院 = ⭐×2~3 ＋ ⭐⭐×3~4），Boss 不参与分星。</div>
       </div>`;
     const slotName = id => (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });
@@ -4564,13 +4581,31 @@ const Battle = {
       b.units.push(Battle.mkAlly(c, pos.r, pos.c));
     });
   },
-  /* 敌方从顶部生成：数量按区间（+丧尸潮加成）或指定数量，类型按概率池，Boss 按区域配置 */
+  /* 敌方从顶部生成：V280 星级配额制——按 starMix 各星数量区间掷骰，再从该星类型按权重抽；
+     无 starMix（尸潮等）回退旧逻辑：数量按区间（+丧尸潮加成）或指定数量，类型按概率池，Boss 按区域配置 */
   spawnEnemies(b, Z, zLevel, extra, countOverride) {
-    const n = countOverride!=null ? countOverride : rnd(Z.count[0], Z.count[1]) + (extra||0);
-    for (let i=0;i<n;i++) {
-      const zt = Battle.rollWeighted(Z.pool);
-      const pos = zt && Battle.findFree(b, 0, 3);
-      if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel));
+    if (Z.starMix && countOverride==null) {
+      Object.entries(Z.starMix).forEach(([st, [a, z]])=>{
+        for (let i=0, n=rnd(a, z); i<n; i++) {
+          const sub = {};
+          Object.entries(Z.pool).forEach(([k, w])=>{ if ((DATA.ZOMBIES[k]||{}).star===Number(st)) sub[k]=w; });
+          const zt = Battle.rollWeighted(Object.keys(sub).length ? sub : Z.pool);
+          const pos = zt && Battle.findFree(b, 0, 3);
+          if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel));
+        }
+      });
+      if (Z.bonusPool) {   // V280 彩蛋池：配额外独立掷骰（工厂暴君脚步声等），概率字段 = 每场出现概率
+        Object.entries(Z.bonusPool).forEach(([k, p])=>{
+          if (Math.random() < p) { const pos = Battle.findFree(b, 0, 3); if (pos) b.units.push(Battle.mkZombie(k, pos.r, pos.c, zLevel)); }
+        });
+      }
+    } else {
+      const n = countOverride!=null ? countOverride : rnd(Z.count[0], Z.count[1]) + (extra||0);
+      for (let i=0;i<n;i++) {
+        const zt = Battle.rollWeighted(Z.pool);
+        const pos = zt && Battle.findFree(b, 0, 3);
+        if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel));
+      }
     }
     if (Z.boss) {
       const pos = Battle.findFree(b, 0, 2);
@@ -4798,7 +4833,7 @@ const Battle = {
     const grow = 1 + 0.1*(lv-1);   // 与角色一致：每级按基础值 +10% 成长
     const zskills = Z.skills || (Z.skill ? [Z.skill] : []);   // 丧尸主动技能（与玩家技能同字段体系；cost 恒 0，敌方无体力限制）
     return {
-      uid:'z'+uidCounter++, side:'enemy', zombieType:zt, name:Z.name+(Z.boss?' ·BOSS':''), icon:Z.icon, clsTag:Z.boss?(Z.species==='raider'?'匪首':'变异体'):(Z.species==='raider'?'匪徒':'丧尸'), level:lv,
+      uid:'z'+uidCounter++, side:'enemy', zombieType:zt, name:Z.name+(Z.boss?' ·BOSS':''), icon:Z.icon, clsTag:Z.boss?(Z.species==='raider'?'匪首':'变异体'):(Z.species==='raider'?'匪徒':'丧尸'), level:lv, star:Z.star||0, boss:!!Z.boss,
       hp:Math.round(Z.base.maxHp*grow), maxHp:Math.round(Z.base.maxHp*grow),
       atk:Math.round(Z.base.atk*grow), def:Math.round(Z.base.def*grow), range:Z.base.range, move:Z.base.move,
       critRate:Z.base.critRate, critDmg:Z.base.critDmg,
@@ -5076,7 +5111,7 @@ const Battle = {
     const stsHtml = (u.sts && Object.keys(u.sts).length)
       ? Object.entries(u.sts).map(([k,v])=>`<span style="color:${DATA.STATUSES[k].color};margin-right:8px">${DATA.STATUSES[k].icon} ${DATA.STATUSES[k].name} ${v.t}回合</span>`).join('')
       : '✅ 无异常状态';
-    el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b style="white-space:nowrap">${u.name}</b> <span class="tag ${u.side==='enemy'?'red':''}">${u.clsTag} Lv.${u.level}</span>${u.isDefending?'<span class="tag yellow">💤 休息中</span>':''}</div>
+    el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b style="white-space:nowrap">${u.name}</b> <span class="tag ${u.side==='enemy'?'red':''}">${u.clsTag} Lv.${u.level}</span>${u.side==='enemy'&&u.star&&!u.isTower?`<span class="tag yellow">${'★'.repeat(u.star)}</span>`:''}${u.isDefending?'<span class="tag yellow">💤 休息中</span>':''}</div>
       <div class="u-stats">
         <span>❤️<b>${u.hp}/${u.maxHp}</b></span>
         ${u.side==='ally'?`<span>⚡<b>${u.stamina}/${u.maxStamina}</b></span>`:''}

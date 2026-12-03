@@ -39,7 +39,7 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
     if (foes.some(u=>u.zombieType==='behemoth')) sawBehemoth++;
   }
   assert(sawBehemoth > 0, 'T3a 工厂可遭遇暴君（120 场出现 ' + sawBehemoth + ' 次）');
-  assert([...counts].every(n=>n>=5 && n<=7), 'T3b 工厂丧尸数量 5~7（出现: ' + [...counts].sort().join(',') + '）');
+  assert([...counts].every(n=>n>=5 && n<=8), 'T3b 工厂丧尸数量 5~7（V280 起 bonusPool 暴君彩蛋为配额外附加，上限 8；出现: ' + [...counts].sort().join(',') + '）');
   assert(sawBehemoth < 60, 'T3c 暴君非必出（占比 ' + Math.round(sawBehemoth/1.2) + '%）');
 
   // ===== T4 军事基地：暴君必出 1 只 + pool 抽取 =====

@@ -40,14 +40,14 @@ const g = Game.g;
   const zone = id => DATA.ZONES.find(z=>z.id===id);
   const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
   const camp = zone('camp'), street = zone('street'), base = zone('base');
-  assert(camp.pool.raider_gunner===16, 'T4a 野外营地 16%（金枪手/酒鬼下调腾出权重）');
+  assert(camp.pool.raider_gunner===14, 'T4a 野外营地 14%（V278 医师加入腾出权重）');
   assert(street.pool.raider_gunner===5 && base.pool.raider_gunner===5, 'T4b 商业街 5% / 军事基地 5%');
   assert(poolSum(camp)===100 && poolSum(street)===100 && poolSum(base)===100, 'T4c 三图池权重各合计 100');
   assert(!zone('market').pool.raider_gunner && !zone('hospital').pool.raider_gunner && !zone('factory').pool.raider_gunner, 'T4d 其余地图不出现枪手');
   UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
   await Battle.start(camp);
   const types = new Set(Battle.b.units.filter(u=>u.side==='enemy').map(u=>u.zombieType));
-  assert([...types].every(t=>['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner'].includes(t)), 'T4e 营地实战生成全为劫掠者');
+  assert([...types].every(t=>['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_boss'].includes(t)), 'T4e 营地实战生成全为劫掠者（含医师/匪首，V278）');
 
   // ===== T5 wiki 收录：敌人图鉴劫掠者分组 + 地图页概率 =====
   UI.wikiTab='enemy'; UI.openWiki();
@@ -57,7 +57,7 @@ const g = Game.g;
   assert(rowIdx > wiki.indexOf('🍾 酒鬼') && rowIdx < wiki.length-10, 'T5b 归入劫掠者分组（酒鬼之后）');
   UI.wikiTab='map'; UI.openWiki();
   const mapWiki = elems['wiki-content'].innerHTML;
-  assert(mapWiki.includes('🎯 劫掠枪手 16%') && mapWiki.includes('🎯 劫掠枪手 5%'), 'T5c 地图页敌情表展示枪手概率');
+  assert(mapWiki.includes('🎯 劫掠枪手 14%') && mapWiki.includes('🎯 劫掠枪手 5%'), 'T5c 地图页敌情表展示枪手概率');
 
   console.log('--- done ---');
   process.exit(0);

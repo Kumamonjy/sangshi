@@ -24,8 +24,8 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
   assert(z3.maxHp===240 && z3.atk===84 && z3.def===12, 'T2b Lv3 = 基础值 +20%（240/84/12）');
   assert(z3.skills.length===1 && z3.skills[0].name==='毒刺飞射', 'T2c 技能随单位派生');
 
-  // ===== T3 分布：仅 3★+ 区域（厂5/街4/基6），d1/d2 区域无 =====
-  assert(Z('factory').pool.sting===5 && Z('street').pool.sting===4 && Z('base').pool.sting===6, 'T3a 厂5/街4/基6 权重');
+  // ===== T3 分布：仅 3★+ 区域（厂5/街4/基5），d1/d2 区域无 =====
+  assert(Z('factory').pool.sting===5 && Z('street').pool.sting===4 && Z('base').pool.sting===5, 'T3a 厂5/街4/基5 权重（V278 基地腾权重给医师）');
   assert(!Z('market').pool.sting && !Z('gas').pool.sting && !Z('forest').pool.sting && !Z('camp').pool.sting && !Z('hospital').pool.sting, 'T3b 超市/加油站/林场/营地/医院（d1-2）不出现');
   const saw = { factory:0, street:0, base:0 };
   const c = Game.createChar('soldier','兵',false); g.chars.push(c); UI.teamSelected = [c.id];

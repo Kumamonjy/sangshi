@@ -7,19 +7,19 @@ const g = Game.g;
 (async () => {
   // ===== T1 地图定义 =====
   const camp = DATA.ZONES.find(z=>z.id==='camp');
-  assert(camp && camp.name==='野外营地' && camp.danger===2 && !camp.boss, 'T1a 野外营地：2 星难度 / 无 Boss');
+  assert(camp && camp.name==='野外营地' && camp.danger===2 && camp.boss && camp.bossType==='raider_boss', 'T1a 野外营地：2 星难度 / 匪首 Boss 坐镇（V278）');
   assert(camp.gearDrop===true && camp.gearRate===0.4, 'T1b gearDrop+gearRate：40% 概率掉全池装备（V271）');
 
   // ===== T2 敌人池：全劫掠者 =====
-  const RAIDER_TYPES = ['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner'];
+  const RAIDER_TYPES = ['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_boss'];
   const keys = Object.keys(camp.pool);
-  assert(keys.length===5 && keys.every(k=>RAIDER_TYPES.includes(k)), 'T2a 敌人池仅含劫掠者 5 种');
+  assert(keys.length===6 && keys.every(k=>RAIDER_TYPES.slice(0,6).includes(k)) && camp.pool.raider_medic===10, 'T2a 敌人池仅含劫掠者 6 种（V278 加入医师 10%）');
   assert(Object.values(camp.pool).reduce((a,b)=>a+b,0)===100, 'T2b 敌人池权重合计 100');
   UI.teamSelected = g.chars.slice(0,3).map(c=>c.id);   // 出战 3 人（start 需要 teamSelected）
   const enemyTypes = new Set();
   Battle.start(camp);
   Battle.b.units.filter(u=>u.side==='enemy').forEach(u=>enemyTypes.add(u.zombieType));
-  assert([...enemyTypes].every(t=>RAIDER_TYPES.includes(t)), 'T2c 生成的敌人全部为劫掠者类型');
+  assert([...enemyTypes].every(t=>RAIDER_TYPES.includes(t)) && enemyTypes.has('raider_boss'), 'T2c 生成的敌人全为劫掠者（含匪首 Boss，V278）');
 
   // ===== T3 产出曲线：金币厚、其他薄 =====
   const gas = DATA.ZONES.find(z=>z.id==='gas');

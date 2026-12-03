@@ -21,7 +21,7 @@ const g = Game.g;
   // ===== T2 出场池：2★以上丧尸图有概率，营地/1★ 图不出现，权重腾挪保持 100 =====
   const Z = id => DATA.ZONES.find(z=>z.id===id);
   assert(Z('hospital').pool.acid===6 && Z('forest').pool.acid===8, 'T2a 医院 6 / 林场 8');
-  assert(Z('factory').pool.acid===6 && Z('street').pool.acid===5 && Z('base').pool.acid===5, 'T2b 工厂 6 / 商业街 5 / 军事基地 5');
+  assert(Z('factory').pool.acid===5 && Z('street').pool.acid===4 && Z('base').pool.acid===5, 'T2b 工厂 5 / 商业街 4 / 军事基地 5（V278 腾权重给新敌）');
   assert(!Z('camp').pool.acid && !Z('market').pool.acid && !Z('gas').pool.acid, 'T2c 营地（纯劫掠者）/超市/加油站不出现');
   const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
   assert(poolSum(Z('hospital'))===100 && poolSum(Z('forest'))===100 && poolSum(Z('factory'))===100

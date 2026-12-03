@@ -1296,6 +1296,29 @@ DATA.FIRE = { turns:2, burnTurns:2 };   // 火焰残留 2 回合；踩火固定�
 /* 资源显示名：拾取/交易/产出提示统一调用 UI.resName */
 DATA.RES_NAMES = { gold:'金币', med:'药物', metal:'金属', food:'食物', fabric:'布料', wood:'木材' };
 
+/* V276 收藏室：单级建筑，收藏特殊物品（技能书/图腾）。技能书可被角色研读（消耗 150⚡）获得后天天赋，书不消耗；图腾纯收藏 */
+DATA.HALL = {
+  name:'收藏室', icon:'🗄️',
+  buildCost:100, maxLv:1,   // 单级建筑：纯收藏功能无升级
+  desc:'收藏特殊物品的建筑。技能书可让角色研读（消耗 150⚡ 体力值）永久掌握后天天赋，书不会消耗；图腾为纯收藏品。3★/4★ 区域探险有概率带回藏品。',
+};
+/* 后天天赋：通过研读技能书掌握（先天天赋见 DATA.TALENTS，创建角色随机获得） */
+DATA.TALENTS_ACQ = [
+  { id:'arm_training', name:'上肢训练', desc:'攻击力 +10%', apply:c=>{ c.baseAtk = Math.round(c.baseAtk*1.10); } },
+  { id:'run_training', name:'长跑训练', desc:'体力上限 +15%', apply:c=>{ c.baseMaxStamina = Math.round(c.baseMaxStamina*1.15); } },
+  { id:'sprint',       name:'短跑冲刺', desc:'移动力 +1',  apply:c=>{ c.move += 1; } },
+];
+/* 收藏品总表：type book=技能书（talent 指向后天天赋）/ totem=图腾（纯收藏） */
+DATA.COLLECTIBLES = [
+  { id:'book_arm',    name:'上肢训练书', icon:'📕', type:'book',  talent:'arm_training' },
+  { id:'book_run',    name:'长跑训练书', icon:'📗', type:'book',  talent:'run_training' },
+  { id:'book_sprint', name:'短跑冲刺书', icon:'📘', type:'book',  talent:'sprint' },
+  { id:'totem_wolf',  name:'狼图腾',     icon:'🐺', type:'totem' },
+  { id:'totem_eagle', name:'鹰图腾',     icon:'🦅', type:'totem' },
+];
+DATA.HALL_LEARN_STAMINA = 150;   // 研读消耗体力值
+DATA.HALL_DROP_RATE = 0.08;      // 3★/4★ 探险胜利后带回藏品的概率
+
 /* 里程碑事件（每10天触发，2选1） */
 DATA.MILESTONES = [
   { t:'流浪商人', d:'一名背着大包的流浪商人敲响了营地大门，他愿意做一笔交易。',
@@ -1395,6 +1418,9 @@ const BUILD_CONFIG = {
   farm:     { data:()=>DATA.FARM, lv:'farmLv', name:'农场',
     buildMsg:(D,lv)=>`🌾 农场建造完成！指派成员耕作，每天 -${D.workCost}⚡ 换 +${D.out(lv)} 食物`,
     upMsg:(lv,F)=>`🌾 农场升级到 Lv.${lv}，每日产出提升到 ${F.out(lv)} 份食物` },
+  hall:     { data:()=>DATA.HALL, lv:'hallLv', name:'收藏室', maxLv:1,
+    buildMsg:()=>`🗄️ 收藏室建造完成！可以收藏探险带回的技能书与图腾了`,
+    upMsg:()=>'' },
 };
 
 /* 职务指派统一配置：Game.assignDuty / Game.unassignDuty 数据驱动入口
@@ -1500,6 +1526,8 @@ const Game = {
       gymSlots: [],
       farmLv: 0,
       farmWorker: null,
+      hallLv: 0,             // V276 收藏室（单级建筑 0/1）
+      collectibles: [],      // 已收藏的藏品 id（DATA.COLLECTIBLES 子集）
       labLv: 0,
       labChef: null,
       hospitalLv: 0,
@@ -1542,7 +1570,9 @@ const Game = {
       critRate: C.base.critRate, critDmg: C.base.critDmg,
       stamina: 0,
       injured: false, dead: false,
-      talents: [],          // 天赋id数组（最多3个）
+      talents: [],          // 先天天赋id数组（最多3个）
+      learnTalents: [],     // V276 已学后天天赋（研读技能书掌握，无上限）
+      acqOn: [],            // V276 启用中的后天天赋（最多3个，随时更换）
       gluttonTalent: false, frugalTalent: false, luckyTalent: false,
       equip: { ...DATA.EMPTY_EQUIP },    // 五格装备：武器/头盔/衣服/鞋子/饰品（初始全空，工坊制造）
       item: null,                        // 道具（消耗品）：{id,count≤3}，占用背包，战斗用技能消耗
@@ -1586,6 +1616,11 @@ const Game = {
     (c.talents||[]).forEach(id=>{
       const t = DATA.TALENTS.find(t=>t.id===id);
       if (t) t.apply(c);
+    });
+    /* V276 后天天赋：研读技能书掌握，acqOn 启用中的生效（≤3 槽） */
+    (c.acqOn||[]).forEach(id=>{
+      const t = DATA.TALENTS_ACQ.find(t=>t.id===id);
+      if (t && (c.learnTalents||[]).includes(id)) t.apply(c);
     });
   },
 
@@ -2289,6 +2324,48 @@ const Game = {
   },
   assignTowerOp(key, cid){ Game.assignDuty(key==='arrow' ? 'towerArrow' : 'towerBallista', cid); },
   unassignTowerOp(key){ Game.unassignDuty(key==='arrow' ? 'towerArrow' : 'towerBallista'); },
+  /* ---- V276 收藏室：藏品研读与后天天赋槽位 ---- */
+  /* 研读技能书：角色消耗 150⚡ 永久掌握对应后天天赋（书不消耗） */
+  learnTalent(bookId, cid) {
+    const g = Game.g, item = DATA.COLLECTIBLES.find(i=>i.id===bookId), T = item && DATA.TALENTS_ACQ.find(t=>t.id===item.talent);
+    if (!item || !T) { UI.toast('没有这本书'); return; }
+    if (!(g.hallLv > 0)) { UI.toast('收藏室尚未建造'); return; }
+    if (!g.collectibles.includes(bookId)) { UI.toast('尚未收藏这本书'); return; }
+    const c = g.chars.find(x=>x.id===cid && !x.dead);
+    if (!c) { UI.toast('选择一名角色'); return; }
+    if (c.learnTalents.includes(T.id)) { UI.toast(`${c.name} 已掌握「${T.name}」`); return; }
+    const cap = Game.effSt(c);
+    if (cap < DATA.HALL_LEARN_STAMINA) { UI.toast(`${c.name} 体力上限 ${cap} 不足 ${DATA.HALL_LEARN_STAMINA}，无法研读`); return; }
+    if (c.stamina < DATA.HALL_LEARN_STAMINA) { UI.toast(`${c.name} 当前体力 ${c.stamina}/${cap}，需休息攒到 ${DATA.HALL_LEARN_STAMINA}⚡`); return; }
+    c.stamina -= DATA.HALL_LEARN_STAMINA;
+    c.learnTalents.push(T.id);
+    Game.applyTalents(c); Game.recalc(c);
+    UI.toast(`📖 ${c.name} 研读「${item.name}」，永久掌握后天天赋「${T.name}」（${T.desc}）！`);
+    Game.saveToSlot(Game.currentSlot, true); UI.renderChars(); UI.renderHome();
+  },
+  /* 后天天赋槽位：勾选/取消启用（最多 3 个生效，随时免费更换） */
+  toggleAcqTalent(cid, tid) {
+    const c = Game.g.chars.find(x=>x.id===cid && !x.dead);
+    if (!c) return;
+    if (!c.learnTalents.includes(tid)) { UI.toast('尚未掌握该天赋'); return; }
+    if (c.acqOn.includes(tid)) c.acqOn = c.acqOn.filter(t=>t!==tid);
+    else {
+      if (c.acqOn.length >= 3) { UI.toast('后天天赋最多启用 3 个——先取消一个再勾选'); return; }
+      c.acqOn.push(tid);
+    }
+    Game.applyTalents(c); Game.recalc(c);
+    const T = DATA.TALENTS_ACQ.find(t=>t.id===tid);
+    UI.toast(c.acqOn.includes(tid) ? `${c.name} 启用后天天赋「${T.name}」` : `${c.name} 停用后天天赋「${T.name}」`);
+    Game.saveToSlot(Game.currentSlot, true); UI.renderChars();
+  },
+  /* 探险带回藏品：3★/4★ 胜利后有概率带回一件未收藏的技能书/图腾 */
+  rollCollectible(zoneStar) {
+    const g = Game.g;
+    if (zoneStar < 3 || Math.random() >= DATA.HALL_DROP_RATE) return null;
+    const pool = DATA.COLLECTIBLES.filter(i=>!g.collectibles.includes(i.id));
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random()*pool.length)];
+  },
   buildFarm(){ Game.buildBuilding('farm'); },
   upgradeFarm(){ Game.upgradeBuilding('farm'); },
   assignFarm(cid){ Game.assignDuty('farm', cid); },
@@ -2414,8 +2491,12 @@ const Game = {
     if (!Array.isArray(Game.g.seenMilestones)) Game.g.seenMilestones = [];
     if (typeof Game.g.hordeDone !== 'number') Game.g.hordeDone = 0;
     if (typeof Game.g.tutorial !== 'boolean') Game.g.tutorial = false;   // 老玩家不重置教程标记
+    if (typeof Game.g.hallLv !== 'number') Game.g.hallLv = 0;            // V276 收藏室兜底
+    if (!Array.isArray(Game.g.collectibles)) Game.g.collectibles = [];
     Game.g.chars.filter(c=>!c.dead).forEach(c=>{
       if (!c.equip || typeof c.equip !== 'object') c.equip = { ...DATA.EMPTY_EQUIP };
+      if (!Array.isArray(c.learnTalents)) c.learnTalents = [];           // 已学后天天赋
+      if (!Array.isArray(c.acqOn)) c.acqOn = [];                         // 启用中的后天天赋（≤3）
     });
     Game.renderHome();
   },
@@ -2427,6 +2508,8 @@ const Game = {
     if (!c.av) c.av = C.avatars[Math.floor(Math.random()*C.avatars.length)];
     if (c.talent && (!c.talents || !c.talents.length)) c.talents = [c.talent];
     if (!c.talents) c.talents = [];
+    if (!Array.isArray(c.learnTalents)) c.learnTalents = [];   // V276 后天天赋
+    if (!Array.isArray(c.acqOn)) c.acqOn = [];
     delete c.talent;
     Game.applyTalents(c);
     const oldMax = c.maxHp || c.baseMaxHp;
@@ -2478,8 +2561,8 @@ const UI = {
     return (c.talents||[]).map(id=>{
       const t = DATA.TALENTS.find(t=>t.id===id);
       if (!t) return '';
-      return `<span class="tag ${t.good?'':'red'}" ${withDesc?`title="${t.desc}"`:''}>${t.name}${withDesc?'：'+t.desc:''}</span>`;
-    }).join(' ') || '<span class="tag">无天赋</span>';
+      return `<span class="tag ${t.good?'':'red'}" ${withDesc?`title="先天天赋：${t.desc}"`:''}>${t.name}${withDesc?'：'+t.desc:''}</span>`;
+    }).join(' ') || '<span class="tag">无先天天赋</span>';
   },
 
   /* ---- 主界面 ---- */
@@ -2863,6 +2946,23 @@ const UI = {
           wBody);
       };
 
+      // V276 收藏室：单级建筑，收藏技能书/图腾，技能书可研读
+      CARDS.hall = () => {
+        const H = DATA.HALL;
+        const hlv = g.hallLv || 0;
+        const books = DATA.COLLECTIBLES.filter(i=>i.type==='book');
+        const owned = g.collectibles.length;
+        const learners = g.chars.filter(c=>!c.dead && (c.learnTalents||[]).length).length;
+        const hBody = hlv === 0
+          ? buildRow(H, 'Game.buildBuilding(\'hall\')', '建造收藏室')
+          : `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openHallModal('book')">📖 技能书${owned?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          <button class="btn" style="flex:1" onclick="UI.openHallModal('totem')">🗿 图腾</button>
+        </div>
+        <div class="wiki-p" style="margin-top:8px">🗄️ 藏品：<b>${owned}</b>/${DATA.COLLECTIBLES.length}　📖 已研读成员：<b>${learners}</b> 人${owned?'':'　<span style="color:var(--red2)">尚无收藏——3★/4★ 区域探险有概率带回</span>'}</div>`;
+        return cardShell(H.icon, '收藏室', hlv, hlv>0, H.desc, hBody);
+      };
+
       // 防御工事：箭塔 / 弩塔（最多各 1 座，可升级，每级属性 +10%）
       ['arrow','ballista'].forEach(k=>{
         const T = DATA.TOWERS[k];
@@ -2905,8 +3005,9 @@ const UI = {
       { id:'hospital', icon:'🏥', name:'医院'   },
       { id:'lab',      icon:'🧪', name:'实验室' },
       { id:'workshop', icon:'🏭', name:'工坊'   },
+      { id:'hall',     icon:'🗄️', name:'收藏室' },
     ];
-    const lvOf = { kitchen:()=>g.kitchenLv, dorm:()=>g.dormLv, gym:()=>g.gymLv, farm:()=>g.farmLv, hospital:()=>g.hospitalLv, lab:()=>g.labLv, workshop:()=>g.workshopLv||0 };
+    const lvOf = { kitchen:()=>g.kitchenLv, dorm:()=>g.dormLv, gym:()=>g.gymLv, farm:()=>g.farmLv, hospital:()=>g.hospitalLv, lab:()=>g.labLv, workshop:()=>g.workshopLv||0, hall:()=>g.hallLv||0 };
     const sel = UI.campSel;
     const injured = g.chars.filter(c=>c.injured && !c.dead).length;
     const visitor = !!g.visitors;
@@ -3358,6 +3459,67 @@ const UI = {
       ${op?`<div class="row" style="margin-top:8px"><button class="btn small" onclick="Game.unassignTowerOp('${k}');UI.renderTowerModal()">撤职操作员</button></div>`:''}
       ${UI.closeRow()}`);
   },
+  /* V276 收藏室弹窗：技能书/图腾两类收藏，技能书可进入研读 */
+  openHallModal(tab) { UI.hallTab = tab || 'book'; UI.renderHallModal(); },
+  hallTabTo(tab) { UI.hallTab = tab; UI.renderHallModal(); },
+  renderHallModal() {
+    const g = Game.g, tab = UI.hallTab || 'book';
+    if (!(g.hallLv > 0)) { UI.modal(`<h3>🗄️ 收藏室</h3><div class="wiki-p">收藏室尚未建造——先在营地面板建造收藏室。</div>` + UI.closeRow()); return; }
+    const items = DATA.COLLECTIBLES.filter(i=>i.type===tab);
+    const owned = g.collectibles.length;
+    UI.modal(`<h3>🗄️ 收藏室（${owned}/${DATA.COLLECTIBLES.length}）</h3>
+      <div class="wiki-subtabs" style="margin-top:6px">
+        <span class="wiki-subtab${tab==='book'?' on':''}" onclick="UI.hallTabTo('book')">📖 技能书</span>
+        <span class="wiki-subtab${tab==='totem'?' on':''}" onclick="UI.hallTabTo('totem')">🗿 图腾</span>
+      </div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2);margin-top:6px">${tab==='book'
+        ? '点击已收藏的技能书，选择一名体力上限≥150 的角色研读（消耗 150⚡），永久掌握对应后天天赋；书不会消耗。'
+        : '神秘部族的遗物，纯收藏品（暂无效果）。3★/4★ 区域探险有概率带回。'}</div>
+      ${items.map(it=>{
+        const has = g.collectibles.includes(it.id);
+        const T = it.talent ? DATA.TALENTS_ACQ.find(t=>t.id===it.talent) : null;
+        const learnedCnt = T ? g.chars.filter(c=>!c.dead && (c.learnTalents||[]).includes(T.id)).length : 0;
+        return `<div class="craft-row" style="${has?'':'opacity:.45'}">
+          <div class="craft-ic">${it.icon}</div>
+          <div class="craft-info">
+            <div class="craft-nm"><b>${it.name}</b> ${has?'<span class="tag green">已收藏</span>':'<span class="tag">未收藏</span>'}${T&&learnedCnt?` <span style="font-size:11px;color:var(--txt2)">已研读 ${learnedCnt} 人</span>`:''}</div>
+            <div class="craft-sub">${T?`研读后掌握后天天赋「${T.name}」：${T.desc}　·　消耗 ${DATA.HALL_LEARN_STAMINA}⚡`:'纯收藏品，暂无效果'}</div>
+          </div>
+          <div class="craft-act">
+            ${has && T ? `<button class="btn primary small" onclick="UI.openLearnModal('${it.id}')">研读</button>`
+              : has ? '<span class="tag yellow">收藏</span>'
+              : '<span style="font-size:11px;color:var(--txt2)">待探险带回</span>'}
+          </div>
+        </div>`;
+      }).join('')}
+      ${UI.closeRow()}`);
+  },
+  /* V276 研读弹窗：选角色研读技能书（体力上限≥150 且体力≥150） */
+  openLearnModal(bookId) { UI.learnBook = bookId; UI.renderLearnModal(); },
+  renderLearnModal() {
+    const g = Game.g, item = DATA.COLLECTIBLES.find(i=>i.id===UI.learnBook);
+    if (!item) return;
+    const T = DATA.TALENTS_ACQ.find(t=>t.id===item.talent);
+    const alive = g.chars.filter(c=>!c.dead);
+    UI.modal(`<h3>📖 研读「${item.name}」</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">消耗 ${DATA.HALL_LEARN_STAMINA}⚡ 体力值，永久掌握后天天赋「${T.name}」（${T.desc}）。书不会消耗，可教导多名成员。</div>
+      ${alive.map(c=>{
+        const cap = Game.effSt(c), learned = (c.learnTalents||[]).includes(T.id);
+        const okCap = cap>=DATA.HALL_LEARN_STAMINA, okSt = c.stamina>=DATA.HALL_LEARN_STAMINA;
+        const duty = Game.dutyOf(c.id);
+        return `<div class="pick-row" style="${learned||!okCap?'opacity:.55':''}" ${learned||!okCap?'':`onclick="Game.learnTalent('${item.id}','${c.id}');UI.renderLearnModal()"`}>
+          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <b>${c.name}</b>
+          <span style="color:var(--txt2)">⚡${c.stamina}/${cap}</span>
+          ${learned?'<span class="tag green">已掌握</span>'
+            : !okCap?'<span class="tag red">上限不足</span>'
+            : okSt?'<span class="tag blue">可研读</span>':'<span class="tag yellow">⚡不足</span>'}
+          ${duty?`<span class="tag yellow" style="margin-left:auto">${duty}</span>`:''}
+        </div>`;
+      }).join('')}
+      <div class="row" style="margin-top:8px"><button class="btn small" onclick="UI.openHallModal('book')">返回收藏室</button></div>
+      ${UI.closeRow()}`);
+  },
   openUpgradeModal() {
     const g = Game.g;
     const insts = (g.bagInst||[]).filter(e=>DATA.EQUIPS[e.id] && !DATA.EQUIPS[e.id].consumable).map(e=>({...e, where:'🎒 背包'}));   // 消耗品不可升级
@@ -3527,6 +3689,13 @@ const UI = {
         <div style="flex:1;min-width:0">
           <div class="row"><b>${c.name}</b><span class="tag">${C.name}</span>${inj}</div>
           <div class="row" style="flex-wrap:wrap;margin-top:3px">${UI.talentTags(c, true)}</div>
+          ${(c.learnTalents||[]).length ? `<div class="row" style="flex-wrap:wrap;margin-top:3px">${c.learnTalents.map(tid=>{
+            const t = DATA.TALENTS_ACQ.find(t=>t.id===tid);
+            if (!t) return '';
+            const on = (c.acqOn||[]).includes(tid);
+            return `<span class="tag ${on?'green':''}" style="cursor:pointer" onclick="Game.toggleAcqTalent('${c.id}','${tid}')" title="后天天赋 · 点击${on?'停用':'启用'}（最多同时启用 3 个）">${on?'✔ ':''}${t.name}：${t.desc}</span>`;
+          }).join('')}</div>`
+            : (g.hallLv>0?'<div class="wiki-p" style="margin-top:3px;font-size:12px;color:var(--txt2)">后天天赋：尚未研读技能书——去「收藏室」研读（需体力上限≥150）</div>':'')}
           <div class="hpbar ${hpPct<35?'low':''}"><div style="width:${hpPct}%"></div></div>
           <div class="stbar"><div style="width:${stPct}%"></div></div>
           <div class="wiki-p" style="margin-top:4px">${UI.statLine(c)}</div>
@@ -3830,7 +3999,8 @@ const UI = {
         <div class="wiki-p">
         · 每名角色 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>；初始无装备，工坊制造后到人物信息点击格位穿卸，探险胜利掉落装备（普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备；水晶鞋仅商业街——掉装备时约半数，电击警棍仅军事基地（约半数）与野外营地（约三成））；新档背包自带 2 布衣、2 布鞋、2 石块<br>
         · 全部配方成本、升级（+20%/级，最高 +5）与分解（返 50%）规则见「🧰 装备」页表格<br>
-        · 材料来源：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街
+        · 材料来源：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
+        · 🗄️ <b>藏品掉落</b>：3★/4★ 区域（工厂/商业街/军事基地）探险胜利后有 ${Math.round(DATA.HALL_DROP_RATE*100)}% 概率带回未收藏的技能书（📕📗📘）或图腾（🐺🦅）——在收藏室收藏，技能书可研读习得后天天赋
         </div>
       </div>
       <div class="wiki-sec panel"><h4>🏠 营地建筑</h4>
@@ -3842,11 +4012,12 @@ const UI = {
           { icon:'🏥', d:DATA.HOSPITAL, out:'生产绷带/止痛药/急救丸', note:'医生或护士当值；每级生产体力 -2⚡（最低 5⚡）' },
           { icon:'🧪', d:DATA.LAB, out:'生产解毒针/止痛药/急救丸', note:'科学家当值；每级生产体力 -2⚡（最低 5⚡）' },
           { icon:'🏭', d:DATA.WORKSHOP, out:'打造装备与消耗品', note:`工匠当值（不限职业）；每级材料 -10%；打造耗体力 ${Math.min(...DATA.RECIPES.map(r=>r.stamina))}⚡~${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡` },
-        ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b></td><td>建造 ${d.buildCost}｜升级 ${[1,2,3,4].map(l=>Game.upCost(d,l)).join('/')}｜上限 Lv.${d.maxLv}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
+          { icon:'🗄️', d:DATA.HALL, out:'收藏技能书/图腾；研读书籍习得后天天赋', note:`单级建筑；研读耗 ${DATA.HALL_LEARN_STAMINA}⚡（体力上限需≥${DATA.HALL_LEARN_STAMINA}）；3★/4★ 探险带回藏品` },
+        ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b></td><td>建造 ${d.buildCost}｜${d.maxLv>1?`升级 ${[1,2,3,4].map(l=>Game.upCost(d,l)).join('/')}｜上限 Lv.${d.maxLv}`:'无需升级'}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
         <div class="wiki-p" style="margin-top:6px">建筑产出于每日过夜结算；换人/撤职随时免费。升级费用随当前等级递增：基准价 ×(0.8+0.3×当前等级)。装备详情见「🧰 装备」页。</div>
         <div class="wiki-p" style="margin-top:6px"><b>建筑详情</b>（随配置同步）：<br>${[
           { icon:'🍳', d:DATA.KITCHEN }, { icon:'🛏️', d:DATA.DORM }, { icon:'🏋️', d:DATA.GYM }, { icon:'🌾', d:DATA.FARM },
-          { icon:'🏥', d:DATA.HOSPITAL }, { icon:'🧪', d:DATA.LAB }, { icon:'🏭', d:DATA.WORKSHOP },
+          { icon:'🏥', d:DATA.HOSPITAL }, { icon:'🧪', d:DATA.LAB }, { icon:'🏭', d:DATA.WORKSHOP }, { icon:'🗄️', d:DATA.HALL },
         ].map(({icon,d})=>`· ${icon} <b>${d.name}</b>：${d.desc||'（暂无介绍）'}`).join('<br>')}</div>
       </div>`;
     const secTower = `
@@ -3878,9 +4049,17 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">技能在战斗中使用，消耗体力并有 3 回合冷却；各技能的效果、消耗与射程已列于上表。${Object.values(DATA.CLASSES).filter(c=>(c.skills||[]).length>1).map(c=>c.name).join('、')}拥有两个职业技能。</div>
       </div>`;
     const secTalent = `
-      <div class="wiki-sec panel"><h4>🍀 天赋一览</h4>
+      <div class="wiki-sec panel"><h4>🍀 先天天赋一览</h4>
         <table class="wiki-table"><tr><th>天赋</th><th>效果</th></tr>${talentRows}</table>
-        <div class="wiki-p" style="margin-top:6px">招募时每人随机获得 1~3 个天赋（1 个 60% / 2 个 30% / 3 个 10%，互不重复、最多 3 个，可能为负面）。生命/攻击/防御/体力类天赋作用于基础值并随升级成长；射程/移速/暴击类为固定加成。</div>
+        <div class="wiki-p" style="margin-top:6px">先天天赋：招募时每人随机获得 1~3 个（1 个 60% / 2 个 30% / 3 个 10%，互不重复、最多 3 个，可能为负面）。生命/攻击/防御/体力类天赋作用于基础值并随升级成长；射程/移速/暴击类为固定加成。</div>
+      </div>
+      <div class="wiki-sec panel"><h4>📚 后天天赋（收藏室研读）</h4>
+        <table class="wiki-table"><tr><th>技能书</th><th>后天天赋</th><th>效果</th></tr>${DATA.COLLECTIBLES.filter(i=>i.type==='book').map(i=>{
+          const t = DATA.TALENTS_ACQ.find(t=>t.id===i.talent);
+          return `<tr><td>${i.icon} ${i.name}</td><td>${t.name}</td><td>${t.desc}</td></tr>`;
+        }).join('')}</table>
+        <div class="wiki-p" style="margin-top:6px">角色在收藏室研读技能书，消耗 <b>${DATA.HALL_LEARN_STAMINA}⚡ 体力值</b>（要求体力上限≥${DATA.HALL_LEARN_STAMINA}，可靠升级与「活力」天赋提升）永久掌握后天天赋；书不会消耗，可教导多名成员。每人可启用 <b>3</b> 个后天天赋，随时免费更换；总天赋槽（先天+后天）不冲突，均计入最终属性。</div>
+        <div class="wiki-p" style="margin-top:4px">🗿 <b>图腾</b>：神秘部族的遗物，纯收藏品（暂无效果）。3★/4★ 区域探险胜利后有 ${Math.round(DATA.HALL_DROP_RATE*100)}% 概率带回未收藏的技能书/图腾。</div>
       </div>`;
     const secFight = `
       <div class="wiki-sec panel"><h4>⚔️ 战斗规则</h4>
@@ -6579,6 +6758,13 @@ const Battle = {
       if (dropEq) Game.addEquip(dropEq.id, 1);
     }
 
+    // V276 藏品掉落：3★/4★ 探险胜利有概率带回未收藏的技能书/图腾（收藏室可收藏/研读）
+    let dropCol = null;
+    if (!b.horde && result==='win') {
+      dropCol = Game.rollCollectible(b.zone.danger || 1);
+      if (dropCol) g.collectibles.push(dropCol.id);
+    }
+
     // 时间不随探索流逝：过夜结算由主界面「进入下一天」触发（守城战不算探索次数）
     if (!b.horde) g.todayExplored = (g.todayExplored||0) + 1;
     Game.saveToSlot(Game.currentSlot, true);
@@ -6595,6 +6781,9 @@ const Battle = {
     const rwHtml = Object.entries(rewards).filter(([k,v])=>v>0).map(([k,v])=>`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':(result==='win'?'📦 区域搜集'+(doubled>1?'（丧尸潮奖励翻倍）':''):'📦')}</span><b>${UI.resIcon(k)} +${v}</b></div>`).join('');
     const killGoldHtml = killed.length
       ? `<div class="loot-line"><span>☠️ 击杀赏金（${killed.length} 只）</span><b>${UI.resIcon('gold')} +${killGoldTotal}</b></div>` : '';
+    // V276 藏品带回提示
+    const colHtml = dropCol
+      ? `<div class="loot-line"><span>${dropCol.icon} 特殊发现</span><b style="color:var(--yellow)">${dropCol.name} → 收藏室${dropCol.type==='book'?'（可研读）':''}</b></div>` : '';
     // 战利品合计入仓
     const totals = {};
     Object.entries(loot).forEach(([k,v])=>{ if(v>0) totals[k]=(totals[k]||0)+v; });
@@ -6633,6 +6822,7 @@ const Battle = {
       <div class="hr"></div>
       ${lootHtml||'<div class="loot-line"><span>🧰 战斗拾取</span><b>无</b></div>'}
       ${killGoldHtml}
+      ${colHtml||''}
       ${result==='win'?rwHtml:(result==='lose'?`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':'📦 区域搜集'}</span><b style="color:var(--red2)">${b.horde?'营地失守，无奖励':'探险失败，无奖励'}</b></div>${lossHtml}`:'<div class="loot-line"><span>📦 区域搜集</span><b style="color:var(--yellow)">撤离，无通关奖励</b></div>')}
       ${totalHtml}
       ${statHtml}

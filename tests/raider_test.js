@@ -16,7 +16,7 @@ function mkB(units){
   const zombies = all.filter(Z=>Z.species==='zombie');
   assert(zombies.length>=10, `T1b 丧尸类敌人 ${zombies.length} 种`);
   const raiders = all.filter(Z=>Z.species==='raider');
-  assert(raiders.length===9 && raiders.every(Z=>['劫匪','暴徒','绑匪','酒鬼','劫掠枪手','劫掠医师','劫掠机枪手','斧王','匪首'].includes(Z.name)), 'T1c 劫掠者类 9 种（V278 新增医师/机枪手/匪首）');
+  assert(raiders.length===10 && raiders.every(Z=>['劫匪','暴徒','绑匪','酒鬼','劫掠枪手','劫掠医师','劫掠机枪手','劫掠装甲兵','斧王','匪首'].includes(Z.name)), 'T1c 劫掠者类 10 种（V281 新增装甲兵）');
 
   // ===== T2 劫匪定义 =====
   const mug = DATA.ZOMBIES.raider_mug;
@@ -40,8 +40,8 @@ function mkB(units){
   const zone = id => DATA.ZONES.find(z=>z.id===id);
   const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
   const street = zone('street'), base = zone('base');
-  assert(street.pool.raider_mug===7 && street.pool.raider_thug===7, 'T4a 商业街含劫匪 7/暴徒 7（V278 腾权重给机枪手）');
-  assert(base.pool.raider_mug===6 && base.pool.raider_thug===7, 'T4b 军事基地含劫匪 6/暴徒 7（V278）');
+  assert(street.pool.raider_mug===6 && street.pool.raider_thug===6, 'T4a 商业街含劫匪 6/暴徒 6（V281 腾权重给装甲兵）');
+  assert(base.pool.raider_mug===5 && base.pool.raider_thug===6, 'T4b 军事基地含劫匪 5/暴徒 6（V281）');
   assert(poolSum(street)===100 && poolSum(base)===100, 'T4c 两图敌人池权重各合计 100');
   assert(!zone('market').pool.raider_mug && !zone('hospital').pool.raider_thug, 'T4d d1/d2 地图不出现劫掠者');
   assert(street.desc.includes('劫掠者') && base.desc.includes('劫掠者'), 'T4e 地图描述提及劫掠者');

@@ -968,6 +968,9 @@ DATA.ZOMBIES = {
   raider_mg:  { name:'劫掠机枪手', icon:'🔫', species:'raider', desc:'匪帮的火力手，抱着一挺架起的机枪朝猎物藏身的方向疯狂扫射——弹雨贯穿一条直线，命中的幸存者都会流血不止。切勿和同伴排成一条直线！',
              base:{ maxHp:200, atk:60, def:10, range:3, move:2, critRate:10, critDmg:180 }, exp:26, gold:[6,9], weight:0,
              skills:[{ name:'机枪扫射', desc:'选择一个方向，对直线 3 格内的所有单位（敌我双方）造成 70% 攻击力的穿刺伤害，并使其陷入流血（2 回合）。', cost:0, cd:4, type:'attack', shape:'line', lineLen:3, mult:0.7, bleed:{turns:2} }] },
+  raider_shield:{ name:'劫掠装甲兵', icon:'🪖', species:'raider', desc:'劫掠者团伙的重装步兵，全身覆盖缴获的防暴护甲，手持塔盾与铁锤——血厚甲硬、行动迟缓，是匪帮阵线的移动壁垒。会使用「破盾猛击」砸碎近身目标。',
+             base:{ maxHp:320, atk:55, def:25, range:1, move:2, critRate:5, critDmg:150 }, exp:24, gold:[5,8], weight:0,
+             skills:[{ name:'破盾猛击', desc:'对 1 格内一名敌人造成 130% 攻击力的伤害。', cost:0, cd:3, type:'attack', shape:'target', mult:1.3, range:1 }] },
   raider_axe:{ name:'斧王', icon:'🪓', species:'raider', desc:'劫掠者团伙中最令人闻风丧胆的悍将，一柄巨斧重逾百斤，攻高皮厚但行动迟缓。会使用「横扫千军」——巨斧横挥 3×2 范围，多人站位时伤害成倍叠加，切勿扎堆！',
              base:{ maxHp:300, atk:100, def:15, range:2, move:2, critRate:15, critDmg:200 }, exp:30, gold:[7,10], weight:0,
              skills:[{ name:'横扫千军', desc:'选择一个方向，对身前 3×2 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:2, mult:0.7 }] },
@@ -988,8 +991,9 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
 { const STAR_MAP = {
   walker:1, runner:1, rat:1,
   brute:2, licker:2, bomber:2, gasbag:2, acid:2,
+  raider_mug:2, raider_snatcher:2,
   savage:3, pouncer:3, chiller:3, sting:3, shrieker:3, witch:3,
-  raider_mug:3, raider_thug:3, raider_snatcher:3, raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3,
+  raider_thug:3, raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
   raider_axe:4,
 };
   Object.entries(STAR_MAP).forEach(([k,st])=>{ if (DATA.ZOMBIES[k]) DATA.ZOMBIES[k].star = st; }); }
@@ -1019,16 +1023,16 @@ DATA.ZONES = [
     main:{wood:[6,10]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], starMix:{1:[2,2], 2:[2,3], 3:[1,1]}, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, boss:false,
     terrain:{ water:6, rubble:20, ruin:8, crate:5, iceN:5 } },
   { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——匪首亲自坐镇，金币丰厚，但守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为匪首珍藏的电击警棍）。',
-    main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{3:[5,7]}, pool:{raider_mug:20, raider_snatcher:22, raider_thug:18, raider_drunk:16, raider_gunner:14, raider_medic:10}, boss:true, bossType:'raider_boss', gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
+    main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{2:[2,3], 3:[3,4]}, pool:{raider_mug:16, raider_snatcher:18, raider_thug:16, raider_drunk:14, raider_gunner:14, raider_medic:10, raider_shield:12}, boss:true, bossType:'raider_boss', gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:7, rubble:6, ruin:4, crate:4, barrel:10 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。深处偶尔能听到沉重的脚步声……',
     main:{metal:[5,9]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:8, chiller:5}, boss:false, dropRate:0.30,
     terrain:{ water:4, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, pool:{runner:4, brute:9, licker:5, savage:8, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:4, raider_mug:7, raider_thug:7, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:4, armored:5, pouncer:4, raider_mg:3}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
+    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, pool:{runner:4, brute:9, licker:5, savage:6, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:4, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:4, raider_shield:5, armored:5, pouncer:4, raider_mg:3}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
-    main:{metal:[7,11]}, sub:{med:[2,4],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:9, bomber:5, gasbag:4, shrieker:5, witch:3, sting:5, acid:5, raider_mug:6, raider_thug:7, raider_snatcher:6, raider_drunk:6, raider_gunner:5, raider_axe:3, armored:5, raider_mg:4, raider_medic:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
+    main:{metal:[7,11]}, sub:{med:[2,4],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:5, acid:5, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:3, raider_shield:5, armored:5, raider_mg:3, raider_medic:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:6, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
 ];
 

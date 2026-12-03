@@ -1,44 +1,63 @@
-/* V209 新武器「木盾」🛡️：HP+50/防+15/体力-10/移动-1，射程1，纯防御无攻击无技能（坦克定位），68💰+8🪵+3🧵/18⚡（增益减益对冲定价） */
+/* V281 劫掠装甲兵（🪖 ⭐3）：高血量防御近战重装 320❤️/55⚔️/25🛡️/移2，「破盾猛击」130% CD3；
+   V281 同时劫匪/绑匪降 ⭐2，营地构成改 ⭐⭐×2~3 ＋ ⭐⭐⭐×3~4 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
 const g = Game.g;
-let tankId;
-{ const tank = Game.createChar('civilian','工匠甲'); tank.stamina = 9999; tank.injured = false;
-  g.chars.push(tank); g.workshopLv = 1; Game.assignWorkshop(tank.id); tankId = tank.id; }
-g.res.gold = 500; g.res.wood = 30; g.res.fabric = 30;
 
 (async () => {
-  // ===== T1 定义 =====
-  const ws = DATA.EQUIPS.woodshield;
-  assert(ws && ws.slot==='weapon' && ws.stats.hp===50 && ws.stats.def===15 && ws.stats.stamina===-10 && ws.stats.move===-1, 'T1a 木盾：武器槽 HP+50/防+15/体力-10/移动-1');
-  assert(!ws.stats.atk && !ws.skill && ws.range===1, 'T1b 纯防御：无攻击加成、无技能、射程 1');
+  // ===== T1 数据定义 =====
+  const S = DATA.ZOMBIES.raider_shield;
+  assert(S && S.name==='劫掠装甲兵' && S.icon==='🪖' && S.species==='raider' && S.star===3, 'T1a 劫掠装甲兵定义（raider ⭐3）');
+  const b = S.base;
+  assert(b.maxHp===320 && b.atk===55 && b.def===25 && b.move===2 && b.range===1, 'T1b 高血量防御近战：320❤️/55⚔️/25🛡️/移2/射程1');
+  const sk = S.skills[0];
+  assert(sk.name==='破盾猛击' && sk.shape==='target' && sk.range===1 && sk.mult===1.3 && sk.cd===3, 'T1c 破盾猛击：130% CD3');
+  assert(S.exp===24 && S.gold[0]===5 && S.gold[1]===8, 'T1d exp24 / 赏金 5~8💰');
+  assert(DATA.ZOMBIES.raider_mug.star===2 && DATA.ZOMBIES.raider_snatcher.star===2, 'T1e 劫匪/绑匪降 ⭐2');
 
-  // ===== T2 配方与工坊打造 =====
-  const rc = DATA.RECIPES.find(r=>r.id==='woodshield');
-  assert(rc && rc.cost.gold===45 && rc.cost.wood===13 && rc.cost.fabric===5 && rc.stamina===18, 'T2a 配方 45💰+13🪵+5🧵 / 18⚡（V226 金币下调材料大增）');
-  Game.craft('woodshield');
-  const inst = (g.bagInst||[]).find(e=>e.id==='woodshield');
-  assert(inst && inst.lv===0, 'T2b 打造入包');
+  // ===== T2 投放（池总和均 100） =====
+  const P = id => DATA.ZONES.find(z=>z.id===id).pool;
+  const sum = id => Object.values(P(id)).reduce((a,c)=>a+c,0);
+  assert(P('camp').raider_shield===12 && P('street').raider_shield===5 && P('base').raider_shield===5, 'T2a 营地 12% / 商业街 5% / 军事基地 5%');
+  assert(sum('camp')===100 && sum('street')===100 && sum('base')===100, 'T2b 三图池权重合计均 100');
+  const camp = DATA.ZONES.find(z=>z.id==='camp');
+  assert(camp.starMix['2'][0]===2 && camp.starMix['2'][1]===3 && camp.starMix['3'][0]===3 && camp.starMix['3'][1]===4, 'T2c 营地构成 ⭐⭐×2~3 ＋ ⭐⭐⭐×3~4');
 
-  // ===== T3 穿戴：四项属性全部生效，攻击/射程不受影响 =====
-  const sm = g.chars.find(x=>x.id===tankId);
-  const h0 = Game.effHp(sm), d0 = Game.effDef(sm), s0 = Game.effSt(sm), m0 = Game.effMove(sm), a0 = Game.effAtk(sm);
-  Game.equipChar(sm.id,'weapon',inst.uid);
-  assert(Game.effHp(sm)===h0+50 && Game.effDef(sm)===d0+15, 'T3a 生命+50 / 防御+15 生效');
-  assert(Game.effSt(sm)===s0-10 && Game.effMove(sm)===m0-1, 'T3b 体力-10 / 移动-1 生效');
-  assert(Game.effAtk(sm)===a0 && Game.effRange(sm)===1, 'T3c 攻击力不变（基础值），射程 1');
+  // ===== T3 单位聚合 =====
+  const z1 = Battle.mkZombie('raider_shield', 0, 5, 1);
+  assert(z1.hp===320 && z1.def===25 && z1.clsTag==='匪徒' && z1.star===3 && z1.skills[0].name==='破盾猛击', 'T3a 单位聚合（匪徒标签/3★）');
+  const z2 = Battle.mkZombie('raider_shield', 0, 5, 5);
+  assert(z2.hp===448 && z2.def===35, `T3b 5 级成长 1.4x（❤️${z2.hp}/🛡️${z2.def}）`);
 
-  // ===== T4 掉落分层（武器槽 → 加油站仅武器池可出；非顶级） =====
-  assert(!DATA.TOP_EQUIPS.includes('woodshield'), 'T4a 非顶级装备');
-  const ZG = Battle.zoneDef({id:'gas'});
-  let gpool = Object.keys(DATA.EQUIPS).filter(id=>DATA.EQUIPS[id].slot===(ZG.dropSlot||'weapon'));
-  if (ZG.danger<=2) gpool = gpool.filter(id=>!DATA.TOP_EQUIPS.includes(id));
-  assert(gpool.includes('woodshield'), 'T4b 加油站仅武器池含木盾');
+  // ===== T4 破盾猛击实战 =====
+  const ch = Game.createChar('civilian','平A',false); g.chars.push(ch);
+  const a1 = Battle.mkAlly(ch, 4, 5);
+  const zs = Battle.mkZombie('raider_shield', 5, 5, 1);
+  Battle.b = { units:[a1, zs], selected:null,
+    terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
+    mode:null, turn:1, phase:'enemy', weather:'sunny', stats:{}, log:[], logEl:null,
+    loot:{}, ruins:{}, over:false, subtitleT:null, zLevel:1, speed:1, zone:camp, doubledReward:false, pendingSkill:null, targetMode:null };
+  await Battle.execSkill(zs, { sk, target: a1 });
+  const dmg = a1.maxHp - a1.hp;
+  assert(dmg===Math.max(1, Math.round(55*1.3)-Game.effDef(ch)), `T4a 破盾猛击伤害 130%×55−防御（实际 ${dmg}）`);
+  assert(a1.sts.stun===undefined, 'T4b 不附加控制状态（纯重击定位）');
+  assert(zs.cds['破盾猛击']===3, 'T4c 进入 CD3');
 
-  // ===== T5 百科与工坊页收录 =====
-  assert(html.includes('木盾') && html.includes('纯防御盾牌'), 'T5 装备图鉴含木盾');
+  // ===== T5 营地实战采样能刷出装甲兵 =====
+  UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
+  g.chars.forEach(c=>c.stamina=100);
+  let saw = false;
+  for (let i=0;i<200 && !saw;i++) { Battle.start(camp); saw = Battle.b.units.some(u=>u.zombieType==='raider_shield'); Battle.b = null; }
+  assert(saw, 'T5 营地实战采样能刷出劫掠装甲兵');
+
+  // ===== T6 图鉴/文案 =====
+  assert(html.includes('劫掠装甲兵') && html.includes('破盾猛击'), 'T6a 百科图鉴自动收录');
+  UI.wikiTab='enemy'; UI.openWiki();
+  const wiki = elems['wiki-content'].innerHTML;
+  const idxS = wiki.indexOf('劫掠装甲兵');
+  assert(idxS > -1 && wiki.slice(idxS, idxS+200).includes('★★★'), 'T6b 图鉴星级列显示 3★');
 
   console.log('--- done ---');
   process.exit(0);
-})().catch(e=>{ console.error('TEST ERROR:', e.message); process.exit(1); });
+})().catch(e=>{ console.error('TEST ERROR:', e.stack||e.message); process.exit(1); });

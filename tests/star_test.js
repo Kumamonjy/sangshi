@@ -10,10 +10,11 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   // ===== T1 star 定义 =====
   const Z = DATA.ZOMBIES;
   assert(Z.walker.star===1 && Z.runner.star===1 && Z.rat.star===1, 'T1a ⭐1 炮灰：游荡/丧尸犬/老鼠');
-  assert(Z.brute.star===2 && Z.licker.star===2 && Z.bomber.star===2 && Z.gasbag.star===2 && Z.acid.star===2, 'T1b ⭐⭐ 主力 5 种');
+  assert(Z.brute.star===2 && Z.licker.star===2 && Z.bomber.star===2 && Z.gasbag.star===2 && Z.acid.star===2
+    && Z.raider_mug.star===2 && Z.raider_snatcher.star===2, 'T1b ⭐⭐ 主力 7 种（V281 劫匪/绑匪降 2 星）');
   assert(Z.savage.star===3 && Z.pouncer.star===3 && Z.chiller.star===3 && Z.sting.star===3 && Z.shrieker.star===3 && Z.witch.star===3
-    && Z.raider_mug.star===3 && Z.raider_thug.star===3 && Z.raider_snatcher.star===3 && Z.raider_drunk.star===3
-    && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3, 'T1c ⭐⭐⭐ 精英 13 种');
+    && Z.raider_thug.star===3 && Z.raider_drunk.star===3
+    && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 12 种（V281 新增装甲兵）');
   assert(Z.raider_axe.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王');
   assert(!Z.behemoth.star && !Z.raider_boss.star && Object.values(Z).every(z=>!z.boss || !z.star), 'T1e Boss 不分星');
 
@@ -71,10 +72,10 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   let cOK=true;
   for (let i=0;i<40;i++){
     const d=dist('camp');
-    const n=d.stars.filter(s=>s===3).length, boss=d.stars.filter(s=>s===0).length;
-    if (d.boss!==1 || boss!==1 || n<5||n>7 || d.stars.some(s=>s!==0&&s!==3)) cOK=false;
+    const s2=d.stars.filter(s=>s===2).length, s3=d.stars.filter(s=>s===3).length, boss=d.stars.filter(s=>s===0).length;
+    if (d.boss!==1 || boss!==1 || s2<2||s2>3 || s3<3||s3>4 || d.stars.some(s=>s!==0&&s!==2&&s!==3)) cOK=false;
   }
-  assert(cOK, 'T3e 营地 ⭐⭐⭐×5~7 ＋ 匪首（劫掠者全 3 星，Boss 无星）');
+  assert(cOK, 'T3e 营地 ⭐⭐×2~3 ＋ ⭐⭐⭐×3~4 ＋ 匪首（V281 劫匪/绑匪降 2 星）');
 
   // ===== T4 展示层 =====
   assert(Battle.mkZombie('raider_axe', 0, 5, 1).star===4 && Battle.mkZombie('rat', 0, 5, 1).star===1, 'T4a 单位携带 star 字段');

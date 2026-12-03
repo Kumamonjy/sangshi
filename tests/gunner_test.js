@@ -41,13 +41,13 @@ const g = Game.g;
   const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
   const camp = zone('camp'), street = zone('street'), base = zone('base');
   assert(camp.pool.raider_gunner===14, 'T4a 野外营地 14%（V278 医师加入腾出权重）');
-  assert(street.pool.raider_gunner===5 && base.pool.raider_gunner===5, 'T4b 商业街 5% / 军事基地 5%');
+  assert(street.pool.raider_gunner===4 && base.pool.raider_gunner===5, 'T4b 商业街 4% / 军事基地 5%（V281 商业街腾权重给装甲兵）');
   assert(poolSum(camp)===100 && poolSum(street)===100 && poolSum(base)===100, 'T4c 三图池权重各合计 100');
   assert(!zone('market').pool.raider_gunner && !zone('hospital').pool.raider_gunner && !zone('factory').pool.raider_gunner, 'T4d 其余地图不出现枪手');
   UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
   await Battle.start(camp);
   const types = new Set(Battle.b.units.filter(u=>u.side==='enemy').map(u=>u.zombieType));
-  assert([...types].every(t=>['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_boss'].includes(t)), 'T4e 营地实战生成全为劫掠者（含医师/匪首，V278）');
+  assert([...types].every(t=>['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_boss'].includes(t)), 'T4e 营地实战生成全为劫掠者（含医师/装甲兵/匪首）');
 
   // ===== T5 wiki 收录：敌人图鉴劫掠者分组 + 地图页概率 =====
   UI.wikiTab='enemy'; UI.openWiki();

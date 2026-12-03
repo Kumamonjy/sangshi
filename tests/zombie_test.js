@@ -59,15 +59,15 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
   const foes5 = Battle.b.units.filter(u=>u.side==='enemy').length;
   assert(foes5 >= 4 && foes5 <= 5, 'T5 hordeWarning 已废弃：丧尸数量 4~5（V223 删除预警选项）');
 
-  // ===== T6 市场只有 walker/runner =====
+  // ===== T6 市场只有 walker/runner/rat =====
   let marketOK = true;
   for (let i=0;i<40;i++) {
     UI.teamSelected = [a.id, b0.id, c2.id];
     a.stamina = b0.stamina = c2.stamina = 100;
     Battle.start(Z('market'));
-    if (Battle.b.units.filter(u=>u.side==='enemy').some(u=>!['walker','runner'].includes(u.zombieType))) marketOK = false;
+    if (Battle.b.units.filter(u=>u.side==='enemy').some(u=>!['walker','runner','rat'].includes(u.zombieType))) marketOK = false;
   }
-  assert(marketOK, 'T6 市场仅出现游荡丧尸/丧尸犬');
+  assert(marketOK, 'T6 市场仅出现游荡丧尸/丧尸犬/丧尸老鼠（V279）');
 
   console.log('--- done ---');
   process.exit(0);

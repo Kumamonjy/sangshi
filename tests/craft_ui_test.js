@@ -57,10 +57,12 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   h = body();
   assert(h.includes('class="craft-row"') && h.includes('「投掷石头」'), 'T8 道具管理改紧凑行');
 
-  // T9 skillBrief 纯函数：多段摘要
-  assert(UI.skillBrief({name:'凶猛劈砍',range:1,mult:1.5,bleed:{turns:2},cost:15}) === '「凶猛劈砍」1格 150%攻 +流血2 15⚡', 'T9a 武器技能摘要');
-  assert(UI.skillBrief({name:'抽烟',range:1,regenAmt:15,regenStatus:{turns:2},cost:0}) === '「抽烟」1格 +15⚡', 'T9b 体力类消耗品摘要');
+  // T9 skillBrief 纯函数：多段摘要（V297 治疗类距离带「内」防误读、自用类显示「自身」）
+  assert(UI.skillBrief({name:'凶猛劈砍',range:1,mult:1.5,bleed:{turns:2},cost:15}) === '「凶猛劈砍」1格 150%攻 +流血2 15⚡', 'T9a 武器技能摘要（攻击类距离不带「内」）');
+  assert(UI.skillBrief({name:'抽烟',range:1,regenAmt:15,regenStatus:{turns:2},cost:0,selfOnly:true}) === '「抽烟」自身 +15⚡', 'T9b 体力类消耗品摘要（仅能自用 → 「自身」）');
   assert(UI.skillBrief(null) === '', 'T9c 无技能返回空串');
+  assert(UI.skillBrief({name:'包扎伤口',type:'heal',flatHeal:25,range:1}) === '「包扎伤口」1格内 回25❤️', 'T9d 治疗类距离带「内」（V297 修复「1格 回25」歧义）');
+  assert(UI.skillBrief({name:'急救',type:'heal',mult:1.5,range:2}) === '「急救」2格内 150%攻', 'T9e 多格治疗同样带「内」');
 
   // T10 金币排序：默认升序，按钮简化为 金币↑ / 金币↓ 且靠左
   UI.craftSort = null; UI.openCraftTab('item');

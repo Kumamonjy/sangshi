@@ -3167,7 +3167,10 @@ const UI = {
     if (!sk) return '';
     const dmg = sk.fixedDmg ? `${sk.fixedDmg}伤` : (sk.mult ? `${Math.round(sk.mult*100)}%攻` : (sk.flatHeal ? `回${sk.flatHeal}❤️` : (sk.regenAmt ? `+${sk.regenAmt}⚡` : '')));
     const sts = [sk.burn&&`燃烧${sk.burn.turns||''}`, sk.bleed&&`流血${sk.bleed.turns||''}`, sk.poison&&`中毒${sk.poison.turns||''}`, sk.stun&&`眩晕${sk.stun.turns||''}`].filter(Boolean).join('+');
-    return `「${sk.name}」${[sk.range?sk.range+'格':'', dmg, sts&&'+'+sts, sk.cost&&`${sk.cost}⚡`].filter(Boolean).join(' ')}`;
+    /* 距离量词：治疗/恢复类带「内」避免误读为恢复量；仅能对自己使用的显示「自身」（V297） */
+    const healKind = sk.type==='heal' || sk.flatHeal || sk.regenAmt;
+    const rng = sk.range ? (sk.selfOnly && healKind ? '自身' : `${sk.range}格${healKind?'内':''}`) : '';
+    return `「${sk.name}」${[rng, dmg, sts&&'+'+sts, sk.cost&&`${sk.cost}⚡`].filter(Boolean).join(' ')}`;
   },
   /* 打造弹窗：按类别分标签（消耗品/武器/防具/饰品），紧凑单行卡片 */
   openCraftTab(tab) { UI.craftTab = tab; UI.openCraftModal(); },

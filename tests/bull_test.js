@@ -63,11 +63,23 @@ const realRandom = Math.random;   // 保存真实随机函数（各 stub 段用�
   const plan3 = Battle.aiSkillDamage(zb, sk, foes);
   assert(!plan3 || plan3.target!==target, 'T5c 目标面前格被占：目标不可达');
   Battle.b.units.pop();
-  // 地形不挡：中途放废墟
+  // V286 地形规则：废墟/积水不可破坏挡冲锋；石头可破坏不挡（冲锋撞碎）
   Battle.b.terrain[5][3] = 'ruin';
-  const plan4 = Battle.aiSkillDamage(zb, sk, foes);
-  assert(plan4 && plan4.target===target, 'T5d 中途废墟（普通障碍）不挡冲锋');
-  Battle.b.terrain[5][3] = 'plain';
+  let planH = Battle.aiSkillDamage(zb, sk, foes);
+  assert(!planH || planH.target!==target, 'T5d 中途废墟（不可破坏）挡冲锋');
+  Battle.b.terrain[5][3] = 'water';
+  planH = Battle.aiSkillDamage(zb, sk, foes);
+  assert(!planH || planH.target!==target, 'T5e 中途积水（不可破坏）挡冲锋');
+  Battle.b.terrain[5][3] = 'rock';
+  planH = Battle.aiSkillDamage(zb, sk, foes);
+  assert(planH && planH.target===target, 'T5f 中途石头（可破坏）不挡冲锋');
+  // 实战撞碎：冲锋经过石头格 → 变 plain
+  zb.row = 5; zb.col = 2;
+  Math.random = () => 0.99;
+  await Battle.execSkill(zb, { sk, target, land:[5,4] });
+  Math.random = realRandom;
+  assert(Battle.b.terrain[5][3]==='plain', 'T5g 冲锋撞碎沿途石头（rock→plain）');
+  assert(zb.row===5 && zb.col===4, 'T5h 撞碎后落点站位正确');
 
   // ===== T6 军事基地实战采样 =====
   target.sts = {}; target.hp = target.maxHp;   // 清除 T4 留下的眩晕/掉血

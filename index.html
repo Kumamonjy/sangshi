@@ -1190,7 +1190,7 @@ DATA.EMPTY_EQUIP = { weapon:null, head:null, armor:null, shoes:null, acc:null, i
 DATA.WORKSHOP = { name:'工坊', icon:'🏭', buildCost:130, upgradeCost:200, maxLv:5, desc:'消耗金币、木材、布料与金属制造装备和消耗品，造好的物品放入背包后可在人物信息中穿戴或携带。每升一级，制造与升级装备的材料消耗减少 10%（向上取整）。' };
 /* 防御工事：营地建造后需指派操作员才会参战，不占出战位、无体力、不可移动、随机落在战场底部两行，被摧毁仅本场消失 */
 DATA.TOWERS = {
-  arrow: { id:'arrow', name:'箭塔', icon:'🏹', lvKey:'towerArrowLv', opKey:'towerArrowOp', maxLv:5,
+  arrow: { id:'arrow', name:'箭塔', icon:'🏯', lvKey:'towerArrowLv', opKey:'towerArrowOp', maxLv:5,
     buildCost:{ gold:50, wood:24, metal:10 }, upgradeCost:120,
     hp:200, atk:60, def:10, range:4, critRate:0.05, critDmg:1.5,
     desc:'固定自动射击，无法移动，每回合自动攻击射程内最近的敌人；需指派操作员才能参战。' },
@@ -1503,7 +1503,7 @@ const DUTY_CONFIG = {
     unassignMsg:c=>`${c.name} 已停止训练` },
   towerArrow: { slot:'towerArrowOp', lv:'towerArrowLv', checks:['already','conflict','injured','stamina'], noInjured:true, workCost:()=>15, action:'操控工事',
     already:'已经在操控箭塔了',
-    assignMsg:c=>`🏹 ${c.name} 成为箭塔操作员（每次参战消耗 15⚡，不可出战），外出探索时箭塔会自动参战`,
+    assignMsg:c=>`🏯 ${c.name} 成为箭塔操作员（每次参战消耗 15⚡，不可出战），外出探索时箭塔会自动参战`,
     unassignMsg:c=>`${c.name} 已离开箭塔操作位，箭塔暂时无法参战` },
   towerBallista: { slot:'towerBallistaOp', lv:'towerBallistaLv', checks:['already','conflict','injured','stamina'], noInjured:true, workCost:()=>15, action:'操控工事',
     already:'已经在操控弩塔了',
@@ -2691,7 +2691,7 @@ const UI = {
         ${g.labLv>0 ? `<span class="tag yellow">🧪 实验室：${name(g.labChef)||'空缺'}</span>` : '<span class="tag">🧪 实验室未建造</span>'}
         ${g.hospitalLv>0 ? `<span class="tag yellow">🏥 医院：${name(g.hospitalDoc)||'空缺'}</span>` : '<span class="tag">🏥 医院未建造</span>'}
         ${g.farmLv>0 ? `<span class="tag yellow">🌾 农场：${name(g.farmWorker)||'空缺'}</span>` : '<span class="tag">🌾 农场未建造</span>'}
-        ${g.towerArrowLv>0 ? `<span class="tag yellow">🏹 箭塔：${name(g.towerArrowOp)||'空缺'}</span>` : ''}
+        ${g.towerArrowLv>0 ? `<span class="tag yellow">🏯 箭塔：${name(g.towerArrowOp)||'空缺'}</span>` : ''}
         ${g.towerBallistaLv>0 ? `<span class="tag yellow">🚀 弩塔：${name(g.towerBallistaOp)||'空缺'}</span>` : ''}
         ${g.dormLv>0 ? `<span class="tag yellow">🛏️ 床位：${(g.dormBeds||[]).filter(id=>name(id)).length}/${g.dormLv}</span>` : '<span class="tag">🛏️ 寝室未建造</span>'}
         ${g.gymLv>0 ? `<span class="tag yellow">🏋️ 训练：${(g.gymSlots||[]).filter(id=>name(id)).length}/${g.gymLv}</span>` : '<span class="tag">🏋️ 健身房未建造</span>'}
@@ -2813,7 +2813,7 @@ const UI = {
         staminaCost:Dg.staminaCost, fullTag:'训练位已满', capacity:()=>g.gymLv, assignLabel:'指派',
         assignCall:c=>`Game.assignGym('${c.id}')` },
       { built: g.towerArrowLv > 0,
-        title:`🏹 箭塔操作员（Lv.${g.towerArrowLv} · 每次参战 -15⚡ · 操作员不可出战）`,
+        title:`🏯 箭塔操作员（Lv.${g.towerArrowLv} · 每次参战 -15⚡ · 操作员不可出战）`,
         occupants: occOf(g.towerArrowOp),
         occBadge:o=>o.injured?'<span class="tag red">重伤（无法参战）</span>':'<span class="tag blue">操控箭塔</span>',
         occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（每次参战消耗 15⚡）`,

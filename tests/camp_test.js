@@ -23,7 +23,7 @@ const g = Game.g;
 
   // ===== T3 产出曲线：金币厚、其他薄 =====
   const gas = DATA.ZONES.find(z=>z.id==='gas');
-  assert(camp.main.gold[0]===22 && camp.main.gold[1]===34, 'T3a 主产出金币 22-34');
+  assert(camp.main.gold[0]===25 && camp.main.gold[1]===38, 'T3a 主产出金币 25-38（V292 上调，匹配 BOSS 图定位）');
   assert(camp.main.gold[0] > gas.main.gold[1], 'T3b 金币下限高于加油站上限（同级图更丰厚）');
   const subs = Object.values(camp.sub);
   assert(subs.every(r=>r[1]<=3), 'T3c 副产出区间均 ≤3（其他资源偏少）');

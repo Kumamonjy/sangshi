@@ -22,6 +22,12 @@ const g = Game.g;
   const market = DATA.ZONES.find(z=>z.id==='market');
   assert(market && !Battle.zoneDef(market).boss, 'T2c 超市非 boss 图');
 
+  // ===== T4 💀 首领出没红色警示（V292：boss 图 + bonusPool 暴君彩蛋图） =====
+  const warnN = DATA.ZONES.filter(z=>{ const d=Battle.zoneDef(z); return d.boss || d.bonusPool; }).length;
+  assert((body.match(/首领出没/g)||[]).length === warnN, `T4a 💀 首领出没警示数量 = boss/bonusPool 图数量（${warnN}）`);
+  assert(body.includes('class="tag red">💀 首领出没'), 'T4b 警示为红色 tag 样式');
+  assert((body.match(/首领出没/g)||[]).length !== (body.match(/首领×1/g)||[]).length, 'T4c 警示（含彩蛋图）与必出标注（仅 boss 图）数量可区分');
+
   // ===== T3 数据驱动：老存档快照缺 starMix/count 字段时按 id 回查最新配方 =====
   const stale = { ...DATA.ZONES.find(z=>z.id==='forest') };
   delete stale.starMix; delete stale.count;

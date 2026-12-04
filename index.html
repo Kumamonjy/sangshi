@@ -3896,11 +3896,15 @@ const UI = {
         : (faCnt>0 && c.hp<eHp
           ? `<button class="btn small" onclick="Game.useFirstaid('${c.id}')">⛑️ 使用急救丸 (${faCnt})</button>`
           : '');
-      return `<div class="char-card ${c.injured?'disabled':''}">
-        <div class="avatar ${C.color}">${c.av||C.icon}<span class="lvl">Lv.${c.level}</span></div>
-        <div style="flex:1;min-width:0">
-          <div class="row"><b>${c.name}</b><span class="tag">${C.name}</span>${inj}</div>
-          <div class="row" style="flex-wrap:wrap;margin-top:3px">${UI.talentTags(c, true)}</div>
+      return `<div class="char-card ${c.injured?'disabled':''}" style="flex-direction:column;align-items:stretch">
+        <div class="row" style="align-items:flex-start">
+          <div class="avatar ${C.color}" style="width:44px;height:44px;font-size:22px">${c.av||C.icon}<span class="lvl">Lv.${c.level}</span></div>
+          <div style="flex:1;min-width:0">
+            <div class="row"><b>${c.name}</b><span class="tag">${C.name}</span>${inj}</div>
+            <div class="row" style="flex-wrap:wrap;margin-top:3px">${UI.talentTags(c, true)}</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;min-width:0">
           ${(c.learnTalents||[]).length ? `<div class="row" style="flex-wrap:wrap;margin-top:3px">${c.learnTalents.map(tid=>{
             const t = DATA.TALENTS_ACQ.find(t=>t.id===tid);
             if (!t) return '';

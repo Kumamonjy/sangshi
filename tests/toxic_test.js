@@ -95,13 +95,13 @@ const g = Game.g;
 
   // ===== T7 地图配比：医院 4 / 工厂 5 / 军事基地 3，其他地图不放 =====
   const T = id => DATA.ZONES.find(z=>z.id===id).terrain;
-  assert(T('hospital').toxic===4 && T('factory').toxic===5 && T('base').toxic===3, 'T7a 医院 4 / 工厂 5 / 军事基地 3');
+  assert(T('hospital').toxic===5 && T('factory').toxic===5 && T('base').toxic===3, 'T7a 医院 5（V290 +1）/ 工厂 5 / 军事基地 3');
   assert(!T('gas').toxic && !T('camp').toxic && !T('forest').toxic && !T('market').toxic && !T('street').toxic, 'T7b 加油站/营地/林场/超市/商业街不放毒气桶');
   const c = Game.createChar('soldier','兵',false); g.chars.push(c);
   UI.teamSelected = [c.id];
   await Battle.start(DATA.ZONES.find(z=>z.id==='hospital'));
   const cnt = t => Battle.b.terrain.flat().filter(x=>x===t).length;
-  assert(cnt('toxic')===4, `T7c 医院实际散布毒气桶 4（${cnt('toxic')}）`);
+  assert(cnt('toxic')===5, `T7c 医院实际散布毒气桶 5（${cnt('toxic')}）`);
 
   // ===== T8 渲染：toxic 格绿色滤镜、毒气格 ☠️ =====
   const b2 = { terrain:[], ruins:{}, units:[], moveSet:null, targetSet:null, selected:null, targetMode:null, mode:null };

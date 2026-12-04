@@ -1022,9 +1022,9 @@ DATA.ZONES = [
   { id:'gas',     name:'废弃加油站', icon:'⛽', danger:1, desc:'便利店收银台里还留着零钱，拆下来的木托盘堆在后院；遍地都是易爆的油桶，一点火星就会引发连环爆炸。',
     main:{gold:[12,20]}, sub:{wood:[1,3],food:[2,4]}, count:[4,5], starMix:{1:[3,4], 2:[1,1]}, pool:{walker:60, runner:20, bomber:10, rat:10}, boss:false, dropRate:0.1, dropSlot:'weapon',
     terrain:{ water:4, rubble:6, ruin:5, crate:7, barrel:20 } },
-  { id:'hospital',name:'市中心医院', icon:'🏥', danger:2, desc:'药房或许还有没被搜刮的药品——仔细搜一搜，有机会找到还剩几卷的绷带。',
-    main:{med:[5,9]}, sub:{food:[3,6],fabric:[1,3]}, count:[5,6], starMix:{1:[2,3], 2:[3,3]}, pool:{walker:13, runner:21, licker:25, bomber:10, shrieker:8, witch:5, acid:6, chiller:6, rat:6}, boss:false, searchDrop:{ids:'bandage', rate:0.15},
-    terrain:{ water:6, rubble:8, ruin:10, crate:7, barrel:2, iceN:7, toxic:4 } },
+  { id:'hospital',name:'市中心医院', icon:'🏥', danger:2, desc:'药房或许还有没被搜刮的药品——仔细搜一搜，有机会找到还剩几卷的绷带；开物资箱也有三成翻出绷带。',
+    main:{med:[5,9]}, sub:{food:[3,6],fabric:[1,3]}, count:[5,6], starMix:{1:[2,3], 2:[3,3]}, boss:false, pool:{walker:13, runner:21, licker:25, bomber:10, shrieker:8, witch:5, acid:6, chiller:6, rat:6}, searchDrop:{ids:'bandage', rate:0.15}, crateSpecial:{id:'bandage', rate:0.3},
+    terrain:{ water:6, rubble:8, ruin:10, crate:7, barrel:2, iceN:8, toxic:5 } },
   { id:'forest',  name:'林场', icon:'🌲', danger:2, desc:'伐木场堆满原木与木托盘，木材取之不尽；翻一翻木料堆，没准能翻出一根趁手的木棍或棍棒。林间游荡着成群的丧尸。',
     main:{wood:[8,14]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], starMix:{1:[2,2], 2:[2,3], 3:[1,1]}, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, boss:false, searchDrop:{ids:['stick','club'], rate:0.10},
     terrain:{ water:6, rubble:20, ruin:8, crate:5, iceN:5 } },
@@ -4789,10 +4789,18 @@ const Battle = {
     await Battle.explodeBarrel(r, c, u);
     if (u.side==='ally') { Battle.checkExp(u); Battle.checkAllActed(); }
   },
-  /* 物资箱拾取：mult 为倍率（精品箱 ×2），special 时 10% 掉落特殊饰品 */
+  /* 物资箱拾取：mult 为倍率（精品箱 ×2），special 时 10% 掉落特殊饰品；V290 地图 crateSpecial 专属掉落（医院绷带 30%） */
   pickCrate(u, r, c, mult, special) {
     const b = Battle.b;
     b.terrain[r][c] = 'plain';
+    const CS = b.zoneCfg && b.zoneCfg.crateSpecial;
+    if (CS && Math.random() < CS.rate) {
+      Game.addEquip(CS.id, 1);
+      const sp = DATA.EQUIPS[CS.id];
+      Battle.log(`🧰 ${u.name} 开启物资箱：翻出 ${sp.icon} ${sp.name} ×1（已放入背包）`, 'crit');
+      Battle.subtitle(`🧰 开箱获得 ${sp.icon} ${sp.name}！`);
+      return;
+    }
     if (special && Math.random() < 0.1) {
       const spId = pick(['bear','bunny']), sp = DATA.EQUIPS[spId];
       Game.addEquip(spId, 1);

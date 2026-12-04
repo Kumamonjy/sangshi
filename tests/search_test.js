@@ -1,5 +1,6 @@
 /* V283 搜索发现（searchDrop）：医院绷带 15% / 林场木棍·棍棒 10% / 工厂铁锹 5%；
    与装备掉落并行判定；林场木材 8~14、工厂金属 7~12、基地金属 9~14 药物 3~6。
+   V290 医院：液氮桶 7→8、毒气桶 4→5；物资箱专属开箱绷带 30%（crateSpecial）。
    finish 内 random 序列：zoneRewards(K) → rollDropEquip(1~2) → searchDrop(1~2) → collectible(3★图 1) */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
@@ -62,6 +63,30 @@ const seqStub = (seq, fallback=0.99) => { let i=0; return () => (i<seq.length ? 
   await run('hospital', [0.5,0.5,0.5, 0.9, 0.05]);
   const modal = elems['modal-root'] ? elems['modal-root'].innerHTML : html;
   assert(modal.includes('搜索发现') && modal.includes('绷带'), 'T5 结算弹窗显示「🔍 搜索发现 绷带」');
+
+  // ===== T6 医院桶数与物资箱专属绷带（V290） =====
+  const hz = DATA.ZONES.find(z=>z.id==='hospital');
+  assert(hz.terrain.iceN===8 && hz.terrain.toxic===5, 'T6a 医院液氮桶 8 / 毒气桶 5（各+1）');
+  assert(hz.crateSpecial && hz.crateSpecial.id==='bandage' && hz.crateSpecial.rate===0.3, 'T6b 医院物资箱专属绷带 30%');
+  assert(DATA.ZONES.every(z=>z.id==='hospital' || !z.crateSpecial), 'T6c 其余地图无 crateSpecial');
+  // 实战开箱：pickCrate 命中（0.2<0.3）→ 绷带入背包；未命中（0.9）→ 走通用资源池
+  const unit = (()=>{ const ch=Game.createChar('soldier','兵A',false); g.chars.push(ch); return Battle.mkAlly(ch, 3, 3); })();
+  Battle.b.units.push(unit);
+  Battle.b.terrain = Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain'));
+  Battle.b.terrain[3][3] = 'crate';
+  Battle.b.zoneCfg = hz;
+  g.bag = {}; g.bagInst = [];
+  Math.random = () => 0.2;   // <0.3 命中绷带（后续 random 也 0.2，资源池分支不触发）
+  Battle.pickCrate(unit, 3, 3);
+  Math.random = () => 0.99;
+  assert(g.bag.bandage===1 && Battle.b.terrain[3][3]==='plain', `T6d 开箱命中：绷带入背包（bag=${g.bag.bandage}）`);
+  assert(Battle.b.log.some(l=>JSON.stringify(l).includes('绷带')), 'T6e 战报提示开箱获得绷带');
+  Battle.b.terrain[3][3] = 'crate';
+  Battle.b.loot = {gold:0,med:0,metal:0,food:0,fabric:0,wood:0};   // 完整资源键（避免 += NaN）
+  Math.random = () => 0.90;  // ≥0.3 未命中 → 走通用资源池（恒 0.9 pick 到 wood）
+  Battle.pickCrate(unit, 3, 3);
+  Math.random = () => 0.99;
+  assert(g.bag.bandage===1 && Battle.b.loot.wood>0, 'T6f 未命中走通用资源池（不重复给绷带）');
 
   console.log('--- done ---');
   process.exit(0);

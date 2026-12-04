@@ -1192,11 +1192,11 @@ DATA.WORKSHOP = { name:'工坊', icon:'🏭', buildCost:130, upgradeCost:200, ma
 DATA.TOWERS = {
   arrow: { id:'arrow', name:'箭塔', icon:'🏹', lvKey:'towerArrowLv', opKey:'towerArrowOp', maxLv:5,
     buildCost:{ gold:50, wood:24, metal:10 }, upgradeCost:120,
-    hp:200, atk:50, def:10, range:3, critRate:0.05, critDmg:1.5,
+    hp:200, atk:60, def:10, range:4, critRate:0.05, critDmg:1.5,
     desc:'固定自动射击，无法移动，每回合自动攻击射程内最近的敌人；需指派操作员才能参战。' },
   ballista: { id:'ballista', name:'弩塔', icon:'🎯', lvKey:'towerBallistaLv', opKey:'towerBallistaOp', maxLv:5,
     buildCost:{ gold:60, wood:20, metal:15 }, upgradeCost:150,
-    hp:180, atk:40, def:10, range:2, critRate:0.05, critDmg:1.5,
+    hp:180, atk:45, def:10, range:3, critRate:0.05, critDmg:1.5,
     skill:{ name:'穿射', desc:'沿上下左右一个方向，对直线 2 格内所有单位（敌我双方）造成 100% 攻击力的伤害。冷却 3 回合。无体力消耗。', cost:0, cd:3, type:'attack', shape:'line', lineLen:2, mult:1.0 },
     desc:'固定弩机，无法移动，每回合自动攻击；技能「穿射」可贯穿一条直线上的所有敌人（冷却 3 回合）；需指派操作员才能参战。' },
 };

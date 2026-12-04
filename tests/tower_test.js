@@ -12,9 +12,9 @@ const mkB = (units) => ({ units, selected:units[0], terrain:mkTerrain(), mode:nu
 (async () => {
   // ===== T1 数据 =====
   assert(T.arrow && T.ballista, 'T1a 两种防御工事数据齐备');
-  assert(T.arrow.name==='箭塔' && T.arrow.hp===200 && T.arrow.atk===50 && T.arrow.range===3, 'T1b 箭塔 200/50/射程3');
+  assert(T.arrow.name==='箭塔' && T.arrow.hp===200 && T.arrow.atk===60 && T.arrow.range===4, 'T1b 箭塔 200/60/射程4（V289）');
   assert(T.arrow.critRate===0.05 && T.arrow.critDmg===1.5, 'T1c 箭塔暴击 5%/150%');
-  assert(T.ballista.name==='弩塔' && T.ballista.hp===180 && T.ballista.atk===40 && T.ballista.range===2, 'T1d 弩塔 180/40/射程2');
+  assert(T.ballista.name==='弩塔' && T.ballista.hp===180 && T.ballista.atk===45 && T.ballista.range===3, 'T1d 弩塔 180/45/射程3（V289）');
   assert(T.ballista.skill && T.ballista.skill.name==='穿射' && T.ballista.skill.shape==='line'
     && T.ballista.skill.lineLen===2 && T.ballista.skill.cd===3 && T.ballista.skill.cost===0, 'T1e 穿射：直线2格/冷却3/无体力消耗');
   assert(T.arrow.buildCost.gold===50 && T.ballista.buildCost.gold===60, 'T1f 建造金币下调（50/60）');
@@ -49,11 +49,11 @@ const mkB = (units) => ({ units, selected:units[0], terrain:mkTerrain(), mode:nu
   // ===== T4 单位属性随等级成长（+10%/级） =====
   const t1 = Battle.mkTower('arrow', 1, 11, 4);
   const t3 = Battle.mkTower('arrow', 3, 11, 5);
-  assert(t1.hp===200 && t1.atk===50 && t1.range===3 && t1.def===10, 'T4a Lv1 箭塔基础属性（防御10）');
-  assert(t3.hp===240 && t3.atk===60, 'T4b Lv3 箭塔 +20%：生命240/攻击60');
+  assert(t1.hp===200 && t1.atk===60 && t1.range===4 && t1.def===10, 'T4a Lv1 箭塔基础属性（防御10）');
+  assert(t3.hp===240 && t3.atk===72, 'T4b Lv3 箭塔 +20%：生命240/攻击72');
   assert(t1.isTower && t1.move===0 && t1.stamina===undefined && t1.ref===undefined, 'T4c 工事不可移动、无体力、无角色引用');
   const t2 = Battle.mkTower('ballista', 1, 12, 4);
-  assert(t2.hp===180 && t2.atk===40 && t2.range===2 && t2.skills.length===1, 'T4d 弩塔属性与穿射技能');
+  assert(t2.hp===180 && t2.atk===45 && t2.range===3 && t2.skills.length===1, 'T4d 弩塔属性与穿射技能');
 
   // ===== T5 部署：必须指派操作员，且随机落在底部两行 =====
   g.towerArrowLv = 1; g.towerBallistaLv = 1;

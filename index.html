@@ -3907,7 +3907,7 @@ const UI = {
             const on = (c.acqOn||[]).includes(tid);
             return `<span class="tag ${on?'green':''}" style="cursor:pointer" onclick="Game.toggleAcqTalent('${c.id}','${tid}')" title="后天天赋 · 点击${on?'停用':'启用'}（最多同时启用 3 个）">${on?'✔ ':''}${t.name}：${t.desc}</span>`;
           }).join('')}</div>`
-            : (g.hallLv>0?'<div class="wiki-p" style="margin-top:3px;font-size:12px;color:var(--txt2)">后天天赋：尚未研读技能书——去「收藏室」研读（需体力上限≥150）</div>':'')}
+            : (g.hallLv>0?'<div class="wiki-p" style="margin-top:3px;font-size:12px;color:var(--txt2)">后天天赋：无</div>':'')}
           <div class="hpbar ${hpPct<35?'low':''}"><div style="width:${hpPct}%"></div></div>
           <div class="stbar"><div style="width:${stPct}%"></div></div>
           <div class="wiki-p" style="margin-top:4px">${UI.statLine(c)}</div>

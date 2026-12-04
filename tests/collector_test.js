@@ -126,7 +126,7 @@ const g = Game.g;
   UI.closeModal();
   UI.openChars && UI.openChars();
   const cl = elems['char-list'] ? elems['char-list'].innerHTML : '';
-  assert(cl.includes('后天') || cl.includes('尚未研读技能书'), 'T7g 人物页显示后天天赋槽/引导');
+  assert(cl.includes('后天天赋：无') || cl.includes('后天'), 'T7g 人物页无后天显示「后天天赋：无」（V305）/有则显示槽位');
 
   // ===== T8 文案与存档 =====
   assert(html.includes('无先天天赋') || html.includes('先天天赋'), 'T8a 先天天赋文案');

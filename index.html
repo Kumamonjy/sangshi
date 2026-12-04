@@ -1026,13 +1026,13 @@ DATA.ZONES = [
     main:{med:[5,9]}, sub:{food:[3,6],fabric:[1,3]}, count:[5,6], starMix:{1:[2,3], 2:[3,3]}, boss:false, pool:{walker:13, runner:21, licker:25, bomber:10, shrieker:8, witch:5, acid:6, chiller:6, rat:6}, searchDrop:{ids:'bandage', rate:0.15}, crateSpecial:{id:'bandage', rate:0.3},
     terrain:{ water:6, rubble:8, ruin:10, crate:7, barrel:2, iceN:8, toxic:5 } },
   { id:'forest',  name:'林场', icon:'🌲', danger:2, desc:'伐木场堆满原木与木托盘，木材取之不尽；翻一翻木料堆，没准能翻出一根趁手的木棍或棍棒。林间游荡着成群的丧尸。',
-    main:{wood:[8,14]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], starMix:{1:[2,2], 2:[2,3], 3:[1,1]}, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, boss:false, searchDrop:{ids:['stick','club'], rate:0.10},
+    main:{wood:[8,14]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], starMix:{1:[2,2], 2:[2,3], 3:[1,1]}, boss:false, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, searchDrop:{ids:['stick','club'], rate:0.10}, crateSpecial:{ids:['stick','club'], rate:0.10},
     terrain:{ water:6, rubble:20, ruin:8, crate:5, iceN:5 } },
   { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——匪首亲自坐镇，金币丰厚，但守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为匪首珍藏的电击警棍）。',
     main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{2:[2,3], 3:[3,4]}, pool:{raider_mug:16, raider_snatcher:18, raider_thug:16, raider_drunk:14, raider_gunner:14, raider_medic:10, raider_shield:12}, boss:true, bossType:'raider_boss', gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:7, rubble:6, ruin:4, crate:4, barrel:10 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。翻遍工具箱或许能找到一把铁锹。深处偶尔能听到沉重的脚步声……',
-    main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, boss:false, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05},
+    main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, boss:false, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
     terrain:{ water:4, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
     main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, pool:{runner:4, brute:9, licker:5, savage:6, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
@@ -4795,8 +4795,10 @@ const Battle = {
     b.terrain[r][c] = 'plain';
     const CS = b.zoneCfg && b.zoneCfg.crateSpecial;
     if (CS && Math.random() < CS.rate) {
-      Game.addEquip(CS.id, 1);
-      const sp = DATA.EQUIPS[CS.id];
+      const ids = CS.ids ? (Array.isArray(CS.ids) ? CS.ids : [CS.ids]) : [CS.id];   // V291 ids 支持多选一（林场木棍/棍棒）
+      const id = ids[Math.floor(Math.random()*ids.length)];
+      Game.addEquip(id, 1);
+      const sp = DATA.EQUIPS[id];
       Battle.log(`🧰 ${u.name} 开启物资箱：翻出 ${sp.icon} ${sp.name} ×1（已放入背包）`, 'crit');
       Battle.subtitle(`🧰 开箱获得 ${sp.icon} ${sp.name}！`);
       return;

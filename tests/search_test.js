@@ -68,7 +68,7 @@ const seqStub = (seq, fallback=0.99) => { let i=0; return () => (i<seq.length ? 
   const hz = DATA.ZONES.find(z=>z.id==='hospital');
   assert(hz.terrain.iceN===8 && hz.terrain.toxic===5, 'T6a 医院液氮桶 8 / 毒气桶 5（各+1）');
   assert(hz.crateSpecial && hz.crateSpecial.id==='bandage' && hz.crateSpecial.rate===0.3, 'T6b 医院物资箱专属绷带 30%');
-  assert(DATA.ZONES.every(z=>z.id==='hospital' || !z.crateSpecial), 'T6c 其余地图无 crateSpecial');
+  assert(DATA.ZONES.every(z=>['hospital','forest','factory'].includes(z.id) || !z.crateSpecial), 'T6c/T7d 仅医院/林场/工厂配 crateSpecial');
   // 实战开箱：pickCrate 命中（0.2<0.3）→ 绷带入背包；未命中（0.9）→ 走通用资源池
   const unit = (()=>{ const ch=Game.createChar('soldier','兵A',false); g.chars.push(ch); return Battle.mkAlly(ch, 3, 3); })();
   Battle.b.units.push(unit);
@@ -87,6 +87,45 @@ const seqStub = (seq, fallback=0.99) => { let i=0; return () => (i<seq.length ? 
   Battle.pickCrate(unit, 3, 3);
   Math.random = () => 0.99;
   assert(g.bag.bandage===1 && Battle.b.loot.wood>0, 'T6f 未命中走通用资源池（不重复给绷带）');
+
+  // ===== T7 林场/工厂物资箱专属（V291：与搜索发现并行双通道） =====
+  assert(hz.crateSpecial && (hz.crateSpecial.id==='bandage'||hz.crateSpecial.ids==='bandage') && hz.crateSpecial.rate===0.3, 'T7a 医院物资箱绷带 30%');
+  assert(forest.crateSpecial && JSON.stringify(forest.crateSpecial.ids)==='["stick","club"]' && forest.crateSpecial.rate===0.10, 'T7b 林场物资箱木棍/棍棒 10%（二选一）');
+  assert(fact.crateSpecial && fact.crateSpecial.ids==='shovel' && fact.crateSpecial.rate===0.05, 'T7c 工厂物资箱铁锹 5%');
+  assert(DATA.ZONES.filter(z=>z.crateSpecial).length===3, 'T7d 仅医院/林场/工厂配 crateSpecial');
+  const mkCrate = (zoneCfg) => {
+    const ch=Game.createChar('soldier','兵B',false); g.chars.push(ch);
+    const u2 = Battle.mkAlly(ch, 3, 3);
+    Battle.b.units.push(u2);
+    Battle.b.terrain = Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain'));
+    Battle.b.terrain[3][3] = 'crate';
+    Battle.b.zoneCfg = zoneCfg;
+    Battle.b.log = [];
+    g.bag = {}; g.bagInst = [];
+    return u2;
+  };
+  // 林场：第 1 次随机 0.05<0.10 命中 → 第 2 次随机二选一（0.05→stick / 0.70→club）
+  const fSeen = new Set();
+  for (const pickR of [0.05, 0.70]) {
+    const u2 = mkCrate(forest);
+    let calls = 0;
+    Math.random = () => (calls++ === 0 ? 0.05 : pickR);
+    Battle.pickCrate(u2, 3, 3);
+    Math.random = () => 0.99;
+    Object.keys(g.bag).forEach(k=>fSeen.add(k));
+  }
+  assert(fSeen.has('stick') && fSeen.has('club'), `T7e 林场开箱木棍/棍棒二选一（${[...fSeen].join('+')}）`);
+  mkCrate(fact);
+  Math.random = () => 0.04;   // <0.05 命中铁锹
+  Battle.pickCrate(Battle.b.units[Battle.b.units.length-1], 3, 3);
+  Math.random = () => 0.99;
+  assert(g.bag.shovel===1, 'T7f 工厂开箱铁锹入背包');
+  // 医院回归：0.9 未命中 → 通用资源池
+  mkCrate(hz);
+  Math.random = () => 0.90;
+  Battle.pickCrate(Battle.b.units[Battle.b.units.length-1], 3, 3);
+  Math.random = () => 0.99;
+  assert(!g.bag.bandage && Object.keys(g.bag).length===0, 'T7g 医院 0.9 未命中不开绷带（后续资源池另计）');
 
   console.log('--- done ---');
   process.exit(0);

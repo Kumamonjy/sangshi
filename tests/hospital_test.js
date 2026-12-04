@@ -17,7 +17,7 @@ function mkB(units){
   assert(DATA.HOSPITAL && DATA.HOSPITAL.name==='医院' && DATA.HOSPITAL.buildCost===100 && DATA.HOSPITAL.upgradeCost===170 && DATA.HOSPITAL.maxLv===5, 'T1 医院定义（100 建造 / 170 基准升级 / Lv5）');
   const PB = DATA.PRODUCE.bandage;
   assert(PB && PB.building==='hospitalLv' && PB.duty==='hospitalDoc' && PB.stamina===10, 'T1b 生产配置（hospitalLv/hospitalDoc/10⚡）');
-  assert(PB.mats.fabric===2 && PB.mats.med===1, 'T1c 材料 2🧵+1💊');
+  assert(PB.mats.fabric===2 && PB.mats.med===2, 'T1c 材料 2🧵+2💊（V296 药品上调）');
 
   // ===== T2 绷带定义 =====
   const BA = DATA.EQUIPS.bandage;
@@ -63,7 +63,7 @@ function mkB(units){
   doc.stamina = doc.maxStamina; g.res.fabric = 5; g.res.med = 10;
   const fab0 = g.res.fabric, med0 = g.res.med, st0 = doc.stamina;
   Game.produce('bandage');
-  assert(g.res.fabric===fab0-2 && g.res.med===med0-1 && doc.stamina===st0-10, 'T5a 扣除 10⚡+2🧵+1💊');
+  assert(g.res.fabric===fab0-2 && g.res.med===med0-2 && doc.stamina===st0-10, 'T5a 扣除 10⚡+2🧵+2💊（V296）');
   assert(g.bagInst.filter(x=>x.id==='bandage').length===1, 'T5b 背包 +1 绷带');
 
   // ===== T6 生产反路径 =====

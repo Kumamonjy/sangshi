@@ -1287,14 +1287,14 @@ DATA.PRODUCE = {
     okMsg:c=>`💉 ${c.name} 制成了 1 支解毒针放入背包（剩 ${c.stamina}⚡）`,
   },
   bandage: {
-    building:'hospitalLv', duty:'hospitalDoc', stamina:10, mats:{ fabric:2, med:1 },
+    building:'hospitalLv', duty:'hospitalDoc', stamina:10, mats:{ fabric:2, med:2 },
     noDuty:'⚠️ 请先在「职务指派」中安排医生或护士当值', action:'生产绷带',
-    lackMsg:'🏥 材料不足：生产 1 卷绷带需要 2🧵布料 + 1💊药物',
+    lackMsg:'🏥 材料不足：生产 1 卷绷带需要 2🧵布料 + 2💊药物',
     okMsg:c=>`🩹 ${c.name} 制成了 1 卷绷带放入背包（剩 ${c.stamina}⚡）`,
   },
   painkiller: {
     building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:10, mats:{ med:2, gold:5 },
-    matsByBuilding:{ hospitalLv:{ med:2, gold:10 } },   // V253 分通道价：医院生产 10💰，实验室保持 5💰
+    matsByBuilding:{ hospitalLv:{ med:3, gold:10 } },   // V253 分通道价：医院生产 10💰；V296 医院药品耗 3💊，实验室保持 2💊
     noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产止痛药', action2:'生产止痛药',
     buildToast:'需要先建造医院或实验室',
     lackMsg:lv=>`💊 材料不足：生产 1 粒止痛药需要 ${Game.matsStr(Game.produceMats('painkiller', lv))}`,
@@ -1302,7 +1302,7 @@ DATA.PRODUCE = {
   },
   firstaid: {
     building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:15, mats:{ med:2, gold:10 },
-    matsByBuilding:{ hospitalLv:{ med:2, gold:20 } },   // V253 分通道价：医院生产 20💰，实验室保持 10💰
+    matsByBuilding:{ hospitalLv:{ med:3, gold:20 } },   // V253 分通道价：医院生产 20💰；V296 医院药品耗 3💊，实验室保持 2💊
     noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产急救丸', action2:'生产急救丸',
     buildToast:'需要先建造医院或实验室',
     lackMsg:lv=>`⛑️ 材料不足：生产 1 枚急救丸需要 ${Game.matsStr(Game.produceMats('firstaid', lv))}`,

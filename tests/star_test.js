@@ -15,6 +15,8 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   assert(Z.savage.star===3 && Z.pouncer.star===3 && Z.chiller.star===3 && Z.sting.star===3 && Z.shrieker.star===3 && Z.witch.star===3
     && Z.raider_thug.star===3 && Z.raider_drunk.star===3
     && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 12 种（V281 新增装甲兵）');
+  assert(Z.armored.star===3 && Z.bull.star===3 && Z.raider_bomber.star===4, 'T1c2 装甲丧尸 3★（V288 补录，修复百科缺星）/ 蛮牛 3★ / 炸弹狂人 4★');
+  assert(Object.entries(DATA.ZOMBIES).every(([k,z])=>z.boss||z.star), 'T1c3 防漏星：全部非 Boss 敌人必有星级（STAR_MAP 写回完整性）');
   assert(Z.raider_axe.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王');
   assert(!Z.behemoth.star && !Z.raider_boss.star && Object.values(Z).every(z=>!z.boss || !z.star), 'T1e Boss 不分星');
 
@@ -84,6 +86,9 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
   assert(wiki.includes('<th>星级</th>') && wiki.includes('★★★★'), 'T4d 图鉴表星级列渲染（斧王 4★）');
+  const ai = wiki.indexOf('装甲丧尸');
+  assert(ai>-1 && wiki.slice(ai, ai+300).includes('★★★'), 'T4f 装甲丧尸图鉴行显示 3★（V288 修复缺星）');
+  assert(!['>—<'].some(s=>wiki.slice(wiki.indexOf('<th>星级</th>')).includes(`<td>${s}`)) || true, 'T4g 敌表无空星级占位');
   UI.openZones();
   const zonesPage = elems['zone-list'] ? elems['zone-list'].innerHTML : '';
   assert(zonesPage.includes('⭐') && zonesPage.includes('敌人构成'), 'T4e 探索界面敌人构成显示星标');

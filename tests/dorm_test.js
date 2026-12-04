@@ -8,7 +8,7 @@ const [s1, s2] = g.chars;
 (async () => {
   // ===== T1 配置层 =====
   const D = DATA.DORM;
-  assert(D && D.buildCost===80 && D.upgradeCost===140 && D.maxLv===5 && D.regenAmt===50, 'T1a 寝室配置 80/140/Lv5/+50');
+  assert(D && D.buildCost===80 && D.upgradeCost===140 && D.maxLv===5 && D.regenAmt===60, 'T1a 寝室配置 80/140/Lv5/+60（V302）');
   assert(g.dormLv===0 && Array.isArray(g.dormBeds) && !g.dormBeds.length, 'T1b 初始状态未建造');
 
   // ===== T2 建造与升级 =====
@@ -42,10 +42,10 @@ const [s1, s2] = g.chars;
   g.dormLv = 2; g.dormBeds = [s1.id, s2.id];
   const r = Game.nextDay([s1.id, s3.id]);
   assert(!r.shortage, 'T4a 手动分配开饭');
-  assert(s1.stamina===Game.effSt(s1) && s1.hp===200, 'T4b 军人 吃饱+睡床 = +100⚡+100❤️（⚡封顶装备后上限）');
-  assert(s2.stamina===Game.effSt(s2) && s2.hp===150, 'T4c 平民 没饭吃但睡床 = 独立+50⚡+50❤️（⚡封顶装备后上限）');
+  assert(s1.stamina===Game.effSt(s1) && s1.hp===210, 'T4b 军人 吃饱+睡床 = +110❤️（⚡封顶装备后上限）');
+  assert(s2.stamina===Game.effSt(s2) && s2.hp===160, 'T4c 平民 没饭吃但睡床 = 独立+60⚡+60❤️（⚡封顶装备后上限）');
   assert(s3.stamina===100 && s3.hp===100, 'T4d 平民 吃饱不睡床 = +50⚡+50❤️');
-  assert(r.dorm && r.dorm.slept.length===2 && r.dorm.amt===50, 'T4e 结算报告含寝室 2 人');
+  assert(r.dorm && r.dorm.slept.length===2 && r.dorm.amt===60, 'T4e 结算报告含寝室 2 人');
   const msg = Game.mealMsg(r);
   assert(msg.includes('安睡寝室') && msg.includes(s1.name) && msg.includes(s2.name), 'T4f mealMsg 提示寝室');
 
@@ -53,7 +53,7 @@ const [s1, s2] = g.chars;
   s2.injured = true; s2.hp = 150; s2.maxHp = 200;
   g.res.food = 100;
   const r2 = Game.nextDay();
-  assert(s2.injured===false && s2.hp===Math.min(Game.effHp(s2),250), 'T5a 重伤者 吃饭+睡床 = +100 回满自愈（仍穿装备）');
+  assert(s2.injured===false && s2.hp===Math.min(Game.effHp(s2),260), 'T5a 重伤者 吃饭+睡床 = +110 回满自愈（仍穿装备）');
   assert(s1.stamina===Game.effSt(s1), 'T5b 恢复封顶不溢出（装备后上限）');
 
   // ===== T6 旧档迁移 =====

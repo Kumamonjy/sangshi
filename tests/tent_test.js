@@ -10,7 +10,7 @@ const [s1, s2] = g.chars;
   const D = DATA.TENT;
   assert(D && D.buildCost===40 && D.upgradeCost===80 && D.maxLv===6 && D.regenAmt===35, 'T1a 帐篷配置 40💰/80💰/Lv6/+35');
   assert(D.buildMats && D.buildMats.fabric===6 && D.buildMats.wood===10 && D.buildMats.metal===4, 'T1b 建造材料 6🧵+10🪵+4⚙️');
-  assert(D.upMats && D.upMats.fabric===4 && D.upMats.wood===8 && D.upMats.metal===3, 'T1c 升级基础材料 4🧵+8🪵+3⚙️');
+  assert(D.upMats && D.upMats.fabric===2 && D.upMats.wood===4 && D.upMats.metal===2, 'T1c 升级基础材料 2🧵+4🪵+2⚙️（V302 减量）');
   assert(g.tentLv===0 && Array.isArray(g.tentBeds) && !g.tentBeds.length, 'T1d 初始状态未搭建');
 
   // ===== T2 建造（金币+材料）=====
@@ -29,14 +29,14 @@ const [s1, s2] = g.chars;
   g.res.gold = 500; g.res.fabric = 20; g.res.wood = 30; g.res.metal = 20;
   Game.upgradeTent();
   assert(g.tentLv===2 && g.res.gold===412, 'T3a 升级到 Lv.2 扣 88💰（round(80×1.1)）');
-  assert(g.res.fabric===15 && g.res.wood===21 && g.res.metal===16, 'T3b 升级扣材料 ceil(4×1.1)=5🧵 ceil(8×1.1)=9🪵 ceil(3×1.1)=4⚙️');
+  assert(g.res.fabric===17 && g.res.wood===25 && g.res.metal===17, 'T3b 升级扣材料 ceil(2×1.1)=3🧵 ceil(4×1.1)=5🪵 ceil(2×1.1)=3⚙️');
   g.res.fabric = 0;
   Game.upgradeTent();
   assert(g.tentLv===2, 'T3c 材料不足升级被拒');
   g.tentLv = 6;
   Game.upgradeTent();
   assert(g.tentLv===6, 'T3d 满级 Lv.6 封顶不再升级');
-  Game.upMatsCost && assert(Game.upMatsCost(D,5).fabric===Math.ceil(4*2.3), 'T3e upMatsCost 缩放公式 0.8+0.3×lv');
+  Game.upMatsCost && assert(Game.upMatsCost(D,5).fabric===Math.ceil(2*2.3), 'T3e upMatsCost 缩放公式 0.8+0.3×lv');
 
   // ===== T4 铺位分配与互斥 =====
   g.tentLv = 2; g.tentBeds = [];
@@ -92,7 +92,7 @@ const [s1, s2] = g.chars;
   UI.renderBuild();
   bh = elems['build-page'].innerHTML;
   assert(bh.includes('UI.openTentModal()') && bh.includes('⛺ 入住管理'), 'T8b 建成后显示「入住管理」弹窗入口');
-  assert(bh.includes('升级到 Lv.2') && bh.includes('88💰 + 5🧵 + 9🪵 + 4⚙️'), 'T8c 升级按钮显示金币+缩放材料价');
+  assert(bh.includes('升级到 Lv.2') && bh.includes('88💰 + 3🧵 + 5🪵 + 3⚙️'), 'T8c 升级按钮显示金币+缩放材料价');
   UI.openTentModal();
   let mh = elems['modal-body'].innerHTML;
   assert(mh.includes('帐篷') && mh.includes('铺位') && mh.includes('craft-pick'), 'T8d 弹窗渲染铺位与候选列表');

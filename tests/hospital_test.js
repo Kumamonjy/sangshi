@@ -120,6 +120,7 @@ function mkB(units){
   UI.renderBuild();
   const bh = elems['build-page'].innerHTML;
   assert(bh.includes("UI.openBuildingModal('hospital', true)") && bh.includes('💊 生产'), 'T9a 建筑页医院卡渲染（含指派/生产快捷入口）');
+  assert(!bh.includes('生产体力 1'), 'T9b2 建筑卡不再显示固定「生产体力」标签（V300：体力按具体物品而定，弹窗内展示）');
   assert(!bh.includes('Game.makeBandage()') && bh.includes("UI.openBuildingModal('hospital')"), 'T9b 旧生产按钮已删除，生产走「💊 生产」弹窗');
   UI.openHospitalModal();
   const mh = elems['modal-body'].innerHTML;

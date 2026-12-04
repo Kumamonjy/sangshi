@@ -2948,13 +2948,12 @@ const UI = {
           labBody = buildRow(L, 'Game.buildLab()', '建造实验室');
         } else {
           const sci = g.labChef ? g.chars.find(c=>c.id===g.labChef && !c.dead) : null;
-          const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'labLv');
-          /* V275 生产入口统一走「💊 生产」弹窗（与医院同构） */
+          /* V275 生产入口统一走「💊 生产」弹窗（与医院同构）；体力按具体物品而定（弹窗内展示），卡片不再显示统一值 */
           labBody = `<div class="row" style="margin-top:10px">
           <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab', true)">👤 指派${sci?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
           <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab')">💊 生产</button>
         </div>`
-            + upRow(g.labLv, L, "Game.upgradeBuilding('lab')", `<span class="tag yellow">生产体力 ${sAid}⚡</span>`)
+            + upRow(g.labLv, L, "Game.upgradeBuilding('lab')", '')
             + (sci ? `<div class="wiki-p" style="margin-top:8px">🔬 实验员：<b>${sci.name}</b>（⚡ ${sci.stamina}/${Game.effSt(sci)}${sci.injured?'，重伤停产':''}）</div>` : '');
         }
         return cardShell('🧪', '实验室', g.labLv, true,
@@ -2970,13 +2969,12 @@ const UI = {
           hospBody = buildRow(H, 'Game.buildHospital()', '建造医院');
         } else {
           const doc = g.hospitalDoc ? g.chars.find(c=>c.id===g.hospitalDoc && !c.dead) : null;
-          const sAid = Game.produceStamina(DATA.PRODUCE.firstaid, 'hospitalLv');
-          /* V273 生产入口统一走「💊 生产」弹窗（旧三按钮已删除） */
+          /* V273 生产入口统一走「💊 生产」弹窗（旧三按钮已删除）；体力按具体物品而定（弹窗内展示），卡片不再显示统一值 */
           hospBody = `<div class="row" style="margin-top:10px">
           <button class="btn" style="flex:1" onclick="UI.openBuildingModal('hospital', true)">👤 指派${doc?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
           <button class="btn" style="flex:1" onclick="UI.openBuildingModal('hospital')">💊 生产</button>
         </div>`
-            + upRow(g.hospitalLv, H, "Game.upgradeBuilding('hospital')", `<span class="tag yellow">生产体力 ${sAid}⚡</span>`)
+            + upRow(g.hospitalLv, H, "Game.upgradeBuilding('hospital')", '')
             + (doc ? `<div class="wiki-p" style="margin-top:8px">⚕️ 医务员：<b>${doc.name}</b>（⚡ ${doc.stamina}/${Game.effSt(doc)}${doc.injured?'，重伤停产':''}）</div>` : '');
         }
         return cardShell('🏥', '医院', g.hospitalLv, true,

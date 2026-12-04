@@ -1158,28 +1158,28 @@ DATA.EQUIPS = {
   throwknife: { id:'throwknife', name:'飞刀', slot:'item', icon:'🗡️', consumable:true,
             skill:{ name:'小李飞刀', desc:'消耗10体力，选择 3 格内的一名敌人，掷出飞刀，造成 100% 攻击力的伤害。使用后消耗 1 把飞刀。', cost:10, cd:1, type:'attack', shape:'target', mult:1.0, range:3, equipSkill:true, eqName:'飞刀' },
             desc:'消耗品 · 不提供属性；自带技能「小李飞刀」（消耗10体力）：对 3 格内一名敌人造成 100% 攻击力的伤害，使用后消耗 1 把' },
-  bread:  { id:'bread',  name:'面包', slot:'item',   icon:'🥖', consumable:true,
+  bread:  { id:'bread',  name:'面包', slot:'item',   icon:'🥖', consumable:true, campUse:{ st:20 },
             skill:{ name:'吃面包', desc:'为 1 格内一名友方（含自己）恢复 20 点体力。使用后消耗 1 个面包。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:20, range:1, includeSelf:true, equipSkill:true, eqName:'面包' },
             desc:'消耗品 · 不提供属性；自带技能「吃面包」：为 1 格内一名友方（含自己）恢复 20 点体力，使用后消耗 1 个' },
-  antidote: { id:'antidote', name:'解毒针', slot:'item', icon:'💉', consumable:true,
+  antidote: { id:'antidote', name:'解毒针', slot:'item', icon:'💉', consumable:true, campUse:{ hp:50 },
             skill:{ name:'注射解毒针', desc:'为 1 格内一名友方（含自己）恢复 50 点生命，并解除其中毒状态。使用后消耗 1 支解毒针。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:50, mult:0, range:1, includeSelf:true, cure:true, cureList:['poison'], equipSkill:true, eqName:'解毒针' },
             desc:'消耗品 · 不提供属性；自带技能「注射解毒针」：为 1 格内一名友方（含自己）恢复 50 点生命并解除中毒，使用后消耗 1 支' },
-  bandage: { id:'bandage', name:'绷带', slot:'item', icon:'🩹', consumable:true,
+  bandage: { id:'bandage', name:'绷带', slot:'item', icon:'🩹', consumable:true, campUse:{ hp:25 },
             skill:{ name:'包扎伤口', desc:'为 1 格内一名友方（含自己）恢复 25 点生命，并解除其流血状态。使用后消耗 1 卷绷带。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:25, mult:0, range:1, includeSelf:true, cure:true, cureList:['bleed'], equipSkill:true, eqName:'绷带' },
             desc:'消耗品 · 不提供属性；自带技能「包扎伤口」：为 1 格内一名友方（含自己）恢复 25 点生命并解除流血，使用后消耗 1 卷' },
-  painkiller: { id:'painkiller', name:'止痛药', slot:'item', icon:'💊', consumable:true,
+  painkiller: { id:'painkiller', name:'止痛药', slot:'item', icon:'💊', consumable:true, campUse:{ hp:40 },
             skill:{ name:'服用止痛药', desc:'为 1 格内一名友方（含自己）恢复 40 点生命。使用后消耗 1 粒止痛药。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:40, mult:0, range:1, includeSelf:true, equipSkill:true, eqName:'止痛药' },
             desc:'消耗品 · 不提供属性；自带技能「服用止痛药」：为 1 格内一名友方（含自己）恢复 40 点生命，使用后消耗 1 粒' },
-  firstaid: { id:'firstaid', name:'急救丸', slot:'item', icon:'⛑️', consumable:true,
+  firstaid: { id:'firstaid', name:'急救丸', slot:'item', icon:'⛑️', consumable:true, campUse:{ hp:60, cureInjured:true },
             skill:{ name:'服用急救丸', desc:'为 1 格内一名友方（含自己）恢复 60 点生命。使用后消耗 1 枚急救丸。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:60, mult:0, range:1, includeSelf:true, equipSkill:true, eqName:'急救丸' },
             desc:'消耗品 · 不提供属性；自带技能「服用急救丸」：为 1 格内一名友方（含自己）恢复 60 点生命，使用后消耗 1 枚；营地中使用还可解除重伤' },
   molotov: { id:'molotov', name:'燃烧瓶', slot:'item', icon:'🔥', consumable:true,
             skill:{ name:'投掷燃烧瓶', desc:'消耗15体力，向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 40 点伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合，踩上去会被点燃。使用后消耗 1 个燃烧瓶。', cost:15, cd:1, type:'attack', shape:'aoe', range:2, area:1, fixedDmg:40, burn:{turns:2}, fire:{turns:2}, equipSkill:true, eqName:'燃烧瓶' },
             desc:'消耗品 · 不提供属性；自带技能「投掷燃烧瓶」：向 2 格内一格投掷，对十字 5 格内所有角色（含敌我双方）造成 40 点伤害并附加燃烧 2 回合，落点残留火焰 2 回合；使用后消耗 1 个' },
-  cigarette: { id:'cigarette', name:'香烟', slot:'item', icon:'🚬', consumable:true,
+  cigarette: { id:'cigarette', name:'香烟', slot:'item', icon:'🚬', consumable:true, campUse:{ st:15 },
             skill:{ name:'抽烟', desc:'使用后恢复 15 点体力，并进入调息状态 2 回合（每回合恢复 5% 体力）。使用后消耗 1 支香烟。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:15, range:1, includeSelf:true, selfOnly:true, regenStatus:{turns:2}, equipSkill:true, eqName:'香烟' },
             desc:'消耗品 · 不提供属性；自带技能「抽烟」：恢复 15 点体力并进入调息 2 回合，使用后消耗 1 支' },
-  soup:  { id:'soup', name:'药汤', slot:'item', icon:'🥣', consumable:true,
+  soup:  { id:'soup', name:'药汤', slot:'item', icon:'🥣', consumable:true, campUse:{ hp:20 },
             skill:{ name:'喝药汤', desc:'使用后恢复 20 点生命值，并进入治愈状态 3 回合（每回合恢复 5% 生命）。使用后消耗 1 碗药汤。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:20, mult:0, range:1, includeSelf:true, selfOnly:true, healStatus:{turns:3}, equipSkill:true, eqName:'药汤' },
             desc:'消耗品 · 不提供属性；自带技能「喝药汤」：恢复 20 点生命并进入治愈 3 回合，使用后消耗 1 碗' },
 };
@@ -2297,19 +2297,36 @@ const Game = {
   },
   buildWorkshop(){ Game.buildBuilding('workshop'); },
   craft(recipeId){ Game.produce(recipeId); },
-  /* 营地使用急救丸：恢复 60 生命 + 解除重伤（背包消耗；战斗中则走「服用急救丸」技能） */
-  useFirstaid(id) {
-    const c = Game.g.chars.find(x=>x.id===id);
-    const inst = (Game.g.bagInst||[]).find(e=>e.id==='firstaid');
-    if (!c || !inst) { UI.toast('没有急救丸——先在医院或实验室生产'); return; }
+  /* 营地使用消耗品（V298）：物资仓库「使用」按钮 + 人物信息页共用；效果由 EQUIPS[id].campUse 数据驱动。
+     hp：恢复生命；st：恢复体力；cureInjured：解除重伤。状态已满时不消耗。战斗中仍走道具自带技能。 */
+  useItemCamp(id, cid) {
+    const g = Game.g;
+    const E = DATA.EQUIPS[id];
+    if (!E || !E.campUse) { UI.toast('该道具无法在营地使用'); return; }
+    const c = g.chars.find(x=>x.id===cid && !x.dead);
+    if (!c) return;
+    const inst = (g.bagInst||[]).find(e=>e.id===id);
+    if (!inst) { UI.toast(`背包里没有 ${E.name}——先生产或探险获取`); return; }
+    const U = E.campUse;
+    const needHp = U.hp && (c.hp < Game.effHp(c) || (U.cureInjured && c.injured));
+    const needSt = U.st && c.stamina < Game.effSt(c);
+    if (!needHp && !needSt) { UI.toast(`${c.name} 状态良好，无需使用 ${E.name}`); return; }
     Game.removeEquipInst(inst.uid);   // 同步移除实例与计数投影
-    const wasInjured = c.injured;
-    c.hp = Math.min(Game.effHp(c), c.hp + 60);
-    c.injured = false;
-    UI.toast(`⛑️ ${c.name} 服用急救丸：恢复 60 生命${wasInjured?'，伤势已愈':''}`);
+    const parts = [];
+    if (U.hp) {
+      const wasInjured = c.injured;
+      c.hp = Math.min(Game.effHp(c), c.hp + U.hp);
+      if (U.cureInjured && wasInjured) c.injured = false;
+      parts.push(`恢复 ${U.hp} 生命`);
+      if (U.cureInjured && wasInjured) parts.push('伤势已愈');
+    }
+    if (U.st) { c.stamina = Math.min(Game.effSt(c), c.stamina + U.st); parts.push(`恢复 ${U.st} 体力`); }
+    UI.toast(`${E.icon} ${c.name} 使用 ${E.name}：${parts.join('，')}`);
     Game.saveToSlot(Game.currentSlot, true);
     UI.renderChars();
   },
+  /* 人物信息页急救丸按钮（V298 起统一走 useItemCamp） */
+  useFirstaid(id) { Game.useItemCamp('firstaid', id); },
   buildKitchen(){ Game.buildBuilding('kitchen'); },
   upgradeKitchen(){ Game.upgradeBuilding('kitchen'); },
   cookBread(){ Game.produce('bread'); },
@@ -3945,6 +3962,34 @@ const UI = {
         <span>${c.av||DATA.CLASSES[c.cls].icon} ${c.name}<span style="color:var(--txt2);font-size:12px">　当前：${c.item?DATA.EQUIPS[c.item.id].name+' ×'+c.item.count:'无'}</span></span><b>携带</b></div>`).join('')}
       <div class="row" style="margin-top:12px"><button class="btn" style="width:100%" onclick="UI.closeModal()">取消</button></div>`);
   },
+  /* 营地使用消耗品（V298）：物资仓库「使用」按钮 → 选人弹窗 → Game.useItemCamp 结算 */
+  openCampUse(itemId) {
+    const g = Game.g;
+    const E = DATA.EQUIPS[itemId];
+    if (!E || !E.campUse || Game.bagCount(itemId)<=0) { UI.toast('背包里没有该道具'); return; }
+    const alive = g.chars.filter(c=>!c.dead);
+    if (!alive.length) { UI.toast('队伍中没有存活成员'); return; }
+    const U = E.campUse;
+    const eff = [U.hp&&`回 ${U.hp} ❤️`, U.cureInjured&&'重伤者可解除', U.st&&`回 ${U.st} ⚡`].filter(Boolean).join('，');
+    const rows = alive.map(c=>{
+      const hpMax = Game.effHp(c), stMax = Game.effSt(c);
+      const needHp = U.hp && (c.hp < hpMax || (U.cureInjured && c.injured));
+      const needSt = U.st && c.stamina < stMax;
+      const full = !needHp && !needSt;
+      return `<div class="char-card ${full?'':''}" style="padding:8px 10px;margin-bottom:6px;align-items:center;${full?'opacity:.55':''}" onclick="Game.useItemCamp('${itemId}','${c.id}');UI.closeModal();UI.renderInv()">
+        <div class="avatar ${DATA.CLASSES[c.cls].color}" style="width:40px;height:40px;font-size:18px">${c.av||DATA.CLASSES[c.cls].icon}</div>
+        <div style="flex:1">
+          <div><b>${c.name}</b> <span class="tag">${DATA.CLASSES[c.cls].name}</span>${c.injured?'<span class="tag red">重伤</span>':''}</div>
+          <div style="font-size:11px;color:var(--txt2)">❤️${c.hp}/${hpMax}　⚡${c.stamina}/${stMax}</div>
+        </div>
+        <div style="color:${full?'var(--dim)':'var(--green2)'};font-size:13px">${full?'无需':'＋ 使用'}</div>
+      </div>`;
+    }).join('');
+    UI.modal(`<h3>${E.icon} 使用 · ${E.name} ×${Game.bagCount(itemId)}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">选择使用的成员：${eff}（消耗 1 个，状态已满时不消耗）</div>
+      ${rows}
+      <div class="row" style="margin-top:12px"><button class="btn" style="width:100%" onclick="UI.closeModal()">取消</button></div>`);
+  },
   renderInv() {
     const g = Game.g;
     /* 物品模块：已穿戴 / 背包装备 / 携带中道具 / 背包道具 */
@@ -3971,7 +4016,8 @@ const UI = {
           return `<div class="loot-line"><span>${e.icon} ${e.name} ×${it.count} <span class="tag yellow">👤 ${c.name} 携带中</span></span><button class="btn small" onclick="Game.uncarryItem('${c.id}',false);UI.renderInv()">放回 1</button></div>`; }).join('')}
         ${itemBagRows.length?`<div class="wiki-p" style="margin-top:8px">📦 <b>背包道具（${itemBagRows.length} 类）</b></div>`:''}
         ${itemBagRows.map(id=>{ const e=DATA.EQUIPS[id];
-          return `<div class="loot-line"><span>${e.icon} ${e.name} ×${Game.bagCount(id)} <span style="color:var(--txt2);font-size:12px">${e.skill?('自带技能 · '+e.skill.name):(e.desc||'')}</span></span><button class="btn primary small" onclick="UI.invPickCarry('${id}')">携带</button></div>`; }).join('')}
+          const useBtn = e.campUse ? `<button class="btn small" onclick="UI.openCampUse('${id}')">使用</button>` : '';
+          return `<div class="loot-line"><span>${e.icon} ${e.name} ×${Game.bagCount(id)} <span style="color:var(--txt2);font-size:12px">${e.skill?('自带技能 · '+e.skill.name):(e.desc||'')}</span></span><span style="display:flex;gap:6px;flex-shrink:0">${useBtn}<button class="btn primary small" onclick="UI.invPickCarry('${id}')">携带</button></span></div>`; }).join('')}
         ${(!wornRows.length && !bagRows.length && !carriedRows.length && !itemBagRows.length)?'<div class="wiki-p" style="color:var(--txt2);margin-top:8px">暂无物品——建造工坊制造装备，或外出探险获取（胜利有概率掉落装备）</div>':''}
       </div>`;
     document.getElementById('inv-list').innerHTML = `
@@ -3987,7 +4033,7 @@ const UI = {
       </div>
       ${itemPanel}
       <div class="panel"><h3>⛑️ 急救丸使用说明</h3>
-        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：医院或实验室 15⚡ + 2💊 + 20💰；药物（💊）主要在<b>市中心医院</b>区域获得</div>
+        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：医院或实验室 15⚡ + 2💊 + 20💰；药物（💊）主要在<b>市中心医院</b>区域获得</div>
       </div>
       <div class="panel"><h3>🍞 食物消耗</h3>
         <div class="wiki-p">每天结束时每名幸存者按职业消耗食物（食量见各职业图鉴）。断粮（食物为 0 或不够分）时，没吃到饭的人<b>不会掉血、不会饿死</b>，但当天生命与体力都不恢复。食物主要在<b>废弃超市</b>区域获得。</div>

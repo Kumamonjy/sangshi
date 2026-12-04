@@ -19,7 +19,7 @@ const g = Game.g;
   // ===== T2 投放（池总和均 100） =====
   const P = id => DATA.ZONES.find(z=>z.id===id).pool;
   const sum = id => Object.values(P(id)).reduce((a,c)=>a+c,0);
-  assert(P('camp').raider_shield===12 && P('street').raider_shield===5 && P('base').raider_shield===5, 'T2a 营地 12% / 商业街 5% / 军事基地 5%');
+  assert(P('camp').raider_shield===12 && P('street').raider_shield===4 && P('base').raider_shield===5, 'T2a 营地 12% / 商业街 4%（V285 腾权重给蛮牛丧尸）/ 军事基地 5%');
   assert(sum('camp')===100 && sum('street')===100 && sum('base')===100, 'T2b 三图池权重合计均 100');
   const camp = DATA.ZONES.find(z=>z.id==='camp');
   assert(camp.starMix['2'][0]===2 && camp.starMix['2'][1]===3 && camp.starMix['3'][0]===3 && camp.starMix['3'][1]===4, 'T2c 营地构成 ⭐⭐×2~3 ＋ ⭐⭐⭐×3~4');

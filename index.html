@@ -971,6 +971,9 @@ DATA.ZOMBIES = {
   raider_shield:{ name:'劫掠装甲兵', icon:'🪖', species:'raider', desc:'劫掠者团伙的重装步兵，全身覆盖缴获的防暴护甲，手持塔盾与铁锤——血厚甲硬、行动迟缓，是匪帮阵线的移动壁垒。会使用「破盾猛击」砸碎近身目标。',
              base:{ maxHp:320, atk:55, def:25, range:1, move:2, critRate:5, critDmg:150 }, exp:24, gold:[5,8], weight:0,
              skills:[{ name:'破盾猛击', desc:'对 1 格内一名敌人造成 130% 攻击力的伤害。', cost:0, cd:3, type:'attack', shape:'target', mult:1.3, range:1 }] },
+  bull:{ name:'蛮牛丧尸', icon:'🐂', species:'zombie', desc:'变异出强健后腿的巨型丧尸，积累动能后会对直线目标发动毁灭性冲锋——狂奔到目标面前将其撞飞，重击还会造成眩晕。冲锋路径上的地形挡不住它，但会撞开一切挡路的活物！血厚攻高，看到它低伏蓄力请立刻闪开直线。',
+             base:{ maxHp:300, atk:60, def:15, range:1, move:4, critRate:10, critDmg:180 }, exp:26, gold:[6,9], weight:0,
+             skills:[{ name:'蛮牛奔袭', desc:'选择上下左右 4 格内一个敌方目标冲锋（路径上不能有其他单位，地形不挡），狂奔至目标面前的空格，造成 150% 攻击力的伤害并使其眩晕 1 回合。', cost:0, cd:3, type:'attack', shape:'charge', range:4, mult:1.5, stun:{turns:1} }] },
   raider_bomber:{ name:'炸弹狂人', icon:'💣', species:'raider', desc:'劫掠者的爆破专家，浑身挂满自制手雷，专爱把爆炸快递砸进人群最密的地方——十字 5 格 200% 攻击力的爆炸伤害惊人，且敌我无差别（他的同伴也会被炸）。血薄防低，是必须优先狙杀的高威胁目标！',
              base:{ maxHp:200, atk:40, def:5, range:1, move:3, critRate:10, critDmg:180 }, exp:30, gold:[7,10], weight:0,
              skills:[{ name:'投掷手雷', desc:'选择 3 格内任意一格为目标，对以该格为中心的周围一圈（3×3 共 9 格）内所有单位（敌我双方）造成 200% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'aoe', range:3, area:1, sqArea:1, mult:2.0 }] },
@@ -995,7 +998,7 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
   walker:1, runner:1, rat:1,
   brute:2, licker:2, bomber:2, gasbag:2, acid:2,
   raider_mug:2, raider_snatcher:2,
-  savage:3, pouncer:3, chiller:3, sting:3, shrieker:3, witch:3,
+  savage:3, pouncer:3, chiller:3, sting:3, shrieker:3, witch:3, bull:3,
   raider_thug:3, raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
   raider_axe:4, raider_bomber:4,
 };
@@ -1029,13 +1032,13 @@ DATA.ZONES = [
     main:{gold:[22,34]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{2:[2,3], 3:[3,4]}, pool:{raider_mug:16, raider_snatcher:18, raider_thug:16, raider_drunk:14, raider_gunner:14, raider_medic:10, raider_shield:12}, boss:true, bossType:'raider_boss', gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:7, rubble:6, ruin:4, crate:4, barrel:10 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。翻遍工具箱或许能找到一把铁锹。深处偶尔能听到沉重的脚步声……',
-    main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:8, chiller:5}, boss:false, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05},
+    main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, boss:false, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05},
     terrain:{ water:4, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, pool:{runner:4, brute:9, licker:5, savage:6, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:5, armored:5, pouncer:4, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
+    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, pool:{runner:4, brute:9, licker:5, savage:6, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
-    main:{metal:[9,14]}, sub:{med:[3,6],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:5, raider_mg:2, raider_medic:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
+    main:{metal:[9,14]}, sub:{med:[3,6],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:4, raider_mg:1, raider_medic:2, bull:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:6, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
 ];
 
@@ -6163,6 +6166,13 @@ const Battle = {
           .filter(t=>t&&t.hp>0);   // V262 无差别：直线贯穿所有单位，队友挡道会被波及
       }
     }
+    // V285 冲锋技（蛮牛奔袭）：狂奔至目标面前空格再撞击（p.land 为评估时算好的落点；地形不挡路、单位挡路）
+    if (sk.shape==='charge' && p.target && p.land) {
+      u.row = p.land[0]; u.col = p.land[1];
+      Battle.fxAt(u.row, u.col, 'hit-white', 300);
+      Battle.renderMap(); Battle.renderPanels();
+      await Battle.sleep(220);
+    }
     if (victims.length) {
       // V263 起手特效：单体/多体指定类 —— 远程弹道（并行）或近身前冲+横扫波（统一通道，玩家与 AI 一致）
       if (p.target || p.targets) {
@@ -6540,6 +6550,25 @@ const Battle = {
       });
       return bt ? {shape:sk.shape, target:bt, total:bd} : null;
     }
+    if (sk.shape==='charge') {   // V285 冲锋技评估：直线 range 格内目标，路径与落点均需无单位（地形不挡），眩晕期望价值同 root
+      let best=null;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{
+        for (let i=1;i<=(sk.range||1);i++) {
+          const tr=u.row+dr*i, tc=u.col+dc*i;
+          const t = Battle.unitAt(tr,tc);
+          if (!t || t.side===u.side || t.hp<=0) continue;
+          const land = [tr-dr, tc-dc];
+          let blocked = false;
+          for (let j=1;j<i && !blocked;j++) if (Battle.unitAt(u.row+dr*j, u.col+dc*j)) blocked = true;   // 中途有单位挡路
+          if (!Battle.inMap(land[0],land[1]) || Battle.unitAt(land[0],land[1])) blocked = true;           // 面前格必须能站定
+          if (blocked) continue;
+          const stunBonus = sk.stun ? Math.round((t.atk||0)*0.5) : 0;   // 眩晕期望价值（同 root：约半次目标攻击）
+          const v = dmgOf(t) + stunBonus;
+          if (!best || v>best.total) best={shape:'charge', target:t, land, total:v};
+        }
+      });
+      return best;
+    }
     if (sk.shape==='sweep') {
       const vs = foesAt(Battle.cellsAround(u.row,u.col,sk.area||1));
       return vs.length ? {shape:'sweep', total:vs.reduce((s,t)=>s+dmgOf(t),0)} : null;
@@ -6632,6 +6661,8 @@ const Battle = {
       await Battle.execSkill(u, { sk, targets:victims });
     } else if (cast.shape==='aoe') {
       await Battle.execSkill(u, { sk, cell:cast.cell });
+    } else if (cast.shape==='charge') {
+      await Battle.execSkill(u, { sk, target:cast.target, land:cast.land });   // V285 冲锋：狂奔至目标面前撞击
     } else if (cast.shape==='line') {
       await Battle.execSkill(u, { sk, dir:cast.dir });
     } else if (cast.shape==='sweep2') {

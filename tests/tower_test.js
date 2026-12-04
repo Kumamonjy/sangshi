@@ -21,6 +21,7 @@ const mkB = (units) => ({ units, selected:units[0], terrain:mkTerrain(), mode:nu
   assert(T.arrow.buildCost.wood===24 && T.arrow.buildCost.metal===10
     && T.ballista.buildCost.wood===20 && T.ballista.buildCost.metal===15, 'T1g 木材/金属小幅提高');
   assert(T.arrow.def===10 && T.ballista.def===10, 'T1h 两座工事初始防御均为 10');
+  assert(T.arrow.icon==='🏹' && T.ballista.icon==='🚀' && T.arrow.icon!==T.ballista.icon, 'T1i 图标区分度：箭塔 🏹 / 弩塔 🚀（V293，原 🎯 与射程属性/复合弓/飞镖/劫掠枪手多重撞车）');
 
   // ===== T2 建造：多资源、各限一座 =====
   g.res.gold = 1000; g.res.wood = 100; g.res.metal = 100;

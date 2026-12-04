@@ -15,7 +15,7 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
   const sk = S.skills && S.skills[0];
   assert(sk && sk.name==='毒刺飞射' && sk.shape==='line' && sk.lineLen===3 && sk.mult===0.8 && sk.cd===4 && sk.cost===0, 'T1d 毒刺飞射：直线 3 格 80% 无消耗 CD4');
   assert(sk.poison && sk.poison.turns===2, 'T1e 命中附加中毒 2 回合');
-  assert(S.exp===24 && S.gold[0]===5 && S.gold[1]===8, 'T1f 击杀经验 24 / 赏金 5~8💰');
+  assert(S.exp===26 && S.gold[0]===6 && S.gold[1]===9, 'T1f 击杀经验 26 / 赏金 6~9💰（V287 与机枪手拉平）');
 
   // ===== T2 mkZombie 派生：Lv1 = 基础值，Lv3 = +20% =====
   const z1 = Battle.mkZombie('sting', 5, 5, 1);
@@ -78,7 +78,7 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
 
   // ===== T7 击杀赏金按图鉴区间 =====
   const gb = Battle.rollKillGold('sting');
-  assert(gb>=5 && gb<=8, `T7 击杀赏金 5~8💰（${gb}）`);
+  assert(gb>=6 && gb<=9, `T7 击杀赏金 6~9💰（${gb}）`);
 
   // ===== T8 百科敌人图鉴自动收录 =====
   UI.wikiTab='enemy'; UI.openWiki();

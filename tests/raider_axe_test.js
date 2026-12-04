@@ -9,7 +9,7 @@ const g = Game.g;
   const A = DATA.ZOMBIES.raider_axe;
   assert(A && A.name==='斧王' && A.icon==='🪓' && A.species==='raider', 'T1a 斧王定义（🪓 / 劫掠者系）');
   const b0 = A.base;
-  assert(b0.maxHp===300 && b0.atk===100 && b0.def===15 && b0.move===2 && b0.range===2 && b0.critRate===15 && b0.critDmg===200, 'T1b 基础属性 300/100/15/移2/射程2/暴15%/暴伤200%');
+  assert(b0.maxHp===320 && b0.atk===100 && b0.def===15 && b0.move===2 && b0.range===2 && b0.critRate===15 && b0.critDmg===200, 'T1b 基础属性 320/100/15/移2/射程2/暴15%/暴伤200%（V287 与蛮牛拉开⭐4辨识度）');
   assert(A.exp===30 && A.gold[0]===7 && A.gold[1]===10, 'T1c 经验 30（高于酒鬼 28）/ 金币 7-10');
   assert(A.weight===0 && !A.boss, 'T1d 非随机池直接刷新（经区域 pool 低权重出现）/ 非 Boss');
 

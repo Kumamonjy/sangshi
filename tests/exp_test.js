@@ -42,7 +42,7 @@ Game.g = Game.newGame(); Game.currentSlot = 1;
   // ===== T5 丧尸经验表 =====
   const Z = DATA.ZOMBIES;
   assert(Z.walker.exp===10 && Z.runner.exp===10 && Z.brute.exp===14 && Z.licker.exp===14, 'T5a 基础经验 10/10/14/14（V213 低阶敌人经验下调）');
-  assert(Z.gasbag.exp===16 && Z.savage.exp===20 && Z.witch.exp===22, 'T5b V215 分层：毒气16（移1低威胁）/ 凶猛20（攻55移4高威胁）/ 腐医22（优先击杀目标）');
+  assert(Z.gasbag.exp===16 && Z.savage.exp===22 && Z.witch.exp===22, 'T5b V215 分层：毒气16（移1低威胁）/ 凶猛22（攻55移4高威胁，V287 拉开⭐2档）/ 腐医22（优先击杀目标）');
   assert(Z.behemoth.exp===90, 'T5c Boss 经验 90（V215 里程碑感）');
 
   // ===== T6 胜利结算：全员全额 + 重伤减半 =====
@@ -71,7 +71,7 @@ Game.g = Game.newGame(); Game.currentSlot = 1;
             mkU(null,'enemy',0,'walker'), mkU(null,'enemy',0,'savage') ] };
   Battle.b = b2;
   await Battle.finish('lose');
-  assert(cC.exp===Math.ceil(Math.ceil(30/2)*0.5) && cC.injured, 'T7a 失败减半15再重伤减半=8（游荡10+凶猛20，V215）');
+  assert(cC.exp===Math.ceil(Math.ceil(32/2)*0.5) && cC.injured, 'T7a 失败减半16再重伤减半=8（游荡10+凶猛22，V215/V287）');
   const cD = Game.createChar('civilian', '平民丁');
   Game.g.chars.push(cD); cD.exp = 0;
   const b3 = { zone: DATA.ZONES[0], turn:1, phase:'player', over:false, doubledReward:false,

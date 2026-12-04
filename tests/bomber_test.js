@@ -12,7 +12,7 @@ const g = Game.g;
   const B = DATA.ZOMBIES.raider_bomber;
   assert(B && B.name==='炸弹狂人' && B.icon==='💣' && B.species==='raider' && B.star===4, 'T1a 炸弹狂人定义（raider ⭐4）');
   const b = B.base;
-  assert(b.maxHp===200 && b.atk===40 && b.def===5 && b.move===3 && b.range===1 && b.critRate===10 && b.critDmg===180, 'T1b 属性 200❤️/40⚔️/5🛡️/移3/射程1/10%/180%');
+  assert(b.maxHp===240 && b.atk===45 && b.def===5 && b.move===3 && b.range===1 && b.critRate===10 && b.critDmg===180, 'T1b 属性 240❤️/45⚔️/5🛡️/移3/射程1/10%/180%（V287 补面板）');
   const sk = B.skills[0];
   assert(sk.name==='投掷手雷' && sk.shape==='aoe' && sk.range===3 && sk.area===1 && sk.sqArea===1 && sk.mult===2.0 && sk.cd===4, 'T1c 投掷手雷：range3 方形 9 格（sqArea）200% CD4');
   assert(!sk.fire && !sk.poison && !sk.burn, 'T1d 纯爆炸伤害（无状态/无残留）');
@@ -28,9 +28,9 @@ const g = Game.g;
 
   // ===== T3 单位聚合 =====
   const z1 = Battle.mkZombie('raider_bomber', 0, 5, 1);
-  assert(z1.hp===200 && z1.atk===40 && z1.clsTag==='匪徒' && z1.star===4, 'T3a 单位聚合（匪徒标签/4★）');
+  assert(z1.hp===240 && z1.atk===45 && z1.clsTag==='匪徒' && z1.star===4, 'T3a 单位聚合（匪徒标签/4★）');
   const z2 = Battle.mkZombie('raider_bomber', 0, 5, 5);
-  assert(z2.hp===280 && z2.atk===56, `T3b 5 级成长 1.4x（❤️${z2.hp}/⚔️${z2.atk}）`);
+  assert(z2.hp===336 && z2.atk===63, `T3b 5 级成长 1.4x（❤️${z2.hp}/⚔️${z2.atk}）`);
 
   // ===== T4 投掷手雷实战：3×3 方形 9 格 + 敌我无差别 =====
   const mk = (cls,name,r,c) => { const ch=Game.createChar(cls,name,false); g.chars.push(ch); return Battle.mkAlly(ch, r, c); };
@@ -49,7 +49,7 @@ const g = Game.g;
   await Battle.execSkill(zb, { sk, cell: [5,5] });   // 落点 = 自身格
   Math.random = origRnd;
   const dmg = hp0.a1 - a1.hp;
-  assert(dmg===Math.max(1, 80 - (a1.def||0)), `T4a 方形命中爆心上方平民 80−防御（实际 ${dmg}）`);
+  assert(dmg===Math.max(1, Math.round(zb.atk*2.0) - (a1.def||0)), `T4a 方形命中爆心上方平民 ${Math.round(zb.atk*2.0)}−防御（实际 ${dmg}）`);
   assert(a1.hp < hp0.a1 && mate.hp < hp0.mate, 'T4b 9 格命中：上方角色+左侧同伴同伤（敌我无差别）');
   assert(a3.hp < hp0.a3, 'T4c 斜角 (6,6) 命中（十字外、方形内——V284 扩展语义）');
   assert(a4.hp === hp0.a4 && a2.hp === hp0.a2, 'T4d 方形外单位不受影响');

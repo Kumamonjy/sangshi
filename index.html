@@ -1407,6 +1407,14 @@ DATA.DORM = {
   regenAmt:50,             // 床位成员每天额外恢复的体力与生命
   desc:'为成员分配床位，入住者每天额外恢复 50⚡ 与 50❤️（与晚饭叠加，重伤者睡满一夜自愈）。床位不影响出战资格，换人随时免费。体力是探险与生产的全局货币，寝室性价比极高。',
 };
+DATA.TENT = {
+  name:'帐篷', icon:'⛺',
+  buildCost:40, buildMats:{ fabric:6, wood:10, metal:4 },   // 建造=金币+少量材料（寝室的低配替代）
+  upgradeCost:80, upMats:{ fabric:4, wood:8, metal:3 },     // 升级材料随等级同步缩放（与金币同一公式 0.8+0.3×当前等级）
+  maxLv:6,
+  regenAmt:35,             // 铺位成员每天额外恢复的体力与生命
+  desc:'搭建帐篷分配铺位，入住者每天额外恢复 35⚡ 与 35❤️（与晚饭叠加，重伤者睡满一夜自愈）。每升 1 级多住 1 人，最高 Lv.6 住 6 人。造价比寝室便宜、恢复略少，建造与升级还需少量布料/木材/金属，铺位不影响出战资格。',
+};
 DATA.GYM = {
   name:'健身房', icon:'🏋️',
   buildCost:90, upgradeCost:150, maxLv:5,
@@ -1455,6 +1463,9 @@ const BUILD_CONFIG = {
   dorm:     { data:()=>DATA.DORM, lv:'dormLv', name:'寝室',
     buildMsg:D=>`🛏️ 寝室建造完成！分配床位让成员入住，每天额外恢复 ${D.regenAmt} 体力/生命`,
     upMsg:lv=>`🛏️ 寝室升级到 Lv.${lv}，床位增加到 ${lv} 个` },
+  tent:     { data:()=>DATA.TENT, lv:'tentLv', name:'帐篷',
+    buildMsg:D=>`⛺ 帐篷搭建完成！分配铺位让成员入住，每天额外恢复 ${D.regenAmt} 体力/生命`,
+    upMsg:lv=>`⛺ 帐篷升级到 Lv.${lv}，可入住 ${lv} 人` },
   gym:      { data:()=>DATA.GYM, lv:'gymLv', name:'健身房',
     buildMsg:D=>`🏋️ 健身房建造完成！指派成员训练，每天 -${D.staminaCost}⚡ 换 +${D.expAmt} 经验`,
     upMsg:lv=>`🏋️ 健身房升级到 Lv.${lv}，训练位增加到 ${lv} 个` },
@@ -1495,6 +1506,11 @@ const DUTY_CONFIG = {
     fullMsg:g=>`床位已满（Lv.${g.dormLv} 共 ${g.dormLv} 个），先退房一位或升级寝室`,
     assignMsg:c=>`🛏️ ${c.name} 入住寝室，每晚额外恢复 ${DATA.DORM.regenAmt} 体力/生命（不影响出战）`,
     unassignMsg:c=>`${c.name} 已搬离寝室` },
+  tent: { array:'tentBeds', lv:'tentLv', data:()=>DATA.TENT, capacity:true,
+    already:'已经入住帐篷了',
+    fullMsg:g=>`帐篷已满（Lv.${g.tentLv} 共 ${g.tentLv} 人），先退房一位或升级帐篷`,
+    assignMsg:c=>`⛺ ${c.name} 入住帐篷，每晚额外恢复 ${DATA.TENT.regenAmt} 体力/生命（不影响出战）`,
+    unassignMsg:c=>`${c.name} 已搬离帐篷` },
   gym: { array:'gymSlots', lv:'gymLv', data:()=>DATA.GYM, capacity:true, workCost:()=>DATA.GYM.staminaCost, action:'训练',
     checks:['already','injured','stamina','full','conflict'],
     already:'已在训练位上了',
@@ -1565,6 +1581,8 @@ const Game = {
       workshopChef: null,
       dormLv: 0,
       dormBeds: [],
+      tentLv: 0,             // V301 帐篷（每级 1 铺位，最高 Lv.6）
+      tentBeds: [],
       gymLv: 0,
       gymSlots: [],
       farmLv: 0,
@@ -2020,6 +2038,22 @@ const Game = {
       });
       if (slept.length) dorm = { slept, amt:D.regenAmt };
     }
+    // 帐篷（V301）：睡铺位的成员额外恢复（独立于晚餐与寝室，没吃到饭也生效；重伤者睡满自愈）
+    let tent = null;
+    if (g.tentLv > 0) {
+      const T = DATA.TENT;
+      g.tentBeds = (g.tentBeds||[]).slice(0, g.tentLv).filter(id=>alive.some(c=>c.id===id));
+      const camped = [];
+      g.tentBeds.forEach(id=>{
+        const c = alive.find(c=>c.id===id);
+        if (!c) return;
+        c.stamina = Math.min(Game.effSt(c), c.stamina + T.regenAmt);
+        c.hp = Math.min(Game.effHp(c), c.hp + T.regenAmt);
+        if (c.injured && c.hp >= c.maxHp) c.injured = false;   // 自愈门槛为基础上限
+        camped.push(c.name);
+      });
+      if (camped.length) tent = { camped, amt:T.regenAmt };
+    }
     // 健身房：训练位角色每天 -50⚡ 换 +40 经验；体力不足或重伤者当天不训练（指派时已校验，结算时兜底跳过）
     let gym = null;
     if (g.gymLv > 0) {
@@ -2046,7 +2080,7 @@ const Game = {
     Game.rollVisitors();   // 家园访客每日刷新（唯一入口：过夜；无付费重刷）
     Game.renderHome();
     const hungry = alive.filter(c=>!set.has(c.id)).map(c=>c.name);
-    return { shortage:false, ate, hungry, cost, kitchen, dorm, gym, farm, lucky, starved: hungry.length>0 };
+    return { shortage:false, ate, hungry, cost, kitchen, dorm, tent, gym, farm, lucky, starved: hungry.length>0 };
   },
   /* 过夜结算条款（单一事实来源）：dayClauses 生成 {key,icon,tone,text,textHtml}，
      mealMsg（toast 一行式）与 dayResultHtml（弹窗分行式）共用，仅在措辞有差异处提供 textHtml 变体 */
@@ -2071,6 +2105,9 @@ const Game = {
     if (r.dorm && r.dorm.slept && r.dorm.slept.length) cs.push({ key:'dorm', icon:'🛏️', tone:'ok',
       text:r.dorm.slept.join('、') + ' 安睡寝室（额外 +' + r.dorm.amt + '⚡+' + r.dorm.amt + '❤️）',
       textHtml:r.dorm.slept.join('、') + ' 安睡寝室，额外恢复 ' + r.dorm.amt + ' 体力+' + r.dorm.amt + ' 生命' });
+    if (r.tent && r.tent.camped && r.tent.camped.length) cs.push({ key:'tent', icon:'⛺', tone:'ok',
+      text:r.tent.camped.join('、') + ' 露宿帐篷（额外 +' + r.tent.amt + '⚡+' + r.tent.amt + '❤️）',
+      textHtml:r.tent.camped.join('、') + ' 在帐篷过夜，额外恢复 ' + r.tent.amt + ' 体力+' + r.tent.amt + ' 生命' });
     if (r.gym && r.gym.trained && r.gym.trained.length) cs.push({ key:'gymTrained', icon:'🏋️', tone:'ok',
       text:r.gym.trained.join('、') + ' 训练（-' + r.gym.cost + '⚡，+' + r.gym.exp + ' 经验）',
       textHtml:r.gym.trained.join('、') + ' 训练，-' + r.gym.cost + ' 体力 +' + r.gym.exp + ' 经验' });
@@ -2138,8 +2175,15 @@ const Game = {
   buildBuilding(key) {
     const g = Game.g, C = BUILD_CONFIG[key], D = C.data();
     if (g[C.lv] > 0) return;
-    if (g.res.gold < D.buildCost) { UI.toast('💰 金币不足，建造' + C.name + '需要 ' + D.buildCost + ' 金币'); return; }
-    g.res.gold -= D.buildCost;
+    /* V301：D.buildMats 存在时建造需金币+材料（如帐篷），否则仅金币 */
+    if (D.buildMats) {
+      const need = { gold:D.buildCost, ...D.buildMats };
+      if (Game.costLackText(need)) { UI.toast('💰 资源不足，建造' + C.name + '需要 ' + Game.matsStr(need)); return; }
+      Object.entries(need).forEach(([k,v])=>{ g.res[k] -= v; });
+    } else {
+      if (g.res.gold < D.buildCost) { UI.toast('💰 金币不足，建造' + C.name + '需要 ' + D.buildCost + ' 金币'); return; }
+      g.res.gold -= D.buildCost;
+    }
     g[C.lv] = 1;
     Game.saveToSlot(Game.currentSlot, true);
     UI.toast(C.buildMsg(D, 1));
@@ -2147,6 +2191,14 @@ const Game = {
   },
   /* 升级费用随等级缓和递增：Lv.1→2 收 1.5 倍基准价，之后每级 +0.5 倍（Lv.4→5 为 3 倍） */
   upCost(D, lv) { return Math.round(D.upgradeCost * (0.8 + 0.3 * Math.max(1, lv))); },   // V255 用户指定公式 0.8+0.3×当前等级（V251 曾为 1+0.3×lv）
+  /* V301：升级材料随等级缩放（与金币同一公式，向上取整）；无 upMats 配置的建筑返回 null */
+  upMatsCost(D, lv) {
+    if (!D.upMats) return null;
+    const f = 0.8 + 0.3 * Math.max(1, lv);
+    const out = {};
+    Object.entries(D.upMats).forEach(([k,v])=>{ out[k] = Math.ceil(v*f); });
+    return out;
+  },
   /* 材料对象 → 文案（V252）：生产按钮/当值弹层统一走此函数，改 DATA.PRODUCE.mats 后所有界面自动同步 */
   matsStr(m) {
     const IC = { gold:'💰', wood:'🪵', metal:'⚙️', fabric:'🧵', med:'💊', food:'🍞' };
@@ -2155,9 +2207,17 @@ const Game = {
   upgradeBuilding(key) {
     const g = Game.g, C = BUILD_CONFIG[key], D = C.data();
     if (g[C.lv] <= 0 || g[C.lv] >= D.maxLv) return;
-    const cost = Game.upCost(D, g[C.lv]);
-    if (g.res.gold < cost) { UI.toast('💰 金币不足，升级到 Lv.' + (g[C.lv]+1) + ' 需要 ' + cost + ' 金币'); return; }
-    g.res.gold -= cost;
+    const lv = g[C.lv];
+    const cost = Game.upCost(D, lv);
+    /* V301：D.upMats 存在时升级需金币+材料（材料随等级缩放），否则仅金币 */
+    if (D.upMats) {
+      const need = { gold:cost, ...Game.upMatsCost(D, lv) };
+      if (Game.costLackText(need)) { UI.toast('💰 资源不足，升级到 Lv.' + (lv+1) + ' 需要 ' + Game.matsStr(need)); return; }
+      Object.entries(need).forEach(([k,v])=>{ g.res[k] -= v; });
+    } else {
+      if (g.res.gold < cost) { UI.toast('💰 金币不足，升级到 Lv.' + (lv+1) + ' 需要 ' + cost + ' 金币'); return; }
+      g.res.gold -= cost;
+    }
     g[C.lv]++;
     Game.saveToSlot(Game.currentSlot, true);
     UI.toast(C.upMsg(g[C.lv], D));
@@ -2347,6 +2407,11 @@ const Game = {
   unassignHospital(){ Game.unassignDuty('hospital'); },
   buildDorm(){ Game.buildBuilding('dorm'); },
   upgradeDorm(){ Game.upgradeBuilding('dorm'); },
+  /* ---------- 帐篷（V301：寝室的低配替代，恢复 35⚡/❤️） ---------- */
+  buildTent(){ Game.buildBuilding('tent'); },
+  upgradeTent(){ Game.upgradeBuilding('tent'); },
+  assignTent(cid){ Game.assignDuty('tent', cid); },
+  unassignTent(cid){ Game.unassignDuty('tent', cid); },
   assignBed(cid){ Game.assignDuty('bed', cid); },
   unassignBed(cid){ Game.unassignDuty('bed', cid); },
   buildGym(){ Game.buildBuilding('gym'); },
@@ -2363,6 +2428,7 @@ const Game = {
     if (g.workshopChef === cid) return '工坊当值';
     if (g.hospitalDoc === cid) return '医院当值';
     if ((g.dormBeds||[]).includes(cid)) return '寝室床位';
+    if ((g.tentBeds||[]).includes(cid)) return '帐篷住宿';
     if ((g.gymSlots||[]).includes(cid)) return '健身房训练';
     if (g.towerArrowOp === cid) return '箭塔操控';
     if (g.towerBallistaOp === cid) return '弩塔操控';
@@ -2463,6 +2529,16 @@ const Game = {
         for (const c of cands) { if (free<=0) break; Game.assignDuty('bed', c.id); used.add(c.id); acts.push(`${c.name}→床位`); free--; }
       }
     }
+    // 帐篷铺位（V301）：寝室住满后继续安排受伤/低血成员
+    if (g.tentLv>0) {
+      const tents = (g.tentBeds||[]).filter(id=>aliveOk().some(c=>c.id===id));
+      let free = g.tentLv - tents.length;
+      if (free>0) {
+        const cands = aliveOk().filter(c=>!tents.includes(c.id) && !used.has(c.id) && !Game.dutyOf(c.id))
+          .sort((a,b)=>((b.injured?1:0)-(a.injured?1:0)) || ((a.hp/a.maxHp)-(b.hp/b.maxHp)));
+        for (const c of cands) { if (free<=0) break; Game.assignDuty('tent', c.id); used.add(c.id); acts.push(`${c.name}→帐篷`); free--; }
+      }
+    }
     // 健身房
     if (g.gymLv>0) {
       const slots = (g.gymSlots||[]).filter(id=>aliveOk().some(c=>c.id===id));
@@ -2513,6 +2589,8 @@ const Game = {
     if (Game.g.workshopChef === undefined) Game.g.workshopChef = null;
     if (typeof Game.g.dormLv !== 'number') Game.g.dormLv = 0;
     if (!Array.isArray(Game.g.dormBeds)) Game.g.dormBeds = [];
+    if (typeof Game.g.tentLv !== 'number') Game.g.tentLv = 0;
+    if (!Array.isArray(Game.g.tentBeds)) Game.g.tentBeds = [];
     if (typeof Game.g.gymLv !== 'number') Game.g.gymLv = 0;
     if (!Array.isArray(Game.g.gymSlots)) Game.g.gymSlots = [];
     // 旧档迁移资源字段
@@ -2711,6 +2789,7 @@ const UI = {
         ${g.towerArrowLv>0 ? `<span class="tag yellow">🏯 箭塔：${name(g.towerArrowOp)||'空缺'}</span>` : ''}
         ${g.towerBallistaLv>0 ? `<span class="tag yellow">🚀 弩塔：${name(g.towerBallistaOp)||'空缺'}</span>` : ''}
         ${g.dormLv>0 ? `<span class="tag yellow">🛏️ 床位：${(g.dormBeds||[]).filter(id=>name(id)).length}/${g.dormLv}</span>` : '<span class="tag">🛏️ 寝室未建造</span>'}
+        ${g.tentLv>0 ? `<span class="tag yellow">⛺ 帐篷：${(g.tentBeds||[]).filter(id=>name(id)).length}/${g.tentLv}</span>` : '<span class="tag">⛺ 帐篷未搭建</span>'}
         ${g.gymLv>0 ? `<span class="tag yellow">🏋️ 训练：${(g.gymSlots||[]).filter(id=>name(id)).length}/${g.gymLv}</span>` : '<span class="tag">🏋️ 健身房未建造</span>'}
       </div>
       <div class="row" style="margin-top:10px"><button class="btn primary small" onclick="Game.recommendDuty()">✨ 一键最佳分配</button></div></div>`;
@@ -2750,6 +2829,7 @@ const UI = {
     const expSub = o => `Lv.${o.level} 经验 ${o.exp}/${Game.expNeed(o.level)} · ⚡ ${o.stamina}/${Game.effSt(o)}`;
     const K = DATA.KITCHEN, F = DATA.FARM, Dm = DATA.DORM, Dg = DATA.GYM;
     const beds = (g.dormBeds||[]).filter(id=>g.chars.some(x=>x.id===id&&!x.dead));
+    const tents = (g.tentBeds||[]).filter(id=>g.chars.some(x=>x.id===id&&!x.dead));
     const slots = (g.gymSlots||[]).filter(id=>g.chars.some(x=>x.id===id&&!x.dead));
     [
       { built: g.kitchenLv > 0,
@@ -2818,6 +2898,17 @@ const UI = {
         candTitle:n=>`可入住成员（${n}）：`, candSub:hpStSub, candBad:()=>false,
         staminaCost:0, fullTag:'床位已满', capacity:()=>g.dormLv, assignLabel:'入住',
         assignCall:c=>`Game.assignBed('${c.id}')` },
+      { built: g.tentLv > 0,
+        title:`⛺ 帐篷铺位（${tents.length}/${g.tentLv} · 每晚额外 +${DATA.TENT.regenAmt}❤️+${DATA.TENT.regenAmt}⚡）`,
+        occupants: arrOf(g.tentBeds),
+        occBadge:o=>o.injured?'<span class="tag red">重伤（睡满自愈）</span>':'<span class="tag blue">入住中</span>',
+        occSub:hpStSub,
+        unLabel:'退房', unCall:o=>`Game.unassignTent('${o.id}')`,
+        empty:'⚠️ 铺位全部空置。从下方名单安排成员入住。',
+        cands: alive.filter(c=>!tents.includes(c.id)),
+        candTitle:n=>`可入住成员（${n}）：`, candSub:hpStSub, candBad:()=>false,
+        staminaCost:0, fullTag:'铺位已满', capacity:()=>g.tentLv, assignLabel:'入住',
+        assignCall:c=>`Game.assignTent('${c.id}')` },
       { built: g.gymLv > 0,
         title:`🏋️ 健身房训练（${slots.length}/${g.gymLv} · 每天 -${Dg.staminaCost}⚡ +${Dg.expAmt} 经验）`,
         occupants: arrOf(g.gymSlots),
@@ -2862,15 +2953,21 @@ const UI = {
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">
         ${desc}
       </div>${body}</div>`;
-    const buildRow = (D, onclick, label) => `<div class="row" style="margin-top:10px">
-        <button class="btn primary" ${g.res.gold<D.buildCost?'disabled':''} onclick="${onclick}">🔨 ${label}（${D.buildCost} 💰）</button>
-      </div>`;
+    const buildRow = (D, onclick, label) => { const need = D.buildMats ? { gold:D.buildCost, ...D.buildMats } : null;
+      const lack = need ? Game.costLackText(need) : g.res.gold<D.buildCost;
+      const price = need ? Game.matsStr(need) : D.buildCost + ' 💰';
+      return `<div class="row" style="margin-top:10px">
+        <button class="btn primary" ${lack?'disabled':''} onclick="${onclick}">🔨 ${label}（${price}）</button>
+      </div>`; };
     const upRow = (lv, D, onclick, firstTag) => {
       const cost = Game.upCost(D, lv);
+      const need = D.upMats ? { gold:cost, ...Game.upMatsCost(D, lv) } : null;
+      const lack = need ? Game.costLackText(need) : g.res.gold<cost;
+      const price = need ? Game.matsStr(need) : cost + ' 💰';
       return `<div class="row" style="margin-top:10px;flex-wrap:wrap">
         ${firstTag}
         ${lv < D.maxLv
-          ? `<button class="btn primary small" ${g.res.gold<cost?'disabled':''} onclick="${onclick}">⬆️ 升级到 Lv.${lv+1}（${cost} 💰）</button>`
+          ? `<button class="btn primary small" ${lack?'disabled':''} onclick="${onclick}">⬆️ 升级到 Lv.${lv+1}（${price}）</button>`
           : '<span class="tag">已满级</span>'}
       </div>`;
     };
@@ -2910,6 +3007,21 @@ const UI = {
         </div>`
             + upRow(dlv, Dm, 'Game.upgradeDorm()', `<span class="tag yellow">床位 ${beds.length}/${dlv}</span>`)
             + occNote(bedNames.length ? '🛏️ 入住：'+bedNames.join('、') : null, '⚠️ 床位全部空置。', ''));
+
+      // 帐篷（V301：寝室低配替代，每级 1 铺位最高 Lv.6，恢复 35）
+      const Tn = DATA.TENT;
+      const tlv = g.tentLv;
+      const tents = (g.tentBeds||[]).filter(id=>g.chars.some(c=>c.id===id&&!c.dead));
+      const tentNames = tents.map(id=>{ const c=g.chars.find(c=>c.id===id&&!c.dead); return c?c.name:null; }).filter(Boolean);
+      CARDS.tent = () => cardShell('⛺', '帐篷', tlv, true,
+        `每级 1 个铺位（最高 Lv.6 住 6 人），入住者每日额外 +${Tn.regenAmt}⚡+${Tn.regenAmt}❤️（重伤睡满自愈），不影响出战。造价比寝室便宜、恢复略少，建造与升级还需少量材料。`,
+        tlv === 0
+          ? buildRow(Tn, 'Game.buildTent()', '搭建帐篷')
+          : `<div class="row" style="margin-top:10px">
+          <button class="btn" style="flex:1" onclick="UI.openTentModal()">⛺ 入住管理${tentNames.length?'':` <span style="color:var(--red2)">⚠️</span>`}</button>
+        </div>`
+            + upRow(tlv, Tn, 'Game.upgradeTent()', `<span class="tag yellow">铺位 ${tentNames.length}/${tlv}</span>`)
+            + occNote(tentNames.length ? '⛺ 入住：'+tentNames.join('、') : null, '⚠️ 铺位全部空置。', ''));
 
       // 健身房
       const Dg = DATA.GYM;
@@ -3058,6 +3170,7 @@ const UI = {
     const LAYOUT = [
       { id:'kitchen',  icon:'🍳', name:'厨房'   },
       { id:'dorm',     icon:'🛏️', name:'寝室'   },
+      { id:'tent',     icon:'⛺', name:'帐篷'   },
       { id:'gym',      icon:'🏋️', name:'健身房' },
       { id:'farm',     icon:'🌾', name:'农场'   },
       { id:'hospital', icon:'🏥', name:'医院'   },
@@ -3065,7 +3178,7 @@ const UI = {
       { id:'workshop', icon:'🏭', name:'工坊'   },
       { id:'hall',     icon:'🗄️', name:'收藏室' },
     ];
-    const lvOf = { kitchen:()=>g.kitchenLv, dorm:()=>g.dormLv, gym:()=>g.gymLv, farm:()=>g.farmLv, hospital:()=>g.hospitalLv, lab:()=>g.labLv, workshop:()=>g.workshopLv||0, hall:()=>g.hallLv||0 };
+    const lvOf = { kitchen:()=>g.kitchenLv, dorm:()=>g.dormLv, tent:()=>g.tentLv, gym:()=>g.gymLv, farm:()=>g.farmLv, hospital:()=>g.hospitalLv, lab:()=>g.labLv, workshop:()=>g.workshopLv||0, hall:()=>g.hallLv||0 };
     const sel = UI.campSel;
     const injured = g.chars.filter(c=>c.injured && !c.dead).length;
     const visitor = !!g.visitors;
@@ -3431,6 +3544,7 @@ const UI = {
   },
   /* V275 寝室/健身房管理弹窗：入住/退房、指派训练位 */
   openDormModal() { UI.renderDormModal(); },
+  openTentModal() { UI.renderTentModal(); },
   openGymModal() { UI.renderGymModal(); },
   renderDormModal() {
     const g = Game.g, Dm = DATA.DORM;
@@ -3451,6 +3565,34 @@ const UI = {
       ${beds.length < g.dormLv ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g.dormBeds||[]).includes(c.id)).map(c=>{
         const d2 = Game.dutyOf(c.id);
         return `<div class="pick-row" onclick="Game.assignBed('${c.id}');UI.renderDormModal()">
+          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <b>${c.name}</b>
+          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
+          ${c.injured?'<span class="tag red">重伤</span>':''}
+          ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
+        </div>`; }).join('')}</div>` : ''}
+      ${UI.closeRow()}`);
+  },
+  /* V301 帐篷管理弹窗：入住/退房（与寝室弹窗同构） */
+  renderTentModal() {
+    const g = Game.g, Tn = DATA.TENT;
+    if (!(g.tentLv > 0)) { UI.modal(`<h3>⛺ 帐篷</h3><div class="wiki-p">帐篷尚未搭建——先在营地面板搭建帐篷。</div>` + UI.closeRow()); return; }
+    const beds = (g.tentBeds||[]).filter(id=>g.chars.some(c=>c.id===id&&!c.dead));
+    UI.modal(`<h3>⛺ 帐篷 Lv.${g.tentLv}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每级 1 个铺位（最高 Lv.6），入住者每日额外 +${Tn.regenAmt}⚡+${Tn.regenAmt}❤️（重伤睡满自愈），不影响出战。</div>
+      <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">铺位 ${beds.length}/${g.tentLv}</span></div>
+      ${beds.map(id=>{
+        const c = g.chars.find(x=>x.id===id&&!x.dead); if (!c) return '';
+        return `<div class="pick-row">
+          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <b>${c.name}</b>
+          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
+          ${c.injured?'<span class="tag red">重伤（睡满自愈）</span>':''}
+          <button class="btn small" style="margin-left:auto" onclick="Game.unassignTent('${c.id}');UI.renderTentModal()">退房</button>
+        </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px;color:var(--txt2)">铺位全部空置。</div>'}
+      ${beds.length < g.tentLv ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g.tentBeds||[]).includes(c.id)).map(c=>{
+        const d2 = Game.dutyOf(c.id);
+        return `<div class="pick-row" onclick="Game.assignTent('${c.id}');UI.renderTentModal()">
           <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
           <b>${c.name}</b>
           <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
@@ -3642,7 +3784,7 @@ const UI = {
   dayResultHtml(r) {
     /* 与 Game.dayClauses 单一事实来源共用：按弹窗语序渲染（今日→今晚措辞取 textHtml 变体） */
     const toneColor = { ok:'var(--green2)', warn:'var(--red2)', bad:'var(--red2)', info:'var(--txt2)', short:'var(--yellow)' };
-    const order = ['meal','kitchen','kitchenPending','dorm','gymTrained','farm','gymSkipped'];
+    const order = ['meal','kitchen','kitchenPending','dorm','tent','gymTrained','farm','gymSkipped'];
     const cs = Game.dayClauses(r);
     return order.map(key=>{
       const c = cs.find(x=>x.key===key);
@@ -4112,16 +4254,17 @@ const UI = {
         <table class="wiki-table"><tr><th>建筑</th><th>建造 / 升级（💰）</th><th>产出</th><th>当值与要点</th></tr>${[
           { icon:'🍳', d:DATA.KITCHEN, out:`每日 +${[1,2,3,4,5].map(l=>DATA.KITCHEN.out(l)).join('/')} 份食物`, note:'厨师当值（-50⚡/天），体力不足停产；可烤面包（1🍞+10⚡）' },
           { icon:'🛏️', d:DATA.DORM, out:`入住者每日额外 +${DATA.DORM.regenAmt}⚡+${DATA.DORM.regenAmt}❤️（与晚饭叠加，重伤睡满自愈）`, note:'不影响出战；床位免费换人' },
+          { icon:'⛺', d:DATA.TENT, out:`入住者每日额外 +${DATA.TENT.regenAmt}⚡+${DATA.TENT.regenAmt}❤️（与晚饭叠加，重伤睡满自愈）`, note:'寝室的低价替代，恢复略少；不影响出战；升级另需少量材料（随等级递增）' },
           { icon:'🏋️', d:DATA.GYM, out:`训练者每日 -${DATA.GYM.staminaCost}⚡、+${DATA.GYM.expAmt} 经验`, note:`需体力≥${DATA.GYM.staminaCost} 且未重伤；不影响出战` },
           { icon:'🌾', d:DATA.FARM, out:`每日 +${[1,2,3,4,5].map(l=>DATA.FARM.out(l)).join('/')} 份食物`, note:'任意职业当值（-50⚡/天）；不影响出战' },
           { icon:'🏥', d:DATA.HOSPITAL, out:'生产绷带/止痛药/急救丸', note:'医生或护士当值；每级生产体力 -2⚡（最低 5⚡）' },
           { icon:'🧪', d:DATA.LAB, out:'生产解毒针/止痛药/急救丸', note:'科学家当值；每级生产体力 -2⚡（最低 5⚡）' },
           { icon:'🏭', d:DATA.WORKSHOP, out:'打造装备与消耗品', note:`工匠当值（不限职业）；每级材料 -10%；打造耗体力 ${Math.min(...DATA.RECIPES.map(r=>r.stamina))}⚡~${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡` },
           { icon:'🗄️', d:DATA.HALL, out:'收藏技能书/图腾；研读书籍习得后天天赋', note:`单级建筑；研读耗 ${DATA.HALL_LEARN_STAMINA}⚡（体力上限需≥${DATA.HALL_LEARN_STAMINA}）；3★/4★ 探险带回藏品` },
-        ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b></td><td>建造 ${d.buildCost}｜${d.maxLv>1?`升级 ${[1,2,3,4].map(l=>Game.upCost(d,l)).join('/')}｜上限 Lv.${d.maxLv}`:'无需升级'}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
-        <div class="wiki-p" style="margin-top:6px">建筑产出于每日过夜结算；换人/撤职随时免费。升级费用随当前等级递增：基准价 ×(0.8+0.3×当前等级)。装备详情见「🧰 装备」页。</div>
+        ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b></td><td>建造 ${d.buildMats?Game.matsStr({gold:d.buildCost, ...d.buildMats}):d.buildCost}｜${d.maxLv>1?`升级 ${Array.from({length:d.maxLv-1},(_,i)=>Game.upCost(d,i+1)).join('/')}｜上限 Lv.${d.maxLv}`:'无需升级'}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
+        <div class="wiki-p" style="margin-top:6px">建筑产出于每日过夜结算；换人/撤职随时免费。升级费用随当前等级递增：基准价 ×(0.8+0.3×当前等级)（帐篷升级材料同比例递增）。装备详情见「🧰 装备」页。</div>
         <div class="wiki-p" style="margin-top:6px"><b>建筑详情</b>（随配置同步）：<br>${[
-          { icon:'🍳', d:DATA.KITCHEN }, { icon:'🛏️', d:DATA.DORM }, { icon:'🏋️', d:DATA.GYM }, { icon:'🌾', d:DATA.FARM },
+          { icon:'🍳', d:DATA.KITCHEN }, { icon:'🛏️', d:DATA.DORM }, { icon:'⛺', d:DATA.TENT }, { icon:'🏋️', d:DATA.GYM }, { icon:'🌾', d:DATA.FARM },
           { icon:'🏥', d:DATA.HOSPITAL }, { icon:'🧪', d:DATA.LAB }, { icon:'🏭', d:DATA.WORKSHOP }, { icon:'🗄️', d:DATA.HALL },
         ].map(({icon,d})=>`· ${icon} <b>${d.name}</b>：${d.desc||'（暂无介绍）'}`).join('<br>')}</div>
       </div>`;

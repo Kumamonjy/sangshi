@@ -10,6 +10,9 @@ const { UI, DATA, elems, Game, html } = setup();
     assert(DATA[k].maxLv===5, `T1 ${k}.maxLv=5`);
   });
   assert(DATA.TOWERS.arrow.desc && DATA.TOWERS.ballista.desc, 'T1 塔配置含 desc');
+  // V301 帐篷：maxLv 6 特例 + 建造/升级带材料
+  assert(DATA.TENT && typeof DATA.TENT.desc==='string' && DATA.TENT.maxLv===6, 'T1 TENT.desc 配置存在且 maxLv=6');
+  assert(DATA.TENT.buildMats && DATA.TENT.upMats, 'T1 TENT 建造/升级材料配置存在');
 
   // ===== T2 百科渲染：价格列与数据/函数一致 =====
   UI.wikiTab='play'; UI.openWiki();
@@ -23,6 +26,9 @@ const { UI, DATA, elems, Game, html } = setup();
   assert(body.includes(`升级 ${wsUp}`), `T2c 工坊升级价与 upCost 一致（${wsUp}）`);
   // 上限直读
   assert((body.match(/上限 Lv\.5/g)||[]).length>=7, 'T2d 7 栋建筑均标注上限 Lv.5');
+  // V301 帐篷行：建造金币+材料、上限 Lv.6
+  assert(body.includes(`建造 ${Game.matsStr({gold:DATA.TENT.buildCost, ...DATA.TENT.buildMats})}`), 'T2e 帐篷建造价=金币+matsStr');
+  assert(body.includes('上限 Lv.6'), 'T2f 帐篷上限 Lv.6 直读');
 
   // ===== T3 建筑详情段 = desc 数据直读（改配置 → 百科同步） =====
   assert(body.includes('通常第一个建') && body.includes('寝室性价比极高'), 'T3a 厨房/寝室详情已展示');

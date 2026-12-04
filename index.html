@@ -4173,7 +4173,7 @@ const UI = {
       </div>
       ${itemPanel}
       <div class="panel"><h3>⛑️ 急救丸使用说明</h3>
-        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：医院或实验室 15⚡ + 2💊 + 20💰；药物（💊）主要在<b>市中心医院</b>区域获得</div>
+        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：${(() => { const P = DATA.PRODUCE.firstaid; return `医院 ${Game.produceStamina(P,'hospitalLv')}⚡ + ${Game.matsStr(P.matsByBuilding.hospitalLv)} 或实验室 ${Game.produceStamina(P,'labLv')}⚡ + ${Game.matsStr(P.mats)}（随配置同步）`; })()}；药物（💊）主要在<b>市中心医院</b>区域获得</div>
       </div>
       <div class="panel"><h3>🍞 食物消耗</h3>
         <div class="wiki-p">每天结束时每名幸存者按职业消耗食物（食量见各职业图鉴）。断粮（食物为 0 或不够分）时，没吃到饭的人<b>不会掉血、不会饿死</b>，但当天生命与体力都不恢复。食物主要在<b>废弃超市</b>区域获得。</div>

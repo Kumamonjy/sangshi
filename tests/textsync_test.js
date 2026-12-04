@@ -55,5 +55,18 @@ assert(html.includes('工坊打造/装备升级'), 'T8a 金属用途补充工坊
 assert(eh.includes('精品物资箱 10%'), 'T8b 特殊饰品来源标注精品物资箱');
 assert(DATA.WORKSHOP.desc.includes('消耗品'), 'T8c 工坊说明含消耗品');
 
+// T9 物资仓库·急救丸说明：生产价与 DATA.PRODUCE 分通道配置一致（V303 修复旧版混合价硬编码）
+const P9 = DATA.PRODUCE.firstaid;
+UI.openInv();
+const ih = elems['inv-list'].innerHTML;
+assert(ih.includes(`医院 ${Game.produceStamina(P9,'hospitalLv')}⚡ + ${Game.matsStr(P9.matsByBuilding.hospitalLv)}`), 'T9a 急救丸说明医院通道价与配置一致');
+assert(ih.includes(`实验室 ${Game.produceStamina(P9,'labLv')}⚡ + ${Game.matsStr(P9.mats)}`), 'T9b 急救丸说明实验室通道价与配置一致');
+assert(!ih.includes('15⚡ + 2💊 + 20💰'), 'T9c 移除旧版混合价硬编码（医院实验室各显示各价）');
+const probe9 = '【探针9'+Date.now()+'】';
+P9.mats = { med:2, gold:10, probe:probe9 };
+UI.openInv();
+assert(elems['inv-list'].innerHTML.includes(probe9), 'T9d 改 DATA.PRODUCE.firstaid.mats 后仓库页即时同步');
+P9.mats = { med:2, gold:10 };
+
 console.log('--- done ---');
 process.exit(0);

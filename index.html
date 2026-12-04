@@ -5309,6 +5309,17 @@ const Battle = {
     ph.className = 'phase ' + b.phase;
     document.getElementById('b-weather').textContent = UI.weatherInfo().name;
   },
+  /* V304 信息卡展开层技能介绍：我方/敌方/防御工事通用（unitSkills 统一出口：
+     我方=职业+武器+道具技能 / 丧尸主动技能 / 塔技能；显示名称+消耗+冷却+描述，随配置同步） */
+  skillInfoHtml(u) {
+    const list = Battle.unitSkills(u);
+    if (!list.length) return '';
+    return '<br><b>技能</b>：' + list.map(sk=>{
+      const cd = (u.cds && u.cds[sk.name]) || 0;
+      const meta = (sk.cost ? ` · ${sk.cost}⚡` : '') + (cd>0 ? ` · 冷却 ${cd} 回合` : '');
+      return `<div style="margin-top:3px">✨ <b>${sk.name}</b>${meta}<br><span style="color:var(--txt2)">${sk.desc||''}</span></div>`;
+    }).join('');
+  },
   renderInfo(u) {
     const el = document.getElementById('b-unitinfo');
     if (!u) { el.innerHTML = ''; el.onclick = null; el.classList.remove('open'); return; }   // V247 清空时同步摘除 open 类，防空栏塌缩
@@ -5321,17 +5332,13 @@ const Battle = {
     /* 防御工事：自动作战，不提供操作指令 */
     if (u.isTower) {
       skillBtn.disabled = true;
-      const cdTags = (u.skills||[]).map(sk=>{
-        const cd = (u.cds && u.cds[sk.name]) || 0;
-        return `<span class="tag ${cd>0?'red':'green'}">${sk.name}${cd>0?` 冷却 ${cd} 回合`:' 就绪'}</span>`;
-      }).join(' ');
       el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b>${u.name}</b> <span class="tag yellow">防御工事 Lv.${u.level}</span><span class="tag blue">🏰 自动开火</span></div>
         <div class="u-stats">
           <span>❤️<b>${u.hp}/${u.maxHp}</b></span>
           <span>🗡️<b>${Battle.effAtk(u)}</b></span><span>🛡️<b>${u.def}</b></span>
           <span>🚫<b>不可移动</b></span><span>🎯<b>${Battle.effRange(u)}</b></span>
         </div>
-        <div class="u-extra"><div class="hint" style="margin-top:4px">无需体力、无需操作；每回合结束后自动攻击射程内最近的敌人。${cdTags?`<br>${cdTags}`:''}</div></div>`;
+        <div class="u-extra"><div class="hint" style="margin-top:4px">无需体力、无需操作；每回合结束后自动攻击射程内最近的敌人。${Battle.skillInfoHtml(u)}</div></div>`;
       return;
     }
     skillBtn.disabled = !(u.side==='ally' && Battle.unitSkills(u).length);
@@ -5349,7 +5356,7 @@ const Battle = {
         <span>🗡️<b>${Battle.effAtk(u)}</b>${u.sts&&u.sts.strong?'<i style="color:var(--green2);font-style:normal;font-size:11px">▲</i>':(u.sts&&u.sts.weak?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':'')}</span><span>🛡️<b>${u.def}</b></span>
         <span>👟<b>${Battle.effMove(u)}</b>${u.sts&&u.sts.lame?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}${Battle.b&&Battle.b.ice&&Battle.iceAt(u.row,u.col)?'<i style="color:#a8d8f0;font-style:normal;font-size:11px"> ❄️</i>':''}</span><span>🎯<b>${Battle.effRange(u)}</b></span>
       </div>
-      <div class="u-extra"><div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}</div></div>`;
+      <div class="u-extra"><div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}${Battle.skillInfoHtml(u)}</div></div>`;
   },
 
   /* ---------- 日志与字幕 ---------- */

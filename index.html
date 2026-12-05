@@ -475,10 +475,10 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .unit .hit-flash { animation:hitFlash .35s; }
 @keyframes hitFlash { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 50%{transform:translateX(4px);} 75%{transform:translateX(-2px);} }
 .dmg-float {
-  position:absolute; font-weight:bold; font-size:14px; pointer-events:none; z-index:10;
+  position:absolute; font-weight:bold; font-size:14px; pointer-events:none; z-index:31;
   animation:dmgFloat .8s forwards; text-shadow:0 1px 3px #000;
 }
-@keyframes dmgFloat { 0%{opacity:1; transform:translateY(0);} 100%{opacity:0; transform:translateY(-22px);} }
+@keyframes dmgFloat { 0%{opacity:1; transform:translateX(-50%) translateY(0);} 100%{opacity:0; transform:translateX(-50%) translateY(-22px);} }
 
 .b-unitinfo {
   flex-shrink:0; margin:0 10px; padding:6px 12px; border-radius:10px;
@@ -1241,7 +1241,7 @@ DATA.RECIPES = [
   { id:'stick',  cost:{ gold:13, wood:11 }, stamina:10 },
   { id:'slingshot', cost:{ gold:13, wood:7, fabric:3 }, stamina:12 },
   { id:'whip',   cost:{ gold:19, fabric:5, metal:2 }, stamina:10 },
-  { id:'bow',    cost:{ gold:43, wood:18, fabric:13 }, stamina:20 },
+  { id:'bow',    cost:{ gold:43, wood:15, fabric:10 }, stamina:20 },
   /* V234 复合弓射程 3→4（全场唯一射程 4），成本再上调：100💰+24🪵+15🧵+19⚙️（材料全场最高，金币仍低于手枪 104） */
   { id:'compoundbow', cost:{ gold:100, wood:24, fabric:15, metal:19 }, stamina:26 },
   { id:'club',   cost:{ gold:29, wood:9, metal:5 }, stamina:20 },
@@ -5422,16 +5422,24 @@ const Battle = {
     clearTimeout(Battle._subT);
     Battle._subT = setTimeout(()=>el.classList.remove('show'), 1200/((Battle.b&&Battle.b.speed)||1));   // 停留 1.2s（随倍速缩短：2x=0.6s，3x=0.4s）
   },
+  /* 伤害/资源飘字：挂 .map-wrap 的 .battle-fx-layer 特效层（同 fxBlast 模式）。
+     V312 修复：原先挂 cell 上，而状态伤害（燃烧/中毒/流血，回合结束时结算）随后同步 renderMap
+     会 innerHTML 重建全部格子 → 飘字刚挂即被清除，玩家看不到；挂特效层后不受重建影响。 */
   floatDmg(row, col, text, color, crit) {
     const map = document.getElementById('battle-map');
-    const cells = map.children;
-    const idx = row*Battle.COLS + col;
-    const cell = cells[idx]; if (!cell) return;
+    if (!map) return;
+    const cell = map.children && map.children[row*Battle.COLS + col];
+    const wrap = map.parentElement;
+    if (!cell || !wrap) return;
+    let layer = wrap.querySelector('.battle-fx-layer');
+    if (!layer) { layer = document.createElement('div'); layer.className = 'battle-fx-layer'; wrap.appendChild(layer); }
+    const rect = (el)=> (typeof el.getBoundingClientRect==='function') ? el.getBoundingClientRect() : {left:0,top:0,width:0,height:0};
+    const cr = rect(cell), wr = rect(wrap);
     const d = document.createElement('div');
     d.className = 'dmg-float';
-    d.style.cssText = `top:0;left:50%;transform:translateX(-50%);color:${color||'#ff8a70'}${crit?';font-size:16px;font-weight:bold;text-shadow:0 0 8px rgba(255,210,77,.9);':''}`;
+    d.style.cssText = `top:${cr.top-wr.top}px;left:${cr.left-wr.left+cr.width/2}px;color:${color||'#ff8a70'}${crit?';font-size:16px;font-weight:bold;text-shadow:0 0 8px rgba(255,210,77,.9);':''}`;
     d.textContent = text;
-    cell.appendChild(d);
+    layer.appendChild(d);
     setTimeout(()=>d.remove(), 850);
   },
   /* 单位级特效：给指定格子上的单位节点加动画类，动画结束自动移除（DOM 不存在时安全跳过） */

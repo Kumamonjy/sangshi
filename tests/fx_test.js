@@ -58,6 +58,24 @@ const g = Game.g;
       'T6 飘字/抖动/白闪均在最终 renderMap 之后挂载');
   }
 
+  // T7 V312 飘字挂 .map-wrap 特效层：renderMap 重建格子后飘字仍存活（状态伤害飘字修复）
+  {
+    const wrapM = mkEl();
+    wrapM.getBoundingClientRect = ()=>({left:0,top:0,width:400,height:700});
+    wrapM.querySelector = sel => wrapM.children.find(c=>c.className==='battle-fx-layer') || null;   // 模拟已有特效层复用
+    elems['battle-map'] = mkEl();
+    elems['battle-map'].children = Array.from({length:Battle.ROWS*Battle.COLS},()=>mkEl());
+    elems['battle-map'].parentElement = wrapM;
+    elems['battle-map'].children[3*Battle.COLS+4].getBoundingClientRect = ()=>({left:40,top:120,width:36,height:36});
+    Battle.floatDmg(3, 4, '-15', '#fff');
+    assert(wrapM.children.length===1 && wrapM.children[0].className==='battle-fx-layer' && wrapM.children[0].children.length===1
+      && wrapM.children[0].children[0].className==='dmg-float', 'T7a 飘字挂 .map-wrap 特效层（battle-fx-layer）');
+    elems['battle-map'].innerHTML = 'rebuild';   // 模拟 renderMap 全量重建格子（innerHTML 重写不动 wrap 子节点）
+    assert(wrapM.children[0].children.length===1, 'T7b renderMap 重建格子后飘字仍存活');
+    Battle.floatDmg(3, 4, '-20', '#fff', true);   // 复用已有特效层不重复创建
+    assert(wrapM.children.length===1 && wrapM.children[0].children.length===2, 'T7c 特效层复用、多次飘字共存');
+  }
+
   console.log('--- done ---');
   process.exit(0);
 })();

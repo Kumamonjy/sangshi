@@ -793,7 +793,7 @@ DATA.CLASSES = {
     avatars:['⚕️','🧑‍⚕️','👨‍⚕️','👩‍⚕️','🚑'],
     food:2,
     skills:[
-      { name:'急救', desc:'消耗35体力，治疗2格内一名友方（回复 150% 攻击力的生命）。', cost:35, cd:3, type:'heal', shape:'target', flatHeal:0, mult:1.5, range:2 },
+      { name:'急救', desc:'消耗35体力，治疗2格内一名友方（回复 150% 攻击力的生命），并解除其所有负面状态（中毒/流血/燃烧/虚弱/瘸腿/眩晕/冰冻/禁锢）。', cost:35, cd:3, type:'heal', shape:'target', flatHeal:0, mult:1.5, range:2, cure:true },
       MED_CARE,
     ],
     base:{ maxHp:250, maxStamina:110, atk:30, def:10, range:1, move:3, critRate:5, critDmg:150 },

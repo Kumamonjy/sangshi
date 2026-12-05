@@ -2274,8 +2274,9 @@ const Game = {
     const r = DATA.RECIPES.find(x=>x.id===id);
     if (!r) return null;
     const disc = 1 - 0.1*(((this.g&&this.g.workshopLv)||1) - 1);
+    const upDisc = lv>0 ? 0.7 : 1;   // V317 装备升级资源消耗 -30%（打造 lv=0 不变；工坊折扣照常叠加）
     const out = {};
-    Object.entries(r.cost).forEach(([k,v])=>{ out[k] = Math.ceil(v*(lv+1)*disc); });
+    Object.entries(r.cost).forEach(([k,v])=>{ out[k] = Math.ceil(v*(lv+1)*disc*upDisc); });
     return out;
   },
   /* 统一生产配置：PRODUCE 直配 或 RECIPES 动态工坊打造（唯一出口，UI 与执行层共用） */
@@ -4417,7 +4418,7 @@ const UI = {
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>6 个装备槽位</b>（武器/头盔/衣服/鞋子/饰品/道具），同一部位只能穿一件；造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
-        · <b>升级</b>：每级属性加成 +20%（基于初始值），最高 +5 级，费用 = 制造成本 ×（当前级+1）；射程不随升级变化<br>
+        · <b>升级</b>：每级属性加成 +20%（基于初始值），最高 +5 级，费用 = 制造成本 ×（当前级+1）× 0.7（升级成本已下调 30%）；射程不随升级变化<br>
         · <b>分解</b>：返还 50% 制造成本（向上取整）；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
         · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>

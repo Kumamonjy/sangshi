@@ -1,5 +1,6 @@
 /* V86 工坊升级：每级 -10% 材料消耗（向上取整），适用于打造与装备升级
- * V176 派生化：期望值从 REC('stick') 生成——调价只改 DATA.RECIPES，本测试零改动；折扣公式变化才会拦截 */
+ * V176 派生化：期望值从 REC('stick') 生成——调价只改 DATA.RECIPES，本测试零改动；折扣公式变化才会拦截
+ * V317 装备升级成本下调 30%：升级分支（lv>0）在级数系数与工坊折扣之上再 ×0.7（exp 第三参 up） */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store, REC, CC, FM, SB } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -13,7 +14,7 @@ const g = Game.g;
 /* 期望值派生：基价取自 RECIPES（唯一数据源），折扣/级数公式独立复刻（公式本身是被测逻辑） */
 const B = REC('stick').cost;
 const disc = lv => 1 - 0.1*(lv-1);
-const exp = (lv, mult=1) => ({ gold: Math.ceil(B.gold*mult*disc(lv)), wood: Math.ceil(B.wood*mult*disc(lv)) });
+const exp = (lv, mult=1, up=false) => ({ gold: Math.ceil(B.gold*mult*disc(lv)*(up?0.7:1)), wood: Math.ceil(B.wood*mult*disc(lv)*(up?0.7:1)) });
 
 (() => {
   // T1 工坊可升级配置
@@ -22,10 +23,10 @@ const exp = (lv, mult=1) => ({ gold: Math.ceil(B.gold*mult*disc(lv)), wood: Math
 
   // T2 Lv1 无折扣
   g.workshopLv = 1;
-  const c1 = Game.craftCost('stick'), e1 = exp(1), e1u = exp(1, 2);
+  const c1 = Game.craftCost('stick'), e1 = exp(1), e1u = exp(1, 2, true);
   assert(c1.gold===e1.gold && c1.wood===e1.wood, 'T2a Lv1 无折扣：木棍按基价');
-  const u1 = Game.craftCost('stick', 1);   // 升 +1：×2 无折扣
-  assert(u1.gold===e1u.gold && u1.wood===e1u.wood, 'T2b Lv1 装备升级 +1：基价×2');
+  const u1 = Game.craftCost('stick', 1);   // 升 +1：×2 再 ×0.7（V317 升级成本下调 30%）
+  assert(u1.gold===e1u.gold && u1.wood===e1u.wood, 'T2b Lv1 装备升级 +1：基价×2×0.7');
 
   // T3 Lv2 -10%
   g.res.gold = 1000; g.res.wood = 100; g.res.metal = 100; g.res.fabric = 100;
@@ -47,10 +48,10 @@ const exp = (lv, mult=1) => ({ gold: Math.ceil(B.gold*mult*disc(lv)), wood: Math
   g.res.gold = 1000;
   Game.upgradeBuilding('workshop');
   assert(g.workshopLv===3, 'T5a 升工坊 Lv3');
-  const c3 = Game.craftCost('stick'), e3 = exp(3), e3u = exp(3, 2);
+  const c3 = Game.craftCost('stick'), e3 = exp(3), e3u = exp(3, 2, true);
   assert(c3.gold===e3.gold && c3.wood===e3.wood, `T5b Lv3 打造：${c3.gold}💰+${c3.wood}🪵`);
   const c3b = Game.craftCost('stick', 1);
-  assert(c3b.gold===e3u.gold && c3b.wood===e3u.wood, `T5c Lv3 升 +1→+2（级数×2）：${c3b.gold}💰+${c3b.wood}🪵`);
+  assert(c3b.gold===e3u.gold && c3b.wood===e3u.wood, `T5c Lv3 升 +1→+2（级数×2 ×0.7）：${c3b.gold}💰+${c3b.wood}🪵`);
   const c3c = Game.craftCost('stick', 0);
   assert(c3c.gold===e3.gold && c3c.wood===e3.wood, 'T5d Lv3 装备升级 +1（当前级0）与打造同价');
 

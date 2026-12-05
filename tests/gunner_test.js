@@ -40,7 +40,7 @@ const g = Game.g;
   const zone = id => DATA.ZONES.find(z=>z.id===id);
   const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
   const camp = zone('camp'), street = zone('street'), base = zone('base');
-  assert(camp.pool.raider_gunner===14, 'T4a 野外营地 14%（V278 医师加入腾出权重）');
+  assert(camp.pool.raider_gunner===10, 'T4a 野外营地 10%（V318 难度下调）');
   assert(street.pool.raider_gunner===4 && base.pool.raider_gunner===5, 'T4b 商业街 4% / 军事基地 5%（V281 商业街腾权重给装甲兵）');
   assert(poolSum(camp)===100 && poolSum(street)===100 && poolSum(base)===100, 'T4c 三图池权重各合计 100');
   assert(!zone('market').pool.raider_gunner && !zone('hospital').pool.raider_gunner && !zone('factory').pool.raider_gunner, 'T4d 其余地图不出现枪手');
@@ -57,7 +57,7 @@ const g = Game.g;
   assert(rowIdx > wiki.indexOf('🍾 酒鬼') && rowIdx < wiki.length-10, 'T5b 归入劫掠者分组（酒鬼之后）');
   UI.wikiTab='map'; UI.openWiki();
   const mapWiki = elems['wiki-content'].innerHTML;
-  assert(mapWiki.includes('🎯 劫掠枪手 14%') && mapWiki.includes('🎯 劫掠枪手 5%'), 'T5c 地图页敌情表展示枪手概率');
+  assert(mapWiki.includes('🎯 劫掠枪手 10%') && mapWiki.includes('🎯 劫掠枪手 5%'), 'T5c 地图页敌情表展示枪手概率（V318 营地 10%）');
 
   console.log('--- done ---');
   process.exit(0);

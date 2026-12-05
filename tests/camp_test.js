@@ -13,7 +13,7 @@ const g = Game.g;
   // ===== T2 敌人池：全劫掠者 =====
   const RAIDER_TYPES = ['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_boss'];
   const keys = Object.keys(camp.pool);
-  assert(keys.length===7 && keys.every(k=>RAIDER_TYPES.slice(0,7).includes(k)) && camp.pool.raider_medic===10 && camp.pool.raider_shield===12, 'T2a 敌人池仅含劫掠者 7 种（V281 加入装甲兵 12%）');
+  assert(keys.length===7 && keys.every(k=>RAIDER_TYPES.slice(0,7).includes(k)) && camp.pool.raider_medic===8 && camp.pool.raider_shield===10, 'T2a 敌人池仅含劫掠者 7 种（V318 医师 8% / 装甲兵 10% 难度下调）');
   assert(Object.values(camp.pool).reduce((a,b)=>a+b,0)===100, 'T2b 敌人池权重合计 100');
   UI.teamSelected = g.chars.slice(0,3).map(c=>c.id);   // 出战 3 人（start 需要 teamSelected）
   const enemyTypes = new Set();

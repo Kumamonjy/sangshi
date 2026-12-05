@@ -1333,7 +1333,7 @@ DATA.TERRAIN = {
   ruin:   { name:'废墟',  icon:'🧱', moveCost:0, walk:false, cls:'ruin walk', desc:'阻挡通行' },
   forest: { name:'树林',  icon:'🌲', moveCost:0, walk:false, cls:'forest walk', desc:'阻挡通行，不可破坏；站在树旁点击攻击可翻找（每处限 1 次）：随机获得金币 2-5 或木材 1-2' },
   crate:  { name:'物资箱', icon:'🧰', moveCost:1, walk:true, cls:'walk', desc:'走上即拾取随机物资' },
-  pcrate: { name:'精品物资箱', icon:'🎁', moveCost:1, walk:true, cls:'walk', desc:'走上即开启：90% 获得双倍物资，10% 获得特殊饰品（熊熊/兔兔）' },
+  pcrate: { name:'精品物资箱', icon:'🎁', moveCost:1, walk:true, cls:'walk', desc:'走上即开启：10% 获得特殊饰品（熊熊/兔兔），否则 50% 三倍物资 / 40% 四倍物资' },
   barrel: { name:'油桶', icon:'🛢️', filter:'hue-rotate(155deg) saturate(2.6) brightness(.95)', moveCost:0, walk:false, cls:'barrel', blast:'fire', desc:'受任何攻击即爆炸：对周围 1 圈（8 格）所有单位造成 100 点伤害（结算防御）并附加燃烧 5 回合，爆炸后在 3×3 留下地面火焰，可连锁引爆' },
   iceN:   { name:'液氮桶', icon:'🛢️', moveCost:0, walk:false, cls:'iceN', blast:'ice', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 60 点低温伤害（结算防御）并冰冻 1 回合，并在 3×3 留下冰冻地形（持续 2 回合，站在冰面上移动力视为 1）；冰冻与火焰互相覆盖，可连锁引爆' },
   toxic:  { name:'毒气桶', icon:'🛢️', filter:'hue-rotate(280deg) saturate(2.2) brightness(1.1)', moveCost:0, walk:false, cls:'toxic', blast:'toxic', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 20 点伤害（结算防御）并附加中毒 3 回合（每回合损 10% 生命，可用解毒针解除），并在 3×3 留下毒气（持续 3 回合，踩上或停留会中毒 3 回合）；毒气与火焰/冰冻互相覆盖，可连锁引爆' },
@@ -4352,7 +4352,7 @@ const UI = {
     const secTerrain = `
       <div class="wiki-sec panel"><h4>🗺️ 地形说明</h4>
         <table class="wiki-table"><tr><th>地形</th><th>效果</th></tr>${terRows}</table>
-        <div class="wiki-p" style="margin-top:6px">🧰 <b>物资箱</b>：走上即拾取随机物资。战斗结算时保留全部已拾取物资。<br>🎁 <b>精品物资箱</b>：每局战斗在地图最上方三行随机出现一处，走上即开启——90% 获得双倍物资，10% 获得特殊饰品（熊熊/兔兔）。</div>
+        <div class="wiki-p" style="margin-top:6px">🧰 <b>物资箱</b>：走上即拾取随机物资。战斗结算时保留全部已拾取物资。<br>🎁 <b>精品物资箱</b>：每局战斗在地图最上方三行随机出现一处，走上即开启——10% 特殊饰品（熊熊/兔兔），否则 50% 三倍物资 / 40% 四倍物资。</div>
         <div class="wiki-p" style="margin-top:6px">🪨→📦 <b>石头物资箱</b>：清除瓦砾障碍后原地留下，走上拾取 <b>石块×1</b>（入背包）+ <b>金属 0-2</b>。</div>
         <div class="wiki-p" style="margin-top:6px">🧱 <b>废墟翻找</b>：站在废墟旁点击攻击选择废墟（消耗 1 次攻击），每处限翻 1 次，随机获得 1-2 种物资（金币/食物/金属/布料/药物）。</div>
         <div class="wiki-p" style="margin-top:6px">🌲 <b>树林翻找</b>：与废墟相同（消耗 1 次攻击，每处限 1 次），随机获得金币 2-5 或木材 1-2（二选一）；树林同样阻挡通行、不可破坏，且会挡住蛮牛丧尸的冲锋。</div>
@@ -4469,7 +4469,7 @@ const UI = {
         <div class="wiki-p">
         · 编队最多 <b>8 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
         · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离保留已拾取物资但无通关奖励；全员倒下则物资减半<br>
-        · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：90% 双倍物资 / 10% 特殊饰品<br>
+        · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：10% 特殊饰品 / 否则 50% 三倍物资 / 40% 四倍物资<br>
         · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆<br>
         · <b>范围攻击技一律无差别</b>：直线贯穿（百步穿杨/毒刺飞射/穿射等）、横扫（腐臭横扫/泼火锅汤/横扫千军等）、落点范围（奔袭/燃烧瓶/喷吐强酸）都会命中范围内的<b>所有单位（敌我双方）</b>——队友挡道同样会被波及，开火前注意走位！<br>
         · 油桶爆炸/燃烧瓶会在<b>地面残留火焰 2 回合</b>：踩上或停留在火焰中会<b>燃烧 2 回合</b>（每回合掉生命与体力）<br>
@@ -5034,11 +5034,13 @@ const Battle = {
       Battle.subtitle(`🎁 获得特殊饰品 ${sp.icon} ${sp.name}！`);
       return;
     }
+    /* V315 精品箱物资分支：50% 三倍 / 40% 四倍（原 90% 双倍；分支内条件 5/9 = 50/90，10% 饰品概率不变） */
+    if (special) mult = Math.random() < 5/9 ? 3 : 4;
     const L = Battle.crateLoot(mult);
     b.loot[L.k] += L.amt;
     if (special) {
-      Battle.log(`🎁 ${u.name} 开启精品物资箱：${UI.resIcon(L.k)} ${L.name} ×${L.amt}（双倍物资）`, 'good');
-      Battle.subtitle(`🎁 拾获 ${UI.resIcon(L.k)}×${L.amt}（双倍）`);
+      Battle.log(`🎁 ${u.name} 开启精品物资箱：${UI.resIcon(L.k)} ${L.name} ×${L.amt}（${mult} 倍物资）`, 'good');
+      Battle.subtitle(`🎁 拾获 ${UI.resIcon(L.k)}×${L.amt}（${mult} 倍）`);
     } else {
       Battle.log(`🧰 ${u.name} 拾取物资箱：${UI.resIcon(L.k)} ${L.name} ×${L.amt}`, 'good');
       Battle.subtitle(`🧰 拾获 ${UI.resIcon(L.k)}×${L.amt}`);
@@ -5413,7 +5415,7 @@ const Battle = {
     const b = Battle.b, L = b.loot;
     const rows = [['gold','金币'],['med','药物'],['metal','金属'],['food','食物'],['fabric','布料'],['wood','木材']];
     const body = rows.every(([k])=>!(L[k]||0))
-      ? '<div class="wiki-p">还没有拾取物资。走上地图上的 🧰 物资箱即可拾取，🎁 精品物资箱有双倍物资。</div>'
+      ? '<div class="wiki-p">还没有拾取物资。走上地图上的 🧰 物资箱即可拾取，🎁 精品物资箱有三倍/四倍物资。</div>'
       : rows.map(([k,n])=>`<div class="loot-line"><span>${UI.resIcon(k)} ${n}</span><b>×${L[k]||0}</b></div>`).join('');
     UI.modal(`<h3>🧰 已拾取物资</h3>${body}
       <div class="wiki-p" style="margin-top:8px;color:var(--txt2)">胜利全取 · 主动撤离保留已拾取 · 全员倒下物资减半</div>${UI.closeRow()}`);

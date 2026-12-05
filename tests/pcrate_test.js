@@ -1,4 +1,4 @@
-/* V107 精品物资箱：每局 1 个且在最上方三行 / 90% 双倍物资 / 10% 特殊饰品（熊熊/兔兔）/ 渲染与百科 */
+/* V107 精品物资箱：每局 1 个且在最上方三行 / V315 50% 三倍 + 40% 四倍物资 / 10% 特殊饰品（熊熊/兔兔）/ 渲染与百科 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -18,19 +18,29 @@ const g = Game.g;
   }
   assert(okAll, `T1 30 局均为 1 个精品箱且都在第 0-2 行（行号样本 ${[...new Set(lastRows)].sort().join(',')}）`);
 
-  // T2 90% 分支：双倍物资（必为偶数、单一种类）
+  // T2 物资分支（V315：50% 三倍 / 40% 四倍）
   const b = Battle.b;
   const me = b.units.find(u=>u.side==='ally');
   b.terrain[1][5]='pcrate'; me.row=2; me.col=5; me.hasMoved=false; me.hasAttacked=true;
   const realRandom = Math.random;
-  Math.random = () => 0.5;   // ≥0.1 → 物资分支
+  Math.random = () => 0.9;   // ≥0.1 → 物资分支；≥5/9 → 四倍
   const l0 = JSON.parse(JSON.stringify(b.loot));
   await Battle.doMove(me, 1, 5);
   Math.random = realRandom;
   const gainK = Object.keys(b.loot).filter(k=>b.loot[k]>l0[k]);
   const gainV = b.loot[gainK[0]] - l0[gainK[0]];
   assert(b.terrain[1][5]==='plain' && gainK.length===1, `T2a 开箱后变平地、恰好 1 种物资（${gainK.join(',')}）`);
-  assert(gainV%2===0 && gainV>=2 && gainV<=14, `T2b 双倍量：偶数且 2-14（实际 ${gainV}）`);
+  assert(gainV%4===0 && gainV>=4 && gainV<=28, `T2b 四倍分支（0.9≥5/9）：4 的倍数且 4-28（实际 ${gainV}）`);
+
+  // T2c 三倍分支（0.2 < 5/9）
+  b.terrain[1][5]='pcrate'; me.row=2; me.col=5; me.hasMoved=false;
+  Math.random = () => 0.2;
+  const l0b = JSON.parse(JSON.stringify(b.loot));
+  await Battle.doMove(me, 1, 5);
+  Math.random = realRandom;
+  const gainK2 = Object.keys(b.loot).filter(k=>b.loot[k]>l0b[k]);
+  const gainV2 = b.loot[gainK2[0]] - l0b[gainK2[0]];
+  assert(gainV2%3===0 && gainV2>=3 && gainV2<=21, `T2c 三倍分支（0.2<5/9）：3 的倍数且 3-21（实际 ${gainV2}）`);
 
   // T3 10% 分支：特殊饰品入背包，物资不入账
   const bagBefore = (g.bag.bear||0) + (g.bag.bunny||0);

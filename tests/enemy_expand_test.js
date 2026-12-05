@@ -34,7 +34,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(P('street').raider_mg && P('base').raider_mg && P('base').armored && P('base').raider_medic, 'T2c 商业街/军事基地投放机枪手/装甲/医师');
   assert(P('camp').raider_medic, 'T2d 野外营地投放劫掠医师');
   const camp = DATA.ZONES.find(z=>z.id==='camp');
-  assert(camp.boss===true && camp.bossType==='raider_boss', 'T2e 野外营地 Boss=匪首（bossType 配置）');
+  assert(camp.boss===false && !camp.bossType, 'T2e 野外营地不再出现匪首（V319 取消 Boss 配置）');
 
   // ===== T3 mkZombie 单位聚合与阵营标签 =====
   const zA = Battle.mkZombie('armored', 0, 5, 1);
@@ -86,11 +86,11 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(b7.units.filter(u=>u.zombieType==='raider_mug').length===2, 'T7c 吹哨增援召唤 2 名劫匪');
   assert(boss.cds['吹哨增援']===5, 'T7d 哨援进入 CD5');
 
-  // ===== T8 营地 Boss 部署 =====
+  // ===== T8 营地部署（V319 取消匪首） =====
   const b8 = freshBattle([], [], 'camp');
   Battle.spawnEnemies(b8, camp, 1, 0, 3);
-  assert(b8.units.filter(u=>u.side==='enemy').length===4, `T8a 野外营地刷 3 匪徒+1 首领（实际 ${b8.units.filter(u=>u.side==='enemy').length}）`);
-  assert(b8.units.some(u=>u.zombieType==='raider_boss'), 'T8b 匪首 Boss 必定登场');
+  assert(b8.units.filter(u=>u.side==='enemy').length===3, `T8a 野外营地只刷 3 匪徒、无首领（实际 ${b8.units.filter(u=>u.side==='enemy').length}）`);
+  assert(!b8.units.some(u=>u.zombieType==='raider_boss'), 'T8b 营地不再出现匪首（Boss 保留在其他系统可用）');
   const b9 = freshBattle([], [], 'hospital');
   Battle.spawnEnemies(b9, DATA.ZONES.find(z=>z.id==='hospital'), 1, 0, 2);
   assert(!b9.units.some(u=>u.boss), 'T8c 非 Boss 区域不刷首领');

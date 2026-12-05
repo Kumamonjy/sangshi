@@ -7,7 +7,7 @@ const g = Game.g;
 (async () => {
   // ===== T1 地图定义 =====
   const camp = DATA.ZONES.find(z=>z.id==='camp');
-  assert(camp && camp.name==='野外营地' && camp.danger===2 && camp.boss && camp.bossType==='raider_boss', 'T1a 野外营地：2 星难度 / 匪首 Boss 坐镇（V278）');
+  assert(camp && camp.name==='野外营地' && camp.danger===2 && camp.boss===false && !camp.bossType, 'T1a 野外营地：2 星难度 / 无 Boss（V319 取消匪首）');
   assert(camp.gearDrop===true && camp.gearRate===0.4, 'T1b gearDrop+gearRate：40% 概率掉全池装备（V271）');
 
   // ===== T2 敌人池：全劫掠者 =====
@@ -19,7 +19,7 @@ const g = Game.g;
   const enemyTypes = new Set();
   Battle.start(camp);
   Battle.b.units.filter(u=>u.side==='enemy').forEach(u=>enemyTypes.add(u.zombieType));
-  assert([...enemyTypes].every(t=>RAIDER_TYPES.includes(t)) && enemyTypes.has('raider_boss'), 'T2c 生成的敌人全为劫掠者（含匪首 Boss，V278）');
+  assert([...enemyTypes].every(t=>RAIDER_TYPES.includes(t)) && !enemyTypes.has('raider_boss'), 'T2c 生成的敌人全为劫掠者（V319 不再出现匪首）');
 
   // ===== T3 产出曲线：金币厚、其他薄 =====
   const gas = DATA.ZONES.find(z=>z.id==='gas');

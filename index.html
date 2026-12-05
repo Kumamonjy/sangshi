@@ -985,7 +985,7 @@ DATA.ZOMBIES = {
   raider_axe:{ name:'斧王', icon:'🪓', species:'raider', desc:'劫掠者团伙中最令人闻风丧胆的悍将，一柄巨斧重逾百斤，攻高皮厚但行动迟缓。会使用「横扫千军」——巨斧横挥 3×2 范围，多人站位时伤害成倍叠加，切勿扎堆！',
              base:{ maxHp:320, atk:100, def:15, range:2, move:2, critRate:15, critDmg:200 }, exp:30, gold:[7,10], weight:0,
              skills:[{ name:'横扫千军', desc:'选择一个方向，对身前 3×2 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:2, mult:0.7 }] },
-  raider_boss:{ name:'匪首', icon:'👑', species:'raider', desc:'盘踞野外的匪帮头目，靠劫掠和凶残立威。受伤后会吹哨召唤手下增援，一柄斩马刀更能重创前排——攻破营地时务必优先集火！',
+  raider_boss:{ name:'匪首', icon:'👑', species:'raider', desc:'盘踞野外的匪帮头目，靠劫掠和凶残立威。受伤后会吹哨召唤手下增援，一柄斩马刀更能重创前排——若在废土上遭遇，务必优先集火！',
              base:{ maxHp:380, atk:65, def:15, range:1, move:3, critRate:15, critDmg:180 }, exp:40, gold:[10,12], weight:0, boss:true,
              skills:[{ name:'重斩', desc:'对 1 格内一名敌人造成 160% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'target', mult:1.6, range:1 },
                      { name:'吹哨增援', icon:'📢', desc:'在周围 2 格的随机空格召唤 2 名劫匪增援（仅生命值不满时可用）。', cost:0, cd:5, type:'summon', range:2, summonType:'raider_mug', summonCount:2, requireHpLost:true }] },
@@ -1033,8 +1033,8 @@ DATA.ZONES = [
   { id:'forest',  name:'林场', icon:'🌲', danger:2, desc:'伐木场堆满原木与木托盘，木材取之不尽；翻一翻木料堆，没准能翻出一根趁手的木棍或棍棒。林间游荡着成群的丧尸。',
     main:{wood:[8,14]}, sub:{food:[2,4],metal:[1,2]}, count:[5,6], starMix:{1:[2,2], 2:[2,3], 3:[1,1]}, boss:false, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, searchDrop:{ids:['stick','club'], rate:0.10}, crateSpecial:{ids:['stick','club'], rate:0.10},
     terrain:{ water:5, rubble:17, ruin:5, crate:4, iceN:6, forest:11 } },
-  { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——匪首亲自坐镇，金币丰厚，但守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为匪首珍藏的电击警棍）。',
-    main:{gold:[25,38]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,6], starMix:{2:[3,4], 3:[2,2]}, pool:{raider_mug:20, raider_snatcher:18, raider_thug:16, raider_drunk:18, raider_gunner:10, raider_medic:8, raider_shield:10}, boss:true, bossType:'raider_boss', gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
+  { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——金币丰厚，守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为珍藏的电击警棍）。',
+    main:{gold:[25,38]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,6], starMix:{2:[3,4], 3:[2,2]}, pool:{raider_mug:20, raider_snatcher:18, raider_thug:16, raider_drunk:18, raider_gunner:10, raider_medic:8, raider_shield:10}, boss:false, gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:7, rubble:6, ruin:4, crate:4, barrel:10 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。翻遍工具箱或许能找到一把铁锹。深处偶尔能听到沉重的脚步声……',
     main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, boss:false, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
@@ -4377,7 +4377,9 @@ const UI = {
         <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:9%"><col style="width:6%"><col style="width:5%"><col style="width:21%"><col style="width:21%"></colgroup><tr><th>类型</th><th>星级</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>特性</th><th>技能</th></tr>${zomRows}</table></div>
         <div class="wiki-p" style="margin-top:4px">👉 表格可<b>左右滑动</b>查看完整内容</div>
         <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
-        <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人（如医院 = ⭐×2~3 ＋ ⭐⭐×3~4），Boss 不参与分星。</div>
+        <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
+        <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
+        <div class="wiki-p" style="margin-top:4px">同一星级内按各类型出现概率随机抽取（各类型概率见「⚔️ 敌人图鉴」表格上方图卡），实际构成每局都会变化。</div>
       </div>`;
     const slotName = id => (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });

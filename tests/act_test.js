@@ -25,8 +25,8 @@ const [s1] = g.chars;
   assert((document.getElementById('battle-subtitle'), true), 'T1c 字幕元素存在');
 
   // ===== T2 石块技能 =====
-  assert(DATA.EQUIPS.stone.skill.cost===10, 'T2a 石块技能 cost=10');
-  assert(DATA.EQUIPS.stone.skill.desc.includes('消耗10体力'), 'T2b 技能描述含消耗10体力');
+  assert(DATA.EQUIPS.stone.skill.cost===5, 'T2a 石块技能 cost=5');
+  assert(DATA.EQUIPS.stone.skill.desc.includes('消耗5体力'), 'T2b 技能描述含消耗5体力');
 
   // ===== T3 战斗：行动置灰规则 =====
   g.bag = {}; g.bagInst = [];
@@ -52,13 +52,13 @@ const [s1] = g.chars;
   Battle.renderInfo(u);
   assert(Object.values(elems).some(e=>(e.innerHTML||'').includes('行动完毕')), 'T3d 信息条显示行动完毕');
 
-  // ===== T4 技能后置灰 + 石块技能耗体 10（消耗品） =====
+  // ===== T4 技能后置灰 + 石块技能耗体 5（消耗品，V309 下调） =====
   u.hasAttacked = false; u.stamina = 50; foe.hp = foe.maxHp;
   const sk = u.skills.find(s=>s.name==='投掷石头');
-  assert(sk && sk.cost===10, 'T4a 携带石块后技能进入列表且 cost=10');
+  assert(sk && sk.cost===5, 'T4a 携带石块后技能进入列表且 cost=5');
   await Battle.execSkill(u, { sk, target:foe });
   assert(u.hasAttacked===true, 'T4b 技能后 hasAttacked=true');
-  assert(u.stamina===40, 'T4c 投掷石头消耗 10 体力');
+  assert(u.stamina===45, 'T4c 投掷石头消耗 5 体力');
   assert(foe.hp < foe.maxHp, 'T4d 投掷造成伤害');
   assert(u.item && u.item.count===1, 'T4e 使用后消耗 1 个石块（余 1）');
 

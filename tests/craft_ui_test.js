@@ -41,7 +41,7 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   h = body();
   assert(h.includes('class="craft-row"'), 'T6a 使用紧凑行卡片');
   assert(h.includes('「投掷燃烧瓶」2格 40伤 +燃烧2 15⚡'), 'T6b 燃烧瓶摘要一行概括');
-  assert(h.includes('「投掷石头」3格 50%攻 10⚡'), 'T6c 石块摘要含射程/伤害/体力');
+  assert(h.includes('「投掷石头」3格 50%攻 5⚡'), 'T6c 石块摘要含射程/伤害/体力');
   assert(!h.includes('消耗品 · 不提供属性'), 'T6d 不再重复冗长介绍');
 
   // T7 缺工匠：成本标红且按钮禁用

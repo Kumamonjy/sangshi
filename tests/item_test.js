@@ -43,7 +43,7 @@ const [s1, s2] = g.chars;
   assert(throwSk && me.item.count===2, 'T4a 携带中技能入列（余 2）');
   me.stamina = 100;
   await Battle.execSkill(me, { sk: throwSk, target: foe });
-  assert(me.item.count===1 && me.stamina===90, `T4b 使用后消耗 1（余 ${me.item.count}）+ 扣 10 体（${me.stamina}）`);
+  assert(me.item.count===1 && me.stamina===95, `T4b 使用后消耗 1（余 ${me.item.count}）+ 扣 5 体（${me.stamina}）`);
   assert(foe.hp<foe.maxHp, 'T4c 全力投掷造成伤害');
   me.hasAttacked = false;   // 重置攻击标记，模拟下一回合
   await Battle.execSkill(me, { sk: me.skills.find(s=>s.equipSkill), target: foe });

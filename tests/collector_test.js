@@ -1,6 +1,6 @@
 /* V276 收藏室 + 后天天赋系统：
    收藏室（单级建筑 100💰）收藏技能书/图腾；3★/4★ 探险胜利 8% 带回未收藏藏品；
-   研读技能书消耗 150⚡（体力上限≥150）永久掌握后天天赋，书不消耗；
+   研读技能书消耗 150⚡（体力上限≥150）永久掌握后天天赋；V314 每本书限研读 3 次（教导 3 名角色），用尽后消失、可被探险重新带回；
    后天天赋 3 个启用槽随时免费更换；先天天赋文案更名 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
@@ -51,6 +51,7 @@ const g = Game.g;
   Math.random = origRandom;
   Game.rollCollectible = origRoll;
   assert(gg.collectibles.includes('book_arm'), 'T3d 探险胜利结算藏品入库');
+  assert(gg.bookUses && gg.bookUses['book_arm']===3, 'T3e2 书入库记录 3 次研读额度（V314）');
   assert(true, 'T3e 结算弹窗渲染');
 
   // ===== T4 研读：体力上限/当前体力/重复校验（重置新档避免 T3 战斗升级干扰） =====
@@ -70,6 +71,7 @@ const g = Game.g;
   const atk0 = Game.effAtk(cA);
   Game.learnTalent('book_arm', cA.id);
   assert(cA.learnTalents.includes('arm_training') && cA.stamina===Game.effSt(cA)-150, 'T4e 研读成功扣 150⚡');
+  assert(g2.bookUses['book_arm']===2, 'T4e2 研读成功扣次数（3→2，V314）');
   assert(Game.effAtk(cA)===atk0, 'T4f 未启用槽位时属性不变');
   Game.learnTalent('book_arm', cA.id);
   assert(cA.learnTalents.length===1, 'T4g 重复研读拒绝（不叠加）');
@@ -95,7 +97,13 @@ const g = Game.g;
   const c2 = Game.createChar('soldier','兵B',false); c2.level = 12; g2.chars.push(c2);
   Game.applyTalents(c2); Game.recalc(c2); c2.stamina = Game.effSt(c2);
   Game.learnTalent('book_arm', c2.id);
-  assert(c2.learnTalents.includes('arm_training') && g2.collectibles.length===3, 'T5f 书不消耗（第二人同样可研读）');
+  assert(c2.learnTalents.includes('arm_training') && g2.collectibles.length===3 && g2.bookUses['book_arm']===1, 'T5f 第二人研读成功（剩余 1/3 次）');
+  // V314 第三人研读后额度用尽：书从收藏室消失，且可被探险重新带回
+  const c4 = Game.createChar('soldier','兵C',false); g2.chars.push(c4);
+  c4.stamina = Game.effSt(c4);
+  Game.learnTalent('book_arm', c4.id);
+  assert(g2.bookUses['book_arm']===0 && !g2.collectibles.includes('book_arm'), 'T5g 三次研读用尽：书从收藏室消失');
+  assert(DATA.COLLECTIBLES.filter(i=>!g2.collectibles.includes(i.id)).some(i=>i.id==='book_arm'), 'T5h 用尽的书回到掉落池（可重新带回）');
 
   // ===== T6 属性作用 =====
   const c3 = Game.createChar('civilian','平A',false);
@@ -109,6 +117,7 @@ const g = Game.g;
   assert(Game.effMove(c3)===m0+1 && Game.effSt(c3)===Math.round(st0*1.15), 'T6c applyTalents 幂等（重复重算不叠加）');
 
   // ===== T7 UI：收藏弹窗/研读弹窗/人物页槽位 =====
+  g2.collectibles.push('book_arm'); g2.bookUses['book_arm'] = 1;   // 模拟探险重新带回（剩余 1 次）
   UI.campSel='hall'; UI.renderBuild();
   const p7 = elems['build-page'].innerHTML;
   assert(p7.includes('<b>3</b>/5'), 'T7a 状态行藏品计数更新');
@@ -116,12 +125,14 @@ const g = Game.g;
   let mh = elems['modal-body'].innerHTML;
   assert(mh.includes('上肢训练书') && mh.includes('已收藏') && mh.includes('狼图腾')===false, 'T7b 技能书 tab 只列书');
   assert(mh.includes('研读'), 'T7c 已收藏书显示研读按钮');
+  assert(mh.includes('剩余研读 1/3') && mh.includes('每本限 3 次'), 'T7b2 书条目显示剩余研读次数（V314）');
   UI.hallTabTo('totem');
   mh = elems['modal-body'].innerHTML;
   assert(mh.includes('狼图腾') && mh.includes('鹰图腾') && mh.includes('纯收藏'), 'T7d 图腾 tab');
   UI.openLearnModal('book_arm');
   mh = elems['modal-body'].innerHTML;
   assert(mh.includes('研读「上肢训练书」') && mh.includes('150⚡'), 'T7e 研读弹窗说明');
+  assert(mh.includes('剩余 1/3 次'), 'T7e2 研读弹窗标题显示剩余次数（V314）');
   assert(mh.includes('已掌握') || mh.includes('可研读'), 'T7f 角色研读状态标注');
   UI.closeModal();
   UI.openChars && UI.openChars();

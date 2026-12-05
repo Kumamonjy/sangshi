@@ -1331,7 +1331,7 @@ DATA.TERRAIN = {
   rubble: { name:'石头',  icon:'🪨', moveCost:2, walk:false, cls:'rubble', desc:'不可通行的障碍物，双方都无法进入；用攻击可将其清除开路（1次攻击），清除后原地留下石头物资箱' },
   stonebox:{ name:'石头物资箱', icon:'📦', moveCost:1, walk:true, cls:'crate walk', desc:'清除障碍后留下：走上拾取 1 个石块和 0-2 金属' },
   ruin:   { name:'废墟',  icon:'🧱', moveCost:0, walk:false, cls:'ruin walk', desc:'阻挡通行' },
-  forest: { name:'树林',  icon:'🌲', moveCost:0, walk:false, cls:'forest walk', desc:'阻挡通行，不可破坏；站在树旁点击攻击可翻找（每处限 1 次）：随机获得金币 3-7 或木材 1-2' },
+  forest: { name:'树林',  icon:'🌲', moveCost:0, walk:false, cls:'forest walk', desc:'阻挡通行，不可破坏；站在树旁点击攻击可翻找（每处限 1 次）：随机获得金币 2-5 或木材 1-2' },
   crate:  { name:'物资箱', icon:'🧰', moveCost:1, walk:true, cls:'walk', desc:'走上即拾取随机物资' },
   pcrate: { name:'精品物资箱', icon:'🎁', moveCost:1, walk:true, cls:'walk', desc:'走上即开启：90% 获得双倍物资，10% 获得特殊饰品（熊熊/兔兔）' },
   barrel: { name:'油桶', icon:'🛢️', filter:'hue-rotate(155deg) saturate(2.6) brightness(.95)', moveCost:0, walk:false, cls:'barrel', blast:'fire', desc:'受任何攻击即爆炸：对周围 1 圈（8 格）所有单位造成 100 点伤害（结算防御）并附加燃烧 5 回合，爆炸后在 3×3 留下地面火焰，可连锁引爆' },
@@ -4343,7 +4343,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">🧰 <b>物资箱</b>：走上即拾取随机物资。战斗结算时保留全部已拾取物资。<br>🎁 <b>精品物资箱</b>：每局战斗在地图最上方三行随机出现一处，走上即开启——90% 获得双倍物资，10% 获得特殊饰品（熊熊/兔兔）。</div>
         <div class="wiki-p" style="margin-top:6px">🪨→📦 <b>石头物资箱</b>：清除瓦砾障碍后原地留下，走上拾取 <b>石块×1</b>（入背包）+ <b>金属 0-2</b>。</div>
         <div class="wiki-p" style="margin-top:6px">🧱 <b>废墟翻找</b>：站在废墟旁点击攻击选择废墟（消耗 1 次攻击），每处限翻 1 次，随机获得 1-2 种物资（金币/食物/金属/布料/药物）。</div>
-        <div class="wiki-p" style="margin-top:6px">🌲 <b>树林翻找</b>：与废墟相同（消耗 1 次攻击，每处限 1 次），随机获得金币 3-7 或木材 1-2（二选一）；树林同样阻挡通行、不可破坏，且会挡住蛮牛丧尸的冲锋。</div>
+        <div class="wiki-p" style="margin-top:6px">🌲 <b>树林翻找</b>：与废墟相同（消耗 1 次攻击，每处限 1 次），随机获得金币 2-5 或木材 1-2（二选一）；树林同样阻挡通行、不可破坏，且会挡住蛮牛丧尸的冲锋。</div>
       </div>`;
     /* 状态页与 DATA.STATUSES 全量对应；持续时间由施加的技能决定 */
     const STATUS_WHEN = { poison:'每回合结束', bleed:'每次行动后（移动/攻击/技能，休息除外）', burn:'每回合结束', weak:'持续生效', heal:'每回合结束', regen:'每回合结束', strong:'持续生效', lame:'持续生效', stun:'被眩晕的回合（无法行动）', root:'持续生效（无法移动，可攻击/技能/休息）', frozen:'被冰冻的回合（无法行动）' };
@@ -4458,7 +4458,7 @@ const UI = {
         · 编队最多 <b>8 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
         · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离保留已拾取物资但无通关奖励；全员倒下则物资减半<br>
         · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：90% 双倍物资 / 10% 特殊饰品<br>
-        · 地形互动：废墟/树林可翻找 1 次（树林出金币或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆<br>
+        · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆<br>
         · <b>范围攻击技一律无差别</b>：直线贯穿（百步穿杨/毒刺飞射/穿射等）、横扫（腐臭横扫/泼火锅汤/横扫千军等）、落点范围（奔袭/燃烧瓶/喷吐强酸）都会命中范围内的<b>所有单位（敌我双方）</b>——队友挡道同样会被波及，开火前注意走位！<br>
         · 油桶爆炸/燃烧瓶会在<b>地面残留火焰 2 回合</b>：踩上或停留在火焰中会<b>燃烧 2 回合</b>（每回合掉生命与体力）<br>
         · 液氮桶炸裂会在<b>地面残留冰面 2 回合</b>：站在冰面上的单位<b>移动力视为 1</b>（离开后恢复；冰冻/禁锢状态优先级更高）<br>
@@ -6264,7 +6264,7 @@ const Battle = {
     if ((tile !== 'ruin' && tile !== 'forest') || !(b.ruins[r+','+c] > 0)) return;
     b.ruins[r+','+c] = 0;
     u.hasAttacked = true;
-    const pool = tile==='forest' ? { gold:[3,7], wood:[1,2] } : { gold:[3,7], food:[1,3], metal:[1,2], fabric:[1,2], med:[1,1], wood:[1,2] };
+    const pool = tile==='forest' ? { gold:[2,5], wood:[1,2] } : { gold:[3,7], food:[1,3], metal:[1,2], fabric:[1,2], med:[1,1], wood:[1,2] };
     const keys = Object.keys(pool);
     const n = tile==='forest' ? 1 : rnd(1, 2);
     const picked = [];

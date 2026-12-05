@@ -41,6 +41,18 @@ const baseBattle = () => ({ units:[], terrain:[], ruins:{}, fire:{}, loot:{gold:
   await Battle.searchRuin(u, 4, 4);
   assert(Battle.b.loot.gold===g0 && Battle.b.loot.wood===w0, 'T3c 已翻过的树林不能翻第二次');
 
+  // ===== T3d 掉落数量范围：金币 2-5 / 木材 1-2（V309 下调金币）=====
+  let okRange = true;
+  for (let i=0;i<20 && okRange;i++) {
+    Battle.b.ruins['7,7']=1; Battle.b.terrain[7][7]='forest'; Battle.b.terrain[7][8]='plain';
+    const u3 = Battle.mkAlly(sol, 7, 8); Battle.b.units.push(u3);
+    Battle.b.loot.gold=0; Battle.b.loot.wood=0;
+    await Battle.searchRuin(u3, 7, 7);
+    const gv=Battle.b.loot.gold, wv=Battle.b.loot.wood;
+    if (!((gv>0 && gv>=2 && gv<=5 && wv===0) || (wv>0 && wv>=1 && wv<=2 && gv===0))) okRange=false;
+  }
+  assert(okRange, 'T3d 树林掉落范围：金币 2-5 / 木材 1-2');
+
   // ===== T4 废墟翻找行为不变（回归）=====
   Battle.b.ruins['5,5']=1; Battle.b.terrain[5][5]='ruin'; Battle.b.terrain[5][6]='plain';
   const u2 = Battle.mkAlly(sol, 5, 6); Battle.b.units.push(u2);

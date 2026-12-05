@@ -428,7 +428,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .cell.picked { box-shadow:inset 0 0 0 3px #ffd76b, inset 0 0 14px rgba(255,215,107,.55); }
 .cell.healable { box-shadow:inset 0 0 0 2px rgba(80,200,160,.9); background:rgba(60,150,120,.4); cursor:pointer; }
 .cell.pickable { box-shadow:inset 0 0 0 2px rgba(230,190,70,.9); background:rgba(180,140,50,.4); cursor:pointer; }
-.cell.path-hint { box-shadow:inset 0 0 0 2px rgba(120,160,220,.7); }
+.cell.enemy-moveable { box-shadow:inset 0 0 0 2px rgba(200,48,36,.85), inset 0 0 10px rgba(150,25,20,.45); background:rgba(125,35,28,.5); cursor:pointer; }   /* V313 敌方可移动范围：暗红（与我方可移动绿色区分） */
 .unit {
   width:82%; height:82%; border-radius:50%; display:flex; align-items:center; justify-content:center;
   font-size:20px; position:relative; z-index:2; border:2px solid var(--line2);
@@ -5188,6 +5188,16 @@ const Battle = {
     }
     return dist;
   },
+  /* V313 敌方移动范围预览（玩家回合点击敌方单位时显示暗红高亮）：
+     与敌方 AI 机动完全同口径（reachable：真实移动力——含冰面钳制/瘸腿减移、单位阻挡、地形消耗），
+     并排除已被单位占据的格（只标它真正能站上去的格，对齐 aiPlanZombie 的落点过滤）；
+     眩晕/冰冻（无法行动）与禁锢（无法移动）时返回 null——真实反映它现在动不了 */
+  enemyPreview(u) {
+    if (u.sts && (u.sts.stun || u.sts.frozen || u.sts.root)) return null;
+    const dist = Battle.reachable(u);
+    Object.keys(dist).forEach(k=>{ const [r,c]=k.split(',').map(Number); if (Battle.unitAt(r,c)) delete dist[k]; });
+    return dist;
+  },
   /* 距离场：从 (tr,tc) 反向 BFS 全图，返回各格到该点的实际移动代价（只受地形限制、无视单位阻挡）。
      AI 寻路用：选目标与选移动格都按此评分，避免被障碍物卡死 */
   flowField(tr, tc) {
@@ -5267,8 +5277,10 @@ const Battle = {
       const mk = b.moveSet && b.moveSet[r+','+c]!==undefined && !(u && u.side==='ally' && u===b.selected);
       const mkSelf = b.moveSet && b.moveSet[r+','+c]!==undefined && b.selected && u===b.selected;
       const atk = b.targetSet && b.targetSet.some(([tr,tc])=>tr===r&&tc===c);
+      const emv = b.selected && b.selected.side==='enemy' && !b.mode && !b.targetSet && b._enemyPreview && b._enemyPreview[r+','+c]!==undefined;   // V313 敌方移动范围预览（仅查看态显示：进入我方操作模式自动隐藏）
       const picked = b.targetMode==='target2' && b.multiTargets && b.multiTargets.some(t=>t.row===r&&t.col===c);
       if (mk) cls+=' moveable';
+      if (emv) cls+=' enemy-moveable';
       if (atk) cls += (b.mode==='skill'&&b.targetMode==='heal') ? ' healable' : (b.mode==='pickcrate' ? ' pickable' : ' attackable');
       if (picked) cls+=' picked';
       let inner = '';
@@ -5583,6 +5595,8 @@ const Battle = {
   selectUnit(u) {
     const b = Battle.b;
     b.selected = u; b.mode = null; b.moveSet = null; b.targetSet = null; b.targetMode = null;
+    /* V313 点击敌方单位 → 计算并缓存其移动范围（暗红显示）；点我方/防御工事 → 清除 */
+    b._enemyPreview = (u.side==='enemy' && !u.isTower) ? Battle.enemyPreview(u) : null;
     Battle.renderMap(); Battle.renderInfo(u);
   },
   cmdMove() {
@@ -5779,6 +5793,7 @@ const Battle = {
       return Battle.castTargeted(u0, sk, u);
     }
     if (u) return Battle.selectUnit(u);
+    if (b._enemyPreview) { b._enemyPreview = null; Battle.renderMap(); }   // V313 点击空白格清除敌方范围预览
   },
 
   async doMove(u, r, c) {
@@ -6675,7 +6690,7 @@ const Battle = {
     if (!b.over) { await Battle.towerPhase(); if (b.over) return; }
     Battle.tickStatuses('ally');   // V267 我方状态在我方回合结束递减（毒发/燃烧/治愈/眩晕计时）
     b.phase = 'enemy';
-    b.mode=null; b.moveSet=null; b.targetSet=null; b.selected=null;
+    b.mode=null; b.moveSet=null; b.targetSet=null; b.selected=null; b._enemyPreview=null;   // V313 回合切换清除敌方范围预览
     Battle.renderPanels(); Battle.renderInfo(null); Battle.renderMap();
     await Battle.sleep(400);
     // 丧尸依次行动（单只异常不影响整体回合流转）

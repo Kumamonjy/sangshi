@@ -6,10 +6,10 @@ const g = Game.g;
 
 (async () => {
   // T1 配方数据
-  const EXP = { market:{water:10,rubble:8,ruin:6,crate:8,barrel:1,iceN:2},
+  const EXP = { market:{water:10,rubble:8,ruin:6,crate:8,barrel:2,iceN:3},
     gas:{water:4,rubble:6,ruin:5,crate:7,barrel:20},
     hospital:{water:6,rubble:8,ruin:10,crate:7,barrel:2,iceN:8,toxic:5},
-    forest:{water:5,rubble:17,ruin:5,crate:4,iceN:4,forest:11},
+    forest:{water:5,rubble:17,ruin:5,crate:4,iceN:6,forest:11},
     camp:{water:7,rubble:6,ruin:4,crate:4,barrel:10},
     factory:{water:4,rubble:15,ruin:8,crate:4,barrel:10,iceN:12,toxic:5}, street:{water:6,rubble:10,ruin:14,crate:6,barrel:3,iceN:2},
     base:{water:6,rubble:14,ruin:12,crate:5,barrel:6,iceN:9,toxic:3} };
@@ -31,7 +31,7 @@ const g = Game.g;
   assert(cnt('water')===6 && cnt('ruin')===10 && cnt('barrel')===2, `T3a 医院 water6/ruin10/barrel2（${cnt('water')}/${cnt('ruin')}/${cnt('barrel')}）`);
   UI.teamSelected = [c.id];
   await Battle.start(DATA.ZONES.find(z=>z.id==='market'));
-  assert(cnt('crate')===8 && cnt('barrel')===1, `T3b 超市 crate8/barrel1（${cnt('crate')}/${cnt('barrel')}）`);
+  assert(cnt('crate')===8 && cnt('barrel')===2, `T3b 超市 crate8/barrel2（${cnt('crate')}/${cnt('barrel')}）`);
 
   // T4 老存档兼容：zone 快照无 terrain 字段 → 按 id 回查 DATA.ZONES（真实老存档是完整快照，只缺新增的 terrain）
   const full = DATA.ZONES.find(z=>z.id==='base');

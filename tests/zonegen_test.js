@@ -13,7 +13,7 @@ const flatCnt = (b, t) => b.terrain.flat().filter(x=>x===t).length;
   const stale = { ...DATA.ZONES.find(z=>z.id==='forest') };
   delete stale.terrain; delete stale.pool;
   const fixed = Battle.zoneDef(stale);
-  assert(fixed.terrain.rubble===20 && fixed.pool.brute===18 && fixed.pool.acid===8, 'T1b 老存档快照按 id 回查最新配方');
+  assert(fixed.terrain.rubble===17 && fixed.terrain.forest===6 && fixed.pool.brute===18 && fixed.pool.acid===8, 'T1b 老存档快照按 id 回查最新配方（V307 林场含树林）');
   assert(Battle.zoneDef(DATA.ZONES[0]).id==='market', 'T1c 正常区域原样返回');
 
   // ===== T2 权重随机 =====
@@ -33,7 +33,7 @@ const flatCnt = (b, t) => b.terrain.flat().filter(x=>x===t).length;
     Battle.buildTerrain(b, Battle.zoneDef(z));
     if (!Object.entries(z.terrain).every(([t,n])=>flatCnt(b,t)===n)) terrOk = false;
     if (flatCnt(b,'pcrate')!==1) pcrOk = false;
-    if (Object.keys(b.ruins).length !== z.terrain.ruin) terrOk = false;
+    if (Object.keys(b.ruins).length !== z.terrain.ruin + (z.terrain.forest||0)) terrOk = false;   // V307 树林共用翻找计数
   }
   assert(terrOk, 'T3a 七区域地形数量与废墟翻找点均符合配方');
   assert(pcrOk, 'T3b 每区域固定生成 1 个精品物资箱');

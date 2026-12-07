@@ -75,9 +75,9 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   for (let i=0;i<40;i++){
     const d=dist('camp');
     const s2=d.stars.filter(s=>s===2).length, s3=d.stars.filter(s=>s===3).length, boss=d.stars.filter(s=>s===0).length;
-    if (d.boss!==0 || boss!==0 || s2<6||s2>7 || s3!==0 || d.stars.some(s=>s!==2) || d.stars.length!==s2) cOK=false;
+    if (d.boss!==0 || boss!==0 || s2<6||s2>7 || s3!==1 || d.stars.some(s=>s!==2&&s!==3) || d.stars.length!==s2+s3) cOK=false;
   }
-  assert(cOK, 'T3e 营地 ⭐⭐×6~7（V326 3星-2 → 纯 2★，V319 取消 Boss）');
+  assert(cOK, 'T3e 营地 ⭐⭐×6~7 ＋ ⭐⭐⭐×1（V330 3星+1，V319 取消 Boss）');
 
   // ===== T4 展示层 =====
   assert(Battle.mkZombie('raider_axe', 0, 5, 1).star===4 && Battle.mkZombie('rat', 0, 5, 1).star===1, 'T4a 单位携带 star 字段');

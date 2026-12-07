@@ -22,7 +22,7 @@ const g = Game.g;
   assert(P('camp').raider_shield===10 && P('street').raider_shield===4 && P('base').raider_shield===5, 'T2a 营地 10%（V318 难度下调）/ 商业街 4%（V285 腾权重给蛮牛丧尸）/ 军事基地 5%');
   assert(sum('camp')===100 && sum('street')===100 && sum('base')===100, 'T2b 三图池权重合计均 100');
   const camp = DATA.ZONES.find(z=>z.id==='camp');
-  assert(camp.starMix['2'][0]===6 && camp.starMix['2'][1]===7 && !camp.starMix['3'], 'T2c 营地构成 ⭐⭐×6~7、无 3★（V326 3星-2）');
+  assert(camp.starMix['2'][0]===6 && camp.starMix['2'][1]===7 && camp.starMix['3'][0]===1 && camp.starMix['3'][1]===1, 'T2c 营地构成 ⭐⭐×6~7 ＋ ⭐⭐⭐×1（V330 3星+1）');
 
   // ===== T3 单位聚合 =====
   const z1 = Battle.mkZombie('raider_shield', 0, 5, 1);
@@ -44,12 +44,17 @@ const g = Game.g;
   assert(a1.sts.stun===undefined, 'T4b 不附加控制状态（纯重击定位）');
   assert(zs.cds['破盾猛击']===3, 'T4c 进入 CD3');
 
-  // ===== T5 营地实战采样：纯 ⭐⭐ 劫掠者，装甲兵不再出现（V326 3星-2） =====
+  // ===== T5 营地实战采样：全劫掠者、⭐⭐⭐×1 配额下装甲兵可再出现（V330 3星+1） =====
   UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
   g.chars.forEach(c=>c.stamina=100);
-  let bad = false;
-  for (let i=0;i<60;i++) { Battle.start(camp); const es=Battle.b.units.filter(u=>u.side==='enemy'); if (es.length===0 || es.some(u=>u.zombieType==='raider_shield') || es.some(u=>!['raider_mug','raider_snatcher','raider_thug'].includes(u.zombieType))) bad=true; Battle.b = null; }
-  assert(!bad, 'T5 营地实战采样：纯 ⭐⭐ 劫掠者（盗贼/绑匪/暴徒），装甲兵不再出现（V326 3星-2 / V327 暴徒降2星）');
+  const RAIDERS = ['raider_mug','raider_snatcher','raider_thug','raider_drunk','raider_gunner','raider_medic','raider_shield'];
+  let bad = false, sawShield = false;
+  for (let i=0;i<60;i++) { Battle.start(camp); const es=Battle.b.units.filter(u=>u.side==='enemy');
+    if (es.length===0 || es.some(u=>u.zombieType==='raider_boss') || es.some(u=>!RAIDERS.includes(u.zombieType))) bad=true;
+    if (es.some(u=>u.zombieType==='raider_shield')) sawShield=true;
+    Battle.b = null; }
+  assert(!bad, 'T5a 营地实战采样：敌人全为劫掠者、无匪首');
+  assert(sawShield, 'T5b 营地 ⭐⭐⭐×1 配额下能刷出劫掠装甲兵（V330 3星+1）');
 
   // ===== T6 图鉴/文案 =====
   assert(html.includes('劫掠装甲兵') && html.includes('破盾猛击'), 'T6a 百科图鉴自动收录');

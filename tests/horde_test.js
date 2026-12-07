@@ -1,6 +1,6 @@
 /* V150 尸潮来袭：每10天守城战（全员出战 / 工事中间行 / 人数+3 / 难度2星 / 失守损失30%） */
 const { setup, assert } = require('./_helper.js');
-const { Game, Battle, DATA } = setup();
+const { Game, Battle, UI, DATA } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
 const g = Game.g;
 

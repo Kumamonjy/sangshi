@@ -22,7 +22,7 @@ const g = Game.g;
   assert(P('camp').raider_shield===10 && P('street').raider_shield===4 && P('base').raider_shield===5, 'T2a 营地 10%（V318 难度下调）/ 商业街 4%（V285 腾权重给蛮牛丧尸）/ 军事基地 5%');
   assert(sum('camp')===100 && sum('street')===100 && sum('base')===100, 'T2b 三图池权重合计均 100');
   const camp = DATA.ZONES.find(z=>z.id==='camp');
-  assert(camp.starMix['2'][0]===3 && camp.starMix['2'][1]===4 && camp.starMix['3'][0]===2 && camp.starMix['3'][1]===2, 'T2c 营地构成 ⭐⭐×3~4 ＋ ⭐⭐⭐×2~2（V318 难度下调）');
+  assert(camp.starMix['2'][0]===5 && camp.starMix['2'][1]===6 && camp.starMix['3'][0]===2 && camp.starMix['3'][1]===2, 'T2c 营地构成 ⭐⭐×5~6 ＋ ⭐⭐⭐×2~2（V325 2星+2）');
 
   // ===== T3 单位聚合 =====
   const z1 = Battle.mkZombie('raider_shield', 0, 5, 1);

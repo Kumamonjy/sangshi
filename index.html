@@ -1032,10 +1032,10 @@ DATA.ZONES = [
     terrain:{ water:6, rubble:8, ruin:10, crate:7, barrel:2, iceN:8, toxic:5 } },
   { id:'forest',  name:'林场', icon:'🌲', danger:2, desc:'伐木场堆满原木与木托盘，木材取之不尽；翻一翻木料堆，没准能翻出一根趁手的木棍或棍棒。林间游荡着成群的丧尸。',
     main:{wood:[8,14]}, sub:{food:[2,4],metal:[1,2]}, count:[6,7], starMix:{1:[2,2], 2:[3,4], 3:[1,1]}, boss:false, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, searchDrop:{ids:['stick','club'], rate:0.10}, crateSpecial:{ids:['stick','club'], rate:0.10},
-    terrain:{ water:5, rubble:5, ruin:5, crate:4, iceN:6, forest:20 } },
+    terrain:{ water:5, rubble:5, ruin:5, crate:4, iceN:6, forest:18 } },
   { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——金币丰厚，守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为珍藏的电击警棍）。',
     main:{gold:[25,38]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[6,7], starMix:{2:[6,7]}, pool:{raider_mug:20, raider_snatcher:18, raider_thug:16, raider_drunk:18, raider_gunner:10, raider_medic:8, raider_shield:10}, boss:false, gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
-    terrain:{ water:5, rubble:6, ruin:4, crate:4, barrel:10, forest:6 } },
+    terrain:{ water:5, rubble:6, ruin:5, crate:4, barrel:10, forest:6 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。翻遍工具箱或许能找到一把铁锹。深处偶尔能听到沉重的脚步声……',
     main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, boss:false, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
     terrain:{ water:4, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
@@ -4355,7 +4355,7 @@ const UI = {
         <table class="wiki-table"><tr><th>地形</th><th>效果</th></tr>${terRows}</table>
         <div class="wiki-p" style="margin-top:6px">🧰 <b>物资箱</b>：走上即拾取随机物资。战斗结算时保留全部已拾取物资。<br>🎁 <b>精品物资箱</b>：每局战斗在地图最上方三行随机出现一处，走上即开启——10% 特殊饰品（熊熊/兔兔），否则 50% 三倍物资 / 40% 四倍物资。</div>
         <div class="wiki-p" style="margin-top:6px">🪨→📦 <b>石头物资箱</b>：清除瓦砾障碍后原地留下，走上拾取 <b>石块×1</b>（入背包）+ <b>金属 0-2</b>。</div>
-        <div class="wiki-p" style="margin-top:6px">🧱 <b>废墟翻找</b>：站在废墟旁点击攻击选择废墟（消耗 1 次攻击），每处限翻 1 次，随机获得 1-2 种物资（金币/食物/金属/布料/药物）。</div>
+        <div class="wiki-p" style="margin-top:6px">🧱 <b>废墟翻找</b>：站在废墟旁点击攻击选择废墟（消耗 1 次攻击），每处限翻 1 次，随机获得 1 种物资（金币/食物/金属/布料/药物）。</div>
         <div class="wiki-p" style="margin-top:6px">🌲 <b>树林翻找</b>：与废墟相同（消耗 1 次攻击，每处限 1 次），随机获得金币 2-5 或木材 1-2（二选一）；树林同样阻挡通行、不可破坏，且会挡住蛮牛丧尸的冲锋。</div>
       </div>`;
     /* 状态页与 DATA.STATUSES 全量对应；持续时间由施加的技能决定 */
@@ -6307,7 +6307,7 @@ const Battle = {
     u.hasAttacked = true;
     const pool = tile==='forest' ? { gold:[2,5], wood:[1,2] } : { gold:[3,7], food:[1,3], metal:[1,2], fabric:[1,2], med:[1,1], wood:[1,2] };
     const keys = Object.keys(pool);
-    const n = tile==='forest' ? 1 : rnd(1, 2);
+    const n = 1;   // V329 废墟也只翻出 1 种物资（树林同）
     const picked = [];
     for (let i=0;i<n;i++) {
       const k = keys.splice(rnd(0, keys.length-1), 1)[0];

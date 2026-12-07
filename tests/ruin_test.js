@@ -1,4 +1,4 @@
-/* V60 废墟翻找：攻击选中废墟消耗攻击次数，每处限 1 次，随机 1-2 种物资 */
+/* V60 废墟翻找：攻击选中废墟消耗攻击次数，每处限 1 次；V329 起只翻出 1 种物资 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -34,7 +34,7 @@ const g = Game.g;
   const gain = {};
   ['gold','food','metal','fabric','med','wood'].forEach(k=>gain[k]=b.loot[k]-loot0[k]);
   const kinds = Object.values(gain).filter(v=>v>0).length;
-  assert(kinds>=1 && kinds<=2, `T2b 获得 1-2 种物资（${kinds} 种）`);
+  assert(kinds===1, `T2b 获得 1 种物资（V329；${kinds} 种）`);
   const totalGain = Object.values(gain).reduce((a,x)=>a+x,0);
   assert(totalGain>=1 && totalGain<=10, `T2c 物资量在池范围内（合计 ${totalGain}，上限 gold7+food3=10）`);
   assert(b.ruins['4,5']===0 && me.hasAttacked===true, 'T2d 次数清零、消耗攻击');
@@ -57,8 +57,8 @@ const g = Game.g;
     await Battle.searchRuin(uX, 0, 1);
     const g1 = Object.keys(b.loot).filter(k=>b.loot[k]>l0[k]).length;
     const sum1 = Object.keys(b.loot).reduce((a,k)=>a+(b.loot[k]-l0[k]),0);
-    if (!(g1>=1 && g1<=2 && sum1>=1 && sum1<=10)) { assert(false, `T4 越界 ${g1}/${sum1}`); break; }
-    if (i===19) assert(true, 'T4 20 轮值域稳定（1-2 种、合计 1-10，金币 3-7 上调后）');
+    if (!(g1===1 && sum1>=1 && sum1<=7)) { assert(false, `T4 越界 ${g1}/${sum1}`); break; }
+    if (i===19) assert(true, 'T4 20 轮值域稳定（1 种、合计 1-7，V329 只翻出 1 种）');
   }
 
   // T5 百科含翻找说明

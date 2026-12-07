@@ -10,7 +10,7 @@ const g = Game.g;
     gas:{water:4,rubble:6,ruin:5,crate:7,barrel:20},
     hospital:{water:6,rubble:8,ruin:10,crate:7,barrel:2,iceN:8,toxic:5},
     forest:{water:5,rubble:5,ruin:5,crate:4,iceN:6,forest:20},
-    camp:{water:7,rubble:6,ruin:4,crate:4,barrel:10,forest:6},
+    camp:{water:5,rubble:6,ruin:4,crate:4,barrel:10,forest:6},
     factory:{water:4,rubble:15,ruin:8,crate:4,barrel:10,iceN:12,toxic:5}, street:{water:6,rubble:10,ruin:14,crate:6,barrel:3,iceN:2},
     base:{water:6,rubble:14,ruin:12,crate:5,barrel:6,iceN:9,toxic:3} };
   assert(DATA.ZONES.length===8 && DATA.ZONES.every(z=>JSON.stringify(z.terrain)===JSON.stringify(EXP[z.id])), 'T1 八区域地形配方正确');

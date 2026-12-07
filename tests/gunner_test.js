@@ -57,7 +57,7 @@ const g = Game.g;
   assert(rowIdx > wiki.indexOf('🍾 酒鬼') && rowIdx < wiki.length-10, 'T5b 归入劫掠者分组（酒鬼之后）');
   UI.wikiTab='map'; UI.openWiki();
   const mapWiki = elems['wiki-content'].innerHTML;
-  assert(mapWiki.includes('🎯 劫掠枪手 10%') && mapWiki.includes('🎯 劫掠枪手 5%'), 'T5c 地图页敌情表展示枪手概率（V318 营地 10%）');
+  assert(mapWiki.includes('丧尸构成（星级 · 等概率）') && mapWiki.includes('⭐⭐⭐：') && mapWiki.includes('🎯 劫掠枪手'), 'T5c 地图页敌情按星级分组等概率显示（V327，不再展示权重%）');
 
   console.log('--- done ---');
   process.exit(0);

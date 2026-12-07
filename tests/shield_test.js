@@ -48,8 +48,8 @@ const g = Game.g;
   UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
   g.chars.forEach(c=>c.stamina=100);
   let bad = false;
-  for (let i=0;i<60;i++) { Battle.start(camp); const es=Battle.b.units.filter(u=>u.side==='enemy'); if (es.length===0 || es.some(u=>u.zombieType==='raider_shield') || es.some(u=>!['raider_mug','raider_snatcher'].includes(u.zombieType))) bad=true; Battle.b = null; }
-  assert(!bad, 'T5 营地实战采样：纯 ⭐⭐ 劫掠者（盗贼/绑匪），装甲兵不再出现（V326 3星-2）');
+  for (let i=0;i<60;i++) { Battle.start(camp); const es=Battle.b.units.filter(u=>u.side==='enemy'); if (es.length===0 || es.some(u=>u.zombieType==='raider_shield') || es.some(u=>!['raider_mug','raider_snatcher','raider_thug'].includes(u.zombieType))) bad=true; Battle.b = null; }
+  assert(!bad, 'T5 营地实战采样：纯 ⭐⭐ 劫掠者（盗贼/绑匪/暴徒），装甲兵不再出现（V326 3星-2 / V327 暴徒降2星）');
 
   // ===== T6 图鉴/文案 =====
   assert(html.includes('劫掠装甲兵') && html.includes('破盾猛击'), 'T6a 百科图鉴自动收录');

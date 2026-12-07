@@ -1,5 +1,5 @@
 /* V280 敌人星级：个体 ⭐1 炮灰 ~ ⭐4 王牌纯标签（不影响属性/收益），Boss 不分星；
-   地图敌人构成改星级配额制（starMix 各星区间掷骰 + 该星类型按权重抽取），无 starMix（尸潮）回退旧逻辑 */
+   地图敌人构成改星级配额制（starMix 各星区间掷骰 + 该星类型等概率抽取，V327；无 starMix（尸潮）回退旧数量逻辑 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -11,10 +11,10 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   const Z = DATA.ZOMBIES;
   assert(Z.walker.star===1 && Z.runner.star===1 && Z.rat.star===1, 'T1a ⭐1 炮灰：游荡/丧尸犬/老鼠');
   assert(Z.brute.star===2 && Z.licker.star===2 && Z.bomber.star===2 && Z.gasbag.star===2 && Z.acid.star===2
-    && Z.raider_mug.star===2 && Z.raider_snatcher.star===2, 'T1b ⭐⭐ 主力 7 种（V281 劫匪/绑匪降 2 星）');
+    && Z.raider_mug.star===2 && Z.raider_snatcher.star===2 && Z.raider_thug.star===2, 'T1b ⭐⭐ 主力 8 种（V327 暴徒降 2 星）');
   assert(Z.savage.star===3 && Z.pouncer.star===3 && Z.chiller.star===3 && Z.sting.star===3 && Z.shrieker.star===3 && Z.witch.star===3
-    && Z.raider_thug.star===3 && Z.raider_drunk.star===3
-    && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 12 种（V281 新增装甲兵）');
+    && Z.raider_drunk.star===3
+    && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 11 种（V327 暴徒移出）');
   assert(Z.armored.star===3 && Z.bull.star===3 && Z.raider_bomber.star===4, 'T1c2 装甲丧尸 3★（V288 补录，修复百科缺星）/ 蛮牛 3★ / 炸弹狂人 4★');
   assert(Object.entries(DATA.ZOMBIES).every(([k,z])=>z.boss||z.star), 'T1c3 防漏星：全部非 Boss 敌人必有星级（STAR_MAP 写回完整性）');
   assert(Z.raider_axe.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王');

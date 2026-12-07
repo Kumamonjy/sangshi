@@ -998,13 +998,13 @@ DATA.ZOMBIES = {
 Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIES[k].species='zombie'; });
 
 /* V280 敌人个体星级：纯标签（⭐1 炮灰 ~ ⭐4 王牌），不影响属性/收益；Boss 不分星。
-   地图敌人构成按 starMix 配额分层生成（每星数量区间内掷骰、再从该星类型按权重抽取，见 spawnEnemies） */
+   地图敌人构成按 starMix 配额分层生成（每星数量区间内掷骰、该星类型等概率抽取，见 spawnEnemies） */
 { const STAR_MAP = {
   walker:1, runner:1, rat:1,
   brute:2, licker:2, bomber:2, gasbag:2, acid:2,
-  raider_mug:2, raider_snatcher:2,
+  raider_mug:2, raider_snatcher:2, raider_thug:2,
   savage:3, armored:3, pouncer:3, chiller:3, sting:3, shrieker:3, witch:3, bull:3,
-  raider_thug:3, raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
+  raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
   raider_axe:4, raider_bomber:4,
 };
   Object.entries(STAR_MAP).forEach(([k,st])=>{ if (DATA.ZOMBIES[k]) DATA.ZOMBIES[k].star = st; }); }
@@ -4170,7 +4170,7 @@ const UI = {
         <div class="wiki-p" style="font-size:12px;color:var(--txt2)">已穿戴的装备可一键卸下放回背包；背包中的装备点击「穿戴」选择角色（替换时原装备自动回包）；道具为消耗品，每人同类最多携带 3 个。</div>
         ${wornRows.length?`<div class="wiki-p" style="margin-top:8px">👕 <b>已穿戴（${wornRows.length}）</b></div>`:''}
         ${wornRows.map(({c,slot,eq})=>{ const e=DATA.EQUIPS[eq.id], lv=eq.lv?' +'+eq.lv:'';
-          return `<div class="loot-line"><span>${e.icon} ${e.name}${lv} <span class="tag blue">${slotCn(slot)}</span> <span class="tag yellow">👤 ${c.name} 穿戴中</span></span><button class="btn small" onclick="Game.equipChar('${c.id}','${slot}',null);UI.renderInv()">卸下</button></div>`; }).join('')}
+          return `<div class="loot-line"><span>${e.icon} ${e.name}${lv} <span class="tag blue">${slotCn(slot)}</span> <span class="tag yellow">👤 ${c.name} Lv.${c.level} 穿戴中</span></span><button class="btn small" onclick="Game.equipChar('${c.id}','${slot}',null);UI.renderInv()">卸下</button></div>`; }).join('')}
         ${bagRows.length?`<div class="wiki-p" style="margin-top:8px">🧳 <b>背包装备（${bagRows.length}）</b></div>`:''}
         ${bagRows.map(inst=>{ const e=DATA.EQUIPS[inst.id], lv=inst.lv?' +'+inst.lv:'';
           return `<div class="loot-line"><span>${e.icon} ${e.name}${lv} <span class="tag blue">${slotCn(e.slot)}</span> <span style="color:var(--txt2);font-size:12px">${e.desc}</span></span><button class="btn primary small" onclick="UI.invPickChar('${inst.uid}')">穿戴</button></div>`; }).join('')}
@@ -4379,7 +4379,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
         <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
         <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
-        <div class="wiki-p" style="margin-top:4px">同一星级内按各类型出现概率随机抽取（各类型概率见「⚔️ 敌人图鉴」表格上方图卡），实际构成每局都会变化。</div>
+        <div class="wiki-p" style="margin-top:4px">同一星级内各类型<b>等概率</b>随机抽取（V327），实际构成每局都会变化。</div>
       </div>`;
     const slotName = id => (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });
@@ -4451,10 +4451,9 @@ const UI = {
       }).join('');
       const eRows = DATA.ZONES.map(z=>{
         const Z = Battle.zoneDef(z);
-        const pool = Object.entries(Z.pool).sort((a,b)=>b[1]-a[1]).map(([k,w])=>{
-          const zb = DATA.ZOMBIES[k];
-          return `${zb ? zb.icon+' '+zb.name : k} ${w}%`;
-        }).join('　');
+        const groups = {};
+        Object.keys(Z.pool).forEach(k=>{ const st=(DATA.ZOMBIES[k]||{}).star||0; (groups[st]=groups[st]||[]).push(DATA.ZOMBIES[k] ? DATA.ZOMBIES[k].icon+' '+DATA.ZOMBIES[k].name : k); });
+        const pool = Object.keys(groups).sort((a,b)=>a-b).map(st=>`${'⭐'.repeat(Number(st))}：${groups[st].join('/')}`).join('　');
         const boss = Z.boss ? `<br><b style="color:var(--yellow)">Boss：${(DATA.ZOMBIES[Z.bossType||'behemoth']||{}).name||''}</b>` : '';
         return `<tr><td><b>${z.icon} ${z.name}</b><br><span style="font-size:11px">${Z.count[0]}-${Z.count[1]} 只</span></td>
           <td>${UI.terrainStr(Z.terrain)}</td><td>${pool}${boss}</td></tr>`;
@@ -4465,8 +4464,8 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：商业街掉装备时约半数为水晶鞋、军事基地掉装备时约半数为电击警棍、野外营地必掉装备中约三成为电击警棍；特殊饰品（熊熊/兔兔）<b>任何区域</b>都有概率掉落（「仅武器」区域除外）<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容</div>
       </div>
       <div class="wiki-sec panel"><h4>🧭 敌情与地形</h4>
-        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:22%"><col style="width:28%"><col style="width:50%"></colgroup><tr><th>区域</th><th>地形</th><th>丧尸构成（概率）</th></tr>${eRows}</table></div>
-        <div class="wiki-p" style="margin-top:6px">概率为该区域抽到该类型丧尸的权重；<b>N-M 只</b>为每局丧尸数量区间；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
+        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:22%"><col style="width:28%"><col style="width:50%"></colgroup><tr><th>区域</th><th>地形</th><th>丧尸构成（星级 · 等概率）</th></tr>${eRows}</table></div>
+        <div class="wiki-p" style="margin-top:6px">同一<b>星级</b>内各类型<b>等概率</b>出现（V327）；<b>N-M 只</b>为每局丧尸数量区间；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
@@ -4817,15 +4816,16 @@ const Battle = {
       b.units.push(Battle.mkAlly(c, pos.r, pos.c));
     });
   },
-  /* 敌方从顶部生成：V280 星级配额制——按 starMix 各星数量区间掷骰，再从该星类型按权重抽；
-     无 starMix（尸潮等）回退旧逻辑：数量按区间（+丧尸潮加成）或指定数量，类型按概率池，Boss 按区域配置 */
+  /* 敌方从顶部生成：V280 星级配额制——按 starMix 各星数量区间掷骰，V327 该星类型等概率抽取；
+     无 starMix（尸潮等）回退旧逻辑：数量按区间（+丧尸潮加成）或指定数量，类型同样等概率抽，Boss 按区域配置 */
   spawnEnemies(b, Z, zLevel, extra, countOverride) {
+    const pickType = pool => { const ks = Object.keys(pool); return ks.length ? ks[Math.floor(Math.random()*ks.length)] : null; };
     if (Z.starMix && countOverride==null) {
       Object.entries(Z.starMix).forEach(([st, [a, z]])=>{
         for (let i=0, n=rnd(a, z); i<n; i++) {
           const sub = {};
           Object.entries(Z.pool).forEach(([k, w])=>{ if ((DATA.ZOMBIES[k]||{}).star===Number(st)) sub[k]=w; });
-          const zt = Battle.rollWeighted(Object.keys(sub).length ? sub : Z.pool);
+          const zt = pickType(Object.keys(sub).length ? sub : Z.pool);
           const pos = zt && Battle.findFree(b, 0, 3);
           if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel));
         }
@@ -4838,7 +4838,7 @@ const Battle = {
     } else {
       const n = countOverride!=null ? countOverride : rnd(Z.count[0], Z.count[1]) + (extra||0);
       for (let i=0;i<n;i++) {
-        const zt = Battle.rollWeighted(Z.pool);
+        const zt = pickType(Z.pool);
         const pos = zt && Battle.findFree(b, 0, 3);
         if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel));
       }

@@ -54,10 +54,10 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   let hOK=true;
   for (let i=0;i<40;i++){
     const d=dist('hospital');
-    const s1=d.stars.filter(s=>s===1).length, s2=d.stars.filter(s=>s===2).length;
-    if (s1<2||s1>3||s2<3||s2>3||d.stars.some(s=>s>=3)||d.stars.length!==s1+s2) hOK=false;
+    const s1=d.stars.filter(s=>s===1).length, s2=d.stars.filter(s=>s===2).length, s3=d.stars.filter(s=>s===3).length;
+    if (s1<2||s1>3||s2<3||s2>3||s3!==1||d.stars.some(s=>s>=4)||d.stars.length!==s1+s2+s3) hOK=false;
   }
-  assert(hOK, 'T3b 医院 ⭐×2~3 ＋ ⭐⭐×3（无 3★ 混入）');
+  assert(hOK, 'T3b 医院 ⭐×2~3 ＋ ⭐⭐×3 ＋ ⭐⭐⭐×1（V326 3星+1）');
   let gOK=true;
   for (let i=0;i<40;i++){
     const d=dist('gas');
@@ -75,9 +75,9 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   for (let i=0;i<40;i++){
     const d=dist('camp');
     const s2=d.stars.filter(s=>s===2).length, s3=d.stars.filter(s=>s===3).length, boss=d.stars.filter(s=>s===0).length;
-    if (d.boss!==0 || boss!==0 || s2<5||s2>6 || s3<2||s3>2 || d.stars.some(s=>s!==2&&s!==3) || d.stars.length!==s2+s3) cOK=false;
+    if (d.boss!==0 || boss!==0 || s2<6||s2>7 || s3!==0 || d.stars.some(s=>s!==2) || d.stars.length!==s2) cOK=false;
   }
-  assert(cOK, 'T3e 营地 ⭐⭐×5~6 ＋ ⭐⭐⭐×2 ＋ 无匪首（V325 2星+2，V319 取消 Boss）');
+  assert(cOK, 'T3e 营地 ⭐⭐×6~7（V326 3星-2 → 纯 2★，V319 取消 Boss）');
 
   // ===== T4 展示层 =====
   assert(Battle.mkZombie('raider_axe', 0, 5, 1).star===4 && Battle.mkZombie('rat', 0, 5, 1).star===1, 'T4a 单位携带 star 字段');

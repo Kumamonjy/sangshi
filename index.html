@@ -2846,7 +2846,7 @@ const UI = {
     const expSub = o => `Lv.${o.level} 经验 ${o.exp}/${Game.expNeed(o.level)} · ⚡ ${o.stamina}/${Game.effSt(o)}`;
     /* 十个建筑职务行：未建→灰态；单槽→撤下/换人；多槽→chips+空位选人 */
     const rows = [
-      { type:'kitchen', built:g.kitchenLv>0, icon:'🍳', name:'厨师', hint:`每天 -${DATA.KITCHEN.workCost}⚡ → 产 ${DATA.KITCHEN.out(g.kitchenLv)} 🍞`,
+      { type:'kitchen', built:g.kitchenLv>0, icon:'🍳', name:'厨房', hint:`厨师：每天 -${DATA.KITCHEN.workCost}⚡ → 产 ${DATA.KITCHEN.out(g.kitchenLv)} 🍞`,
         occ:occOf(g.kitchenChef), sub:effSub },
       { type:'lab', built:g.labLv>0, icon:'🧪', name:'实验室', hint:`解毒针 ${Game.produceStamina(DATA.PRODUCE.antidote,'labLv')}⚡+${Game.matsStr(DATA.PRODUCE.antidote.mats)}`,
         occ:occOf(g.labChef), sub:effSub },
@@ -2854,17 +2854,17 @@ const UI = {
         occ:occOf(g.workshopChef), sub:effSub },
       { type:'hospital', built:g.hospitalLv>0, icon:'🏥', name:'医院', hint:`绷带 ${Game.produceStamina(DATA.PRODUCE.bandage,'hospitalLv')}⚡+${Game.matsStr(DATA.PRODUCE.bandage.mats)}`,
         occ:occOf(g.hospitalDoc), sub:effSub },
-      { type:'farm', built:g.farmLv>0, icon:'🌾', name:'农场耕作', hint:`每天 -${DATA.FARM.workCost}⚡ → 产 ${DATA.FARM.out(g.farmLv)} 🍞`,
+      { type:'farm', built:g.farmLv>0, icon:'🌾', name:'农场', hint:`耕作：每天 -${DATA.FARM.workCost}⚡ → 产 ${DATA.FARM.out(g.farmLv)} 🍞`,
         occ:occOf(g.farmWorker), sub:effSub },
-      { type:'bed', built:g.dormLv>0, icon:'🛏️', name:'寝室床位', hint:`每晚额外 +${DATA.DORM.regenAmt}❤️+${DATA.DORM.regenAmt}⚡`,
+      { type:'bed', built:g.dormLv>0, icon:'🛏️', name:'寝室', hint:`床位：每晚额外 +${DATA.DORM.regenAmt}❤️+${DATA.DORM.regenAmt}⚡`,
         arr:(g.dormBeds||[]).map(occOf).filter(Boolean), cap:g.dormLv, sub:hpStSub },
-      { type:'tent', built:g.tentLv>0, icon:'⛺', name:'帐篷铺位', hint:`每晚额外 +${DATA.TENT.regenAmt}❤️+${DATA.TENT.regenAmt}⚡`,
+      { type:'tent', built:g.tentLv>0, icon:'⛺', name:'帐篷', hint:`铺位：每晚额外 +${DATA.TENT.regenAmt}❤️+${DATA.TENT.regenAmt}⚡`,
         arr:(g.tentBeds||[]).map(occOf).filter(Boolean), cap:g.tentLv, sub:hpStSub },
-      { type:'gym', built:g.gymLv>0, icon:'🏋️', name:'训练位', hint:`每天 -${DATA.GYM.staminaCost}⚡ +${DATA.GYM.expAmt} 经验`,
+      { type:'gym', built:g.gymLv>0, icon:'🏋️', name:'健身房', hint:`训练位：每天 -${DATA.GYM.staminaCost}⚡ +${DATA.GYM.expAmt} 经验`,
         arr:(g.gymSlots||[]).map(occOf).filter(Boolean), cap:g.gymLv, sub:expSub },
-      { type:'towerArrow', built:g.towerArrowLv>0, icon:'🏯', name:'箭塔操作员', hint:'参战耗弹药 · 操作员不可出战',
+      { type:'towerArrow', built:g.towerArrowLv>0, icon:'🏯', name:'箭塔', hint:'操作员：参战耗弹药 · 不可出战',
         occ:occOf(g.towerArrowOp), sub:effSub },
-      { type:'towerBallista', built:g.towerBallistaLv>0, icon:'🚀', name:'弩塔操作员', hint:'参战耗弹药 · 操作员不可出战',
+      { type:'towerBallista', built:g.towerBallistaLv>0, icon:'🚀', name:'弩塔', hint:'操作员：参战耗弹药 · 不可出战',
         occ:occOf(g.towerBallistaOp), sub:effSub },
     ];
     let html = `<div class="panel"><div class="row" style="justify-content:space-between;align-items:center">

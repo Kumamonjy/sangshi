@@ -104,7 +104,7 @@ const [s1, s2] = g.chars;
   assert(bh.includes('铺位 1/1') && bh.includes('⛺ 入住：'), 'T8f 面板显示铺位占用与入住名单');
   UI.renderDuty();
   const dh = elems['duty-page'] ? elems['duty-page'].innerHTML : Object.values(elems).map(e=>e.innerHTML).join('');
-  assert(dh.includes('帐篷铺位') && dh.includes('⛺ 帐篷：'), 'T8g 职务页帐篷卡与总览标签');
+  assert(dh.includes('帐篷铺位'), 'T8g 职务页帐篷铺位行渲染');
   UI.wikiTab='play'; UI.openWiki();
   const wh = elems['wiki-content'].innerHTML;
   assert(wh.includes('⛺ 帐篷') && wh.includes('建造 40💰 + 6🧵 + 10🪵 + 4⚙️') && wh.includes('上限 Lv.6'), 'T8h 百科帐篷行（建造价/上限 Lv.6）');

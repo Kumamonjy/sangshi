@@ -24,11 +24,11 @@ g.chars = g.chars.filter(c=>c.cls!=='chef' && c.cls!=='scientist');   // 初始�
   assert(g.labChef===sci.id && acts.some(a=>a===`${sci.name}→实验员`), 'T2b 科学家自动成为实验员（V68 补）');
   assert(Game.dutyOf(sci.id)==='实验室当值', 'T2c dutyOf 返回实验室当值');
 
-  // ===== T3 职务总览标签 =====
+  // ===== T3 建筑职务行（V335 简化版） =====
   UI.renderDuty();
   const dutyHtml = elems['duty-page'] ? elems['duty-page'].innerHTML : '';
-  assert(dutyHtml.includes('🧪 实验室：'), 'T3a 总览含实验室标签（已建造态）');
-  assert(dutyHtml.includes(sci.name), 'T3b 标签显示实验员名字');
+  assert(dutyHtml.includes('🧪') && dutyHtml.includes('实验室'), 'T3a 指派页含实验室职务行');
+  assert(dutyHtml.includes(sci.name), 'T3b 实验室行显示实验员名字');
 
   // ===== T4 重复调用：不重复指派 =====
   const acts2 = Game.recommendDuty();
@@ -52,14 +52,14 @@ g.chars = g.chars.filter(c=>c.cls!=='chef' && c.cls!=='scientist');   // 初始�
   sci.injured = true;
   UI.renderDuty();
   const dutyHtml2 = elems['duty-page'] ? elems['duty-page'].innerHTML : '';
-  assert(dutyHtml2.includes('🧪 实验室：空缺'), 'T7a 总览显示空缺');
+  assert(dutyHtml2.includes('空缺') && dutyHtml2.includes("openDutyPicker('lab')"), 'T7a 总览显示空缺+选人按钮');
   assert(!dutyHtml2.includes('onclick="Game.assignLab'), 'T7b 无可指派科学家时不渲染指派按钮');
 
   // ===== T8 实验室未建造：显示未建造标签 =====
   g.labLv = 0;
   UI.renderDuty();
   const dutyHtml3 = elems['duty-page'] ? elems['duty-page'].innerHTML : '';
-  assert(dutyHtml3.includes('🧪 实验室未建造'), 'T8 未建造态标签');
+  assert(dutyHtml3.includes('未建造'), 'T8 未建造态标签');
 
   console.log('--- done ---');
   process.exit(0);

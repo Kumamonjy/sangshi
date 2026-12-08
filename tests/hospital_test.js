@@ -128,8 +128,8 @@ function mkB(units){
   UI.closeModal();
   UI.renderDuty();
   const dh = elems['duty-page'].innerHTML;
-  assert(dh.includes('Game.unassignHospital()') && dh.includes('医院当值'), 'T9c 职务页医院面板渲染');
-  assert(dh.includes('Game.assignHospital'), 'T9d 医院候选名单渲染');
+  assert(dh.includes("Game.unassignDuty('hospital')") && dh.includes('医院'), 'T9c 职务页医院行渲染');
+  assert(dh.includes("openDutyPicker('hospital')"), 'T9d 医院选人入口渲染');
 
   // ===== T10 一键最佳分配：医院补位 =====
   Game.g = Game.newGame(); Game.currentSlot = 1;

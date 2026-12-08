@@ -99,6 +99,17 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .equip-cell .ic { font-size:16px; }
 .hr { height:1px; background:var(--line); margin:10px 0; }
 
+/* 职务指派行（V335 简化版：已指派=撤下/换人，空缺=选人弹窗） */
+.duty-row { display:flex; align-items:center; gap:8px; padding:10px 2px; border-bottom:1px solid var(--line); }
+.duty-row:last-child { border-bottom:none; }
+.duty-l { flex:0 0 106px; font-size:13px; }
+.duty-l b { font-size:14px; }
+.duty-hint { font-size:11px; color:var(--txt2); margin-top:2px; line-height:1.4; }
+.duty-m { flex:1; min-width:0; font-size:12px; }
+.duty-m .tag { margin:0 3px 3px 0; }
+.duty-r { display:flex; gap:6px; flex-shrink:0; }
+.chip-x { cursor:pointer; margin-left:4px; color:var(--red2); font-weight:bold; }
+
 /* 模态弹窗 */
 .modal-mask {
   position:absolute; inset:0; background:rgba(8,10,6,.78); z-index:50;
@@ -2793,182 +2804,96 @@ const UI = {
   /* ---- 人物信息 ---- */
   openChars() { UI.renderChars(); UI.showScreen('scr-chars'); },
 
-  /* ---- 职务指派（集中管理厨师/农场/床位/训练） ---- */
+  /* ---- 职务指派（V335 简化版：每建筑一行——已指派可撤下/换人，空缺点「＋选人」弹窗） ---- */
   openDuty() { UI.renderDuty(); UI.showScreen('scr-duty'); },
+  /* 选人弹窗元数据：职责一句话 + 无合适人选提示 */
+  DUTY_PICK_META: {
+    kitchen:      { icon:'🍳', pick:'厨师',   hint:'负责烤面包与每日食物产出（消耗当值者体力）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='chef')?'没有可指派的厨师（可能已担任其他职务）':`去广播站招募一位厨师（${DATA.CLASSES.chef.price} 💰）` },
+    lab:          { icon:'🧪', pick:'实验员', hint:'生产解毒针（消耗当值者体力与材料）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='scientist')?'没有可指派的科学家（可能已担任其他职务）':`去广播站招募一位科学家（${DATA.CLASSES.scientist.price} 💰）` },
+    workshop:     { icon:'⚒️', pick:'工匠',   hint:'打造装备（不限职业，打造消耗当值者体力）', empty:()=>'没有可指派的成员' },
+    hospital:     { icon:'🏥', pick:'医务人员', hint:'生产绷带（消耗当值者体力与材料）', empty:g=>g.chars.some(c=>!c.dead&&(c.cls==='doctor'||c.cls==='nurse'))?'没有可指派的医生/护士（可能已担任其他职务）':`去广播站招募一位医生（${DATA.CLASSES.doctor.price} 💰）或护士（${DATA.CLASSES.nurse.price} 💰）` },
+    farm:         { icon:'🌾', pick:'耕作者', hint:'每天消耗体力换食物产出（不限职业）', empty:()=>'没有可指派的成员' },
+    bed:          { icon:'🛏️', pick:'入住成员', hint:'入住寝室床位，每晚额外恢复生命与体力（重伤睡满自愈）', empty:()=>'没有可入住的成员' },
+    tent:         { icon:'⛺', pick:'入住成员', hint:'入住帐篷铺位，每晚额外恢复生命与体力（重伤睡满自愈）', empty:()=>'没有可入住的成员' },
+    gym:          { icon:'🏋️', pick:'训练成员', hint:'每天消耗体力换经验（体力不足/重伤当天停训）', empty:()=>'没有可指派的成员' },
+    towerArrow:   { icon:'🏯', pick:'箭塔操作员', hint:'操作箭塔参战（参战消耗弹药资源，不耗体力；操作员不可出战）', empty:()=>'没有可指派的成员' },
+    towerBallista:{ icon:'🚀', pick:'弩塔操作员', hint:'操作弩塔参战（参战消耗弹药资源，不耗体力；操作员不可出战）', empty:()=>'没有可指派的成员' },
+  },
+  /* 选人弹窗：按 DUTY_CONFIG 职业限定过滤候选，冲突/重伤/体力不足标注禁选；指派仍走 Game.assignDuty 统一校验 */
+  openDutyPicker(type) {
+    const g = Game.g, C = DUTY_CONFIG[type], M = UI.DUTY_PICK_META[type];
+    if (!g || !C || !M) return;
+    const lv = g[C.lv] || 0;
+    if (lv <= 0) { UI.toast('该建筑尚未建造'); return; }
+    const occ = C.slot ? (g[C.slot] ? [g[C.slot]] : []) : (g[C.array] || []);
+    if (C.capacity && occ.length >= lv) { UI.toast(C.fullMsg(g)); return; }
+    const occSet = new Set(occ);
+    const wc = C.workCost ? C.workCost() : 0;
+    let cands = g.chars.filter(c=>!c.dead && !occSet.has(c.id));
+    if (C.cls) cands = cands.filter(c=>Array.isArray(C.cls) ? C.cls.includes(c.cls) : c.cls===C.cls);
+    const rows = cands.map(c=>{
+      const duty = Game.dutyOf(c.id);
+      const bad = ((wc || C.noInjured) && c.injured) ? '重伤在身' : (wc && c.stamina < wc) ? `体力不足 ${wc}⚡` : (duty ? `已任：${duty}` : null);
+      const info = `<span class="tag">${DATA.CLASSES[c.cls].name}</span> <span class="tag">Lv.${c.level}</span>${c.injured?'<span class="tag red">重伤</span>':''}`;
+      const right = bad ? `<span class="tag red">${bad}</span>` : `<button class="btn primary small" onclick="Game.assignDuty('${type}','${c.id}');UI.closeModal();UI.renderDuty()">指派</button>`;
+      return `<div class="char-card" style="align-items:center">
+        <div class="avatar ${c.cls.slice(0,3)}" style="width:44px;height:44px;font-size:20px">${DATA.CLASSES[c.cls].icon}</div>
+        <div style="flex:1"><b>${c.name}</b> ${info}<br>
+        <span style="font-size:12px;color:var(--txt2)">❤️ ${c.hp}/${Game.effHp(c)} · ⚡ ${c.stamina}/${Game.effSt(c)}</span></div>${right}</div>`;
+    }).join('');
+    UI.modal(`<h3>${M.icon} 选择${M.pick}</h3><div class="wiki-p">${M.hint}</div>${rows || `<div class="wiki-p" style="color:var(--red2)">${M.empty(g)}</div>`}` + UI.closeRow());
+  },
   renderDuty() {
     const g = Game.g; if (!g) return;
-    const alive = g.chars.filter(c=>!c.dead);
-    const name = id => { const c = g.chars.find(c=>c.id===id && !c.dead); return c ? c.name : null; };
-    const cc = (c, badges, sub, right) => `<div class="char-card" style="align-items:center">
-      <div class="avatar ${c.cls.slice(0,3)}" style="width:44px;height:44px;font-size:20px">${DATA.CLASSES[c.cls].icon}</div>
-      <div style="flex:1">
-        <b>${c.name}</b> <span class="tag">Lv.${c.level}</span> ${badges}<br>
-        <span style="font-size:12px;color:var(--txt2)">${sub}</span>
-      </div>${right}</div>`;
-    let html = `<div class="panel"><h3>👥 职务总览</h3><div class="wiki-p" style="font-size:12px;color:var(--txt2)">每人每天只能担任<b>一个</b>建筑职务；换岗随时免费。收益与消耗在主界面「进入下一天」时统一结算。</div>
-      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
-        ${g.kitchenLv>0 ? `<span class="tag yellow">🍳 厨师：${name(g.kitchenChef)||'空缺'}</span>` : '<span class="tag">🍳 厨房未建造</span>'}
-        ${g.labLv>0 ? `<span class="tag yellow">🧪 实验室：${name(g.labChef)||'空缺'}</span>` : '<span class="tag">🧪 实验室未建造</span>'}
-        ${g.hospitalLv>0 ? `<span class="tag yellow">🏥 医院：${name(g.hospitalDoc)||'空缺'}</span>` : '<span class="tag">🏥 医院未建造</span>'}
-        ${g.farmLv>0 ? `<span class="tag yellow">🌾 农场：${name(g.farmWorker)||'空缺'}</span>` : '<span class="tag">🌾 农场未建造</span>'}
-        ${g.towerArrowLv>0 ? `<span class="tag yellow">🏯 箭塔：${name(g.towerArrowOp)||'空缺'}</span>` : ''}
-        ${g.towerBallistaLv>0 ? `<span class="tag yellow">🚀 弩塔：${name(g.towerBallistaOp)||'空缺'}</span>` : ''}
-        ${g.dormLv>0 ? `<span class="tag yellow">🛏️ 床位：${(g.dormBeds||[]).filter(id=>name(id)).length}/${g.dormLv}</span>` : '<span class="tag">🛏️ 寝室未建造</span>'}
-        ${g.tentLv>0 ? `<span class="tag yellow">⛺ 帐篷：${(g.tentBeds||[]).filter(id=>name(id)).length}/${g.tentLv}</span>` : '<span class="tag">⛺ 帐篷未搭建</span>'}
-        ${g.gymLv>0 ? `<span class="tag yellow">🏋️ 训练：${(g.gymSlots||[]).filter(id=>name(id)).length}/${g.gymLv}</span>` : '<span class="tag">🏋️ 健身房未建造</span>'}
-      </div>
-      <div class="row" style="margin-top:10px"><button class="btn primary small" onclick="Game.recommendDuty()">✨ 一键最佳分配</button></div></div>`;
-
-    /* 职务面板统一渲染：当值者/空缺提示/候选名单的结构共用 dutyPanel，
-       厨师/实验室/农场（单槽位）与寝室/健身房（多槽位）差异全部由配置描述 */
-    const dutyPanel = P => {
-      let h = `<div class="panel"><h3>${P.title}</h3>`;
-      const occ = P.occupants;
-      if (occ.length) {
-        occ.forEach(o=>{
-          h += cc(o, P.occBadge(o), P.occSub(o), `<button class="btn warn small" onclick="${P.unCall(o)};UI.renderDuty()">${P.unLabel}</button>`);
-        });
-      } else {
-        h += `<div class="wiki-p" style="color:var(--red2);margin-top:8px">${P.empty}</div>`;
-      }
-      if (P.cands.length) {
-        h += `<div class="wiki-p" style="margin-top:10px">${P.candTitle(P.cands.length)}</div>`;
-        const full = !!P.fullTag && occ.length >= P.capacity();
-        P.cands.forEach(c=>{
-          const duty = Game.dutyOf(c.id);
-          const bad = P.candBad(c);
-          const badges = `${duty?`<span class="tag blue">已任：${duty}</span>`:''}${c.injured?'<span class="tag red">重伤</span>':''}${P.staminaCost&&!c.injured&&!duty&&c.stamina<P.staminaCost?'<span class="tag red">⚡不足</span>':''}`;
-          const right = (P.fullTag && full) ? `<span class="tag red">${P.fullTag}</span>`
-            : (duty ? '<span class="tag red">职务冲突</span>'
-            : (bad ? '<span class="tag red">无法指派</span>'
-            : `<button class="btn primary small" onclick="${P.assignCall(c)};UI.renderDuty()">${P.assignLabel}</button>`));
-          h += cc(c, badges, P.candSub(c), right);
-        });
-      }
-      return h + `</div>`;
-    };
-    const occOf = id => { const c = id ? g.chars.find(x=>x.id===id && !x.dead) : null; return c ? [c] : []; };
-    const arrOf = arr => (arr||[]).map(id=>g.chars.find(x=>x.id===id && !x.dead)).filter(Boolean);
+    const occOf = id => id ? g.chars.find(x=>x.id===id && !x.dead) : null;
     const effSub = o => `⚡ ${o.stamina}/${Game.effSt(o)}`;
     const hpStSub = o => `❤️ ${o.hp}/${Game.effHp(o)} · ⚡ ${o.stamina}/${Game.effSt(o)}`;
     const expSub = o => `Lv.${o.level} 经验 ${o.exp}/${Game.expNeed(o.level)} · ⚡ ${o.stamina}/${Game.effSt(o)}`;
-    const K = DATA.KITCHEN, F = DATA.FARM, Dm = DATA.DORM, Dg = DATA.GYM;
-    const beds = (g.dormBeds||[]).filter(id=>g.chars.some(x=>x.id===id&&!x.dead));
-    const tents = (g.tentBeds||[]).filter(id=>g.chars.some(x=>x.id===id&&!x.dead));
-    const slots = (g.gymSlots||[]).filter(id=>g.chars.some(x=>x.id===id&&!x.dead));
-    [
-      { built: g.kitchenLv > 0,
-        title:`🍳 厨师（每天 -${K.workCost}⚡ → 产 ${K.out(g.kitchenLv)} 🍞）`,
-        occupants: occOf(g.kitchenChef),
-        occBadge:()=>'<span class="tag blue">当值厨师</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（体力 &lt;${K.workCost} 时停产）`,
-        unLabel:'撤职', unCall:()=>'Game.unassignKitchen()',
-        empty:`⚠️ 厨师空缺——厨房没有产出。${alive.some(c=>c.cls==='chef')?'从下方名单指派。':`去广播站招募一位厨师（${DATA.CLASSES.chef.price} 💰）。`}`,
-        cands: alive.filter(c=>c.cls==='chef' && c.id!==g.kitchenChef),
-        candTitle:n=>`可指派厨师（${n}）：`, candSub:effSub, candBad:c=>c.injured||c.stamina<K.workCost,
-        staminaCost:K.workCost, fullTag:null, assignLabel:'指派',
-        assignCall:c=>`Game.assignKitchen('${c.id}')` },
-      { built: g.labLv > 0,
-        title:`🧪 实验室当值（生产解毒针：${Game.produceStamina(DATA.PRODUCE.antidote,'labLv')}⚡ + ${Game.matsStr(DATA.PRODUCE.antidote.mats)} → 背包）`,
-        occupants: occOf(g.labChef),
-        occBadge:()=>'<span class="tag blue">实验员</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（体力 &lt;${Game.produceStamina(DATA.PRODUCE.antidote,'labLv')} 时无法生产，不影响出战）`,
-        unLabel:'撤职', unCall:()=>'Game.unassignLab()',
-        empty:`⚠️ 实验室空置——没有科学家当值就无法生产解毒针。${alive.some(c=>c.cls==='scientist')?'从下方名单指派。':`去广播站招募一位科学家（${DATA.CLASSES.scientist.price} 💰）。`}`,
-        cands: alive.filter(c=>c.cls==='scientist' && c.id!==g.labChef),
-        candTitle:n=>`可指派科学家（${n}）：`, candSub:effSub, candBad:c=>c.injured,
-        staminaCost:0, fullTag:null, assignLabel:'指派',
-        assignCall:c=>`Game.assignLab('${c.id}')` },
-      { built: g.workshopLv > 0,
-        title:`⚒️ 工坊当值（打造消耗当值者体力：${Math.min(...DATA.RECIPES.map(r=>r.stamina))}⚡ ~ ${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡ · 不限职业）`,
-        occupants: occOf(g.workshopChef),
-        occBadge:()=>'<span class="tag blue">工匠</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（体力不足时无法打造，不影响出战）`,
-        unLabel:'撤职', unCall:()=>'Game.unassignWorkshop()',
-        empty:`⚠️ 工坊空置——没有工匠当值就无法打造装备。${alive.length?'从下方名单指派（不限职业）。':''}`,
-        cands: alive.filter(c=>c.id!==g.workshopChef),
-        candTitle:n=>`可指派工匠（${n}）：`, candSub:effSub, candBad:c=>c.injured,
-        staminaCost:0, fullTag:null, assignLabel:'指派',
-        assignCall:c=>`Game.assignWorkshop('${c.id}')` },
-      { built: g.hospitalLv > 0,
-        title:`🏥 医院当值（生产绷带：${Game.produceStamina(DATA.PRODUCE.bandage,'hospitalLv')}⚡ + ${Game.matsStr(DATA.PRODUCE.bandage.mats)} → 背包）`,
-        occupants: occOf(g.hospitalDoc),
-        occBadge:()=>'<span class="tag blue">医务员</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（体力 &lt;${Game.produceStamina(DATA.PRODUCE.bandage,'hospitalLv')} 时无法生产，不影响出战）`,
-        unLabel:'撤职', unCall:()=>'Game.unassignHospital()',
-        empty:`⚠️ 医院空置——没有医生或护士当值就无法生产绷带。${alive.some(c=>c.cls==='doctor'||c.cls==='nurse')?'从下方名单指派。':`去广播站招募一位医生（${DATA.CLASSES.doctor.price} 💰）或护士（${DATA.CLASSES.nurse.price} 💰）。`}`,
-        cands: alive.filter(c=>(c.cls==='doctor'||c.cls==='nurse') && c.id!==g.hospitalDoc),
-        candTitle:n=>`可指派医务人员（${n}）：`, candSub:effSub, candBad:c=>c.injured,
-        staminaCost:0, fullTag:null, assignLabel:'指派',
-        assignCall:c=>`Game.assignHospital('${c.id}')` },
-      { built: g.farmLv > 0,
-        title:`🌾 农场耕作（每天 -${F.workCost}⚡ → 产 ${F.out(g.farmLv)} 🍞）`,
-        occupants: occOf(g.farmWorker),
-        occBadge:()=>'<span class="tag blue">农场耕作</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（体力 &lt;${F.workCost} 时停产）`,
-        unLabel:'撤职', unCall:()=>'Game.unassignFarm()',
-        empty:'⚠️ 无人耕作——农场荒着没有产出。从下方名单指派（任意职业）。',
-        cands: alive.filter(c=>c.id!==g.farmWorker),
-        candTitle:n=>`可指派成员（${n}）：`, candSub:effSub, candBad:c=>c.injured||c.stamina<F.workCost,
-        staminaCost:F.workCost, fullTag:null, assignLabel:'指派',
-        assignCall:c=>`Game.assignFarm('${c.id}')` },
-      { built: g.dormLv > 0,
-        title:`🛏️ 寝室床位（${beds.length}/${g.dormLv} · 每晚额外 +${Dm.regenAmt}❤️+${Dm.regenAmt}⚡）`,
-        occupants: arrOf(g.dormBeds),
-        occBadge:o=>o.injured?'<span class="tag red">重伤（睡满自愈）</span>':'<span class="tag blue">入住中</span>',
-        occSub:hpStSub,
-        unLabel:'退房', unCall:o=>`Game.unassignBed('${o.id}')`,
-        empty:'⚠️ 床位全部空置。从下方名单安排成员入住。',
-        cands: alive.filter(c=>!beds.includes(c.id)),
-        candTitle:n=>`可入住成员（${n}）：`, candSub:hpStSub, candBad:()=>false,
-        staminaCost:0, fullTag:'床位已满', capacity:()=>g.dormLv, assignLabel:'入住',
-        assignCall:c=>`Game.assignBed('${c.id}')` },
-      { built: g.tentLv > 0,
-        title:`⛺ 帐篷铺位（${tents.length}/${g.tentLv} · 每晚额外 +${DATA.TENT.regenAmt}❤️+${DATA.TENT.regenAmt}⚡）`,
-        occupants: arrOf(g.tentBeds),
-        occBadge:o=>o.injured?'<span class="tag red">重伤（睡满自愈）</span>':'<span class="tag blue">入住中</span>',
-        occSub:hpStSub,
-        unLabel:'退房', unCall:o=>`Game.unassignTent('${o.id}')`,
-        empty:'⚠️ 铺位全部空置。从下方名单安排成员入住。',
-        cands: alive.filter(c=>!tents.includes(c.id)),
-        candTitle:n=>`可入住成员（${n}）：`, candSub:hpStSub, candBad:()=>false,
-        staminaCost:0, fullTag:'铺位已满', capacity:()=>g.tentLv, assignLabel:'入住',
-        assignCall:c=>`Game.assignTent('${c.id}')` },
-      { built: g.gymLv > 0,
-        title:`🏋️ 健身房训练（${slots.length}/${g.gymLv} · 每天 -${Dg.staminaCost}⚡ +${Dg.expAmt} 经验）`,
-        occupants: arrOf(g.gymSlots),
-        occBadge:o=>{ const stop=o.injured||o.stamina<Dg.staminaCost; return o.injured?'<span class="tag red">重伤停训</span>':(stop?'<span class="tag red">⚡不足停训</span>':'<span class="tag blue">训练中</span>'); },
-        occSub:expSub,
-        unLabel:'撤下', unCall:o=>`Game.unassignGym('${o.id}')`,
-        empty:'⚠️ 训练位全部空置。从下方名单指派成员。',
-        cands: alive.filter(c=>!slots.includes(c.id)),
-        candTitle:n=>`可指派成员（${n}）：`, candSub:expSub, candBad:c=>c.injured||c.stamina<Dg.staminaCost,
-        staminaCost:Dg.staminaCost, fullTag:'训练位已满', capacity:()=>g.gymLv, assignLabel:'指派',
-        assignCall:c=>`Game.assignGym('${c.id}')` },
-      { built: g.towerArrowLv > 0,
-        title:`🏯 箭塔操作员（Lv.${g.towerArrowLv} · 参战消耗弹药 · 操作员不可出战）`,
-        occupants: occOf(g.towerArrowOp),
-        occBadge:o=>o.injured?'<span class="tag red">重伤（无法参战）</span>':'<span class="tag blue">操控箭塔</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（参战消耗弹药资源，不耗体力）`,
-        unLabel:'撤职', unCall:()=>`Game.unassignTowerOp('arrow')`,
-        empty:'⚠️ 箭塔无人操控——外出探索时不会参战。从下方名单指派一名操作员。',
-        cands: alive.filter(c=>c.id!==g.towerArrowOp),
-        candTitle:n=>`可指派操作员（${n}）：`, candSub:effSub, candBad:c=>c.injured,
-        fullTag:null, assignLabel:'指派',
-        assignCall:c=>`Game.assignTowerOp('arrow','${c.id}')` },
-      { built: g.towerBallistaLv > 0,
-        title:`🚀 弩塔操作员（Lv.${g.towerBallistaLv} · 参战消耗弹药 · 操作员不可出战）`,
-        occupants: occOf(g.towerBallistaOp),
-        occBadge:o=>o.injured?'<span class="tag red">重伤（无法参战）</span>':'<span class="tag blue">操控弩塔</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（参战消耗弹药资源，不耗体力）`,
-        unLabel:'撤职', unCall:()=>`Game.unassignTowerOp('ballista')`,
-        empty:'⚠️ 弩塔无人操控——外出探索时不会参战。从下方名单指派一名操作员。',
-        cands: alive.filter(c=>c.id!==g.towerBallistaOp),
-        candTitle:n=>`可指派操作员（${n}）：`, candSub:effSub, candBad:c=>c.injured,
-        fullTag:null, assignLabel:'指派',
-        assignCall:c=>`Game.assignTowerOp('ballista','${c.id}')` },
-    ].forEach(P=>{ if (P.built) html += dutyPanel(P); });
-
+    /* 十个建筑职务行：未建→灰态；单槽→撤下/换人；多槽→chips+空位选人 */
+    const rows = [
+      { type:'kitchen', built:g.kitchenLv>0, icon:'🍳', name:'厨师', hint:`每天 -${DATA.KITCHEN.workCost}⚡ → 产 ${DATA.KITCHEN.out(g.kitchenLv)} 🍞`,
+        occ:occOf(g.kitchenChef), sub:effSub },
+      { type:'lab', built:g.labLv>0, icon:'🧪', name:'实验室', hint:`解毒针 ${Game.produceStamina(DATA.PRODUCE.antidote,'labLv')}⚡+${Game.matsStr(DATA.PRODUCE.antidote.mats)}`,
+        occ:occOf(g.labChef), sub:effSub },
+      { type:'workshop', built:g.workshopLv>0, icon:'⚒️', name:'工坊', hint:`打造装备（耗当值者体力 ${Math.min(...DATA.RECIPES.map(r=>r.stamina))}~${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡ · 不限职业）`,
+        occ:occOf(g.workshopChef), sub:effSub },
+      { type:'hospital', built:g.hospitalLv>0, icon:'🏥', name:'医院', hint:`绷带 ${Game.produceStamina(DATA.PRODUCE.bandage,'hospitalLv')}⚡+${Game.matsStr(DATA.PRODUCE.bandage.mats)}`,
+        occ:occOf(g.hospitalDoc), sub:effSub },
+      { type:'farm', built:g.farmLv>0, icon:'🌾', name:'农场耕作', hint:`每天 -${DATA.FARM.workCost}⚡ → 产 ${DATA.FARM.out(g.farmLv)} 🍞`,
+        occ:occOf(g.farmWorker), sub:effSub },
+      { type:'bed', built:g.dormLv>0, icon:'🛏️', name:'寝室床位', hint:`每晚额外 +${DATA.DORM.regenAmt}❤️+${DATA.DORM.regenAmt}⚡`,
+        arr:(g.dormBeds||[]).map(occOf).filter(Boolean), cap:g.dormLv, sub:hpStSub },
+      { type:'tent', built:g.tentLv>0, icon:'⛺', name:'帐篷铺位', hint:`每晚额外 +${DATA.TENT.regenAmt}❤️+${DATA.TENT.regenAmt}⚡`,
+        arr:(g.tentBeds||[]).map(occOf).filter(Boolean), cap:g.tentLv, sub:hpStSub },
+      { type:'gym', built:g.gymLv>0, icon:'🏋️', name:'训练位', hint:`每天 -${DATA.GYM.staminaCost}⚡ +${DATA.GYM.expAmt} 经验`,
+        arr:(g.gymSlots||[]).map(occOf).filter(Boolean), cap:g.gymLv, sub:expSub },
+      { type:'towerArrow', built:g.towerArrowLv>0, icon:'🏯', name:'箭塔操作员', hint:'参战耗弹药 · 操作员不可出战',
+        occ:occOf(g.towerArrowOp), sub:effSub },
+      { type:'towerBallista', built:g.towerBallistaLv>0, icon:'🚀', name:'弩塔操作员', hint:'参战耗弹药 · 操作员不可出战',
+        occ:occOf(g.towerBallistaOp), sub:effSub },
+    ];
+    let html = `<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:2px">
+      <span class="wiki-p" style="margin:0;font-size:12px">每人每天一个职务 · 换岗免费 · 进下一天结算</span>
+      <button class="btn primary small" onclick="Game.recommendDuty();UI.renderDuty()">✨ 一键分配</button></div></div>
+      <div class="panel"><h3>📋 建筑职务</h3><div id="duty-rows">`;
+    rows.forEach(R=>{
+      html += `<div class="duty-row"><div class="duty-l">${R.icon} <b>${R.name}</b><div class="duty-hint">${R.hint}</div></div><div class="duty-m">`;
+      if (!R.built) {
+        html += `<span class="tag">未建造</span>`;
+      } else if (R.arr) {
+        R.arr.forEach(o=>{ html += `<span class="tag blue">👤 ${o.name} Lv.${o.level}<a class="chip-x" onclick="Game.unassignDuty('${R.type}','${o.id}');UI.renderDuty()">✕</a></span><div class="duty-hint">${R.sub(o)}</div>`; });
+        const n = R.arr.length;
+        if (n < R.cap) html += `<button class="btn primary small" onclick="UI.openDutyPicker('${R.type}')">＋ 选人</button>`;
+        html += `<div class="duty-hint">${n}/${R.cap}${n>=R.cap?'（已满）':''}</div>`;
+      } else if (R.occ) {
+        html += `<span class="tag blue">👤 ${R.occ.name} Lv.${R.occ.level}</span>${R.occ.injured?'<span class="tag red">重伤</span>':''}<div class="duty-hint">${R.sub(R.occ)}</div></div>
+          <div class="duty-r"><button class="btn small" onclick="UI.openDutyPicker('${R.type}')">换人</button><button class="btn warn small" onclick="Game.unassignDuty('${R.type}');UI.renderDuty()">撤下</button></div>`;
+      } else {
+        html += `<span class="tag yellow">空缺</span></div><div class="duty-r"><button class="btn primary small" onclick="UI.openDutyPicker('${R.type}')">＋ 选人</button></div>`;
+      }
+      html += `</div>`;
+    });
+    html += `</div></div>`;
     document.getElementById('duty-page').innerHTML = html;
   },
   renderBuild() {

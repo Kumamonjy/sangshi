@@ -53,13 +53,16 @@ const c3 = Game.createChar('civilian'); g.chars.push(c3);
   assert(r.cost>0, `T4e 全员吃饭消耗 ${r.cost}`);
   assert(g.day > 1, 'T4f 天数推进');
 
-  // ===== T5 UI：指派页与建筑页分工 =====
+  // ===== T5 UI：指派页与建筑页分工（V335 简化版：建筑行+选人弹窗） =====
   UI.renderDuty();
   const dutyHtml = elems['duty-page'] ? elems['duty-page'].innerHTML : '';
-  assert(dutyHtml.includes('职务总览') && dutyHtml.includes('农场耕作'), 'T5a 指派页渲染四模块总览');
-  assert(dutyHtml.includes(c3.name) && dutyHtml.includes('撤职'), 'T5b 指派页显示当值者与撤职按钮');
-  assert(dutyHtml.includes('已任：'), 'T5c 指派页显示职务冲突标签');
-  assert(typeof UI.openDuty==='function' && typeof UI.renderDuty==='function', 'T5d 主界面指派入口函数存在');
+  assert(dutyHtml.includes('建筑职务') && dutyHtml.includes('农场耕作'), 'T5a 指派页渲染建筑职务行');
+  assert(dutyHtml.includes(c3.name) && dutyHtml.includes('撤下'), 'T5b 指派页显示当值者与撤下按钮');
+  UI.openDutyPicker('gym');
+  const pickHtml = elems['modal-body'] ? elems['modal-body'].innerHTML : '';
+  assert(pickHtml.includes('已任：'), 'T5c 选人弹窗显示职务冲突标签');
+  UI.closeModal();
+  assert(typeof UI.openDuty==='function' && typeof UI.renderDuty==='function' && typeof UI.openDutyPicker==='function', 'T5d 主界面指派入口函数存在');
   UI.campSel='kitchen';
   UI.renderBuild();
   const all = Object.values(elems).map(e=>e.innerHTML||'').join('');

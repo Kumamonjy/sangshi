@@ -21,12 +21,14 @@ const [s1, s2] = g.chars;
   const s1Card = teamHtml.split('<div class="char-card').slice(1).find(c=>c.includes(`<b>${s1.name}</b>`)) || '';
   assert(!s1Card.includes(`🗡️${s1.atk} 🛡️${s1.def} `), 'T2c 出战页无裸字段');
 
-  // T3 指派页与人物信息一致
+  // T3 指派页与人物一致（V335 简化版：厨房行 ⚡ 上限 + 床位行 ❤️ 上限，均走 eff*）
   g.kitchenLv = 1; g.farmLv = 0; g.dormLv = 1; g.gymLv = 0;
+  Game.assignKitchen(s1.id); Game.assignBed(s1.id);
   UI.renderDuty();
   const dutyHtml = elems['duty-page'].innerHTML || Object.values(elems).map(e=>e.innerHTML).join('');
   assert(dutyHtml.includes(`/${stB}`), 'T3a 指派页体力上限含装备');
   assert(dutyHtml.includes(`/${hpB}`), 'T3b 指派页生命上限含装备');
+  Game.unassignDuty('kitchen'); Game.unassignDuty('bed', s1.id);
 
   // T4 晚餐分配弹窗模板走 eff 函数（源码断言，弹窗依赖过夜流程不在单测内复现）
   assert(html.includes(`❤️\${c.hp}/\${Game.effHp(c)}　⚡\${c.stamina}/\${Game.effSt(c)}`), 'T4 晚餐弹窗生命/体力含装备');

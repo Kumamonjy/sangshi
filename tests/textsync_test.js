@@ -10,7 +10,7 @@ UI.renderDuty();
 const dh = elems['duty-page'].innerHTML;
 const minS = Math.min(...DATA.RECIPES.map(r=>r.stamina));
 const maxS = Math.max(...DATA.RECIPES.map(r=>r.stamina));
-assert(dh.includes(`工坊当值（打造消耗当值者体力：${minS}⚡ ~ ${maxS}⚡`), 'T1a 工坊当值体力区间由配方生成');
+assert(dh.includes(`打造装备（耗当值者体力 ${minS}~${maxS}⚡ · 不限职业）`), 'T1a 工坊当值体力区间由配方生成');
 assert(!dh.includes('长矛'), 'T1b 不再写死具体装备名');
 
 // T2 百科·建筑表：费用直接取 DATA + upCost，与实际建造/升级一致

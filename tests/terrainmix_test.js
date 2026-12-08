@@ -8,11 +8,11 @@ const g = Game.g;
   // T1 配方数据
   const EXP = { market:{water:10,rubble:8,ruin:6,crate:8,barrel:2,iceN:3},
     gas:{water:4,rubble:6,ruin:5,crate:7,barrel:20},
-    hospital:{water:6,rubble:8,ruin:10,crate:7,barrel:2,iceN:8,toxic:5},
+    hospital:{water:4,rubble:8,ruin:10,crate:7,barrel:2,iceN:8,toxic:5},
     forest:{water:5,rubble:5,ruin:5,crate:4,iceN:6,forest:18},
     camp:{water:5,rubble:6,ruin:5,crate:4,barrel:10,forest:6},
-    factory:{water:4,rubble:15,ruin:8,crate:4,barrel:10,iceN:12,toxic:5}, street:{water:6,rubble:10,ruin:14,crate:6,barrel:3,iceN:2},
-    base:{water:6,rubble:14,ruin:12,crate:5,barrel:6,iceN:9,toxic:3} };
+    factory:{water:2,rubble:15,ruin:8,crate:4,barrel:10,iceN:12,toxic:5}, street:{water:6,rubble:10,ruin:14,crate:6,barrel:3,iceN:2},
+    base:{water:3,rubble:14,ruin:12,crate:5,barrel:6,iceN:9,toxic:3} };
   assert(DATA.ZONES.length===8 && DATA.ZONES.every(z=>JSON.stringify(z.terrain)===JSON.stringify(EXP[z.id])), 'T1 八区域地形配方正确');
 
   // T2 start 按配方散布：工厂应出现 10 桶
@@ -21,14 +21,14 @@ const g = Game.g;
   await Battle.start(DATA.ZONES.find(z=>z.id==='factory'));
   const cnt = t => Battle.b.terrain.flat().filter(x=>x===t).length;
   assert(cnt('barrel')===10, `T2a 工厂 10 桶（实际 ${cnt('barrel')}）`);
-  assert(cnt('rubble')===15 && cnt('water')===4 && cnt('crate')===4, `T2b 工厂 rubble15/water4/crate4（${cnt('rubble')}/${cnt('water')}/${cnt('crate')}）`);
+  assert(cnt('rubble')===15 && cnt('water')===2 && cnt('crate')===4, `T2b 工厂 rubble15/water2/crate4（${cnt('rubble')}/${cnt('water')}/${cnt('crate')}）`);
   const ruined = Battle.b.ruins && Object.keys(Battle.b.ruins).length;
   assert(ruined===8, `T2c 废墟翻找点 8（${ruined}）`);
 
   // T3 换区域：医院积水 12、超市物资箱 8
   UI.teamSelected = [c.id];
   await Battle.start(DATA.ZONES.find(z=>z.id==='hospital'));
-  assert(cnt('water')===6 && cnt('ruin')===10 && cnt('barrel')===2, `T3a 医院 water6/ruin10/barrel2（${cnt('water')}/${cnt('ruin')}/${cnt('barrel')}）`);
+  assert(cnt('water')===4 && cnt('ruin')===10 && cnt('barrel')===2, `T3a 医院 water4/ruin10/barrel2（${cnt('water')}/${cnt('ruin')}/${cnt('barrel')}）`);
   UI.teamSelected = [c.id];
   await Battle.start(DATA.ZONES.find(z=>z.id==='market'));
   assert(cnt('crate')===8 && cnt('barrel')===2, `T3b 超市 crate8/barrel2（${cnt('crate')}/${cnt('barrel')}）`);

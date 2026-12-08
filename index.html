@@ -99,15 +99,10 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .equip-cell .ic { font-size:16px; }
 .hr { height:1px; background:var(--line); margin:10px 0; }
 
-/* 职务指派行（V335 简化版：已指派=撤下/换人，空缺=选人弹窗） */
-.duty-row { display:flex; align-items:center; gap:8px; padding:10px 2px; border-bottom:1px solid var(--line); }
-.duty-row:last-child { border-bottom:none; }
-.duty-l { flex:0 0 106px; font-size:13px; }
-.duty-l b { font-size:14px; }
-.duty-hint { font-size:11px; color:var(--txt2); margin-top:2px; line-height:1.4; }
-.duty-m { flex:1; min-width:0; font-size:12px; }
-.duty-m .tag { margin:0 3px 3px 0; }
-.duty-r { display:flex; gap:6px; flex-shrink:0; }
+/* 职务指派模块（V335b：每建筑一个独立 panel，纵向排列） */
+.duty-line { display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.duty-hint { font-size:11px; color:var(--txt2); margin-top:3px; line-height:1.5; }
+.duty-line .duty-hint { margin-top:0; }
 .chip-x { cursor:pointer; margin-left:4px; color:var(--red2); font-weight:bold; }
 
 /* 模态弹窗 */
@@ -2872,28 +2867,31 @@ const UI = {
       { type:'towerBallista', built:g.towerBallistaLv>0, icon:'🚀', name:'弩塔操作员', hint:'参战耗弹药 · 操作员不可出战',
         occ:occOf(g.towerBallistaOp), sub:effSub },
     ];
-    let html = `<div class="panel"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:2px">
+    let html = `<div class="panel"><div class="row" style="justify-content:space-between;align-items:center">
       <span class="wiki-p" style="margin:0;font-size:12px">每人每天一个职务 · 换岗免费 · 进下一天结算</span>
-      <button class="btn primary small" onclick="Game.recommendDuty();UI.renderDuty()">✨ 一键分配</button></div></div>
-      <div class="panel"><h3>📋 建筑职务</h3><div id="duty-rows">`;
+      <button class="btn primary small" onclick="Game.recommendDuty();UI.renderDuty()">✨ 一键分配</button></div></div>`;
+    /* 每建筑一个独立 panel，纵向排列（V335b） */
     rows.forEach(R=>{
-      html += `<div class="duty-row"><div class="duty-l">${R.icon} <b>${R.name}</b><div class="duty-hint">${R.hint}</div></div><div class="duty-m">`;
+      html += `<div class="panel">`;
       if (!R.built) {
-        html += `<span class="tag">未建造</span>`;
+        html += `<h3>${R.icon} ${R.name} <span class="tag">未建造</span></h3><div class="duty-hint">${R.hint}</div>`;
       } else if (R.arr) {
-        R.arr.forEach(o=>{ html += `<span class="tag blue">👤 ${o.name} Lv.${o.level}<a class="chip-x" onclick="Game.unassignDuty('${R.type}','${o.id}');UI.renderDuty()">✕</a></span><div class="duty-hint">${R.sub(o)}</div>`; });
         const n = R.arr.length;
-        if (n < R.cap) html += `<button class="btn primary small" onclick="UI.openDutyPicker('${R.type}')">＋ 选人</button>`;
-        html += `<div class="duty-hint">${n}/${R.cap}${n>=R.cap?'（已满）':''}</div>`;
+        html += `<h3>${R.icon} ${R.name} <span class="tag ${n>=R.cap?'':'yellow'}">${n}/${R.cap}${n>=R.cap?' 已满':''}</span></h3><div class="duty-hint">${R.hint}</div>`;
+        R.arr.forEach(o=>{
+          html += `<div class="duty-line"><span class="tag blue">👤 ${o.name} Lv.${o.level}<a class="chip-x" onclick="Game.unassignDuty('${R.type}','${o.id}');UI.renderDuty()">✕</a></span><span class="duty-hint">${R.sub(o)}</span></div>`;
+        });
+        if (n < R.cap) html += `<div class="row" style="margin-top:10px"><button class="btn primary small" onclick="UI.openDutyPicker('${R.type}')">＋ 选人</button></div>`;
       } else if (R.occ) {
-        html += `<span class="tag blue">👤 ${R.occ.name} Lv.${R.occ.level}</span>${R.occ.injured?'<span class="tag red">重伤</span>':''}<div class="duty-hint">${R.sub(R.occ)}</div></div>
-          <div class="duty-r"><button class="btn small" onclick="UI.openDutyPicker('${R.type}')">换人</button><button class="btn warn small" onclick="Game.unassignDuty('${R.type}');UI.renderDuty()">撤下</button></div>`;
+        html += `<h3>${R.icon} ${R.name} ${R.occ.injured?'<span class="tag red">重伤</span>':'<span class="tag blue">当值中</span>'}</h3>
+          <div class="duty-line"><span class="tag blue">👤 ${R.occ.name} Lv.${R.occ.level}</span><span class="duty-hint">${R.sub(R.occ)}</span></div>
+          <div class="row" style="margin-top:10px"><button class="btn small" onclick="UI.openDutyPicker('${R.type}')">换人</button><button class="btn warn small" onclick="Game.unassignDuty('${R.type}');UI.renderDuty()">撤下</button></div>`;
       } else {
-        html += `<span class="tag yellow">空缺</span></div><div class="duty-r"><button class="btn primary small" onclick="UI.openDutyPicker('${R.type}')">＋ 选人</button></div>`;
+        html += `<h3>${R.icon} ${R.name} <span class="tag yellow">空缺</span></h3><div class="duty-hint">${R.hint}</div>
+          <div class="row" style="margin-top:10px"><button class="btn primary small" onclick="UI.openDutyPicker('${R.type}')">＋ 选人</button></div>`;
       }
       html += `</div>`;
     });
-    html += `</div></div>`;
     document.getElementById('duty-page').innerHTML = html;
   },
   renderBuild() {

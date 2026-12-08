@@ -56,7 +56,7 @@ const c3 = Game.createChar('civilian'); g.chars.push(c3);
   // ===== T5 UI：指派页与建筑页分工（V335 简化版：建筑行+选人弹窗） =====
   UI.renderDuty();
   const dutyHtml = elems['duty-page'] ? elems['duty-page'].innerHTML : '';
-  assert(dutyHtml.includes('建筑职务') && dutyHtml.includes('农场耕作'), 'T5a 指派页渲染建筑职务行');
+  assert(dutyHtml.includes('🍳 厨师') && dutyHtml.includes('农场耕作'), 'T5a 指派页每建筑独立模块纵向排列');
   assert(dutyHtml.includes(c3.name) && dutyHtml.includes('撤下'), 'T5b 指派页显示当值者与撤下按钮');
   UI.openDutyPicker('gym');
   const pickHtml = elems['modal-body'] ? elems['modal-body'].innerHTML : '';

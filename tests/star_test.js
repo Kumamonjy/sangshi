@@ -37,6 +37,11 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   assert(DATA.HORDE.starMix===undefined, 'T2c 尸潮无 starMix（回退旧数量逻辑）');
   const fac = zones.find(z=>z.id==='factory');
   assert(fac.bonusPool && fac.bonusPool.behemoth===0.2, 'T2d 工厂保留暴君彩蛋池（bonusPool 配额外掷骰）');
+  // V332 星级等级修正：1★/2★=-1、3★=0、4★=+1（基准 = 出战平均等级-1）
+  g.chars.forEach(c=>{ c.level=10; c.stamina=100; });
+  const lvOf = zid => { UI.teamSelected = g.chars.slice(0,3).map(c=>c.id); Battle.start(zones.find(x=>x.id===zid)); const lv=Battle.b.zLevel; Battle.b=null; return lv; };
+  assert(lvOf('market')===8 && lvOf('hospital')===8 && lvOf('street')===9 && lvOf('base')===10, 'T2e 星级等级修正：平均 Lv.10 → 1★/2★ 敌 Lv.8、3★ Lv.9、4★ Lv.10（V332）');
+  g.chars.forEach(c=>{ c.level=1; });
 
   // ===== T3 配额制生成 =====
   const dist = zid => {

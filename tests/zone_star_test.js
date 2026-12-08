@@ -26,7 +26,7 @@ const g = Game.g;
   assert(r2.gold===12 && r2.food===6, 'T3c 2★ ×1.2 多资源分别折算');
 
   // ===== T4 丧尸强度星级修正（功能级：1★ vs 4★ 同角色开战对比） =====
-  const c = Game.createChar('soldier','探索员',false); c.stamina=999; c.injured=false; g.chars.push(c);
+  const c = Game.createChar('soldier','探索员',false); c.stamina=999; c.injured=false; c.level=5; g.chars.push(c);
   UI.teamSelected = [c.id];
   await Battle.start(DATA.ZONES.find(z=>z.id==='market'));
   const mktZ = Battle.b.units.find(u=>u.side==='enemy' && u.zombieType==='walker');
@@ -35,18 +35,18 @@ const g = Game.g;
   await Battle.start(DATA.ZONES.find(z=>z.id==='base'));
   const baseZ = Battle.b.units.find(u=>u.side==='enemy');
   const baseLv = Battle.b.zLevel;
-  assert(mktLv===1, `T4a 1★ 超市丧尸等级 = 平均-2 → ${mktLv}（新手友好）`);
-  assert(baseLv===2, `T4b 4★ 基地丧尸等级 = 平均-1+2 → ${baseLv}`);
+  assert(mktLv===3, `T4a 1★ 超市丧尸等级 = 平均-1-1 → ${mktLv}`);
+  assert(baseLv===5, `T4b 4★ 基地丧尸等级 = 平均-1+1（V332 修正表） → ${baseLv}`);
   const W = DATA.ZOMBIES.walker.base.maxHp;
-  assert(mktZ.maxHp===Math.round(W*(1+0.1*(mktLv-1))), 'T4c 超市丧尸按 Lv1（不成长）');
+  assert(mktZ.maxHp===Math.round(W*(1+0.1*(mktLv-1))), `T4c 超市丧尸按 Lv${mktLv} 成长（+10%/级）`);
   const bz = DATA.ZOMBIES[baseZ.zombieType].base.maxHp;
-  assert(baseZ.maxHp===Math.round(bz*(1+0.1*(baseLv-1))), 'T4d 基地丧尸按 Lv2 成长（+10%）');
+  assert(baseZ.maxHp===Math.round(bz*(1+0.1*(baseLv-1))), `T4d 基地丧尸按 Lv${baseLv} 成长（+10%/级）`);
 
   // ===== T5 探索页显示：强度徽章 + 折算产出 + 系数标注 =====
   UI.openZones();
   const body = elems['zone-list'].innerHTML;
-  assert(body.includes('丧尸强度 +2 级') && body.includes('丧尸强度 -1 级'), 'T5a 4★ 显示「+2 级」/ 1★ 显示「-1 级」');
-  assert((body.match(/丧尸强度/g)||[]).length === DATA.ZONES.filter(z=>z.danger!==2).length, 'T5b 2★ 基准图不显示强度徽章');
+  assert(body.includes('丧尸强度 +1 级') && body.includes('丧尸强度 -1 级'), 'T5a 4★ 显示「+1 级」/ 1★/2★ 显示「-1 级」（V332）');
+  assert((body.match(/丧尸强度/g)||[]).length === DATA.ZONES.filter(z=>z.danger!==3).length, 'T5b 3★ 基准图不显示强度徽章（V332）');
   assert(body.includes('星级产出 ×1.8') && body.includes('星级产出 ×1.5') && body.includes('星级产出 ×1.2'), 'T5c 产出系数标注（4★/3★/2★）');
   assert(body.includes('💰 50-81'), 'T5d 基地金币显示折算后区间');
 

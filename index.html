@@ -909,7 +909,7 @@ DATA.CLASSES = {
   }
 };
 
-/* 丧尸图鉴：基础值同步角色加强；等级成长 = 生命/攻击/防御按基础值 +10% 每级（丧尸等级 = 出战平均等级 - 1） */
+/* 丧尸图鉴：基础值同步角色加强；等级成长 = 生命/攻击/防御按基础值 +10% 每级（丧尸等级 = 出战平均等级 - 1 + 星级修正，V332：1★/2★-1、3★±0、4★+1） */
 DATA.ZOMBIES = {
   walker:  { name:'游荡丧尸', icon:'🧟', desc:'最常见的丧尸，行动迟缓但成群出没。偶尔会凶猛撕咬，撕开猎物伤口。',
              base:{ maxHp:200, atk:30, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:10, gold:[1,2], weight:40,
@@ -3999,7 +3999,7 @@ const UI = {
       const Z = Battle.zoneDef(z);
       const m = Battle.starMult(z.danger);
       const mainStr = UI.lootRangeStr(Z.main, z.danger), subStr = UI.lootRangeStr(Z.sub, z.danger), terrStr = UI.terrainStr(Z.terrain);
-      const dz = z.danger - 2;   // V270 星级强度修正：-1/0/+1/+2（0 级为基准不显示）
+      const dz = [0,-1,-1,0,1][z.danger||2];   // V332 星级强度修正：1★/2★-1、3★±0、4★+1（0 级为基准不显示）
       const strTag = dz===0 ? '' : `　<b style="color:${dz>0?'var(--red2)':'var(--green2)'}">丧尸强度 ${dz>0?'+':''}${dz} 级</b>`;
       const multTag = m>1 ? `<span class="tag yellow">星级产出 ×${m}</span>` : '';
       const bossTag = (Z.boss || Z.bonusPool) ? '<span class="tag red">💀 首领出没</span>' : '';   // V292 有首领/暴君的图显性警示
@@ -4376,7 +4376,7 @@ const UI = {
       <div class="wiki-sec panel"><h4>⚔️ 敌人图鉴</h4>
         <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:9%"><col style="width:6%"><col style="width:5%"><col style="width:21%"><col style="width:21%"></colgroup><tr><th>类型</th><th>星级</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>特性</th><th>技能</th></tr>${zomRows}</table></div>
         <div class="wiki-p" style="margin-top:4px">👉 表格可<b>左右滑动</b>查看完整内容</div>
-        <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
+        <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>（V332）；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
         <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
         <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
         <div class="wiki-p" style="margin-top:4px">同一星级内各类型<b>等概率</b>随机抽取（V327），实际构成每局都会变化。</div>
@@ -4904,8 +4904,8 @@ const Battle = {
     // 出战消耗体力
     team.forEach(c=>{ c.stamina = Math.max(0, c.stamina - 15); });
 
-    // 丧尸等级 = 出战角色平均等级 - 1 + 星级修正（V270 区分度：1★-2 / 2★-1 基准 / 3★±0 / 4★+1，向下取整最低 1）
-    const zLevel = Math.max(1, Math.floor(team.reduce((s,c)=>s+c.level,0) / Math.max(1,team.length)) - 1 + (Z.danger - 2));
+    // 丧尸等级 = 出战角色平均等级 - 1 + 星级修正（V332：1★-1 / 2★-1 / 3★±0 / 4★+1，向下取整最低 1）
+    const zLevel = Math.max(1, Math.floor(team.reduce((s,c)=>s+c.level,0) / Math.max(1,team.length)) - 1 + [0,-1,-1,0,1][Z.danger||2]);
 
     const b = Battle.b = {
       zone, zoneCfg:Z, zLevel, speed:1, turn:1, phase:'player',

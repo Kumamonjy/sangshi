@@ -1040,7 +1040,7 @@ DATA.ZONES = [
     main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, boss:false, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
     terrain:{ water:4, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, pool:{runner:4, brute:9, licker:5, savage:6, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
+    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, pool:{runner:4, brute:9, licker:5, savage:6, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
     main:{metal:[9,14]}, sub:{med:[3,6],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:4, raider_mg:1, raider_medic:2, bull:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
@@ -7114,7 +7114,7 @@ const Battle = {
     // 结算经验：按实际击败的丧尸类型累计，出战全员每人全额；失败减半（向上取整）；重伤成员只获得 50%（向上取整）
     const killed = b.units.filter(u=>u.side==='enemy' && u.hp<=0);
     // 击杀赏金：每只按丧尸难度掉落 1~10 金币（撤离/失败同样照计）
-    const killGoldTotal = killed.reduce((s,u)=>s + Battle.rollKillGold(u.zombieType), 0);
+    let killGoldTotal = killed.reduce((s,u)=>s + Battle.rollKillGold(u.zombieType), 0);
     let expEach = killed.reduce((s,u)=>{ const Z = DATA.ZOMBIES[u.zombieType]; return s + ((Z && Z.exp) || 15); }, 0);
     if (result==='lose') expEach = Math.ceil(expEach/2);
     const expHalf = Math.ceil(expEach*0.5);
@@ -7140,6 +7140,11 @@ const Battle = {
     }
     if (result==='lose') {
       Object.keys(loot).forEach(k=>loot[k]=Math.floor(loot[k]/2));
+    }
+    // V331 撤离：仅手头所得减半——战斗拾取与击杀赏金 ×0.5（floor），无通关奖励；经验照常、装备/搜索发现/藏品不掉落
+    if (result==='flee') {
+      Object.keys(loot).forEach(k=>loot[k]=Math.floor(loot[k]/2));
+      killGoldTotal = Math.floor(killGoldTotal/2);
     }
 
     // 入库
@@ -7233,7 +7238,7 @@ const Battle = {
       ${killGoldHtml}
       ${colHtml||''}
       ${searchHtml||''}
-      ${result==='win'?rwHtml:(result==='lose'?`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':'📦 区域搜集'}</span><b style="color:var(--red2)">${b.horde?'营地失守，无奖励':'探险失败，无奖励'}</b></div>${lossHtml}`:'<div class="loot-line"><span>📦 区域搜集</span><b style="color:var(--yellow)">撤离，无通关奖励</b></div>')}
+      ${result==='win'?rwHtml:(result==='lose'?`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':'📦 区域搜集'}</span><b style="color:var(--red2)">${b.horde?'营地失守，无奖励':'探险失败，无奖励'}</b></div>${lossHtml}`:'<div class="loot-line"><span>📦 区域搜集</span><b style="color:var(--yellow)">撤离：拾取与赏金减半，无通关奖励</b></div>')}
       ${totalHtml}
       ${statHtml}
       ${dropEq?`<div class="wiki-p" style="color:var(--green2);margin-top:6px">🎁 装备掉落：${dropEq.icon} <b>${dropEq.name}</b>（${dropEq.desc}）——已放入背包，在人物信息中可穿戴</div>`:''}

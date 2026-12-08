@@ -24,7 +24,7 @@ const mkU = (ref, side, hp, zt) => ({ uid:'x'+Math.random(), side, ref, hp, maxH
   assert(ok, 'T2a 300 次抽样均在区间内');
   assert(Battle.rollKillGold('behemoth')===10 && Battle.rollKillGold('unknown')===1, 'T2b 霸主固定 10 / 未知类型保底 1');
 
-  // ===== T3 结算入账：撤离也照计，且不受拾取减半影响 =====
+  // ===== T3 结算入账：V331 撤离减半——拾取与赏金各 ×0.5（floor） =====
   const c = Game.createChar('civilian', '赏金测试');
   g.chars.push(c);
   g.res.gold = 500;
@@ -35,7 +35,8 @@ const mkU = (ref, side, hp, zt) => ({ uid:'x'+Math.random(), side, ref, hp, maxH
             mkU(null,'enemy',150,'savage') ] };
   await Battle.finish('flee');
   const delta = g.res.gold - 500;
-  assert(delta>=10+1+1+10 && delta<=10+2+2+10, 'T3a 赏金合计 12~14（2 游荡 + 霸主）叠加拾取 10 金');
+  // 赏金 12~14 → 减半 6~7；拾取 10 金 → 减半 5；合计 11~12
+  assert(delta>=11 && delta<=12, 'T3a 撤离减半：拾取 10→5、赏金 12~14→6~7（V331）');
 
   // ===== T4 未击杀不产出赏金 =====
   g.res.gold = 500;

@@ -23,8 +23,11 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
     return n * (vals.reduce((a,b)=>a+b,0)/vals.length) + (z.boss?10:0);
   };
   const income = id => avgGold(id) + bounty(zone(id));
-  assert(income('base') > income('street') && income('street') > income('gas') && income('gas') > income('market'),
-    `T1c 金币图收入单调（含赏金）：基地${income('base')} > 商业街${income('street')} > 加油站${income('gas')} > 超市${income('market')}（工厂/医院为金属/药品图）`);
+  // V331 风险收益成正比：商业街加怪（7-9 只）后杀怪收入反超基地，梯度调整为 街 > 基 > 加油 > 超市
+  assert(income('street') > income('gas') && income('gas') > income('market') && income('base') > income('gas'),
+    `T1c 金币图收入梯度（V331 商业街加怪后杀怪收入第一）：商业街${income('street')} / 基地${income('base')} > 加油站${income('gas')} > 超市${income('market')}（工厂/医院为金属/药品图）`);
+  const st = zone('street');
+  assert(st.count[0]===7 && st.count[1]===9 && st.starMix['2'][0]===3 && st.starMix['3'][0]===3, 'T1d 商业街敌人 7-9 只（⭐⭐×3＋⭐⭐⭐×3~4，V331 风险收益成正比）');
 
   // ===== T2 药物补充 =====
   const hospital = zone('hospital'), factory = zone('factory'), street = zone('street');

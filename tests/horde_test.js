@@ -29,6 +29,7 @@ const g = Game.g;
   cs[1].injured = true;                       // 重伤不上场
   g.towerArrowLv = 1; g.towerArrowOp = cs[3].id;   // cs3 操控工事，不占出战位
   g.weather = 'sunny';
+  const W0 = g.res.wood, M0 = g.res.metal;
   Battle.startHorde();
   const b = Battle.b;
   assert(b && b.horde && b.zone.id==='horde', 'T3a 进入守城战');
@@ -39,7 +40,8 @@ const g = Game.g;
   assert(fighters.length===2 && fighters.every(u=>u.ref===cs[0]||u.ref===cs[2]), 'T3d 存活未重伤者全员出战，操作员与重伤者不上场');
   const towers = b.units.filter(u=>u.isTower);
   assert(towers.length===1 && towers[0].row===H.midRow, 'T3e 工事部署在中间一行');
-  assert(cs[3].stamina===85, 'T3f 操作员工事参战消耗15⚡');
+  assert(cs[3].stamina===100, 'T3f 操作员工事参战不再消耗体力（V333）');
+  assert(g.res.wood===W0-3 && g.res.metal===M0-2, 'T3f2 箭塔参战扣弹药 🪵3⚙️2（V333）');
   const avg = (cs[0].level + cs[2].level) / 2;
   assert(b.zLevel === Math.max(1, Math.floor(avg)-1), 'T3g 丧尸等级 = 出战平均等级向下取整 -1');
 

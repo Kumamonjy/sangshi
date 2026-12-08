@@ -82,7 +82,7 @@ const g = Game.g;
   assert(!p.includes('每回合自动选择射程内最近敌人开火'), 'T6c 机制长说明收进弹窗');
   UI.openTowerModal('arrow', true);
   mh = elems['modal-body'].innerHTML;
-  assert(mh.includes('操作员') && mh.includes('15⚡'), 'T6d 弹窗含操作员说明与体力消耗');
+  assert(mh.includes('操作员') && mh.includes('弹药'), 'T6d 弹窗含操作员说明与弹药消耗（V333 不再耗体力）');
   assert(mh.includes('兵哥') && (mh.includes('南护士')||mh.includes('农夫老张')), 'T6e 塔候选任意职业');
   UI.quickAssignTower(nur.id);
   assert(g.towerArrowOp===nur.id, 'T6f 弹窗直选指派操作员');

@@ -1193,17 +1193,19 @@ DATA.EMPTY_EQUIP = { weapon:null, head:null, armor:null, shoes:null, acc:null, i
 
 /* 工坊：制造装备 */
 DATA.WORKSHOP = { name:'工坊', icon:'🏭', buildCost:130, upgradeCost:200, maxLv:5, desc:'消耗金币、木材、布料与金属制造装备和消耗品，造好的物品放入背包后可在人物信息中穿戴或携带。每升一级，制造与升级装备的材料消耗减少 10%（向上取整）。' };
-/* 防御工事：营地建造后需指派操作员才会参战，不占出战位、无体力、不可移动、随机落在战场底部两行，被摧毁仅本场消失 */
+/* 防御工事：营地建造后需指派操作员才会参战（V333：参战消耗弹药资源、不再消耗体力），不占出战位、无体力、不可移动、随机落在战场底部两行，被摧毁仅本场消失 */
 DATA.TOWERS = {
   arrow: { id:'arrow', name:'箭塔', icon:'🏯', lvKey:'towerArrowLv', opKey:'towerArrowOp', maxLv:5,
     buildCost:{ gold:50, wood:24, metal:10 }, upgradeCost:120,
     hp:200, atk:60, def:10, range:4, critRate:0.05, critDmg:1.5,
-    desc:'固定自动射击，无法移动，每回合自动攻击射程内最近的敌人；需指派操作员才能参战。' },
+    ammoCost:{ wood:3, metal:2 },
+    desc:'固定自动射击，无法移动，每回合自动攻击射程内最近的敌人；需指派操作员才能参战（每次参战消耗 🪵3 ⚙️2，不耗体力）。' },
   ballista: { id:'ballista', name:'弩塔', icon:'🚀', lvKey:'towerBallistaLv', opKey:'towerBallistaOp', maxLv:5,
     buildCost:{ gold:60, wood:20, metal:15 }, upgradeCost:150,
     hp:180, atk:45, def:10, range:3, critRate:0.05, critDmg:1.5,
+    ammoCost:{ wood:2, metal:3 },
     skill:{ name:'穿射', desc:'沿上下左右一个方向，对直线 2 格内所有单位（敌我双方）造成 100% 攻击力的伤害。冷却 3 回合。无体力消耗。', cost:0, cd:3, type:'attack', shape:'line', lineLen:2, mult:1.0 },
-    desc:'固定弩机，无法移动，每回合自动攻击；技能「穿射」可贯穿一条直线上的所有敌人（冷却 3 回合）；需指派操作员才能参战。' },
+    desc:'固定弩机，无法移动，每回合自动攻击；技能「穿射」可贯穿一条直线上的所有敌人（冷却 3 回合）；需指派操作员才能参战（每次参战消耗 🪵2 ⚙️3，不耗体力）。' },
 };
 /* ═════════════════════════════════════════════════════════════════════
    📐 装备定价参考表（V205 定案 · 后续新增装备统一按此核价 · 不在前端展示）
@@ -1523,13 +1525,13 @@ const DUTY_CONFIG = {
     fullMsg:g=>`训练位已满（Lv.${g.gymLv} 共 ${g.gymLv} 个），先撤下一位或升级健身房`,
     assignMsg:c=>`🏋️ ${c.name} 开始训练，每天 -${DATA.GYM.staminaCost}⚡ 换 +${DATA.GYM.expAmt} 经验（不影响出战）`,
     unassignMsg:c=>`${c.name} 已停止训练` },
-  towerArrow: { slot:'towerArrowOp', lv:'towerArrowLv', checks:['already','conflict','injured','stamina'], noInjured:true, workCost:()=>15, action:'操控工事',
+  towerArrow: { slot:'towerArrowOp', lv:'towerArrowLv', checks:['already','conflict','injured'], noInjured:true, action:'操控工事',
     already:'已经在操控箭塔了',
-    assignMsg:c=>`🏯 ${c.name} 成为箭塔操作员（每次参战消耗 15⚡，不可出战），外出探索时箭塔会自动参战`,
+    assignMsg:c=>`🏯 ${c.name} 成为箭塔操作员（参战消耗 🪵3⚙️2、不耗体力，不可出战），外出探索时箭塔会自动参战`,
     unassignMsg:c=>`${c.name} 已离开箭塔操作位，箭塔暂时无法参战` },
-  towerBallista: { slot:'towerBallistaOp', lv:'towerBallistaLv', checks:['already','conflict','injured','stamina'], noInjured:true, workCost:()=>15, action:'操控工事',
+  towerBallista: { slot:'towerBallistaOp', lv:'towerBallistaLv', checks:['already','conflict','injured'], noInjured:true, action:'操控工事',
     already:'已经在操控弩塔了',
-    assignMsg:c=>`🚀 ${c.name} 成为弩塔操作员（每次参战消耗 15⚡，不可出战），外出探索时弩塔会自动参战`,
+    assignMsg:c=>`🚀 ${c.name} 成为弩塔操作员（参战消耗 🪵2⚙️3、不耗体力，不可出战），外出探索时弩塔会自动参战`,
     unassignMsg:c=>`${c.name} 已离开弩塔操作位，弩塔暂时无法参战` },
 };
 
@@ -2456,6 +2458,12 @@ const Game = {
     if (cid === Game.g.towerBallistaOp) return 'ballista';
     return null;
   },
+  /* V333 工事弹药：参战消耗资源（不耗体力）；ammoStr 显示消耗文案，towerAmmoLack 判断是否够付 */
+  ammoStr(T){ return Object.entries(T.ammoCost).map(([k,v])=>UI.resIcon(k)+'×'+v).join('　'); },
+  towerAmmoLack(key){
+    const T = DATA.TOWERS[key]; if (!T || !T.ammoCost) return false;
+    return Object.entries(T.ammoCost).some(([k,v])=>Game.g.res[k] < v);
+  },
   assignTowerOp(key, cid){ Game.assignDuty(key==='arrow' ? 'towerArrow' : 'towerBallista', cid); },
   unassignTowerOp(key){ Game.unassignDuty(key==='arrow' ? 'towerArrow' : 'towerBallista'); },
   /* ---- V276 收藏室：藏品研读与后天天赋槽位 ---- */
@@ -2938,26 +2946,26 @@ const UI = {
         staminaCost:Dg.staminaCost, fullTag:'训练位已满', capacity:()=>g.gymLv, assignLabel:'指派',
         assignCall:c=>`Game.assignGym('${c.id}')` },
       { built: g.towerArrowLv > 0,
-        title:`🏯 箭塔操作员（Lv.${g.towerArrowLv} · 每次参战 -15⚡ · 操作员不可出战）`,
+        title:`🏯 箭塔操作员（Lv.${g.towerArrowLv} · 参战消耗弹药 · 操作员不可出战）`,
         occupants: occOf(g.towerArrowOp),
         occBadge:o=>o.injured?'<span class="tag red">重伤（无法参战）</span>':'<span class="tag blue">操控箭塔</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（每次参战消耗 15⚡）`,
+        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（参战消耗弹药资源，不耗体力）`,
         unLabel:'撤职', unCall:()=>`Game.unassignTowerOp('arrow')`,
-        empty:'⚠️ 箭塔无人操控——外出探索时不会参战。从下方名单指派一名操作员（需 15⚡）。',
+        empty:'⚠️ 箭塔无人操控——外出探索时不会参战。从下方名单指派一名操作员。',
         cands: alive.filter(c=>c.id!==g.towerArrowOp),
-        candTitle:n=>`可指派操作员（${n}）：`, candSub:effSub, candBad:c=>c.injured||c.stamina<15,
-        staminaCost:15, fullTag:null, assignLabel:'指派',
+        candTitle:n=>`可指派操作员（${n}）：`, candSub:effSub, candBad:c=>c.injured,
+        fullTag:null, assignLabel:'指派',
         assignCall:c=>`Game.assignTowerOp('arrow','${c.id}')` },
       { built: g.towerBallistaLv > 0,
-        title:`🚀 弩塔操作员（Lv.${g.towerBallistaLv} · 每次参战 -15⚡ · 操作员不可出战）`,
+        title:`🚀 弩塔操作员（Lv.${g.towerBallistaLv} · 参战消耗弹药 · 操作员不可出战）`,
         occupants: occOf(g.towerBallistaOp),
         occBadge:o=>o.injured?'<span class="tag red">重伤（无法参战）</span>':'<span class="tag blue">操控弩塔</span>',
-        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（每次参战消耗 15⚡）`,
+        occSub:o=>`⚡ ${o.stamina}/${Game.effSt(o)}（参战消耗弹药资源，不耗体力）`,
         unLabel:'撤职', unCall:()=>`Game.unassignTowerOp('ballista')`,
-        empty:'⚠️ 弩塔无人操控——外出探索时不会参战。从下方名单指派一名操作员（需 15⚡）。',
+        empty:'⚠️ 弩塔无人操控——外出探索时不会参战。从下方名单指派一名操作员。',
         cands: alive.filter(c=>c.id!==g.towerBallistaOp),
-        candTitle:n=>`可指派操作员（${n}）：`, candSub:effSub, candBad:c=>c.injured||c.stamina<15,
-        staminaCost:15, fullTag:null, assignLabel:'指派',
+        candTitle:n=>`可指派操作员（${n}）：`, candSub:effSub, candBad:c=>c.injured,
+        fullTag:null, assignLabel:'指派',
         assignCall:c=>`Game.assignTowerOp('ballista','${c.id}')` },
     ].forEach(P=>{ if (P.built) html += dutyPanel(P); });
 
@@ -3157,7 +3165,7 @@ const UI = {
           const lv = g[T.lvKey] || 0, grow = 1 + 0.1 * Math.max(0, lv-1);
           const opId = g[T.opKey] || null, opC = opId ? g.chars.find(x=>x.id===opId) : null;
           const op = Game.towerOperator(k);
-          const opState = op ? `<b>${op.name}</b>${op.stamina<15?' <span style="color:var(--red2)">（⚡不足15，无法参战）</span>':''}` : (opC ? `<b>${opC.name}</b> <span style="color:var(--red2)">（${opC.dead?'已阵亡':'重伤'}，无法参战）</span>` : '<span style="color:var(--red2)">空缺</span>');
+          const opState = op ? `<b>${op.name}</b>${Game.towerAmmoLack(k)?' <span style="color:var(--red2)">（弹药不足，无法参战）</span>':''}` : (opC ? `<b>${opC.name}</b> <span style="color:var(--red2)">（${opC.dead?'已阵亡':'重伤'}，无法参战）</span>` : '<span style="color:var(--red2)">空缺</span>');
           const stats = `<div class="row" style="margin-top:8px;flex-wrap:wrap">
             <span class="tag red">❤️ ${Math.round(T.hp*grow)}</span>
             <span class="tag">🗡️ ${Math.round(T.atk*grow)}</span>
@@ -3169,9 +3177,10 @@ const UI = {
             ? `${stats}
               <div class="wiki-p" style="margin-top:8px">建造成本：<b>${Game.towerCostStr(T.buildCost)}</b>${Game.canAfford(T.buildCost)?'':'　<span style="color:var(--red2)">资源不足</span>'}</div>
               <button class="btn primary" style="margin-top:8px" ${Game.canAfford(T.buildCost)?'':'disabled'} onclick="Game.buildTower('${k}')">🏰 建造${T.name}</button>
-              <div class="wiki-p" style="margin-top:8px;font-size:12px;color:var(--txt2)">建成后需指派操作员（15⚡/次，操作员不可出战）才能参战：随机落在战场底部两行，无体力、不可移动、每回合自动攻击；被摧毁只在本场消失，下次探索重新出现。</div>`
+              <div class="wiki-p" style="margin-top:8px;font-size:12px;color:var(--txt2)">建成后需指派操作员（操作员不可出战）才能参战，每次参战消耗弹药 ${Game.ammoStr(T)}（V333 不耗体力）：随机落在战场底部两行，无体力、不可移动、每回合自动攻击；被摧毁只在本场消失，下次探索重新出现。</div>`
             : `${stats}
               <div class="wiki-p" style="margin-top:8px">👤 操作员：${opState}</div>
+              <div class="wiki-p" style="margin-top:4px">🏹 参战消耗：${Game.ammoStr(T)}（资源不足时本塔不参战）</div>
               <div class="row" style="margin-top:6px">
                 <button class="btn" style="flex:1" onclick="UI.openTowerModal('${k}', true)">👤 操作员</button>
               </div>
@@ -3646,7 +3655,7 @@ const UI = {
         </div>`; }).join('')}</div>` : ''}
       ${UI.closeRow()}`);
   },
-  /* V275 防御工事操作员弹窗：指派/撤职（任意职业，参战耗 15⚡，操作员不可出战） */
+  /* V275 防御工事操作员弹窗：指派/撤职（任意职业，V333 参战耗弹药资源，操作员不可出战） */
   openTowerModal(k, assign) { UI.twKey = k; UI.twAssign = !!assign; UI.renderTowerModal(); },
   toggleTowerAssign() { UI.twAssign = !UI.twAssign; UI.renderTowerModal(); },
   quickAssignTower(cid) { Game.assignTowerOp(UI.twKey, cid); UI.twAssign = false; UI.renderTowerModal(); },
@@ -3657,11 +3666,11 @@ const UI = {
     const op = opId ? g.chars.find(c=>c.id===opId && !c.dead) : null;
     const opDead = opId && !op;
     UI.modal(`<h3>${T.icon} ${T.name} Lv.${g[T.lvKey]} · 操作员</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每次参战消耗操作员 15⚡；操作员本人不可出战。塔随机落在战场底部两行，无体力、不可移动，每回合自动攻击射程内最近敌人；被摧毁只在本场消失。${T.skill?`技能「${T.skill.name}」：${T.skill.desc}`:''}</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每次参战消耗弹药 ${Game.ammoStr(T)}（V333 不再消耗体力）；操作员本人不可出战。塔随机落在战场底部两行，无体力、不可移动，每回合自动攻击射程内最近敌人；被摧毁只在本场消失。${T.skill?`技能「${T.skill.name}」：${T.skill.desc}`:''}</div>
       <div class="wiki-p" style="margin-top:4px;font-size:12px">
         <div class="row" style="gap:6px">
           <span style="flex:1;min-width:0">${op
-            ? `👤 操作员：<b>${op.name}</b>（⚡ ${op.stamina}/${Game.effSt(op)}${op.stamina<15?'　<span style="color:var(--red2)">⚡不足，无法参战</span>':''}）`
+            ? `👤 操作员：<b>${op.name}</b>${Game.towerAmmoLack(k)?'　<span style="color:var(--red2)">弹药不足，无法参战</span>':''}`
             : `<span style="color:var(--red2)">${opDead?'操作员已阵亡——':'⚠️ 操作员空缺——'}需指派后才能参战</span>`}</span>
           <button class="btn small" onclick="UI.toggleTowerAssign()">${op?'🔄 更换':'👤 指派'}</button>
         </div>
@@ -3672,7 +3681,7 @@ const UI = {
             <b>${c.name}</b>
             <span style="color:var(--txt2)">${DATA.CLASSES[c.cls].name}　⚡${c.stamina}</span>
             ${c.injured?'<span class="tag red">重伤</span>':''}
-            ${c.stamina<15?'<span class="tag red">⚡不足</span>':''}
+            ${Game.towerAmmoLack(k)?'<span class="tag red">弹药不足</span>':''}
             ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
           </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px">没有可指派的成员</div>'}</div>` : ''}
       </div>
@@ -4303,7 +4312,7 @@ const UI = {
         }).join('')}
         </table>
         <div class="wiki-p" style="margin-top:6px"><b>工事详情</b>（随配置同步）：${['arrow','ballista'].map(k=>`${DATA.TOWERS[k].desc}`).join('')}</div>
-        <div class="wiki-p" style="margin-top:6px">每类最多建造 <b>1 座</b>，可升级至 Lv.5（每级生命/攻击 +10%，基准价 ×(1+0.5×当前等级)）。建成后需在「职务」中<b>指派一名操作员</b>：指派要求体力 ≥15⚡，<b>每次参战再消耗操作员 15⚡</b>，且操作员<b>不可出战</b>（重伤或阵亡时工事无法参战）。参战时<b>不占出战位</b>：外出探索时随机部署在战场<b>底部两行</b>的空位，玩家行动结束后自动开火，弩塔在直线可命中 ≥2 名敌人时会优先施放「穿射」。工事没有体力限制；被摧毁只在本场消失，下次探索自动重建，也不会造成角色重伤。</div>
+        <div class="wiki-p" style="margin-top:6px">每类最多建造 <b>1 座</b>，可升级至 Lv.5（每级生命/攻击 +10%，基准价 ×(1+0.5×当前等级)）。建成后需在「职务」中<b>指派一名操作员</b>（任意健康成员即可，不要求体力），<b>每次参战消耗弹药</b>：箭塔 🪵3 ⚙️2、弩塔 🪵2 ⚙️3（V333 起<b>不再消耗体力</b>），弹药不足时该塔本场不参战；操作员<b>不可出战</b>（重伤或阵亡时工事无法参战）。参战时<b>不占出战位</b>：外出探索时随机部署在战场<b>底部两行</b>的空位，玩家行动结束后自动开火，弩塔在直线可命中 ≥2 名敌人时会优先施放「穿射」。工事没有体力限制；被摧毁只在本场消失，下次探索自动重建，也不会造成角色重伤。</div>
       </div>`;
     const secSave = `
       <div class="wiki-sec panel"><h4>💾 存档说明</h4>
@@ -5137,21 +5146,22 @@ const Battle = {
     ['arrow','ballista'].forEach(k=>{
       const T = DATA.TOWERS[k], lv = g[T.lvKey] || 0;
       if (lv <= 0) return;
-      /* 必须有健康且在岗的操作员，且每次参战消耗 15⚡ */
+      /* 必须有健康且在岗的操作员；V333 参战消耗弹药资源（不耗体力），不足则本塔不参战 */
       const op = Game.towerOperator(k);
       if (!op) {
         Battle.log(`⚠️ ${T.name}无人操控（需在职务中指派操作员），本场未参战`, 'bad');
         return;
       }
-      if (op.stamina < 15) {
-        Battle.log(`⚠️ ${T.name}操作员${op.name}体力不足 15⚡，本场未参战`, 'bad');
+      const lack = Object.entries(T.ammoCost).filter(([rk,rv])=>g.res[rk] < rv);
+      if (lack.length) {
+        Battle.log(`⚠️ ${T.name}弹药不足（${lack.map(([rk,rv])=>UI.resName(rk)+'×'+rv).join('、')}），本场未参战`, 'bad');
         return;
       }
-      op.stamina -= 15;
+      Object.entries(T.ammoCost).forEach(([rk,rv])=>{ g.res[rk] -= rv; });
       const pos = midRow!=null ? Battle.randomRowCell(midRow) : Battle.randomBottomCell();
       if (!pos) return;
       b.units.push(Battle.mkTower(k, lv, pos.r, pos.c));
-      Battle.log(`🏰 ${DATA.TOWERS[k].name}已部署（Lv.${lv}）`, 'good');
+      Battle.log(`🏰 ${DATA.TOWERS[k].name}已部署（Lv.${lv}，弹药 -${Object.entries(T.ammoCost).map(([rk,rv])=>rv+UI.resName(rk)).join(' ')}）`, 'good');
     });
   },
 

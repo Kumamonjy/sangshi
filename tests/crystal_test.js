@@ -7,7 +7,7 @@ const g = Game.g;
 (async () => {
   // ===== T1 定义 =====
   const C = DATA.EQUIPS.crystalshoes;
-  assert(C && C.name==='水晶鞋' && C.slot==='shoes' && C.icon==='🩰' && C.stats.hp===20 && C.stats.def===5 && C.stats.critRate===8 && C.stats.critDmg===16, 'T1 水晶鞋定义：HP20/防5/暴击8%/暴伤16%');
+  assert(C && C.name==='水晶鞋' && C.slot==='shoes' && C.icon==='🩰' && C.stats.hp===30 && C.stats.def===8 && C.stats.critRate===8 && C.stats.critDmg===16, 'T1 水晶鞋定义：HP30/防8/暴击8%/暴伤16%（V336 防具强化）');
 
   // ===== T2 不可打造 + TOP =====
   assert(!DATA.RECIPES.some(r=>r.id==='crystalshoes'), 'T2a 无打造配方（不可打造）');
@@ -35,7 +35,7 @@ const g = Game.g;
   Game.addEquip('crystalshoes', 1);
   const ic = (g.bagInst||[]).find(e=>e.id==='crystalshoes');
   Game.equipChar(t.id, 'shoes', ic.uid);
-  assert(Game.effHp(t)===baseHp+20 && Game.effDef(t)===baseDef+5, 'T4a HP+20/防+5');
+  assert(Game.effHp(t)===baseHp+30 && Game.effDef(t)===baseDef+8, 'T4a HP+30/防+8');
   assert(Game.effCrit(t)===baseCrit+8 && Game.effCritDmg(t)===baseDmg+16, 'T4b 暴击率+8%/暴伤+16%');
 
   // ===== T5 战斗聚合 =====
@@ -46,7 +46,7 @@ const g = Game.g;
   Battle.b.over = true;
 
   // ===== T6 摘要渲染 =====
-  assert(UI.eqStatsStr(C,0)==='血+20　防+5　暴击+8%　暴伤+16%', 'T6 摘要（四属性含双暴击）');
+  assert(UI.eqStatsStr(C,0)==='血+30　防+8　暴击+8%　暴伤+16%', 'T6 摘要（四属性含双暴击）');
 
   // ===== T7 百科收录 =====
   UI.wikiTab = 'equip'; UI.openWiki();

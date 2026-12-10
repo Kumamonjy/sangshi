@@ -1102,19 +1102,19 @@ DATA.SLOTS = [
   { id:'item',   name:'道具', icon:'🎒' },
 ];
 DATA.EQUIPS = {
-  cloth:  { id:'cloth',  name:'布衣', slot:'armor',  icon:'👕', stats:{hp:25, def:5},                 desc:'生命值 +25，防御力 +5' },
+  cloth:  { id:'cloth',  name:'布衣', slot:'armor',  icon:'👕', stats:{hp:38, def:8},                 desc:'生命值 +38，防御力 +8（V336 防具强化）' },
   bikini: { id:'bikini', name:'比基尼', slot:'armor', icon:'🩱', stats:{critRate:5, critDmg:10},       desc:'暴击率 +5%，暴击伤害 +10%；零防御的极限输出流护甲，赌一把暴击的 daring 之选' },
-  sportvest: { id:'sportvest', name:'运动背心', slot:'armor', icon:'🦺', stats:{hp:20, def:5, stamina:10}, desc:'生命值 +20，防御力 +5，体力值 +10；轻量透气，适合长线拉扯的战斗风格' },
-  paddedcoat: { id:'paddedcoat', name:'棉袄', slot:'armor', icon:'🧥', stats:{hp:60, def:15, stamina:-15}, desc:'生命值 +60，防御力 +15，体力值 -15；末日寒冬的重装之选，臃肿但保命' },
-  cshoes: { id:'cshoes', name:'布鞋', slot:'shoes',  icon:'👟', stats:{hp:10, stamina:10, def:3},     desc:'生命值 +10，体力值 +10，防御力 +3' },
-  rainboots: { id:'rainboots', name:'雨靴', slot:'shoes', icon:'👢', stats:{hp:15, def:10},            desc:'生命值 +15，防御力 +10' },
-  cottonshoes: { id:'cottonshoes', name:'棉鞋', slot:'shoes', icon:'🧦', stats:{hp:25, def:8},        desc:'生命值 +25，防御力 +8' },
+  sportvest: { id:'sportvest', name:'运动背心', slot:'armor', icon:'🦺', stats:{hp:30, def:8, stamina:15}, desc:'生命值 +30，防御力 +8，体力值 +15；轻量透气，适合长线拉扯的战斗风格' },
+  paddedcoat: { id:'paddedcoat', name:'棉袄', slot:'armor', icon:'🧥', stats:{hp:90, def:23, stamina:-15}, desc:'生命值 +90，防御力 +23，体力值 -15；末日寒冬的重装之选，臃肿但保命' },
+  cshoes: { id:'cshoes', name:'布鞋', slot:'shoes',  icon:'👟', stats:{hp:15, stamina:15, def:5},     desc:'生命值 +15，体力值 +15，防御力 +5' },
+  rainboots: { id:'rainboots', name:'雨靴', slot:'shoes', icon:'👢', stats:{hp:23, def:15},            desc:'生命值 +23，防御力 +15' },
+  cottonshoes: { id:'cottonshoes', name:'棉鞋', slot:'shoes', icon:'🧦', stats:{hp:38, def:12},        desc:'生命值 +38，防御力 +12' },
   heels: { id:'heels', name:'高跟鞋', slot:'shoes', icon:'👠', stats:{critRate:5, critDmg:10},        desc:'暴击率 +5%，暴击伤害 +10%；牺牲防护换取致命一击的暴击流鞋履' },
-  sneakers: { id:'sneakers', name:'运动鞋', slot:'shoes', icon:'🥾', stats:{hp:20, def:5, move:1, stamina:20}, desc:'生命值 +20，防御力 +5，移动力 +1，体力值 +20；轻量高帮，末日铁律：跑得快才活得久' },
-  crystalshoes: { id:'crystalshoes', name:'水晶鞋', slot:'shoes', icon:'🩰', stats:{hp:20, def:5, critRate:8, critDmg:16}, desc:'生命值 +20，防御力 +5，暴击率 +8%，暴击伤害 +16%；传说午夜就会消失的水晶鞋——高级装备，不可打造，仅商业街废墟掉落' },
-  chood:  { id:'chood',  name:'布帽', slot:'head',   icon:'👒', stats:{hp:20, def:5},                 desc:'生命值 +20，防御力 +5' },
-  cap:    { id:'cap',    name:'棒球帽', slot:'head', icon:'🧢', stats:{hp:10, stamina:10},            desc:'生命值 +10，体力值 +10' },
-  helmet: { id:'helmet', name:'安全帽', slot:'head', icon:'🪖', stats:{hp:25, def:10},               desc:'生命值 +25，防御力 +10' },
+  sneakers: { id:'sneakers', name:'运动鞋', slot:'shoes', icon:'🥾', stats:{hp:30, def:8, move:1, stamina:30}, desc:'生命值 +30，防御力 +8，移动力 +1，体力值 +30；轻量高帮，末日铁律：跑得快才活得久' },
+  crystalshoes: { id:'crystalshoes', name:'水晶鞋', slot:'shoes', icon:'🩰', stats:{hp:30, def:8, critRate:8, critDmg:16}, desc:'生命值 +30，防御力 +8，暴击率 +8%，暴击伤害 +16%；传说午夜就会消失的水晶鞋——高级装备，不可打造，仅商业街废墟掉落' },
+  chood:  { id:'chood',  name:'布帽', slot:'head',   icon:'👒', stats:{hp:30, def:8},                 desc:'生命值 +30，防御力 +8' },
+  cap:    { id:'cap',    name:'棒球帽', slot:'head', icon:'🧢', stats:{hp:15, stamina:15},            desc:'生命值 +15，体力值 +15' },
+  helmet: { id:'helmet', name:'安全帽', slot:'head', icon:'🪖', stats:{hp:38, def:15},               desc:'生命值 +38，防御力 +15' },
   stick:  { id:'stick',  name:'木棍', slot:'weapon', icon:'🪵', stats:{atk:5}, range:1,
             skill:{ name:'棍棒打击', desc:'消耗15体力，对 1 格内的一名敌人造成 140% 攻击力的伤害。', cost:15, cd:3, type:'attack', shape:'target', mult:1.4, range:1 },
             desc:'攻击力 +5，射程 1；自带技能「棍棒打击」：1 格内单体 140% 伤害（冷却 3 回合，消耗 15 体力）' },
@@ -1154,7 +1154,7 @@ DATA.EQUIPS = {
             desc:'攻击力 +20，射程 1；自带技能「凶猛劈砍」：1 格内单体 150% 伤害并附加流血 2 回合（冷却 3 回合，消耗 15 体力）' },
   nunchaku:{ id:'nunchaku', name:'双截棍', slot:'weapon', icon:'🥢', stats:{atk:15}, range:1,
             desc:'攻击力 +15，射程 1' },
-  sweater:{ id:'sweater',name:'毛衣', slot:'armor',  icon:'🧶', stats:{hp:35, def:10},               desc:'生命值 +35，防御力 +10' },
+  sweater:{ id:'sweater',name:'毛衣', slot:'armor',  icon:'🧶', stats:{hp:53, def:15},               desc:'生命值 +53，防御力 +15' },
   bottle: { id:'bottle', name:'水瓶', slot:'acc',    icon:'🥤', stats:{stamina:15},                  desc:'体力值 +15' },
   thermos:{ id:'thermos',name:'保温杯', slot:'acc',  icon:'🥛', stats:{stamina:25},                  desc:'体力值 +25' },
   bracer: { id:'bracer', name:'护腕', slot:'acc',    icon:'💪', stats:{hp:5, def:5},                 desc:'生命值 +5 / 防御力 +5' },
@@ -1262,25 +1262,25 @@ DATA.RECIPES = [
   { id:'shovel', cost:{ gold:54, wood:15, metal:9 }, stamina:25 },
   { id:'hammer', cost:{ gold:47, wood:6, metal:17 }, stamina:28 },
   { id:'woodshield', cost:{ gold:45, wood:13, fabric:5 }, stamina:18 },
-  { id:'sweater', cost:{ gold:48, fabric:18 }, stamina:15 },
-  { id:'chood',  cost:{ gold:21, fabric:9 }, stamina:10 },
-  { id:'cap',    cost:{ gold:13, fabric:6 }, stamina:8 },
-  { id:'helmet', cost:{ gold:35, metal:8 }, stamina:12 },
-  { id:'cshoes', cost:{ gold:20, fabric:9 }, stamina:10 },
-  { id:'rainboots', cost:{ gold:39, fabric:9, metal:4 }, stamina:12 },
-  { id:'cottonshoes', cost:{ gold:37, fabric:12 }, stamina:12 },
+  { id:'sweater', cost:{ gold:63, fabric:24 }, stamina:15 },   // V336 防具资源+30%
+  { id:'chood',  cost:{ gold:28, fabric:12 }, stamina:10 },   // V336
+  { id:'cap',    cost:{ gold:17, fabric:8 }, stamina:8 },   // V336
+  { id:'helmet', cost:{ gold:46, metal:11 }, stamina:12 },   // V336
+  { id:'cshoes', cost:{ gold:26, fabric:12 }, stamina:10 },   // V336
+  { id:'rainboots', cost:{ gold:51, fabric:12, metal:6 }, stamina:12 },   // V336
+  { id:'cottonshoes', cost:{ gold:49, fabric:16 }, stamina:12 },   // V336
   /* V237 鞋线扩充：高跟鞋=暴击流（同比基尼定价逻辑，鞋槽基础略低）；运动鞋=首件移速+1 装备（HP20×0.8+防5×4.5+移1×35+体20×0.6≈85💰），纳入 TOP 高级装备；
      V238 高跟鞋金币↑（40→55）材料↓（🧵11→5）⚡10→6，与比基尼同步；V239 暴击流金币再 ×1.2：55→66 */
   { id:'heels', cost:{ gold:66, fabric:5 }, stamina:6 },
-  { id:'sneakers', cost:{ gold:85, fabric:16, metal:6 }, stamina:15 },
-  { id:'cloth',  cost:{ gold:31, fabric:12 }, stamina:15 },
+  { id:'sneakers', cost:{ gold:111, fabric:21, metal:8 }, stamina:15 },   // V336 防具资源+30%
+  { id:'cloth',  cost:{ gold:41, fabric:16 }, stamina:15 },   // V336
   /* V236 护甲线扩充：布衣31 → 运动背心42（均衡轻甲）→ 比基尼45（暴击流·零防）→ 毛衣48 → 棉袄88（重甲·体-15）；
      暴伤定价 1%≈0.5💰，比基尼按「暴击率5%×4 + 暴伤10%×0.5 + 零防补偿」定价；
      V238 暴击流调整：金币↑（45→60）材料↓（🧵12→6）⚡8→5——「花钱买效果」定位；
      V239 暴击流金币再 ×1.2：60→72 */
   { id:'bikini', cost:{ gold:72, fabric:6 }, stamina:5 },
-  { id:'sportvest', cost:{ gold:42, fabric:12 }, stamina:12 },
-  { id:'paddedcoat', cost:{ gold:88, fabric:20, metal:8 }, stamina:15 },
+  { id:'sportvest', cost:{ gold:55, fabric:16 }, stamina:12 },   // V336 防具资源+30%
+  { id:'paddedcoat', cost:{ gold:115, fabric:26, metal:11 }, stamina:15 },   // V336
   { id:'bottle', cost:{ gold:10, metal:3, fabric:3 }, stamina:8 },
   { id:'thermos', cost:{ gold:18, metal:5, fabric:4 }, stamina:12 },
 ];
@@ -1801,7 +1801,7 @@ const Game = {
       const lv = eq && typeof eq==='object' ? (eq.lv||0) : 0;
       const e = DATA.EQUIPS[id];
       if (!e) return;
-      Object.entries(e.stats||{}).forEach(([k,v])=>{ sum[k]=(sum[k]||0)+Math.round(v*(1+0.2*lv)); });   // 每级 +20% 初始加成（旧档误把消耗品放武器槽时不崩）
+      Object.entries(e.stats||{}).forEach(([k,v])=>{ const per = (k==='hp'||k==='def'||k==='stamina') ? 0.25 : 0.2; sum[k]=(sum[k]||0)+Math.round(v*(1+per*lv)); });   // V336 防御类（生命/防御/体力）每级 +25%，其余（攻击/暴击等）+20%（旧档误把消耗品放武器槽时不崩）
     });
     return sum;
   },
@@ -1845,7 +1845,7 @@ const Game = {
     UI.toast(old ? (newName?`🔄 换上 ${newName}${(inst.lv?' +'+inst.lv:'')}，卸下 ${oldName}`:`🧳 卸下 ${oldName}`) : `✅ 装备 ${newName}${(inst.lv?' +'+inst.lv:'')}`);
     UI.renderChars();
   },
-  /* 装备升级：+1 级成本 = 制造成本 × (当前级+1)，属性加成 ×(1+0.2×级)，最高 +5 */
+  /* 装备升级：+1 级成本 = 制造成本 × (当前级+1)，属性加成成长：生命/防御/体力类 ×(1+0.25×级)、其余 ×(1+0.2×级)，最高 +5 */
   upgradeEquip(uid) {
     const g = Game.g;
     const inst = Game.findEquipInst(uid);
@@ -4200,7 +4200,7 @@ const UI = {
       <div class="wiki-sec panel"><h4>🧰 装备与工坊</h4>
         <div class="wiki-p">
         · 每名角色 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>；初始无装备，工坊制造后到人物信息点击格位穿卸，探险胜利掉落装备（普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备；水晶鞋仅商业街——掉装备时约半数，电击警棍仅军事基地（约半数）与野外营地（约三成））；新档背包自带 2 布衣、2 布鞋、2 石块<br>
-        · 全部配方成本、升级（+20%/级，最高 +5）与分解（返 50%）规则见「🧰 装备」页表格<br>
+        · 全部配方成本、升级（生命/防御/体力类 +25%/级、其余 +20%/级，最高 +5）与分解（返 50%）规则见「🧰 装备」页表格<br>
         · 材料来源：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
         · 🗄️ <b>藏品掉落</b>：3★/4★ 区域（工厂/商业街/军事基地）探险胜利后有 ${Math.round(DATA.HALL_DROP_RATE*100)}% 概率带回未收藏的技能书（📕📗📘）或图腾（🐺🦅）——在收藏室收藏，技能书可研读（每本限 3 次，用尽后可重新带回）
         </div>
@@ -4352,7 +4352,7 @@ const UI = {
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>6 个装备槽位</b>（武器/头盔/衣服/鞋子/饰品/道具），同一部位只能穿一件；造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
-        · <b>升级</b>：每级属性加成 +20%（基于初始值），最高 +5 级，费用 = 制造成本 ×（当前级+1）× 0.7（升级成本已下调 30%）；射程不随升级变化<br>
+        · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 制造成本 ×（当前级+1）× 0.7（升级成本已下调 30%）；射程不随升级变化<br>
         · <b>分解</b>：返还 50% 制造成本（向上取整）；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
         · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>

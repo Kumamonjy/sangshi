@@ -14,7 +14,7 @@ const g = Game.g;
   const SP = DATA.EQUIPS.spear, SW = DATA.EQUIPS.sweater;
   assert(SP && SP.slot==='weapon' && SP.stats.atk===15 && SP.range===2, 'T1a 长矛：攻+15 / 射程 2');
   assert(SP.skill && SP.skill.shape==='line' && SP.skill.lineLen===2 && SP.skill.mult===1.0 && SP.skill.cost===20 && SP.skill.cd===2 && !SP.skill.equipSkill, 'T1b 穿刺：直线2格 100% / 20⚡ / CD2 / 非消耗型');
-  assert(SW && SW.slot==='armor' && SW.stats.hp===35 && SW.stats.def===10, 'T1c 毛衣：生命+35 / 防御+10');
+  assert(SW && SW.slot==='armor' && SW.stats.hp===53 && SW.stats.def===15, 'T1c 毛衣：生命+53 / 防御+15（V336）');
   const rSp = REC('spear'), rSw = REC('sweater');
   assert(rSp && CC('spear').gold===rSp.cost.gold && CC('spear').wood===rSp.cost.wood && CC('spear').metal===rSp.cost.metal, 'T1d 长矛配方与 craftCost 派生一致');
   assert(rSw && CC('sweater').gold===rSw.cost.gold && CC('sweater').fabric===rSw.cost.fabric, 'T1e 毛衣配方与 craftCost 派生一致');
@@ -29,7 +29,7 @@ const g = Game.g;
   Game.equipChar(s1.id, 'weapon', sp1.uid);
   Game.equipChar(s1.id, 'armor', sw1.uid);
   assert(Game.effAtk(s1)===s1.atk+15 && Game.effRange(s1)===2, 'T2b 穿枪：攻 +15 / 射程 1→2');
-  assert(Game.effHp(s1)===s1.maxHp+35 && Game.effDef(s1)===s1.def+10, 'T2c 穿毛衣：生命 +35 / 防御 +10');
+  assert(Game.effHp(s1)===s1.maxHp+53 && Game.effDef(s1)===s1.def+15, 'T2c 穿毛衣：生命 +53 / 防御 +15');
 
   // T3 mkAlly 聚合武器技能（不消耗装备）
   Battle.b = { units:[], selected:null, terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
@@ -69,7 +69,7 @@ const g = Game.g;
   assert(wornSw.lv===1, 'T6a 毛衣可升级');
   const probe = { equip:{ armor:{ uid:'x', id:'sweater', lv:1 } }, maxHp:0, maxStamina:0, atk:0, def:0 };
   const st1 = Game.equipStats(probe);
-  assert(st1.hp===42 && st1.def===12, `T6b +1 毛衣 = round(35×1.2)=42❤️ / round(10×1.2)=12🛡️（${st1.hp}/${st1.def}）`);
+  assert(st1.hp===66 && st1.def===19, `T6b +1 毛衣 = round(53×1.25)=66❤️ / round(15×1.25)=19🛡️（${st1.hp}/${st1.def}）`);
 
   // T7 打造弹窗 + 百科自动入表
   g.res.gold = 300; g.res.metal = 20; g.res.fabric = 20;

@@ -8,13 +8,13 @@ const g = Game.g;
   // ===== T1 定义 =====
   const H = DATA.EQUIPS.heels, S = DATA.EQUIPS.sneakers;
   assert(H && H.name==='高跟鞋' && H.slot==='shoes' && H.icon==='👠' && H.stats.critRate===5 && H.stats.critDmg===10 && !H.stats.def, 'T1a 高跟鞋：暴击率+5%/暴伤+10%/零防');
-  assert(S && S.name==='运动鞋' && S.slot==='shoes' && S.icon==='🥾' && S.stats.hp===20 && S.stats.def===5 && S.stats.move===1 && S.stats.stamina===20, 'T1b 运动鞋：HP20/防5/移+1/体20');
+  assert(S && S.name==='运动鞋' && S.slot==='shoes' && S.icon==='🥾' && S.stats.hp===30 && S.stats.def===8 && S.stats.move===1 && S.stats.stamina===30, 'T1b 运动鞋：HP30/防8/移+1/体30（V336）');
 
   // ===== T2 配方 =====
   const rh = DATA.RECIPES.find(r=>r.id==='heels'), rs = DATA.RECIPES.find(r=>r.id==='sneakers');
   assert(rh && rh.cost.gold===66 && rh.cost.fabric===5 && rh.stamina===6, 'T2a 高跟鞋 66💰+5🧵 / 6⚡（V239 金币×1.2）');
-  assert(rs && rs.cost.gold===85 && rs.cost.fabric===16 && rs.cost.metal===6 && rs.stamina===15, 'T2b 运动鞋 85💰+16🧵+6⚙️ / 15⚡');
-  assert(Game.craftCost('heels').gold===66 && Game.craftCost('sneakers').fabric===16, 'T2c craftCost 派生一致');
+  assert(rs && rs.cost.gold===111 && rs.cost.fabric===21 && rs.cost.metal===8 && rs.stamina===15, 'T2b 运动鞋 111💰+21🧵+8⚙️ / 15⚡（V336）');
+  assert(Game.craftCost('heels').gold===66 && Game.craftCost('sneakers').fabric===21, 'T2c craftCost 派生一致');
 
   // ===== T3 打造入包（工坊）=====
   g.workshopLv = 1;
@@ -31,7 +31,7 @@ const g = Game.g;
   Game.equipChar(t.id, 'shoes', ih.uid);
   assert(Game.effCrit(t)===baseCrit+5 && Game.effCritDmg(t)===baseDmg+10, 'T4a 高跟鞋：effCrit +5 / effCritDmg +10');
   Game.equipChar(t.id, 'shoes', is.uid);
-  assert(Game.effHp(t)===baseHp+20 && Game.effDef(t)===baseDef+5 && Game.effSt(t)===baseSt+20, 'T4b 运动鞋：HP+20/防+5/体+20');
+  assert(Game.effHp(t)===baseHp+30 && Game.effDef(t)===baseDef+8 && Game.effSt(t)===baseSt+30, 'T4b 运动鞋：HP+30/防+8/体+30');
   assert(Game.effMove(t)===baseMove+1, `T4c 运动鞋：移速 +1（${baseMove}→${Game.effMove(t)}）`);
 
   // ===== T5 战斗聚合（mkAlly 读取 effMove）=====
@@ -52,13 +52,13 @@ const g = Game.g;
 
   // ===== T7 摘要渲染 =====
   assert(UI.eqStatsStr(H,0)==='暴击+5%　暴伤+10%', 'T7a 高跟鞋摘要');
-  assert(UI.eqStatsStr(S,0)==='血+20　防+5　移+1　体+20', 'T7b 运动鞋摘要（移+1 正常显示）');
+  assert(UI.eqStatsStr(S,0)==='血+30　防+8　移+1　体+30', 'T7b 运动鞋摘要（移+1 正常显示）');
 
   // ===== T8 百科收录 =====
   UI.wikiTab = 'equip'; UI.openWiki();
   const w = elems['wiki-content'].innerHTML;
   assert(w.includes('高跟鞋') && w.includes('运动鞋'), 'T8a 百科收录两件新鞋');
-  assert(w.includes('💰×66') && w.includes('💰×85'), 'T8b 获取途径显示新配方');
+  assert(w.includes('💰×66') && w.includes('💰×111'), 'T8b 获取途径显示新配方（V336 运动鞋 111）');
 
   console.log('--- done ---');
   process.exit(0);

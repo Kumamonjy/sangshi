@@ -16,9 +16,9 @@ const g = Game.g;
   assert(R('throwknife')===22, 'T2h 消耗品锚点 飞刀22（3格100%攻，强于石块10💰/50%；V226 消耗品不动）');
   assert(R('club')===29 && R('spear')===51 && R('shovel')===54 && R('fireaxe')===58, 'T2b 武器锚点 29/51/54/58（V229 高级装备金币 ×1.15）');
   assert(R('woodshield')===45 && R('hammer')===47 && R('compoundbow')===100 && R('pistol')===104, 'T2c 武器锚点 木盾45/大铁锤47/复合弓100（V234 射程4 成本上调）/手枪104');
-  assert(R('cap')===13 && R('chood')===21 && R('helmet')===35, 'T2d 头部锚点 13/21/35（V226）');
-  assert(R('cloth')===31 && R('sportvest')===42 && R('bikini')===72 && R('sweater')===48 && R('paddedcoat')===88 && R('cshoes')===20, 'T2e 护甲/鞋子锚点 布衣31/运动背心42/比基尼72(V239)/毛衣48/棉袄88/布鞋20');
-  assert(R('cottonshoes')===37 && R('rainboots')===39 && R('heels')===66 && R('sneakers')===85, 'T2g 鞋子线锚点 棉鞋37/雨靴39/高跟鞋66(V239)/运动鞋85(TOP·移+1)');
+  assert(R('cap')===17 && R('chood')===28 && R('helmet')===46, 'T2d 头部锚点 17/28/46（V336 防具资源+30%）');
+  assert(R('cloth')===41 && R('sportvest')===55 && R('bikini')===72 && R('sweater')===63 && R('paddedcoat')===115 && R('cshoes')===26, 'T2e 护甲/鞋子锚点 布衣41/运动背心55/比基尼72(暴击流不调)/毛衣63/棉袄115/布鞋26（V336）');
+  assert(R('cottonshoes')===49 && R('rainboots')===51 && R('heels')===66 && R('sneakers')===111, 'T2g 鞋子线锚点 棉鞋49/雨靴51/高跟鞋66(暴击流不调)/运动鞋111（V336）');
   assert(R('bracer')===10 && R('bottle')===10 && R('thermos')===18, 'T2f 饰品锚点 10/10/18（V226）');
 
   // ===== T3 权重体系一致性抽查：射程3 卖得比同级近战贵 =====

@@ -38,7 +38,7 @@ const g = Game.g;
   assert(g.bag.cloth===clothCnt, 'T4b 布料不足不能造布衣（数量不增）');
 
   // ===== T5 制造布系装备（布料）=====
-  g.res.gold = 500; g.res.fabric = 40;   // V226 材料加压后布帽9+布鞋9+布衣12=30🧵，备量放大
+  g.res.gold = 500; g.res.fabric = 40;   // V336 防具资源+30%后材料加压：布帽12+布鞋12+布衣16=40🧵，备量刚好
   const cCh = CC('chood'), cCs = CC('cshoes'), cCl = CC('cloth');
   Game.craft('chood');
   assert(g.bag.chood===1 && g.res.fabric===40-cCh.fabric && g.res.gold===500-cCh.gold, 'T5a 制造布帽：实扣 = craftCost 派生值');

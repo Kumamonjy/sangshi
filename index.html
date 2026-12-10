@@ -5400,7 +5400,7 @@ const Battle = {
   /* 伤害/资源飘字：挂 .map-wrap 的 .battle-fx-layer 特效层（同 fxBlast 模式）。
      V312 修复：原先挂 cell 上，而状态伤害（燃烧/中毒/流血，回合结束时结算）随后同步 renderMap
      会 innerHTML 重建全部格子 → 飘字刚挂即被清除，玩家看不到；挂特效层后不受重建影响。 */
-  floatDmg(row, col, text, color, crit) {
+  floatDmg(row, col, text, color, crit, heal) {
     const map = document.getElementById('battle-map');
     if (!map) return;
     const cell = map.children && map.children[row*Battle.COLS + col];
@@ -5412,10 +5412,10 @@ const Battle = {
     const cr = rect(cell), wr = rect(wrap);
     const d = document.createElement('div');
     d.className = 'dmg-float';
-    d.style.cssText = `top:${cr.top-wr.top}px;left:${cr.left-wr.left+cr.width/2}px;color:${color||'#ff8a70'}${crit?';font-size:16px;font-weight:bold;text-shadow:0 0 8px rgba(255,210,77,.9);':''}`;
+    d.style.cssText = `top:${cr.top-wr.top}px;left:${cr.left-wr.left+cr.width/2}px;color:${color||'#ff8a70'}${crit?';font-size:16px;font-weight:bold;text-shadow:0 0 8px rgba(255,210,77,.9);':''}${heal?';font-size:16px;font-weight:bold;text-shadow:0 0 9px rgba(120,240,150,.9);':''}`;
     d.textContent = text;
     layer.appendChild(d);
-    setTimeout(()=>d.remove(), 850);
+    setTimeout(()=>d.remove(), heal?1150:850);   // V344 治疗飘字停留更久，避免被忽略
   },
   /* 单位级特效：给指定格子上的单位节点加动画类，动画结束自动移除（DOM 不存在时安全跳过） */
   fxAt(row, col, cls, ms) {
@@ -6105,7 +6105,7 @@ const Battle = {
         const before = u.hp;
         u.hp = Math.min(u.maxHp, u.hp + h);
         const got = Math.min(h, u.maxHp - before);
-        Battle.floatDmg(u.row, u.col, '+'+got, DATA.STATUSES.heal.color);
+        Battle.floatDmg(u.row, u.col, '💚+'+got, DATA.STATUSES.heal.color, false, true);   // V344 治愈 tick 同治疗样式
         const src = u.sts.heal.from && b.units.find(x=>x.uid===u.sts.heal.from);
         if (src) Battle.stat(src, 'heal', got);
         Battle.log(`💚 ${u.name} 治愈生效，恢复 ${got} 生命`, 'good');
@@ -6524,7 +6524,7 @@ const Battle = {
     const heal = (sk.flatHeal||0) + Math.round((sk.mult||0)*Battle.effAtk(doc));
     Battle.stat(doc, 'heal', heal);
     target.hp = Math.min(target.maxHp, target.hp + heal);
-    Battle.floatDmg(target.row, target.col, '+'+heal, '#8fd08f');
+    Battle.floatDmg(target.row, target.col, '💚+'+heal, '#7ee88f', false, true);   // V344 治疗专属飘字：加大加亮、停留更久
     Battle.fxAt(target.row, target.col, 'heal-glow', 250);   // 治疗绿光脉冲
     let cured = '';
     if (sk.cure && target.sts) {
@@ -6878,7 +6878,7 @@ const Battle = {
       const t = act.target;
       t.hp = Math.min(t.maxHp, t.hp+heal);
       Battle.fxAt(u.row, u.col, 'cast-glow', 400);
-      Battle.floatDmg(t.row, t.col, '+'+heal, '#8fd08f');
+      Battle.floatDmg(t.row, t.col, '💚+'+heal, '#7ee88f', false, true);   // V344 敌方治疗同样发大号治疗飘字
       Battle.fxAt(t.row, t.col, 'heal-glow', 250);
       Battle.log(`${sk.icon||'🧪'} ${u.name} 使用「${sk.name}」，${t.name} 恢复 ${heal} 点生命`, 'bad');
       Battle.subtitle(`${sk.icon||'🧪'} ${u.name}：${sk.name}！`);

@@ -6083,7 +6083,7 @@ const Battle = {
       if (!u.sts || !Object.keys(u.sts).length) return;
       if (u.sts.poison) { Battle.statusDamage(u, 'poison', '毒发'); dirty = true; }
       // 自爆丧尸毒发身亡时引爆
-      if (u.side==='enemy' && u.hp<=0 && DATA.ZOMBIES[u.zombieType]?.explodeDmg) { Battle.explode(u); dirty = true; }
+      if (u.side==='enemy' && u.hp<=0 && (DATA.ZOMBIES[u.zombieType]?.explodeRate || DATA.ZOMBIES[u.zombieType]?.explodeDmg)) { Battle.explode(u); dirty = true; }
       if (u.hp>0 && u.sts.heal) {
         const h = Math.max(1, Math.round(u.maxHp * DATA.STATUSES.heal.healPct));
         const before = u.hp;
@@ -6197,7 +6197,7 @@ const Battle = {
     // 丧尸死亡
     if (def.side==='enemy' && def.hp<=0) {
       Battle.killEnemy(def);
-      if (DATA.ZOMBIES[def.zombieType]?.explodeDmg) Battle.explode(def);   // 自爆丧尸濒死引爆
+      if (DATA.ZOMBIES[def.zombieType]?.explodeRate || DATA.ZOMBIES[def.zombieType]?.explodeDmg) Battle.explode(def);   // 自爆丧尸濒死引爆（V340 修复：V320 改 explodeRate 后触发条件漏同步）
     }
     // 我方倒下 → 重伤撤离战场；防御工事被摧毁 → 本场消失（不重伤、不回写）
     if (def.side==='ally' && def.hp<=0) {

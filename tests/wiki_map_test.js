@@ -58,12 +58,12 @@ const enemyBody = elems['wiki-content'].innerHTML;
 assert(enemyBody.includes('各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页') && !enemyBody.includes('1★ 第 1 天'),
   'T9 敌人页去重并指向地图页');
 
-// T10 战斗页收录天气表（V216：三种天气 + 效果，数据驱动自 DATA.WEATHERS）
+// T10 战斗页收录天气表（V216：V346 四种天气 + 效果，数据驱动自 DATA.WEATHERS）
 UI.wikiTab='fight'; UI.openWiki();
 const fightBody = elems['wiki-content'].innerHTML;
-assert(fightBody.includes('🌤️ 天气') && fightBody.includes('☀️ 晴朗') && fightBody.includes('🌧️ 下雨') && fightBody.includes('🌫️ 浓雾'), 'T10a 天气表收录三种天气');
-assert(fightBody.includes('攻击范围 -1') && fightBody.includes('天气每天刷新'), 'T10b 浓雾效果与刷新规则');
-assert(DATA.WEATHERS.find(w=>w.id==='sunny').prob==='50%' && DATA.WEATHERS.find(w=>w.id==='rain').prob==='25%' && DATA.WEATHERS.find(w=>w.id==='fog').prob==='25%', 'T10c 天气概率数据（晴朗50 / 下雨25 / 浓雾25）');
+assert(fightBody.includes('🌤️ 天气') && fightBody.includes('☀️ 晴朗') && fightBody.includes('🌧️ 下雨') && fightBody.includes('🌫️ 浓雾') && fightBody.includes('❄️ 下雪'), 'T10a 天气表收录四种天气');
+assert(fightBody.includes('攻击范围 -1') && fightBody.includes('移动力 -1') && fightBody.includes('天气每天刷新'), 'T10b 浓雾/下雪效果与刷新规则');
+assert(DATA.WEATHERS.find(w=>w.id==='sunny').prob==='50%' && DATA.WEATHERS.find(w=>w.id==='rain').prob==='25%' && DATA.WEATHERS.find(w=>w.id==='fog').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='snow').prob==='15%', 'T10c 天气概率数据（晴50 / 雨25 / 雾10 / 雪15）');
 assert(fightBody.includes('出现概率') && fightBody.includes('<td>50%</td>') && fightBody.includes('<td>25%</td>'), 'T10d 天气表显示概率列');
 
 console.log('--- done ---');

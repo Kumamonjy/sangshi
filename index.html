@@ -1320,11 +1320,12 @@ DATA.PRODUCE = {
 };
 
 /* 天气 */
-/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.5 晴朗 / <0.75 下雨 / 其余浓雾），两处需保持一致 */
+/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.5 晴朗 / <0.75 下雨 / <0.85 浓雾 / 其余下雪），两处需保持一致 */
 DATA.WEATHERS = [
   { id:'sunny', name:'☀️ 晴朗', desc:'视野良好，无额外影响。', prob:'50%' },
   { id:'rain',  name:'🌧️ 下雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'25%' },
-  { id:'fog',   name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1，道具技能不受影响）。', prob:'25%' },
+  { id:'fog',   name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1，道具技能不受影响）。', prob:'10%' },
+  { id:'snow',  name:'❄️ 下雪', desc:'大雪封路，战斗中所有单位移动力 -1（最低为1）。', prob:'15%' },
 ];
 
 /* 地形 */
@@ -2087,7 +2088,7 @@ const Game = {
     if (lucky > 0) g.res.gold += lucky;
     // 天气
     const wroll = Math.random();
-    g.weather = wroll<0.5 ? 'sunny' : (wroll<0.75 ? 'rain' : 'fog');
+    g.weather = wroll<0.5 ? 'sunny' : (wroll<0.75 ? 'rain' : (wroll<0.85 ? 'fog' : 'snow'));   // V346 晴50/雨25/雾10/雪15
     Game.rollVisitors();   // 家园访客每日刷新（唯一入口：过夜；无付费重刷）
     Game.renderHome();
     const hungry = alive.filter(c=>!set.has(c.id)).map(c=>c.name);
@@ -3188,7 +3189,7 @@ const UI = {
     document.getElementById('build-page').innerHTML = scene + body;
     // 天气渲染在场景上（雨/雾整体压暗）
     const sc = document.getElementById('home-camp-scene');
-    if (sc) sc.style.filter = g.weather==='rain' ? 'brightness(.72) saturate(.8)' : (g.weather==='fog' ? 'brightness(.8) contrast(.85)' : '');
+    if (sc) sc.style.filter = g.weather==='rain' ? 'brightness(.72) saturate(.8)' : (g.weather==='fog' ? 'brightness(.8) contrast(.85)' : (g.weather==='snow' ? 'brightness(.95) saturate(.65)' : ''));
   },
 
   /* ---- 工坊三功能弹窗：打造 / 升级 / 分解 ---- */
@@ -5126,6 +5127,7 @@ const Battle = {
   effMove(u){
     let m = u.move;
     if (u.sts && u.sts.lame) m += DATA.STATUSES.lame.moveMod;   // 瘸腿 -1
+    if (Game.g.weather==='snow') m -= 1;   // V346 下雪封路：所有单位移动力 -1（最低为1，与 lame 叠加后仍钳制 ≥1）
     if (Battle.b && Battle.b.ice && Battle.iceAt(u.row, u.col)) m = Math.min(m, 1);   // V257 站冰面：移动力钳制为 1（与 lame 叠加时仍为 1；frozen/root 由行动入口拦截，优先级更高）
     return Math.max(1, m);
   },

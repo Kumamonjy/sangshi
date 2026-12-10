@@ -21,8 +21,8 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(LI.skills && LI.skills[0].name==='长舌捆绑' && LI.skills[0].shape==='target' && LI.skills[0].mult===1.2 && LI.skills[0].range===3 && LI.skills[0].root && LI.skills[0].root.turns===1, 'T1b 长舌丧尸「长舌捆绑」单体1.2x射程3+禁锢1回合');
   assert(SA.skills && SA.skills[0].name==='狂暴撕咬' && SA.skills[0].mult===1.6 && SA.skills[0].selfStrong===2, 'T1c 凶猛丧尸「狂暴撕咬」1.6x+强力');
   assert(BE.skills && BE.skills[0].name==='毁灭重击' && BE.skills[0].mult===1.8 && BE.skills[0].range===2, 'T1d 暴君「毁灭重击」1.8x 射程2');
-  assert(WI && WI.name==='腐化医者' && WI.icon==='🧪' && WI.base.maxHp===180 && WI.base.atk===25 && WI.base.move===2
-    && WI.skills[0].name==='腐血仪式' && WI.skills[0].type==='heal' && WI.skills[0].mult===1.5 && WI.skills[0].range===2 && WI.skills[0].includeSelf && WI.skills[0].cd===3, 'T1e 腐化医者定义（180❤️/25⚔️/移速2，腐血仪式 heal1.5x range2 CD3 含自己）');
+  assert(WI && WI.name==='腐化医者' && WI.icon==='🧪' && WI.base.maxHp===180 && WI.base.atk===30 && WI.base.move===2
+    && WI.skills[0].name==='腐血仪式' && WI.skills[0].type==='heal' && WI.skills[0].mult===1.5 && WI.skills[0].range===2 && WI.skills[0].includeSelf && WI.skills[0].cd===3, 'T1e 腐化医者定义（180❤️/30⚔️（V345）/移速2，腐血仪式 heal1.5x range2 CD3 含自己）');
   const SK = DATA.ZOMBIES.shrieker.skill;
   assert(SK.type==='summon' && SK.summonType==='walker' && SK.summonCount===2 && SK.summonCap===undefined && SK.requireHpLost && SK.cd===5, 'T1f 尖啸通用化字段（summon/walker/2只/无上限/需受伤）');
   const P = id => DATA.ZONES.find(z=>z.id===id).pool;
@@ -55,7 +55,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   let plan = Battle.aiPlanZombie(wi, Battle.b.units.filter(x=>x.side==='ally'&&x.hp>0));
   assert(plan && plan.act.type==='heal' && plan.act.target===wk, `T4a witch 选择治疗受伤同伴（${plan&&plan.act.type}）`);
   await Battle.zombieAct(wi);
-  assert(wk.hp === wk.maxHp-100+38, `T4b 治疗 150%×25=38 生效（${wk.hp} vs ${wk.maxHp-100+38}）`);
+  assert(wk.hp === wk.maxHp-100+45, `T4b 治疗 150%×30=45 生效（${wk.hp} vs ${wk.maxHp-100+45}）`);
   assert(wi.cds['腐血仪式']===3, 'T4c 腐血仪式进入 CD3');
   assert(a1.hp===100, 'T4d 未误伤玩家');
 

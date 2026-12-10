@@ -13,9 +13,9 @@ const baseBattle = () => ({ units:[], terrain:[], ruins:{}, fire:{}, loot:{gold:
   assert(F && F.icon==='🌲' && F.walk===false && F.moveCost===0, 'T1a 树林地形定义：阻挡通行');
   assert(Battle.TILES.forest && Battle.TILES.forest.attackable, 'T1b 树林注册为可交互地形（翻找）');
   assert(Battle.HARD_TERRAIN.includes('forest'), 'T1c 树林不可破坏、挡蛮牛冲锋');
-  assert(FZ.terrain.forest===18, 'T1d 林场配方含树林×18（V329 -2）');
-  assert(FZ.terrain.rubble===5 && FZ.terrain.ruin===5 && FZ.terrain.crate===4 && FZ.terrain.iceN===6 && FZ.terrain.water===5, 'T1e 林场其他地形小幅减少');
-  assert(UI.terrainStr(FZ.terrain).includes('🌲18'), 'T1f 探索页地形配方显示树林（V329 ×18）');
+  assert(FZ.terrain.forest===19, 'T1d 林场配方含树林×19（V345 +1）');
+  assert(FZ.terrain.rubble===4 && FZ.terrain.ruin===5 && FZ.terrain.crate===4 && FZ.terrain.iceN===7 && FZ.terrain.water===5, 'T1e 林场其他地形（V345 石头-1/液氮+1）');
+  assert(UI.terrainStr(FZ.terrain).includes('🌲19'), 'T1f 探索页地形配方显示树林（V345 ×19）');
 
   // ===== T2 生成：树林计入翻找计数 =====
   Battle.b = baseBattle();

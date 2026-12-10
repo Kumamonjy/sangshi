@@ -20,27 +20,32 @@ const c3 = Game.createChar('civilian'); g.chars.push(c3);
   Game.assignGym(s2.id);
   assert(Game.dutyOf(s2.id)==='健身房训练', 'T1d 健身房 dutyOf=健身房训练');
 
-  // ===== T2 跨建筑互斥 =====
+  // ===== T2 跨建筑自动换岗（V342：已任职者可直接改派，按最后一次操作为准） =====
   const toastHist = [];
   const origToast = UI.toast.bind(UI);
   UI.toast = m => { toastHist.push(String(m)); origToast(m); };
   const h0 = toastHist.length;
-  Game.assignFarm(s1.id);         // 床位→农场
-  assert(g.farmWorker===c3.id && toastHist.slice(h0).some(m=>m.includes('职务')), 'T2a 床位占用者不能进农场');
-  Game.assignGym(c3.id);          // 农场→健身房
-  assert(g.farmWorker===c3.id && !g.gymSlots.includes(c3.id), 'T2b 农场当值者不能进健身房');
-  Game.assignBed(s2.id);          // 健身房→床位
-  assert(!g.dormBeds.includes(s2.id), 'T2c 健身房当值者不能占床位');
-  Game.assignFarm(chef.id);       // 厨房→农场
-  assert(g.farmWorker===c3.id, 'T2d 厨房当值者不能进农场');
+  Game.assignFarm(s1.id);         // 床位→农场：自动撤下床位
+  assert(g.farmWorker===s1.id && !g.dormBeds.includes(s1.id) && toastHist.slice(h0).some(m=>m.includes('调岗')), 'T2a 床位占用者改派农场：自动换岗+床位空缺');
+  Game.assignGym(c3.id);          // 原农场工被顶替后空闲 → 健身房
+  assert(g.gymSlots.includes(c3.id) && g.farmWorker===s1.id, 'T2b 被顶替的农场工可改派健身房');
+  Game.assignBed(s2.id);          // 健身房→床位：自动撤下训练位
+  assert(g.dormBeds.includes(s2.id) && !g.gymSlots.includes(s2.id), 'T2c 健身房当值者改派床位：自动换岗+训练位空缺');
+  Game.assignFarm(chef.id);       // 厨房→农场：自动撤下厨房
+  assert(g.farmWorker===chef.id && g.kitchenChef===null, 'T2d 厨师改派农场：厨房自动空缺');
 
   // ===== T3 撤职后可换岗 =====
+  Game.unassignGym(c3.id);
   Game.unassignFarm();
   Game.assignGym(c3.id);
   assert(g.gymSlots.includes(c3.id), 'T3a 撤出农场后可进健身房');
   Game.unassignGym(c3.id);
   Game.assignFarm(c3.id);
   assert(g.farmWorker===c3.id, 'T3b 退出健身房后可耕作');
+  // 恢复其余三人岗位，供 T4 统一结算
+  Game.assignKitchen(chef.id);
+  Game.assignBed(s1.id);
+  Game.assignGym(s2.id);
 
   // ===== T4 统一结算：一次 nextDay 全建筑生效 =====
   g.chars.forEach(c=>{ if(!c.dead){ c.stamina = Math.max(c.stamina, 100); c.hp = c.maxHp; } });
@@ -60,8 +65,17 @@ const c3 = Game.createChar('civilian'); g.chars.push(c3);
   assert(dutyHtml.includes(c3.name) && dutyHtml.includes('撤下'), 'T5b 指派页显示当值者与撤下按钮');
   UI.openDutyPicker('gym');
   const pickHtml = elems['modal-body'] ? elems['modal-body'].innerHTML : '';
-  assert(pickHtml.includes('已任：'), 'T5c 选人弹窗显示职务冲突标签');
+  assert(pickHtml.includes('现任：农场耕作') && pickHtml.includes('指派'), 'T5c 选人弹窗显示现任职务标签且可指派（V342）');
   UI.closeModal();
+
+  // ===== T6 V342 自动换岗：已任厨房的角色直接指派健身房 → 厨房自动空缺、按最后操作为准 =====
+  const gymCfgOk = g.gymLv > 0 || (g.gymLv = 1);
+  c3.stamina = 100;
+  Game.assignDuty('gym', c3.id);   // 农场工→健身房：自动调岗
+  assert(g.farmWorker===null && Game.dutyOf(c3.id)==='健身房训练', 'T6a 农场工直接转岗健身房，农场自动空缺');
+  Game.unassignDuty('gym', c3.id);
+  Game.assignDuty('farm', c3.id);   // 还原农场岗位
+  assert(g.farmWorker===c3.id && Game.dutyOf(c3.id)==='农场耕作', 'T6b 还原岗位：换回农场成功');
   assert(typeof UI.openDuty==='function' && typeof UI.renderDuty==='function' && typeof UI.openDutyPicker==='function', 'T5d 主界面指派入口函数存在');
   UI.campSel='kitchen';
   UI.renderBuild();

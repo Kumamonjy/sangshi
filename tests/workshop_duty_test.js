@@ -42,12 +42,13 @@ g.res.gold = 500; g.res.metal = 20; g.res.fabric = 20; g.res.wood = 20;
   assert(R('bow').stamina===20, 'T5c 木弓 20⚡');
   assert(R('spear').stamina===25 && R('stick').stamina===10 && R('thermos').stamina===12 && R('sweater').stamina===15, 'T5d 长矛 25 / 木棍 10 / 保温杯 12 / 毛衣 15');
 
-  // T6 一人一岗冲突：先当厨师再指派工坊被拒（固定创建厨师，避免开局随机职业的不确定性）
+  // T6 自动换岗（V342）：已当值厨师可直接改派工匠，厨房自动空缺（固定创建厨师，避免开局随机职业的不确定性）
   const cook = Game.createChar('chef'); cook.talents = []; Game.applyTalents(cook); Game.recalc(cook); cook.stamina = 100; cook.injured = false; g.chars.push(cook);
   g.kitchenLv = 1;
   Game.assignKitchen(cook.id);
   Game.assignWorkshop(cook.id);
-  assert(g.workshopChef===smith.id && g.kitchenChef===cook.id, 'T6 已当值厨师不能同时当工匠');
+  assert(g.workshopChef===cook.id && g.kitchenChef===null, 'T6 已当值厨师可改派工匠：自动换岗（V342）');
+  Game.assignWorkshop(smith.id);   // 换回工匠甲，供 T8 打造测试
 
   // T7 旧档迁移：applySave 源码含 workshopChef 迁移行
   assert(html.includes("if (Game.g.workshopChef === undefined) Game.g.workshopChef = null;"), 'T7 旧档迁移补 workshopChef=null（源码级）');

@@ -99,8 +99,7 @@ const mkB = (units) => ({ units, selected:units[0], terrain:mkTerrain(), mode:nu
   const opBusy = Game.createChar('soldier', '忙碌者'); opBusy.stamina = 50; g.chars.push(opBusy);
   g.kitchenChef = opBusy.id;
   Game.assignTowerOp('ballista', opBusy.id);
-  assert(g.towerBallistaOp===op2.id, 'T5l 已有职务者不能兼任操作员');
-  g.kitchenChef = null;
+  assert(g.towerBallistaOp===opBusy.id && g.kitchenChef===null, 'T5l 已有职务者可改派操作员（自动换岗，V342）');
 
   // V333：任命不再要求体力；参战改为消耗弹药资源，不足则不参战
   const weak = Game.createChar('soldier', '疲惫者'); weak.stamina = 5; g.chars.push(weak);

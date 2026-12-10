@@ -45,9 +45,10 @@ function mkB(units){
   g.chars.push(sci2);
   g.kitchenChef = sci2.id;
   Game.assignLab(sci2.id);
-  assert(g.labChef===sci.id, 'T4d 职务冲突拒绝');
+  assert(g.labChef===sci2.id && g.kitchenChef===null, 'T4d 已任厨房者改派实验室：自动换岗（V342）');
 
   // ===== T5 生产正路径 =====
+  Game.assignLab(sci.id);   // V342 自动换岗：换回老陈当值供生产测试
   g.bagInst = g.bagInst.filter(x=>x.id!=='antidote');
   sci.stamina = sci.maxStamina; g.res.gold = 100; g.res.metal = 5; g.res.med = 10;
   const gold0 = g.res.gold, metal0 = g.res.metal, med0 = g.res.med, st0 = sci.stamina;

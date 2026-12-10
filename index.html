@@ -2244,16 +2244,23 @@ const Game = {
     const has = C.slot ? g[C.slot] === cid : (g[C.array]||[]).includes(cid);
     const wc = C.workCost ? C.workCost() : 0;
     const conflict = Game.dutyOf(cid);
-    /* 各校验的提示文案（null 表示通过），按 C.checks 顺序触发 */
+    /* 各校验的提示文案（null 表示通过），按 C.checks 顺序触发；V342 已任职其他职务不再拦截 → 自动换岗 */
     const errs = {
       already:  has ? c.name + ' ' + C.already : null,
-      conflict: conflict ? `🙅 ${c.name} 已担任「${conflict}」，一人一天只能一个职务（先撤职再换岗）` : null,
       injured:  ((wc || C.noInjured) && c.injured) ? '🩸 ' + c.name + ' 重伤在身需静养，无法' + C.action : null,
       stamina:  (wc && c.stamina < wc) ? `⚡ ${c.name} 体力不足 ${wc}，无法指派${C.action}` : null,
       full:     (C.capacity && (g[C.array]||[]).length >= g[C.lv]) ? C.fullMsg(g) : null,
     };
-    for (const k of (C.checks || ['already','conflict','injured','stamina','full'])) {
+    for (const k of (C.checks || ['already','injured','stamina','full'])) {
       if (errs[k]) { UI.toast(errs[k]); return; }
+    }
+    if (conflict && !has) {   // V342 自动换岗：先撤下旧职务（按玩家最后一次操作为准）
+      Object.entries(DUTY_CONFIG).forEach(([t,C2])=>{
+        if (C2.slot ? g[C2.slot]===cid : (g[C2.array]||[]).includes(cid)) {
+          if (C2.slot) g[C2.slot] = null; else g[C2.array] = (g[C2.array]||[]).filter(x=>x!==cid);
+        }
+      });
+      UI.toast(`🔄 ${c.name} 已从「${conflict}」调岗`);
     }
     if (C.slot) g[C.slot] = cid; else (g[C.array] = g[C.array]||[]).push(cid);
     Game.saveToSlot(Game.currentSlot, true);
@@ -2823,17 +2830,19 @@ const UI = {
     const wc = C.workCost ? C.workCost() : 0;
     let cands = g.chars.filter(c=>!c.dead && !occSet.has(c.id));
     if (C.cls) cands = cands.filter(c=>Array.isArray(C.cls) ? C.cls.includes(c.cls) : c.cls===C.cls);
+    const hasDutyCand = cands.some(c=>Game.dutyOf(c.id));
+    const dutyHint = hasDutyCand ? '；已任职其他职务的角色可直接指派，将自动调岗（按最后一次操作为准）' : '';
     const rows = cands.map(c=>{
       const duty = Game.dutyOf(c.id);
-      const bad = ((wc || C.noInjured) && c.injured) ? '重伤在身' : (wc && c.stamina < wc) ? `体力不足 ${wc}⚡` : (duty ? `已任：${duty}` : null);
-      const info = `<span class="tag">${DATA.CLASSES[c.cls].name}</span> <span class="tag">Lv.${c.level}</span>${c.injured?'<span class="tag red">重伤</span>':''}`;
+      const bad = ((wc || C.noInjured) && c.injured) ? '重伤在身' : (wc && c.stamina < wc) ? `体力不足 ${wc}⚡` : null;
+      const info = `<span class="tag">${DATA.CLASSES[c.cls].name}</span> <span class="tag">Lv.${c.level}</span>${c.injured?'<span class="tag red">重伤</span>':''}${duty&&!bad?` <span class="tag yellow">现任：${duty}</span>`:''}`;
       const right = bad ? `<span class="tag red">${bad}</span>` : `<button class="btn primary small" onclick="Game.assignDuty('${type}','${c.id}');UI.closeModal();UI.renderDuty()">指派</button>`;
       return `<div class="char-card" style="align-items:center">
         <div class="avatar ${c.cls.slice(0,3)}" style="width:44px;height:44px;font-size:20px">${DATA.CLASSES[c.cls].icon}</div>
         <div style="flex:1"><b>${c.name}</b> ${info}<br>
         <span style="font-size:12px;color:var(--txt2)">❤️ ${c.hp}/${Game.effHp(c)} · ⚡ ${c.stamina}/${Game.effSt(c)}</span></div>${right}</div>`;
     }).join('');
-    UI.modal(`<h3>${M.icon} 选择${M.pick}</h3><div class="wiki-p">${M.hint}</div>${rows || `<div class="wiki-p" style="color:var(--red2)">${M.empty(g)}</div>`}` + UI.closeRow());
+    UI.modal(`<h3>${M.icon} 选择${M.pick}</h3><div class="wiki-p">${M.hint}${dutyHint}</div>${rows || `<div class="wiki-p" style="color:var(--red2)">${M.empty(g)}</div>`}` + UI.closeRow());
   },
   renderDuty() {
     const g = Game.g; if (!g) return;

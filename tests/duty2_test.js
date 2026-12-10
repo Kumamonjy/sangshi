@@ -40,12 +40,12 @@ g.chars = g.chars.filter(c=>c.cls!=='chef' && c.cls!=='scientist');   // 初始�
   const acts3 = Game.recommendDuty();
   assert(g.labChef===null && !acts3.some(a=>a.includes('实验员')), 'T5 重伤科学家排除');
 
-  // ===== T6 职务冲突：科学家已任农场时不再指派实验室 =====
+  // ===== T6 一键分配仍排除已任职者（V342 手动指派支持自动换岗，自动分配保持只挑空闲者） =====
   sci.injured = false;
   g.farmLv = 1;
   Game.assignFarm(sci.id);
   const acts4 = Game.recommendDuty();
-  assert(g.labChef===null && !acts4.some(a=>a.includes('实验员')), 'T6 职务冲突排除（已任农场）');
+  assert(g.labChef===null && !acts4.some(a=>a.includes('实验员')), 'T6 一键分配排除已任职者（已任农场）');
   Game.unassignFarm();
 
   // ===== T7 无科学家可指派：总览显示空缺 =====

@@ -55,7 +55,7 @@ function mkB(units){
   g.chars.push(doc2);
   g.kitchenChef = doc2.id;
   Game.assignHospital(doc2.id);
-  assert(g.hospitalDoc===null, 'T4f 职务冲突拒绝');
+  assert(g.hospitalDoc===doc2.id && g.kitchenChef===null, 'T4f 已任厨房者改派医院：自动换岗（V342）');
 
   // ===== T5 生产正路径 =====
   g.bagInst = g.bagInst.filter(x=>x.id!=='bandage');

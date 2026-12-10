@@ -105,14 +105,14 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   assert(g.workshopChef === smith.id, 'T14d 点击角色直接指派成功');
   assert(h.includes('🔄 更换') && !h.includes('craft-pick'), 'T14e 指派后收起列表并显示「更换」');
 
-  // T15 指派守门：已有职务的成员会被拦截（一人一职）
+  // T15 自动换岗（V342）：已当值农场的成员可直接改派工匠，农场自动空缺
   Game.unassignWorkshop(); Game.unassignFarm();
   const other = g.chars.find(c=>!c.dead && c.id!==smith.id);
   other.stamina = 80; g.farmLv = 1; Game.assignDuty('farm', other.id);
   assert(g.farmWorker === other.id, 'T15a 前置：成员已在农场耕作');
   UI.craftAssign = false; UI.renderCraftModal();
   UI.quickAssignWorkshop(other.id);
-  assert(g.workshopChef !== other.id, 'T15b 已当值的成员无法直接改派工匠');
+  assert(g.workshopChef === other.id && g.farmWorker === null, 'T15b 已当值农场者可直接改派工匠（自动换岗，V342）');
   Game.unassignFarm();
 
   // T16 体力上限含装备加成，避免显示 175/165 这类「超过上限」

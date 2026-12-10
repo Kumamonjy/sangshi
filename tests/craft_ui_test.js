@@ -14,7 +14,7 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   UI.craftTab = null;
   UI.openCraftModal();
   let h = body();
-  assert(['🧪 消耗品 6','🗡️ 武器 15','🛡️ 防具 13','📿 饰品 3'].every(t=>h.includes(t)), 'T1a 四类子标签与数量正确（V237 防具 11→13：高跟鞋/运动鞋）');
+  assert(['🧪 消耗品 5','🗡️ 武器 15','🛡️ 防具 13','📿 饰品 3'].every(t=>h.includes(t)), 'T1a 四类子标签与数量正确（V338 飞镖移除：消耗品 6→5）');
   assert(/wiki-subtab active[^>]*>🧪 消耗品/.test(h), 'T1b 默认选中消耗品页');
 
   // T2 默认页只渲染消耗品
@@ -72,7 +72,7 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   assert(/justify-content:flex-start[^>]*>\s*<button[^>]*toggleCraftSort/.test(h), 'T10c 排序按钮靠左');
   UI.toggleCraftSort();
   h = body();
-  assert(h.includes('💰 金币↓') && h.indexOf('燃烧瓶') < h.indexOf('飞镖'), 'T10d 点击切换为降序');
+  assert(h.includes('💰 金币↓') && h.indexOf('燃烧瓶') < h.indexOf('香烟'), 'T10d 点击切换为降序');
   UI.toggleCraftSort();
   assert(body().includes('💰 金币↑'), 'T10e 再次点击回到升序');
 

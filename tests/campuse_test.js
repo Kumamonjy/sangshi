@@ -16,7 +16,7 @@ const body = () => document.getElementById('modal-body').innerHTML;
   assert(EQ.firstaid.campUse && EQ.firstaid.campUse.hp===60 && EQ.firstaid.campUse.cureInjured, 'T1c 急救丸：回 60❤️ + 解重伤');
   assert(EQ.antidote.campUse && EQ.antidote.campUse.hp===50, 'T1d 解毒针：回 50❤️');
   assert(EQ.soup.campUse && EQ.soup.campUse.hp===20 && EQ.bread.campUse.st===20 && EQ.cigarette.campUse.st===15, 'T1e 药汤 20❤️ / 面包 20⚡ / 香烟 15⚡');
-  assert(['stone','dart','throwknife','molotov'].every(id=>!EQ[id].campUse), 'T1f 投掷类无 campUse（营地不可用）');
+  assert(['stone','throwknife','molotov'].every(id=>!EQ[id].campUse), 'T1f 投掷类无 campUse（营地不可用；V338 移除飞镖）');
 
   // ===== T2 绷带实战：加血扣包 =====
   const c0 = g.chars[0];

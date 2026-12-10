@@ -7,7 +7,7 @@ const g = Game.g;
 // T1 装备定义与配方
 const SL = DATA.EQUIPS.slingshot, BOW = DATA.EQUIPS.bow, ST = DATA.EQUIPS.stick;
 assert(SL && SL.slot==='weapon' && SL.stats.atk===5 && SL.range===2, 'T1a 弹弓：攻+5 / 射程 2');
-assert(BOW && BOW.slot==='weapon' && BOW.stats.atk===10 && BOW.range===3, 'T1b 木弓：攻+10 / 射程 3');
+assert(BOW && BOW.slot==='weapon' && BOW.stats.atk===5 && BOW.range===3, 'T1b 木弓：攻+5 / 射程 3（V338 削弱）');
 assert(ST.range===1, 'T1c 木棍补 range:1（近战统一）');
 const rSl = REC('slingshot'), rBow = REC('bow');
 assert(rSl && CC('slingshot').gold===rSl.cost.gold && CC('slingshot').wood===rSl.cost.wood && CC('slingshot').fabric===rSl.cost.fabric, 'T1d 弹弓配方与 craftCost 派生一致');
@@ -33,10 +33,10 @@ assert(Game.effRange(hunter)===3, 'T2d max 语义：猎人(射程3)穿弹弓不�
 // T3 升级只涨攻不涨射程
 g.res.gold = 500; g.res.wood = 50;
 const worn = soldier.equip.weapon;              // 穿戴槽实例（与 bagInst 同 uid 不同对象）
-Game.upgradeEquip(bow1.uid);                    // 木弓 +1（44💰+5🪵+3🧵）：攻 10→12，射程仍 3
+Game.upgradeEquip(bow1.uid);                    // 木弓 +1（44💰+5🪵+3🧵）：攻 5→6，射程仍 3
 assert(worn.lv===1 && Game.effRange(soldier)===3, 'T3a 弓 +1 级射程不变');
 const stAtk = Game.equipStats({ equip:{ weapon:{ uid:'x', id:'bow', lv:1 } }, maxHp:0, maxStamina:0, atk:0, def:0 });
-assert(stAtk.atk===12, `T3b 弓 +1 攻 = round(10×1.2)=12（${stAtk.atk}）`);
+assert(stAtk.atk===6, `T3b 弓 +1 攻 = round(5×1.2)=6（${stAtk.atk}）`);
 
 // T4 战斗落地：mkAlly 用武器射程，3 格外敌人可攻击
 Game.equipChar(soldier.id, 'weapon', bow1.uid);   // soldier 穿木弓（lv1）

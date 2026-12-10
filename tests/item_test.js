@@ -100,25 +100,9 @@ const [s1, s2] = g.chars;
   const a0 = Game.effAtk(s2);
   assert(a0===s2.atk, 'T9 携带石块不提供攻击加成');
 
-  // T10 飞镖：定义 + 工坊配方 + 投掷飞镖技能（2 格 30%）
-  const dart = DATA.EQUIPS.dart;
-  assert(dart && dart.icon==='🎯' && dart.consumable && !dart.stats && dart.slot==='item'
-    && dart.skill.name==='投掷飞镖' && dart.skill.mult===0.3 && dart.skill.range===2 && dart.skill.cost===10, 'T10a 飞镖定义（消耗品，2格30%）');
-  assert(REC('dart') && CC('dart').gold===REC('dart').cost.gold && CC('dart').metal===REC('dart').cost.metal, 'T10b 工坊配方与 craftCost 派生一致');
-  assert(DATA.EQUIPS.stone.skill.name==='投掷石头', 'T10c 石块技能已改名「投掷石头」');
-  Game.addEquip('dart', 2);
-  Game.carryItem(s1.id, 'dart'); Game.carryItem(s1.id, 'dart');   // carryItem 每次携带 1 个（同类叠加）
-  const dme = Battle.mkAlly(s1, 5, 5);
-  const dfoe = Battle.mkZombie('walker', 5, 7, 1);   // 距离 2：飞镖（射程2）可掷，石头（射程3）也可
-  Battle.b = { units:[dme, dfoe], selected:dme, terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
-    mode:null, turn:1, phase:'player', weather:'sunny', stats:{}, log:[], logEl:null, loot:{}, ruins:{}, over:false, subtitleT:null, zLevel:1, speed:1, zone:DATA.ZONES[0], doubledReward:false };
-  dme.critRate = 0; dfoe.critRate = 0; dfoe.def = 0;   // 清零暴击与防御，伤害公式无歧义
-  const dsk = dme.skills.find(s=>s.equipSkill && s.name==='投掷飞镖');
-  assert(dsk && dme.item && dme.item.id==='dart' && dme.item.count===2, 'T10d 携带飞镖后「投掷飞镖」入列');
-  dme.stamina = 100;
-  await Battle.execSkill(dme, { sk: dsk, target: dfoe });
-  assert(dfoe.hp < dfoe.maxHp && dme.item.count===1 && dme.stamina===90, `T10e 投掷飞镖造成伤害并消耗 1 个（余 ${dme.item.count}）`);
-  assert(dfoe.maxHp - dfoe.hp === Math.round(dme.atk*0.3), `T10f 伤害 = 30%攻(${dme.atk}) = ${dfoe.maxHp - dfoe.hp}`);
+  // T10 飞镖已移除（V338：与石块定位重复且全面劣势）——石块定义锚定
+  assert(!DATA.EQUIPS.dart && DATA.EQUIPS.stone && DATA.EQUIPS.stone.skill.name==='投掷石头'
+    && DATA.EQUIPS.stone.skill.mult===0.5 && DATA.EQUIPS.stone.skill.range===3 && DATA.EQUIPS.stone.skill.cost===5, 'T10 飞镖已移除，石块技能「投掷石头」（3格50%/5⚡）保留');
 
   // T11 水瓶饰品：acc 槽体力加成
   assert(DATA.EQUIPS.bottle && DATA.EQUIPS.bottle.slot==='acc' && DATA.EQUIPS.bottle.stats.stamina===15 && !DATA.EQUIPS.bottle.consumable, 'T11a 水瓶：饰品槽 体力+15 非消耗品');

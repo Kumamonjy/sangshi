@@ -142,6 +142,24 @@ const [s1, s2] = g.chars;
   const dropPool = Object.keys(DATA.EQUIPS).filter(id=>!DATA.EQUIPS[id].special);
   assert(!dropPool.includes('bear') && !dropPool.includes('bunny') && dropPool.length===Object.keys(DATA.EQUIPS).length-2, 'T15 装备掉落池排除特殊饰品（熊熊/兔兔）');
 
+  // T11 V343 道具技能不受浓雾影响：石头 3 格照常可选；普攻/职业技能仍 -1
+  g.weather = 'fog';
+  assert(Battle.effRange({ range:3 })===2, 'T11a 浓雾下普攻/职业技能射程 -1');
+  assert(Battle.effRange({ range:3 }, 3, true)===3, 'T11b 道具技能（noFog）不受浓雾影响');
+  const tb = { units:[], selected:null, pendingSkill:null, terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
+    moveSet:null, targetSet:null, mode:null, turn:1, phase:'player', weather:'fog', stats:{}, log:[], logEl:null,
+    loot:{gold:0,med:0,metal:0,food:0,fabric:0,wood:0}, ruins:{}, over:false, subtitleT:null, zLevel:1, speed:1, zone:DATA.ZONES[0], doubledReward:false };
+  Battle.b = tb;
+  const thrower = Game.createChar('civilian','投手',false); g.chars.push(thrower);
+  Game.addEquip('stone', 1);
+  Game.carryItem(thrower.id, 'stone');
+  const a9 = Battle.mkAlly(thrower, 5, 3); tb.units.push(a9);
+  const z9 = Battle.mkZombie('walker', 5, 6, false); tb.units.push(z9);   // 曼哈顿距离 3
+  tb.selected = a9; a9.stamina = 100; a9.hasAttacked = false;
+  Battle.pickSkill((a9.skills||[]).findIndex(s=>s.equipSkill));
+  assert(tb.targetSet.some(([r,c])=>r===5&&c===6), 'T11c 浓雾中石头仍可投掷 3 格');
+  g.weather = 'sunny';
+
   console.log('--- done ---');
   process.exit(0);
 })();

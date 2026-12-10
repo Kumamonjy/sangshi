@@ -570,7 +570,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .craft-sub { font-size:12px; color:var(--txt2); line-height:1.4; margin-top:3px; }
 .craft-act { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; align-self:center; }
 .craft-cost { font-size:11px; color:var(--green2); white-space:normal; line-height:1.55; margin-top:4px; }
-.craft-cost.no { color:var(--red2); }
+.craft-cost .mat-lack { color:var(--red2); font-weight:bold; }
 .craft-pick { margin-top:6px; border:1px solid var(--line2); border-radius:8px; max-height:190px; overflow-y:auto; background:rgba(0,0,0,.18); }
 .craft-pick .pick-row { display:flex; align-items:center; gap:6px; padding:7px 9px; border-bottom:1px solid rgba(120,140,90,.16); cursor:pointer; font-size:12px; }
 .craft-pick .pick-row:last-child { border-bottom:none; }
@@ -1324,7 +1324,7 @@ DATA.PRODUCE = {
 DATA.WEATHERS = [
   { id:'sunny', name:'☀️ 晴朗', desc:'视野良好，无额外影响。', prob:'50%' },
   { id:'rain',  name:'🌧️ 下雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'25%' },
-  { id:'fog',   name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1）。', prob:'25%' },
+  { id:'fog',   name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1，道具技能不受影响）。', prob:'25%' },
 ];
 
 /* 地形 */
@@ -3347,7 +3347,7 @@ const UI = {
       })().map(r=>{
         const e = DATA.EQUIPS[r.id];
         const cost = Game.craftCost(r.id);
-        const costStr = UI.fmtMats(cost) + (r.stamina?`　⚡×${r.stamina}`:'');
+        const costStr = UI.fmtMatsColored(cost) + (r.stamina?`　⚡×${r.stamina}`:'');
         const chk = Game.canProduce(r.id);          // 统一判定：建筑/工匠/体力/材料
         const ok = chk.ok, why = chk.why||'';
         const brief = e.consumable
@@ -3358,7 +3358,7 @@ const UI = {
           <div class="craft-info">
             <div class="craft-nm"><b>${e.name}</b> <span class="tag ${e.consumable?'yellow':'blue'}">${e.consumable?'消耗品':UI.slotCn(e.slot)}</span></div>
             <div class="craft-sub">${brief}</div>
-            <div class="craft-cost${ok?'':' no'}"${why?` title="${why}"`:''}>${costStr}</div>
+            <div class="craft-cost"${why?` title="${why}"`:''}>${costStr}</div>
           </div>
           <div class="craft-act">
             <button class="btn primary small" ${ok?'':'disabled'} onclick="Game.craft('${r.id}')">制造</button>
@@ -3969,6 +3969,13 @@ const UI = {
   terrainStr(tbl){ return Object.entries(tbl||{}).map(([k,v])=>`${terrainIcon(DATA.TERRAIN[k]||{})}${v}`).join(' '); },
   /* 共享渲染片段：材料清单 / 弹窗关闭行 / 角色属性行（全属性 full=true 含攻击防御射程移速暴击） */
   fmtMats(mats, sep){ return Object.entries(mats||{}).map(([k,v])=>`${UI.resIcon(k)}×${v}`).join(sep||'　'); },
+  /* V343 打造材料逐项着色：不足的项标红，足够的项保持默认（成本行绿色） */
+  fmtMatsColored(mats){
+    const res = Game.g.res;
+    return Object.entries(mats||{}).map(([k,v])=>((res[k]||0) < v)
+      ? `<span class="mat-lack">${UI.resIcon(k)}×${v}</span>`
+      : `${UI.resIcon(k)}×${v}`).join('　');
+  },
   closeRow(){ return '<div class="row" style="margin-top:12px"><button class="btn" style="width:100%" onclick="UI.closeModal()">关闭</button></div>'; },
   statLine(c, full){ return full
     ? `❤️ ${c.hp}/${Game.effHp(c)}　⚡ ${c.stamina}/${Game.effSt(c)}　🗡️${Game.effAtk(c)} 🛡️${Game.effDef(c)} 🎯${Game.effRange(c)} 👟${Game.effMove(c)}　✨${Game.effCrit(c)}% 💥${Game.effCritDmg(c)}%`
@@ -5111,9 +5118,9 @@ const Battle = {
     }
     return Math.max(1, a);
   },
-  effRange(u, rgOverride) {
+  effRange(u, rgOverride, noFog) {
     let rg = rgOverride !== undefined ? rgOverride : u.range;
-    if (Game.g.weather==='fog') rg -= 1;
+    if (!noFog && Game.g.weather==='fog') rg -= 1;   // V343 noFog：道具技能（equipSkill）按描述固定射程，不受浓雾 -1
     return Math.max(1, rg);
   },
   effMove(u){
@@ -5207,8 +5214,8 @@ const Battle = {
     return out;
   },
 
-  attackCells(u, rgOverride) {
-    const rg = Battle.effRange(u, rgOverride), out = [];
+  attackCells(u, rgOverride, noFog) {
+    const rg = Battle.effRange(u, rgOverride, noFog), out = [];
     for (let r=0;r<Battle.ROWS;r++) for (let c=0;c<Battle.COLS;c++)
       if (Math.abs(r-u.row)+Math.abs(c-u.col) <= rg && !(r===u.row&&c===u.col)) out.push([r,c]);
     return out;
@@ -5635,7 +5642,7 @@ const Battle = {
     const skRange = sk.range || u.range;
     if (sk.type==='heal') {
       b.mode='skill'; b.targetMode='heal';
-      const hc = Battle.attackCells(u, skRange).concat(sk.includeSelf ? [[u.row,u.col]] : []);
+      const hc = Battle.attackCells(u, skRange, sk.equipSkill).concat(sk.includeSelf ? [[u.row,u.col]] : []);
       const badList = k=>DATA.STATUSES[k] && DATA.STATUSES[k].bad;
       // 目标 = 掉血者，或（治疗带净化时）身上有待清除状态者（满血中毒也能打针）
       b.targetSet = hc.filter(([r,c])=>{
@@ -5653,13 +5660,13 @@ const Battle = {
     } else if (sk.type==='regen') {
       // 回复体力：选择射程内体力不满的友方（sk.includeSelf 时含自己）
       b.mode='skill'; b.targetMode='regen';
-      const rc = Battle.attackCells(u, skRange).concat(sk.includeSelf ? [[u.row,u.col]] : []);
+      const rc = Battle.attackCells(u, skRange, sk.equipSkill).concat(sk.includeSelf ? [[u.row,u.col]] : []);
       b.targetSet = rc.filter(([r,c])=>{ const t=Battle.unitAt(r,c); return t && t.side==='ally' && (!sk.selfOnly || t.uid===u.uid) && t.stamina<t.maxStamina; });
       if (!b.targetSet.length) { UI.toast('射程内没有需要回复体力的友方'); b.mode=null; b.targetMode=null; return; }
     } else if (sk.shape==='aoe') {
       // 选择落点（默认空地或敌人均可；sk.emptyCell 时仅限空格），对落点周围 area 格内所有敌人造成伤害
       b.mode='skill'; b.targetMode='aoe';
-      b.targetSet = Battle.attackCells(u, skRange).filter(([r,c])=>!sk.emptyCell || (!Battle.unitAt(r,c) && DATA.TERRAIN[b.terrain[r][c]] && DATA.TERRAIN[b.terrain[r][c]].walk));
+      b.targetSet = Battle.attackCells(u, skRange, sk.equipSkill).filter(([r,c])=>!sk.emptyCell || (!Battle.unitAt(r,c) && DATA.TERRAIN[b.terrain[r][c]] && DATA.TERRAIN[b.terrain[r][c]].walk));
       if (!b.targetSet.length) { UI.toast('射程内没有可用的落点空格'); b.mode=null; b.targetMode=null; return; }
     } else if (sk.shape==='sweep2') {
       // sangshi 横扫：点击身前四邻格之一选择方向
@@ -5676,7 +5683,7 @@ const Battle = {
       b.mode='skill'; b.targetMode='target';
       if (sk.shape==='target2') b.multiTargets=[];
       b.targetSet = Battle.targetCells(u, sk);
-      const rngWord = sk.shape==='ring1' ? '周围 1 格内' : `技能射程（${Battle.effRange(u, sk.range||u.range)}格）内`;
+      const rngWord = sk.shape==='ring1' ? '周围 1 格内' : `技能射程（${Battle.effRange(u, sk.range||u.range, sk.equipSkill)}格）内`;
       if (!b.targetSet.length) { UI.toast(`${rngWord}没有丧尸`); b.mode=null; b.targetMode=null; return; }
     }
     Battle.renderMap();
@@ -6311,7 +6318,7 @@ const Battle = {
         .map(([dr,dc])=>[u.row+dr, u.col+dc])
         .filter(([r,c])=>{ if (!Battle.inMap(r,c)) return false; const t=Battle.unitAt(r,c); return t && t.side!==u.side && t.hp>0; });
     }
-    return Battle.attackCells(u, sk.range||u.range)
+    return Battle.attackCells(u, sk.range||u.range, sk.equipSkill)
       .filter(([r,c])=>{ const t=Battle.unitAt(r,c); return t && t.side!==u.side && t.hp>0; });
   },
   maxTargetsOf(sk) { return sk.maxTargets || (sk.shape==='target2' ? 2 : 1); },

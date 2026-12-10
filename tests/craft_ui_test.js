@@ -44,11 +44,11 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   assert(h.includes('「投掷石头」3格 50%攻 5⚡'), 'T6c 石块摘要含射程/伤害/体力');
   assert(!h.includes('消耗品 · 不提供属性'), 'T6d 不再重复冗长介绍');
 
-  // T7 缺工匠：成本标红且按钮禁用
+  // T7 缺工匠：按钮禁用；成本不再整行标红（V343 改逐项着色）
   Game.unassignWorkshop();
   UI.openCraftModal();
   h = body();
-  assert(h.includes('craft-cost no') && h.includes('disabled'), 'T7 缺工匠时成本标红 + 按钮禁用');
+  assert(h.includes('disabled') && !h.includes('craft-cost no'), 'T7 缺工匠时按钮禁用、成本不整体标红（V343）');
   Game.assignWorkshop(smith.id);
 
   // T8 道具管理弹窗同样紧凑化
@@ -124,6 +124,19 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   h = body();
   assert(h.includes(`⚡ 110/${Game.effSt(smith)}`) && Game.effSt(smith) === smith.maxStamina + 15, 'T16 工匠体力按含装备的有效上限显示');
   smith.equip.acc = null;
+
+  // T17 材料逐项着色（V343）：不足的项红色、足够的项保持绿色默认，不再整行标红
+  g.res.gold = 3; g.res.metal = 100;
+  smith.stamina = 100; smith.injured = false;
+  const stCost = Game.craftCost('stone');
+  const colored = UI.fmtMatsColored({ gold:10, metal:4 });
+  assert(colored === '<span class="mat-lack">💰×10</span>　⚙️×4', 'T17a fmtMatsColored：不足标红、足够原样');
+  UI.openCraftModal(); UI.openCraftTab('item');
+  h = body();
+  assert(h.includes(`<span class="mat-lack">💰×${stCost.gold}</span>`), 'T17b 金币不足的项标红');
+  assert(!h.includes(`<span class="mat-lack">⚙️×${stCost.metal}</span>`), 'T17c 足够的金属不着色');
+  assert(!h.includes('craft-cost no'), 'T17d 不再整行标红');
+  g.res.gold = 500; g.res.metal = 100;   // 还原资源
 
   console.log('--- done ---');
   process.exit(0);

@@ -8,7 +8,7 @@ const g = Game.g;
   // ===== T1 定义 =====
   const H = DATA.EQUIPS.heels, S = DATA.EQUIPS.sneakers;
   assert(H && H.name==='高跟鞋' && H.slot==='shoes' && H.icon==='👠' && H.stats.critRate===5 && H.stats.critDmg===10 && !H.stats.def, 'T1a 高跟鞋：暴击率+5%/暴伤+10%/零防');
-  assert(S && S.name==='运动鞋' && S.slot==='shoes' && S.icon==='🥾' && S.stats.hp===30 && S.stats.def===8 && S.stats.move===1 && S.stats.stamina===30, 'T1b 运动鞋：HP30/防8/移+1/体30（V336）');
+  assert(S && S.name==='运动鞋' && S.slot==='shoes' && S.icon==='🥾' && S.stats.hp===30 && S.stats.def===10 && S.stats.move===1 && S.stats.stamina===30, 'T1b 运动鞋：HP30/防10/移+1/体30（V337）');
 
   // ===== T2 配方 =====
   const rh = DATA.RECIPES.find(r=>r.id==='heels'), rs = DATA.RECIPES.find(r=>r.id==='sneakers');
@@ -31,7 +31,7 @@ const g = Game.g;
   Game.equipChar(t.id, 'shoes', ih.uid);
   assert(Game.effCrit(t)===baseCrit+5 && Game.effCritDmg(t)===baseDmg+10, 'T4a 高跟鞋：effCrit +5 / effCritDmg +10');
   Game.equipChar(t.id, 'shoes', is.uid);
-  assert(Game.effHp(t)===baseHp+30 && Game.effDef(t)===baseDef+8 && Game.effSt(t)===baseSt+30, 'T4b 运动鞋：HP+30/防+8/体+30');
+  assert(Game.effHp(t)===baseHp+30 && Game.effDef(t)===baseDef+10 && Game.effSt(t)===baseSt+30, 'T4b 运动鞋：HP+30/防+10/体+30');
   assert(Game.effMove(t)===baseMove+1, `T4c 运动鞋：移速 +1（${baseMove}→${Game.effMove(t)}）`);
 
   // ===== T5 战斗聚合（mkAlly 读取 effMove）=====
@@ -52,7 +52,7 @@ const g = Game.g;
 
   // ===== T7 摘要渲染 =====
   assert(UI.eqStatsStr(H,0)==='暴击+5%　暴伤+10%', 'T7a 高跟鞋摘要');
-  assert(UI.eqStatsStr(S,0)==='血+30　防+8　移+1　体+30', 'T7b 运动鞋摘要（移+1 正常显示）');
+  assert(UI.eqStatsStr(S,0)==='血+30　防+10　移+1　体+30', 'T7b 运动鞋摘要（移+1 正常显示）');
 
   // ===== T8 百科收录 =====
   UI.wikiTab = 'equip'; UI.openWiki();

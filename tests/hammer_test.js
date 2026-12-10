@@ -11,7 +11,7 @@ g.res.gold = 500; g.res.wood = 30; g.res.metal = 40; g.res.fabric = 30;
   // ===== T1 定义：挥扫与铁锹完全同款 =====
   const hm = DATA.EQUIPS.hammer;
   assert(hm && hm.name==='大铁锤' && hm.slot==='weapon' && hm.icon==='🔨', 'T1a 大铁锤注册（武器槽 🔨）');
-  assert(hm.stats.atk===28 && hm.stats.move===-1 && hm.stats.stamina===-10 && hm.range===2, 'T1b 攻+28 / 移速-1 / 体力-10 / 射程2');
+  assert(hm.stats.atk===30 && hm.stats.move===-1 && hm.stats.stamina===-10 && hm.range===2, 'T1b 攻+30 / 移速-1 / 体力-10 / 射程2（V337）');
   assert(JSON.stringify(hm.skill)===JSON.stringify(DATA.EQUIPS.shovel.skill), 'T1c 挥扫与铁锹参数完全一致（sweep2 3×1 70% 25⚡ CD3）');
   assert(hm.desc.includes('+28') && hm.desc.includes('移速 -1') && hm.desc.includes('体力值 -10'), 'T1d desc 同步');
 
@@ -27,7 +27,7 @@ g.res.gold = 500; g.res.wood = 30; g.res.metal = 40; g.res.fabric = 30;
   const s1 = Game.createChar('soldier','抡锤者'); s1.stamina=9999; s1.talents=[]; Game.applyTalents(s1); Game.recalc(s1); g.chars.push(s1);
   const mv0 = s1.move, st0 = Game.effSt(s1);
   Game.equipChar(s1.id, 'weapon', inst.uid);
-  assert(Game.effAtk(s1)===s1.atk+28, 'T3a effAtk +28');
+  assert(Game.effAtk(s1)===s1.atk+30, 'T3a effAtk +30（V337）');
   assert(Game.effMove(s1)===Math.max(1, mv0-1), `T3b 移速 ${mv0}→${Game.effMove(s1)}（-1）`);
   assert(Game.effSt(s1)===st0-10, `T3c 体力上限 ${st0}→${Game.effSt(s1)}（-10）`);
   assert(Game.effRange(s1)===2, 'T3d 射程 2');

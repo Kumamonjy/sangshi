@@ -10,7 +10,7 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
 (async () => {
   // ===== T1 定义与属性 =====
   const dag = DATA.EQUIPS.dagger, cle = DATA.EQUIPS.cleaver, axe = DATA.EQUIPS.fireaxe;
-  assert(dag && dag.name==='匕首' && dag.slot==='weapon' && dag.stats.atk===12 && dag.range===1 && !dag.skill, 'T1a 匕首：攻+12 射程1 无技能');
+  assert(dag && dag.name==='匕首' && dag.slot==='weapon' && dag.stats.atk===10 && dag.range===1 && !dag.skill, 'T1a 匕首：攻+10 射程1 无技能（V337）');
   assert(cle && cle.name==='菜刀' && cle.slot==='weapon' && cle.stats.atk===10 && cle.range===1, 'T1b 菜刀：攻+10 射程1');
   assert(axe && axe.name==='消防斧' && axe.slot==='weapon' && axe.stats.atk===20 && axe.range===1, 'T1c 消防斧：攻+20 射程1');
   assert(DATA.EQUIPS.club.stats.atk===10, 'T1d 棍棒已调整为攻+10');
@@ -59,7 +59,7 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
   const s2 = Game.createChar('civilian','持匕者'); s2.stamina = 9999; s2.talents = []; Game.applyTalents(s2); Game.recalc(s2); g.chars.push(s2);
   const instD = g.bagInst.find(e=>e.id==='dagger');
   Game.equipChar(s2.id, 'weapon', instD.uid);
-  assert(Game.effAtk(s2)===s2.atk+12, 'T6a 装备匕首 effAtk +12');
+  assert(Game.effAtk(s2)===s2.atk+10, 'T6a 装备匕首 effAtk +10（V337）');
   const u2 = Battle.mkAlly(s2, 0, 0);
   Battle.b.units.push(u2);
   assert(!u2.skills.some(s=>s.name==='凶猛劈砍'), 'T6b 匕首不携带凶猛劈砍');

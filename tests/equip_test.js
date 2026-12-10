@@ -7,9 +7,9 @@ const [s1, s2] = g.chars;
 
 (async () => {
   // ===== T1 装备定义 =====
-  assert(DATA.EQUIPS.cloth && DATA.EQUIPS.cloth.slot==='armor' && DATA.EQUIPS.cloth.stats.hp===38 && DATA.EQUIPS.cloth.stats.def===8, 'T1a 布衣：衣服槽 HP+38 防+8（V336）');
+  assert(DATA.EQUIPS.cloth && DATA.EQUIPS.cloth.slot==='armor' && DATA.EQUIPS.cloth.stats.hp===40 && DATA.EQUIPS.cloth.stats.def===10, 'T1a 布衣：衣服槽 HP+40 防+10（V337 五的倍数）');
   assert(DATA.EQUIPS.cshoes.stats.hp===15 && DATA.EQUIPS.cshoes.stats.stamina===15 && DATA.EQUIPS.cshoes.stats.def===5, 'T1b 布鞋：HP+15 体力+15 防+5（V336）');
-  assert(DATA.EQUIPS.chood.stats.hp===30 && DATA.EQUIPS.chood.stats.def===8, 'T1c 布帽：HP+30 防+8（V336）');
+  assert(DATA.EQUIPS.chood.stats.hp===30 && DATA.EQUIPS.chood.stats.def===10, 'T1c 布帽：HP+30 防+10（V337）');
   assert(DATA.EQUIPS.stick.slot==='weapon' && DATA.EQUIPS.stick.stats.atk===5, 'T1d 木棍：武器槽 攻+5');
   assert(DATA.EQUIPS.stone.slot==='item' && !DATA.EQUIPS.stone.stats && DATA.EQUIPS.stone.consumable && DATA.EQUIPS.stone.skill.mult===0.5 && DATA.EQUIPS.stone.skill.range===3, 'T1e 石块：道具槽消耗品 无属性+投掷石头(3格50%)');
   assert(DATA.SLOTS.length===6 && DATA.SLOTS.map(s=>s.id).join()=='weapon,head,armor,shoes,acc,item', 'T1f 六槽位定义');
@@ -31,7 +31,7 @@ const [s1, s2] = g.chars;
   Game.equipChar(s1.id,'shoes','cshoes'); Game.equipChar(s1.id,'weapon','stick'); Game.carryItem(s1.id,'stone');
   assert(g.bag.stone===0 && s1.item && s1.item.id==='stone' && s1.item.count===1, 'T4a 五格装备+道具携带成功（背包清空）');
   const u = Battle.mkAlly(s1, 5, 5);
-  assert(u.atk===baseAtk+5 && u.def===baseDef+21 && u.maxHp===baseHp+83 && u.maxStamina===baseSt+15, 'T4b mkAlly 属性含装备加成（V336：布衣38+布帽30+布鞋15；石块无属性）');
+  assert(u.atk===baseAtk+5 && u.def===baseDef+25 && u.maxHp===baseHp+85 && u.maxStamina===baseSt+15, 'T4b mkAlly 属性含装备加成（V337：布衣40+布帽30+布鞋15；石块无属性）');
   assert(u.skills.some(sk=>sk.name==='投掷石头' && sk.equipSkill), 'T4c 装备技能进入技能列表');
   const baseSkills = (DATA.CLASSES[s1.cls].skills || [DATA.CLASSES[s1.cls].skill]);
   assert(u.skills.length===baseSkills.length+2, 'T4d 技能数 = 职业 + 木棍「棍棒打击」+ 石块「投掷石头」（V111 木棍自带技能）');
@@ -56,7 +56,7 @@ const [s1, s2] = g.chars;
   Game.addEquip('cloth',1);
   const eff0 = Game.effHp(s2);                        // 空装备基准
   Game.equipChar(s2.id, 'armor', 'cloth');
-  assert(s2.equip.armor && s2.equip.armor.id==='cloth' && g.bag.cloth===0 && Game.effHp(s2)===eff0+38, 'T6a 空槽穿上布衣（+38，V336）');
+  assert(s2.equip.armor && s2.equip.armor.id==='cloth' && g.bag.cloth===0 && Game.effHp(s2)===eff0+40, 'T6a 空槽穿上布衣（+40）');
   s2.hp = eff0 + 25;                                  // 满血（含装备加成）
   Game.equipChar(s2.id, 'armor', null);              // 卸下 → 放回背包
   assert(s2.equip.armor===null && g.bag.cloth===1, 'T6b 卸下放回背包');

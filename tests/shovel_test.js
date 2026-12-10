@@ -10,7 +10,7 @@ g.res.gold = 800; g.res.wood = 60; g.res.metal = 60; g.res.fabric = 60;
 (async () => {
   // ===== T1 定义 =====
   const sv = DATA.EQUIPS.shovel;
-  assert(sv && sv.slot==='weapon' && sv.stats.atk===18 && sv.range===2, 'T1a 铁锹：攻+18 / 射程 2');
+  assert(sv && sv.slot==='weapon' && sv.stats.atk===20 && sv.range===2, 'T1a 铁锹：攻+20 / 射程 2（V337 五的倍数）');
   assert(sv.skill && sv.skill.name==='挥扫' && sv.skill.shape==='sweep2' && sv.skill.sweepLen===3 && sv.skill.sweepWid===1, 'T1b 挥扫：横扫类（sweep2 3×1）');
   assert(sv.skill.mult===0.7 && sv.skill.cost===25 && sv.skill.cd===3, 'T1c 挥扫：70% / 25⚡ / CD3');
   assert(DATA.TOP_EQUIPS.includes('shovel'), 'T1d 铁锹属顶级装备分层（d≤2 区域不掉落）');
@@ -27,7 +27,7 @@ g.res.gold = 800; g.res.wood = 60; g.res.metal = 60; g.res.fabric = 60;
   // ===== T3 属性链 =====
   const s1 = Game.createChar('soldier','持锹者'); s1.stamina=9999; s1.talents=[]; Game.applyTalents(s1); Game.recalc(s1); g.chars.push(s1);
   Game.equipChar(s1.id, 'weapon', inst.uid);
-  assert(Game.effAtk(s1)===s1.atk+18, 'T3a effAtk +18');
+  assert(Game.effAtk(s1)===s1.atk+20, 'T3a effAtk +20（V337）');
   assert(Game.effRange(s1)===2, 'T3b 射程 1→2');
 
   // ===== T4 战斗：mkAlly 技能表 + 横扫结算 =====

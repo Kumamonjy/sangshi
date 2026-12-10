@@ -68,7 +68,7 @@ const [s1, s2] = g.chars;
   Game.equipChar(s1.id, 'armor', clothInst.uid);
   assert(Game.bagCount('cloth')===1 && typeof s1.equip.armor==='object' && s1.equip.armor.lv===3, 'T7a 穿上后实例离开背包、lv 保留');
   const hpLv3 = Game.effHp(s1);          // 布衣 hp+25 → +3 级 round(25*1.6)=40
-  assert(hpLv3===s1.maxHp+67, `T7b +3 布衣生命加成 = round(38×1.75)=67（+${hpLv3-s1.maxHp}）`);
+  assert(hpLv3===s1.maxHp+70, `T7b +3 布衣生命加成 = round(40×1.75)=70（+${hpLv3-s1.maxHp}）`);
   Game.equipChar(s1.id, 'armor', null);
   assert(Game.bagCount('cloth')===2, 'T7c 卸下放回背包');
   const backInst = g.bagInst.find(e=>e.id==='cloth' && e.lv===3);

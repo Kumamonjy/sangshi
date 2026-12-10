@@ -34,7 +34,7 @@ const g = Game.g;
   Game.craft('sweater');
   const sw = g.bagInst.find(e=>e.id==='sweater');
   Game.equipChar(c.id, 'armor', sw.uid);
-  assert(Game.effHp(c)===380+53 && Game.effDef(c)===11+15, `T1f +装备：effHp 380+53=433 / effDef 11+15=26（${Game.effHp(c)}/${Game.effDef(c)}）`);
+  assert(Game.effHp(c)===380+55 && Game.effDef(c)===11+15, `T1f +装备：effHp 380+55=435 / effDef 11+15=26（${Game.effHp(c)}/${Game.effDef(c)}）`);
 
   // 暴击天赋不受等级成长稀释（critRate/critDmg 不在 base 乘区）
   assert(c.critRate===22, 'T1g 暴击率不随等级变化（22）');

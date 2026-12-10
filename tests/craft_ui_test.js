@@ -83,7 +83,7 @@ g.chars.push(smith); g.workshopLv = 1; Game.assignWorkshop(smith.id);
   // T12 新头盔：棒球帽 / 安全帽 数据与配方
   const cap = DATA.EQUIPS.cap, helmet = DATA.EQUIPS.helmet;
   assert(cap && cap.slot==='head' && cap.stats.hp===15 && cap.stats.stamina===15, 'T12a 棒球帽：生命+15 / 体力+15（V336）');
-  assert(helmet && helmet.slot==='head' && helmet.stats.hp===38 && helmet.stats.def===15, 'T12b 安全帽：生命+38 / 防御+15（V336）');
+  assert(helmet && helmet.slot==='head' && helmet.stats.hp===40 && helmet.stats.def===15, 'T12b 安全帽：生命+40 / 防御+15（V337）');
   const rc = REC('cap'), rh = REC('helmet');
   assert(rc && CC('cap').gold===rc.cost.gold && CC('cap').fabric===rc.cost.fabric, 'T12c 棒球帽配方与 craftCost 派生一致');
   assert(rh && CC('helmet').gold===rh.cost.gold && CC('helmet').metal===rh.cost.metal, 'T12d 安全帽配方与 craftCost 派生一致');

@@ -8,7 +8,7 @@ const [s1, s2] = g.chars;
 (async () => {
   // ===== T1 鞭子定义与配方 =====
   const wp = DATA.EQUIPS.whip;
-  assert(wp && wp.slot==='weapon' && wp.stats.atk===8 && wp.range===2 && !wp.skill, 'T1a 鞭子：攻+8 / 射程2 / 无技能');
+  assert(wp && wp.slot==='weapon' && wp.stats.atk===10 && wp.range===2 && !wp.skill, 'T1a 鞭子：攻+10 / 射程2 / 无技能（V337）');
   const wr = DATA.RECIPES.find(r=>r.id==='whip');
   assert(wr && wr.cost.gold===19 && wr.cost.fabric===5 && wr.cost.metal===2 && wr.stamina===10, 'T1b 鞭子配方 19💰+5🧵+2⚙️ / 10⚡（V226 金币下调材料大增）');
 
@@ -34,7 +34,7 @@ const [s1, s2] = g.chars;
   // ===== T4 鞭子穿戴生效 =====
   s1.range = 1; s1.critRate = 0;   // 固定近战基础值（newGame 初始职业随机，远程职业会让 effRange=max(自身,2)≠2 偶发失败）
   Game.equipChar(s1.id,'weapon',wInst.uid);
-  assert(Game.effAtk(s1)===s1.atk+8 && Game.effRange(s1)===2, 'T4a 鞭子：攻击+8 / 射程 2 生效');
+  assert(Game.effAtk(s1)===s1.atk+10 && Game.effRange(s1)===2, 'T4a 鞭子：攻击+10 / 射程 2 生效');
 
   // ===== T5 飞刀携带后技能入列 =====
   Game.addEquip('throwknife', 2);

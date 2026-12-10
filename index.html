@@ -5915,10 +5915,10 @@ const Battle = {
     if (changed) { Battle.log('💨 毒气消散了', ''); Battle.renderMap(); }
   },
   /* 状态伤害结算（中毒/燃烧/流血共用）：击杀与伤害归属施加者 */
-  statusDamage(u, key, label) {
+  statusDamage(u, key, label, cap) {
     const b = Battle.b;
     const S = DATA.STATUSES[key];
-    const d = Math.max(1, Math.round(u.maxHp * S.dmgPct));
+    const d = cap ? Math.min(cap, Math.max(1, Math.round(u.maxHp * S.dmgPct))) : Math.max(1, Math.round(u.maxHp * S.dmgPct));
     const st = u.sts[key];
     const src = st && st.from && b.units.find(x=>x.uid===st.from);
     const got = Battle.rawDamage(u, d, src);
@@ -6068,7 +6068,7 @@ const Battle = {
   /* 流血：每次行动（移动/攻击/技能）后结算 6% 生命；休息不触发（V258） */
   async bleedTick(u) {
     if (!u.sts || !u.sts.bleed || u.hp<=0) return;
-    Battle.statusDamage(u, 'bleed', '流血');
+    Battle.statusDamage(u, 'bleed', '流血', 60);   // V341 流血单次损失上限 60
     Battle.renderMap(); Battle.renderPanels();
     await Battle.sleep(300);
   },

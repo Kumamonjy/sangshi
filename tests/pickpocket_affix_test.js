@@ -162,6 +162,37 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
   UI.wikiTab='map'; UI.openWiki();
   assert(elems['wiki-content'].innerHTML.includes('野外营地'), 'T12d 地图页正常渲染');
 
+  // ===== T13 奖励加成：击杀变异敌人经验与赏金更高（V354） =====
+  assert(A.berserk.rewardMul===2.0 && A.regen.rewardMul===1.8 && A.venom.rewardMul===1.6 && A.swift.rewardMul===1.5, 'T13a 词条奖励倍率 狂暴×2 / 再生×1.8 / 剧毒×1.6 / 迅猛×1.5');
+  const plainU = Battle.mkZombie('walker', 5, 5, 1);
+  assert(Battle.affixRewardMul(plainU) === 1, 'T13b 普通敌人无加成（×1）');
+  const berserkU = Battle.mkZombie('walker', 5, 5, 1);
+  Battle.rollAffix(berserkU, 'berserk');
+  assert(Battle.affixRewardMul(berserkU) === 2, 'T13c 狂暴敌人奖励 ×2');
+
+  // ===== T14 真实结算：变异击杀按倍率放大经验与赏金 =====
+  Battle.b = mkB([]);
+  Battle.b.turn = 1;
+  const a1 = Battle.mkAlly(g.chars[0], 5, 5);
+  Battle.b.units.push(a1);
+  const zPlain = Battle.mkZombie('walker', 0, 3, 1); zPlain.hp = 0;
+  const zAff = Battle.mkZombie('walker', 0, 4, 1); Battle.rollAffix(zAff, 'berserk'); zAff.hp = 0;
+  Battle.b.units.push(zPlain, zAff);
+  const origGold = Battle.rollKillGold;
+  Battle.rollKillGold = () => 10;                     // 固定基础赏金 10，便于断言
+  const modals = [];
+  UI.modal = html => modals.push(String(html));
+  const goldBefore = g.res.gold;
+  await Battle.finish('win');
+  Battle.rollKillGold = origGold;
+  const rh = modals.join('');
+  // walker exp=10：普通 10 + 狂暴 20 = 30；赏金 10 + 20 = 30
+  assert(rh.includes('按击败丧尸结算经验：每人 +30'), 'T14a 变异击杀经验计入总量（10 + 20 = 30）');
+  assert(/击杀赏金（2 只）<\/span><b>[^<]*\+30/.test(rh), 'T14b 变异击杀赏金计入总量（10 + 20 = 30）');
+  assert(rh.includes('其中变异击杀（1 只）'), 'T14c 结算页显示变异击杀明细');
+  assert(rh.includes('经验 +10') && rh.includes('+10'), 'T14d 明细显示加成增量（经验 +10 / 金币 +10）');
+  assert(g.res.gold >= goldBefore + 30, 'T14e 击杀赏金已入库（≥ +30）');
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e=>{ console.error('TEST ERROR:', e.message, '\n', e.stack); process.exit(1); });

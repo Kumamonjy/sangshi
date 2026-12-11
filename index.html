@@ -1581,13 +1581,14 @@ DATA.STATUSES = {
 };
 
 /* V353 变异词条：每场战斗每名敌人生成时各有 15%（AFFIX_RATE）概率随机获得 1 个词条。
-   词条只在本场战斗中作用于该敌人个体，不改 DATA.ZOMBIES 原表，也不影响经验/赏金。 */
+   词条只在本场战斗中作用于该敌人个体，不改 DATA.ZOMBIES 原表。
+   V354：击杀变异敌人按 rewardMul 放大经验与赏金（难度越高给得越多）。 */
 DATA.AFFIX_RATE = 0.15;
 DATA.AFFIXES = {
-  berserk: { name:'狂暴', icon:'🔥', color:'#ff6b4a', atkMod:0.30, desc:'攻击力 +30%' },
-  regen:   { name:'再生', icon:'💚', color:'#8fd08f', healPct:0.05, desc:'每回合结束恢复 5% 生命' },
-  venom:   { name:'剧毒', icon:'☠️', color:'#9be26e', poisonTurns:2, desc:'攻击命中额外附加中毒 2 回合' },
-  swift:   { name:'迅猛', icon:'💨', color:'#7fc4e0', moveMod:1, desc:'移动力 +1' },
+  berserk: { name:'狂暴', icon:'🔥', color:'#ff6b4a', atkMod:0.30, rewardMul:2.0, desc:'攻击力 +30%，击杀经验与赏金 ×2' },
+  regen:   { name:'再生', icon:'💚', color:'#8fd08f', healPct:0.05, rewardMul:1.8, desc:'每回合结束恢复 5% 生命，击杀经验与赏金 ×1.8' },
+  venom:   { name:'剧毒', icon:'☠️', color:'#9be26e', poisonTurns:2, rewardMul:1.6, desc:'攻击命中额外附加中毒 2 回合，击杀经验与赏金 ×1.6' },
+  swift:   { name:'迅猛', icon:'💨', color:'#7fc4e0', moveMod:1, rewardMul:1.5, desc:'移动力 +1，击杀经验与赏金 ×1.5' },
 };
 
 /* =====================================================
@@ -4354,7 +4355,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:4px">👉 表格可<b>左右滑动</b>查看完整内容</div>
         <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>（V332）；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
         <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
-        <div class="wiki-p" style="margin-top:6px">🧬 <b>变异词条</b>（V353）：战斗中每名敌人有 <b>${Math.round(DATA.AFFIX_RATE*100)}%</b> 概率随机变异，获得下列 1 个词条——血量、攻击、移动力会同步变化，头顶显示<b>紫色霓虹描边</b>与词条图标，名字前带【词条】前缀，务必先看清再决定要不要硬拼。词条不影响经验与赏金。</div>
+        <div class="wiki-p" style="margin-top:6px">🧬 <b>变异词条</b>（V353）：战斗中每名敌人有 <b>${Math.round(DATA.AFFIX_RATE*100)}%</b> 概率随机变异，获得下列 1 个词条——血量、攻击、移动力会同步变化，头顶显示<b>紫色霓虹描边</b>与词条图标，名字前带【词条】前缀，务必先看清再决定要不要硬拼。<b style="color:#c58fff">击杀变异敌人按词条难度放大经验与赏金（最高 ×2）</b>，等于用风险换收益。</div>
         <div class="table-scroll" style="margin-top:4px"><table class="wiki-table"><tr><th>词条</th><th>效果</th></tr>${Object.values(DATA.AFFIXES).map(A=>`<tr><td><b style="color:${A.color}">${A.icon} ${A.name}</b></td><td>${A.desc}</td></tr>`).join('')}</table></div>
         <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
         <div class="wiki-p" style="margin-top:4px">同一星级内各类型<b>等概率</b>随机抽取（V327），实际构成每局都会变化。</div>
@@ -5108,6 +5109,11 @@ const Battle = {
     if (A.moveMod) u.move += A.moveMod;
     u.name = `【${A.name}】` + u.name;
     u.clsTag = A.name + '·' + u.clsTag;
+  },
+  /* V354 变异击杀奖励倍率：经验与赏金同步放大（无词条 = 1） */
+  affixRewardMul(u) {
+    const A = (u && u.affix) ? DATA.AFFIXES[u.affix] : null;
+    return (A && A.rewardMul) || 1;
   },
 
   /* 防御工事单位：无体力、不可移动、自动开火；被摧毁只在本场消失 */
@@ -6273,7 +6279,11 @@ const Battle = {
   /* 击杀敌方：战报 + 字幕（击杀统计由各结算路径自行累加） */
   killEnemy(victim) {
     Battle.log(`☠️ ${victim.name} 被击杀`, 'kill');
-    Battle.subtitle(`☠️ 击杀 ${victim.name}`);
+    if (victim.affix && DATA.AFFIXES[victim.affix]) {   // V354 变异体：即时提示奖励加成
+      const A = DATA.AFFIXES[victim.affix];
+      Battle.log(`🧬 变异击杀「${A.name}」：经验与赏金 ×${A.rewardMul}`, 'good');
+    }
+    Battle.subtitle(`☠️ 击杀 ${victim.name}${victim.affix?'（🧬 奖励 ×'+DATA.AFFIXES[victim.affix].rewardMul+'）':''}`);
   },
   /* 我方倒下（重伤撤离）：hp 清零 + 战报 + 字幕（cause 为原因短语，sub 可省略） */
   downAlly(victim, cause, sub) {
@@ -7171,8 +7181,18 @@ const Battle = {
     // 结算经验：按实际击败的丧尸类型累计，出战全员每人全额；失败减半（向上取整）；重伤成员只获得 50%（向上取整）
     const killed = b.units.filter(u=>u.side==='enemy' && u.hp<=0);
     // 击杀赏金：每只按丧尸难度掉落 1~10 金币（撤离/失败同样照计）
-    let killGoldTotal = killed.reduce((s,u)=>s + Battle.rollKillGold(u.zombieType), 0);
-    let expEach = killed.reduce((s,u)=>{ const Z = DATA.ZOMBIES[u.zombieType]; return s + ((Z && Z.exp) || 15); }, 0);
+    // V354 变异词条：击杀变异敌人按词条难度放大经验与赏金（狂暴×2 / 再生×1.8 / 剧毒×1.6 / 迅猛×1.5）
+    let killGoldTotal = 0, expEach = 0;
+    let affixKillCnt = 0, affixGoldBonus = 0, affixExpBonus = 0;
+    killed.forEach(u=>{
+      const Z = DATA.ZOMBIES[u.zombieType];
+      const gold0 = Battle.rollKillGold(u.zombieType);
+      const exp0 = (Z && Z.exp) || 15;
+      const m = Battle.affixRewardMul(u);
+      const gold = Math.round(gold0 * m), exp = Math.round(exp0 * m);
+      killGoldTotal += gold; expEach += exp;
+      if (m > 1) { affixKillCnt++; affixGoldBonus += gold-gold0; affixExpBonus += exp-exp0; }
+    });
     if (result==='lose') expEach = Math.ceil(expEach/2);
     const expHalf = Math.ceil(expEach*0.5);
     const lvNotes = [];
@@ -7249,6 +7269,9 @@ const Battle = {
     const rwHtml = Object.entries(rewards).filter(([k,v])=>v>0).map(([k,v])=>`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':(result==='win'?'📦 区域搜集'+(doubled>1?'（丧尸潮奖励翻倍）':''):'📦')}</span><b>${UI.resIcon(k)} +${v}</b></div>`).join('');
     const killGoldHtml = killed.length
       ? `<div class="loot-line"><span>☠️ 击杀赏金（${killed.length} 只）</span><b>${UI.resIcon('gold')} +${killGoldTotal}</b></div>` : '';
+    // V354 变异击杀明细：让玩家直观看到「打变异体是赚的」
+    const affixKillHtml = affixKillCnt
+      ? `<div class="loot-line"><span>🧬 其中变异击杀（${affixKillCnt} 只）</span><b style="color:#b06bff">经验 +${affixExpBonus}　${UI.resIcon('gold')} +${affixGoldBonus}</b></div>` : '';
     // V276 藏品带回提示
     const colHtml = dropCol
       ? `<div class="loot-line"><span>${dropCol.icon} 特殊发现</span><b style="color:var(--yellow)">${dropCol.name} → 收藏室${dropCol.type==='book'?'（可研读）':''}</b></div>` : '';
@@ -7293,6 +7316,7 @@ const Battle = {
       <div class="hr"></div>
       ${lootHtml||'<div class="loot-line"><span>🧰 战斗拾取</span><b>无</b></div>'}
       ${killGoldHtml}
+      ${affixKillHtml}
       ${colHtml||''}
       ${searchHtml||''}
       ${result==='win'?rwHtml:(result==='lose'?`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':'📦 区域搜集'}</span><b style="color:var(--red2)">${b.horde?'营地失守，无奖励':'探险失败，无奖励'}</b></div>${lossHtml}`:'<div class="loot-line"><span>📦 区域搜集</span><b style="color:var(--yellow)">撤离：拾取与赏金减半，无通关奖励</b></div>')}

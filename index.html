@@ -1359,9 +1359,9 @@ DATA.TERRAIN = {
   forest: { name:'树林',  icon:'🌲', moveCost:0, walk:false, cls:'forest walk', desc:'阻挡通行，不可破坏；站在树旁点击攻击可翻找（每处限 1 次）：随机获得金币 2-5 或木材 1-2' },
   crate:  { name:'物资箱', icon:'🧰', moveCost:1, walk:true, cls:'walk', desc:'走上即拾取随机物资' },
   pcrate: { name:'精品物资箱', icon:'🎁', moveCost:1, walk:true, cls:'walk', desc:'走上即开启：10% 获得特殊饰品（熊熊/兔兔），否则 50% 三倍物资 / 40% 四倍物资' },
-  barrel: { name:'油桶', icon:'🛢️', filter:'hue-rotate(155deg) saturate(2.6) brightness(.95)', moveCost:0, walk:false, cls:'barrel', blast:'fire', desc:'受任何攻击即爆炸：对周围 1 圈（8 格）所有单位造成 100 点伤害（结算防御）并附加燃烧 5 回合，爆炸后在 3×3 留下地面火焰，可连锁引爆' },
-  iceN:   { name:'液氮桶', icon:'🛢️', moveCost:0, walk:false, cls:'iceN', blast:'ice', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 60 点低温伤害（结算防御）并冰冻 1 回合，并在 3×3 留下冰冻地形（持续 2 回合，站在冰面上移动力视为 1）；冰冻与火焰互相覆盖，可连锁引爆' },
-  toxic:  { name:'毒气桶', icon:'🛢️', filter:'hue-rotate(280deg) saturate(2.2) brightness(1.1)', moveCost:0, walk:false, cls:'toxic', blast:'toxic', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 20 点伤害（结算防御）并附加中毒 3 回合（每回合损 10% 生命，可用解毒针解除），并在 3×3 留下毒气（持续 3 回合，踩上或停留会中毒 3 回合）；毒气与火焰/冰冻互相覆盖，可连锁引爆' },
+  barrel: { name:'油桶', icon:'🛢️', filter:'hue-rotate(155deg) saturate(2.6) brightness(.95)', moveCost:0, walk:false, cls:'barrel', blast:'fire', desc:'受任何攻击即爆炸：对周围 1 圈（8 格）所有单位造成 100 点伤害（结算防御）并附加燃烧 5 回合，爆炸后在 3×3 留下地面火焰，可连锁引爆；爆炸会炸碎周围瓦砾（石头）并原地留下石头物资箱' },
+  iceN:   { name:'液氮桶', icon:'🛢️', moveCost:0, walk:false, cls:'iceN', blast:'ice', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 60 点低温伤害（结算防御）并冰冻 1 回合，并在 3×3 留下冰冻地形（持续 2 回合，站在冰面上移动力视为 1）；冰冻与火焰互相覆盖，可连锁引爆；爆炸会炸碎周围瓦砾（石头）并原地留下石头物资箱' },
+  toxic:  { name:'毒气桶', icon:'🛢️', filter:'hue-rotate(280deg) saturate(2.2) brightness(1.1)', moveCost:0, walk:false, cls:'toxic', blast:'toxic', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 20 点伤害（结算防御）并附加中毒 3 回合（每回合损 10% 生命，可用解毒针解除），并在 3×3 留下毒气（持续 3 回合，踩上或停留会中毒 3 回合）；毒气与火焰/冰冻互相覆盖，可连锁引爆；爆炸会炸碎周围瓦砾（石头）并原地留下石头物资箱' },
 };
 
 /* 残留火焰地形（覆盖层，不替换原地形）：爆炸后地面留火，踩上去会燃烧 */
@@ -4236,7 +4236,7 @@ const UI = {
           <tr><td><b>🍞 食物</b></td><td>每名成员按职业日耗（见「🧍 职业」页表格；贪吃 +1 / 节俭 −1）；不够全营吃时弹晚餐分配勾选谁吃——吃到 +50⚡+50❤️，没吃到当天不恢复（不会饿死）；可点「↩ 返回」继续当天行动（探险/生产搜集食物），稍后再过夜</td></tr>
           <tr><td><b>📻 广播站</b></td><td>营地与外界的联络渠道。目前开放「幸存者招募」：首次免费看 3 名候选者，此后唯一刷新方式是 20💰 播报（名单持久保存，不随天数自动刷新）；招募无人数上限；后续将解锁求援、空投、情报等用途</td></tr>
           <tr><td><b>🚶 家园访客</b></td><td>每天一位流动商人（回收 2 种物资换金币、出售 1 种物资，各限成交一次）+ 一位流浪者（${DATA.VISITOR.recruitCost.gold}💰+${DATA.VISITOR.recruitCost.food}🍞 招募）；随过夜刷新，无法付费重刷</td></tr>
-          <tr><td><b>🌊 尸潮来袭</b></td><td>每 10 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 15⚡；工事操作员操控工事），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +3，难度约 2 星；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。</td></tr>
+          <tr><td><b>🌊 尸潮来袭</b></td><td>每 10 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 15⚡；工事操作员操控工事），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +3，难度约 2 星；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。<b>守城结束后回到营地，不会自动进入下一天</b>——由玩家自行点「进入下一天」结算过夜。</td></tr>
           <tr><td><b>💀 击杀赏金</b></td><td>每次探险结算时，按击败敌人的难度额外获得金币：越强的敌人赏金越高（图鉴 gold 列，单只 1~10💰，Boss 10~12💰）；撤离与失败同样照计，不吃区域奖励的减半规则</td></tr>
           <tr><td><b>🏥 医院</b></td><td>建造后指派医生/护士当值可生产绷带、止痛药、急救丸（配方见「🧰 装备」页）</td></tr>
         </table>
@@ -4448,14 +4448,14 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">同一<b>星级</b>内各类型<b>等概率</b>出现（V327）；<b>N-M 只</b>为每局丧尸数量区间；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
       </div>
       <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>
-        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 8 / 石头 14 / 废墟 8 / 物资箱 6 / 油桶 4，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，类型从 2★ 主力池等概率抽取（详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）</div>
+        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 8 / 石头 14 / 废墟 8 / 物资箱 6 / 油桶 4，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，类型从 2★ 主力池等概率抽取（详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
         · 编队最多 <b>8 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
         · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离保留已拾取物资但无通关奖励；全员倒下则物资减半<br>
         · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：10% 特殊饰品 / 否则 50% 三倍物资 / 40% 四倍物资<br>
-        · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆<br>
+        · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆（三种爆炸桶都会炸碎周围瓦砾并留下石头物资箱）<br>
         · <b>范围攻击技一律无差别</b>：直线贯穿（百步穿杨/毒刺飞射/穿射等）、横扫（腐臭横扫/泼火锅汤/横扫千军等）、落点范围（奔袭/燃烧瓶/喷吐强酸）都会命中范围内的<b>所有单位（敌我双方）</b>——队友挡道同样会被波及，开火前注意走位！<br>
         · 油桶爆炸/燃烧瓶会在<b>地面残留火焰 2 回合</b>：踩上或停留在火焰中会<b>燃烧 2 回合</b>（每回合掉生命与体力）<br>
         · 液氮桶炸裂会在<b>地面残留冰面 2 回合</b>：站在冰面上的单位<b>移动力视为 1</b>（离开后恢复；冰冻/禁锢状态优先级更高）<br>
@@ -4952,17 +4952,21 @@ const Battle = {
     Battle.renderMap(); Battle.cellSize(); Battle.renderPanels(); Battle.renderInfo(null);
     UI.toast(`${H.icon} 尸潮来袭！守住营地——不可撤离`);
   },
-  /* 无人能战：直接承受失守损失 */
+  /* 无人能战：直接承受失守损失（V356：结算后回基地，不自动跳天） */
   hordeFallback() {
     UI.closeModal();
     const g = Game.g;
-    Game.applyHordeLoss(g);
+    const loss = Game.applyHordeLoss(g);
     g.hordeDone = g.day;
     Game.saveToSlot(Game.currentSlot, true);
-    UI.renderHome();
-    Game.advanceDay();
+    const ls = Object.entries(loss).filter(([,v])=>v>0).map(([k,v])=>UI.resIcon(k)+'-'+v).join('　') || '无';
+    Game.renderHome(); UI.showScreen('scr-home');
+    UI.modal(`<h3>💀 营地失守</h3>
+      <div class="loot-line"><span>营地被劫掠（-30%）</span><b style="color:var(--red2)">${ls}</b></div>
+      <div class="wiki-p" style="color:var(--yellow);margin-top:6px">🌊 尸潮已退去——回基地后由你决定何时点「进入下一天」结算过夜（不会自动跳天）。</div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" style="width:100%" onclick="Battle.backHome()">返回基地</button></div>`);
   },
-  /* 守城结算后继续过夜：推进到次日并展示过夜结果 */
+  /* 守城结算后返回基地（V356）：不再自动进入下一天，由玩家在主页点「进入下一天」推进 */
   endHorde() {
     UI.closeModal();
     const g = Game.g;
@@ -4970,7 +4974,7 @@ const Battle = {
     g.hordeDone = g.day;
     Game.saveToSlot(Game.currentSlot, true);
     Game.renderHome(); UI.showScreen('scr-home');   // V225 修复：尸潮结算后从未切回主界面（普通战斗走 backHome 有切，这里漏了）
-    Game.advanceDay();
+    UI.toast('🌊 尸潮已退去——点「进入下一天」结算过夜');
   },
 
   /* 地形交互表：一处定义「能否被攻击指定 / 点击做什么 / 走入触发什么」，新增地形只改这里 */
@@ -6080,6 +6084,14 @@ const Battle = {
     const kind = b.terrain[r][c];
     src = src || { name: kind==='iceN' ? '液氮桶' : '油桶', icon:'🛢️', side:'neutral', uid:null, row:r, col:c };   // 无归属（如自爆连锁丢参）时防崩溃
     b.terrain[r][c] = 'plain';
+    /* V356：爆炸波及相邻瓦砾（石头）→ 炸碎清除，原地留下石头物资箱（与 AOE / 自爆一致），三种桶通用 */
+    let cleared = 0;
+    for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) {
+      if (!dr && !dc) continue;
+      const rr = r+dr, cc = c+dc;
+      if (Battle.inMap(rr,cc) && b.terrain[rr][cc]==='rubble') { b.terrain[rr][cc]='stonebox'; cleared++; Battle.floatDmg(rr, cc, '💥', '#d0c090'); }
+    }
+    if (cleared) Battle.log(`🪨 爆炸波及碎石，清除 ${cleared} 处瓦砾，原地留下📦石头物资箱`, 'good');
     Battle.renderMap(); Battle.renderPanels();
     const seq = (Battle._barrelSeq = (Battle._barrelSeq||0) + 1);
     if (kind === 'iceN') {
@@ -7324,8 +7336,8 @@ const Battle = {
       ${statHtml}
       ${dropEq?`<div class="wiki-p" style="color:var(--green2);margin-top:6px">🎁 装备掉落：${dropEq.icon} <b>${dropEq.name}</b>（${dropEq.desc}）——已放入背包，在人物信息中可穿戴</div>`:''}
       ${b.horde
-        ? `<div class="wiki-p" style="color:var(--yellow);margin-top:6px">🌊 守城结束——继续过夜将进入第 ${g.day+1} 天。</div>
-           <div class="row" style="margin-top:14px"><button class="btn primary" style="width:100%" onclick="Battle.endHorde()">继续过夜</button></div>`
+        ? `<div class="wiki-p" style="color:var(--yellow);margin-top:6px">🌊 守城结束——回基地后由你决定何时点「进入下一天」结算过夜（不会自动跳天）。</div>
+           <div class="row" style="margin-top:14px"><button class="btn primary" style="width:100%" onclick="Battle.endHorde()">返回基地</button></div>`
         : `<div class="wiki-p" style="color:var(--yellow);margin-top:6px">⏰ 时间未流逝（今日已探索 ${g.todayExplored} 次）——回基地后点「进入下一天」结算晚餐、恢复与建筑产出。</div>
            <div class="row" style="margin-top:14px"><button class="btn primary" style="width:100%" onclick="Battle.backHome()">返回基地</button></div>`}`);
 

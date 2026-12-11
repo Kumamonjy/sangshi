@@ -65,7 +65,7 @@ const g = Game.g;
   assert(g.chars.filter(c=>!c.dead).every(c=>c.injured), 'T5c 存活角色全员重伤');
   assert(g.chars.every(c=>!c.dead), 'T5d 不会死亡');
 
-  // ===== T6 守城结束：继续过夜进入次日 + 切回主界面（V225 修复） =====
+  // ===== T6 守城结束：回基地但不自动跳天（V356），需玩家点「进入下一天」 =====
   g.day = 10; g.hordeDone = 0;
   const shown = [];
   const origShow = UI.showScreen;
@@ -73,9 +73,26 @@ const g = Game.g;
   Battle.b = { horde:true, units:[], terrain:[], loot:{}, log:[], stats:{}, over:true, zone:{id:'horde'} };
   Battle.endHorde();
   UI.showScreen = origShow;
-  assert(g.day === 11, 'T6a 过夜后进入第11天');
+  assert(g.day === 10, 'T6a 守城结束后仍停在第10天，不自动进入下一天');
   assert(g.hordeDone === 10, 'T6b 记录第10天尸潮已守');
   assert(shown.includes('scr-home'), 'T6c 尸潮结算后切回主界面（V225：弹窗关闭不再停留在战斗界面）');
+  g.res.food = 200;
+  Game.restDay();
+  assert(g.day === 11, 'T6d 玩家点击「进入下一天」后才进入第11天');
+
+  // ===== T7 无人迎战：承受损失后同样回基地，不自动跳天（V356） =====
+  g.day = 20; g.hordeDone = 0; g.chars = [];
+  g.res = { gold:500, food:20, med:10, metal:10, fabric:10, wood:10 };
+  const modals = [];
+  const origModal = UI.modal.bind(UI);
+  UI.modal = h => { modals.push(String(h)); origModal(h); };
+  Battle.hordeFallback();
+  UI.modal = origModal;
+  assert(g.day === 20, 'T7a 无人迎战失守后仍停在第20天（不自动跳天）');
+  assert(g.hordeDone === 20, 'T7b 记录第20天尸潮已处理');
+  assert(g.res.gold === 350, 'T7c 失守仍扣 30% 资源');
+  assert(modals.some(h=>h.includes('营地失守') && h.includes('-30%')), 'T7d 展示失守损失明细弹窗');
+  assert(modals.some(h=>h.includes('不会自动跳天')), 'T7e 弹窗提示由玩家自行点「进入下一天」');
 
   console.log('--- done ---');
   process.exit(0);

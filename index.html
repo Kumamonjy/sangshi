@@ -1301,6 +1301,15 @@ DATA.RECIPES = [
   { id:'thermos', cost:{ gold:18, metal:5, fabric:4 }, stamina:12 },
 ];
 
+/* 分解回收统一配置（V363）：不写死单件返还，全部由 Game.salvageBack() 按基准材料动态计算——
+   rate：返还比例（向上取整）；exclude：不作为材料返还的资源（金币属于货币）；
+   base：个别道具的「回收基准」覆盖（如石块按 2⚙️ 基准回收 → 50% = 1⚙️） */
+DATA.SALVAGE = {
+  rate:0.5,
+  exclude:['gold'],
+  base:{ stone:{ metal:2 } },
+};
+
 /* 生产统一配置：cookBread/makeAntidote/craft 共用 Game.produce 入口（工坊配方动态生成） */
 DATA.PRODUCE = {
   bread: {
@@ -1923,14 +1932,27 @@ const Game = {
     UI.renderChars();
     if (UI.itemSlotCid) UI.openItemSlot(UI.itemSlotCid);   // 弹窗内库存同步刷新
   },
-  /* 分解返还（唯一定义）：V362 仅返还打造材料（金属/木材/布料）的 50%，向上取整，不返金币；
-     石块为野外基础投掷物固定只返 1 金属；医院/实验室生产的消耗品按生产材料（med/金属/布料）50% 返还 */
-  salvageBack(id) {
-    if (id === 'stone') return { metal:1 };
+  /* 分解回收基准（V363）：统一取「工坊配方 → 医院/实验室生产材料 → DATA.SALVAGE.base 覆盖」，
+     单件返还值一律由 salvageBack 按比例函数计算，不再在代码里写死某件道具的返还清单 */
+  salvageCostOf(id) {
+    const S = DATA.SALVAGE;
+    if (S.base && S.base[id]) return S.base[id];
     const r = DATA.RECIPES.find(x=>x.id===id);
-    const cost = r ? r.cost : (DATA.PRODUCE[id] ? DATA.PRODUCE[id].mats : null);
+    if (r) return r.cost;
+    const P = DATA.PRODUCE[id];
+    if (P) return P.mats;
+    return null;
+  },
+  /* 分解返还（唯一定义）：按基准材料 × DATA.SALVAGE.rate 逐项向上取整，排除金币；
+     无基准材料（仅掉落、无配方/生产的装备）返回 null → 不可分解 */
+  salvageBack(id) {
+    const cost = Game.salvageCostOf(id);
     if (!cost) return null;
-    return Object.fromEntries(Object.entries(cost).filter(([k])=>k!=='gold').map(([k,v])=>[k, Math.ceil(v*0.5)]));
+    const S = DATA.SALVAGE;
+    const back = Object.fromEntries(Object.entries(cost)
+      .filter(([k,v])=>!S.exclude.includes(k) && v>0)
+      .map(([k,v])=>[k, Math.max(1, Math.ceil(v*S.rate))]));
+    return Object.keys(back).length ? back : null;
   },
   salvageEquip(uid) {
     const g = Game.g;
@@ -3745,9 +3767,10 @@ const UI = {
   },
   openSalvageModal() {
     const g = Game.g;
-    const insts = (g.bagInst||[]).slice().sort((a,b)=>a.id===b.id?(a.lv||0)-(b.lv||0):a.id.localeCompare(b.id));
+    const insts = (g.bagInst||[]).filter(x=>Game.salvageBack(x.id))   // 仅列出有回收基准（配方/生产）的装备
+      .sort((a,b)=>a.id===b.id?(a.lv||0)-(b.lv||0):a.id.localeCompare(b.id));
     UI.modal(`<h3>♻️ 分解装备</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">分解背包中的装备，返还 50% 打造材料（金属/木材/布料，向上取整，不返金币）；医院/实验室生产的消耗品按生产材料 50% 返还；石块固定只返还 1⚙️。穿戴中的装备需先卸下才能分解。</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">分解背包中的装备，按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}。穿戴中的装备需先卸下才能分解。</div>
       ${insts.length
         ? insts.map(inst=>{
             const e = DATA.EQUIPS[inst.id];
@@ -4404,7 +4427,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>6 个装备槽位</b>（武器/头盔/衣服/鞋子/饰品/道具），同一部位只能穿一件；造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 制造成本 ×（当前级+1）× 0.7（升级成本已下调 30%）；射程不随升级变化<br>
-        · <b>分解</b>：返还 50% 打造材料（金属/木材/布料，向上取整，<b>不返金币</b>）；医院/实验室生产的消耗品按生产材料 50% 返还；石块固定只返 1⚙️；穿戴中的装备需先卸下才能分解<br>
+        · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
         · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>
         · 探险胜利有概率获得装备掉落，直接放入背包（分层规则见百科「🗺️ 地图」页）</div>

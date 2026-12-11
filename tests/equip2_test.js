@@ -76,6 +76,17 @@ const [s1, s2] = g.chars;
   assert(bandageBack && bandageBack.med===1 && bandageBack.fabric===1 && bandageBack.gold===undefined, 'T6f 绷带返还 1💊+1🧵');
   const firstaidBack = SB('firstaid');
   assert(firstaidBack && firstaidBack.med===4 && firstaidBack.gold===undefined, 'T6g 急救丸返还 4💊（8 的一半）');
+  // T6h/i V363 返还全部由函数按 DATA.SALVAGE 动态计算，不再写死单件清单
+  const S = DATA.SALVAGE;
+  assert(S && S.rate===0.5 && S.exclude.includes('gold') && S.base.stone.metal===2, 'T6h 分解配置：50% / 排除金币 / 石块基准 2⚙️');
+  const expectBack = id => {
+    const c = Game.salvageCostOf(id);
+    if (!c) return null;
+    return Object.fromEntries(Object.entries(c).filter(([k,v])=>!S.exclude.includes(k)&&v>0).map(([k,v])=>[k, Math.max(1, Math.ceil(v*S.rate))]));
+  };
+  ['stone','stick','dagger','compoundbow','antidote','bandage','painkiller','firstaid','bread'].forEach(id=>{
+    assert(JSON.stringify(SB(id))===JSON.stringify(expectBack(id)), `T6i ${id} 返还 = 函数派生值`);
+  });
 
   // T7 穿戴实例：穿上后离开背包、卸下放回、lv 跟随
   const clothInst = g.bagInst.find(e=>e.id==='cloth');

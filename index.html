@@ -949,7 +949,7 @@ DATA.ZOMBIES = {
              base:{ maxHp:150, atk:25, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0,
              skill:{ name:'尖啸', icon:'📢', desc:'在周围 2 格的随机空格召唤 2 只游荡丧尸增援（仅生命值不满时可用）。', cost:0, cd:5, type:'summon', range:2, summonType:'walker', summonCount:2, requireHpLost:true } },
   witch:   { name:'腐化医者', icon:'🧪', desc:'生前是外科医生的变异体，仍保留着「救死扶伤」的扭曲本能：不断用腐化血肉治疗周围的丧尸同伴（冷却 3 回合）——务必优先击杀！',
-             base:{ maxHp:180, atk:30, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:22, gold:[4,6], weight:0,
+             base:{ maxHp:240, atk:30, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:22, gold:[4,6], weight:0,
              skills:[{ name:'腐血仪式', desc:'治疗 2 格内一名生命值不满的同伴（含自己），回复 150% 攻击力的生命。', cost:0, cd:3, type:'heal', shape:'target', flatHeal:0, mult:1.5, range:2, includeSelf:true }] },
   armored: { name:'装甲丧尸', icon:'🛡️', desc:'身着防爆装备的尸变警员，厚重的护甲让刀枪难以奏效。防御极高但行动迟缓，会使用「重锤镇压」重击近身目标——优先用爆炸桶或高攻技能破防！',
              base:{ maxHp:280, atk:45, def:28, range:1, move:2, critRate:5, critDmg:150 }, exp:22, gold:[5,7], weight:10,
@@ -1008,8 +1008,8 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
 { const STAR_MAP = {
   walker:1, runner:1, rat:1,
   brute:2, licker:2, bomber:2, gasbag:2, acid:2,
-  raider_mug:2, raider_snatcher:2, raider_thug:2,
-  savage:3, armored:3, pouncer:3, chiller:3, sting:3, shrieker:3, witch:3, bull:3,
+  raider_mug:2, raider_snatcher:2, raider_thug:2, witch:2,
+  savage:3, armored:3, pouncer:3, chiller:3, sting:3, shrieker:3, bull:3,
   raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
   raider_axe:4, raider_bomber:4,
 };

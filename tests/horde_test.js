@@ -50,14 +50,14 @@ const g = Game.g;
 
   // ===== T4 守城胜利：金币 + 物资 + 经验，不占探索次数 =====
   g.res.gold = 100;
-  const exp0 = cs[0].exp;
+  const exp0 = cs[0].exp, lv0 = cs[0].level;
   foes.forEach(u=>{ u.hp = 0; });   // 模拟击溃全部丧尸
   Battle.finish('win');
   await new Promise(r=>setTimeout(r, 10));
   assert(g.res.gold >= 120, 'T4a 胜利额外金币 ≥20');
   const matGain = ['food','med','metal','wood','fabric'].reduce((s,k)=>s+(g.res[k]||0),0);
   assert(matGain > 0, 'T4b 胜利发放随机物资');
-  assert(cs[0].exp > exp0, 'T4c 全员获得经验');
+  assert(cs[0].level > lv0 || cs[0].exp > exp0, 'T4c 全员获得经验（升级后经验可能清零，按等级或经验判定）');
   assert(g.todayExplored === 0, 'T4d 守城不消耗当日探索次数');
 
   // ===== T5 失守：金币与全部资源 -30%、全员重伤不死 =====

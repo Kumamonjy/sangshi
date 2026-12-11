@@ -15,17 +15,17 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   const P = DATA.PRODUCE.firstaid;
   assert(Array.isArray(P.building) && P.building.includes('hospitalLv') && P.building.includes('labLv'), 'T2a 医院/实验室双通道');
   assert(P.stamina===15 && P.mats.med===8 && P.mats.gold===10, 'T2b 配方 15⚡ + 8💊 + 10💰（实验室价，V355 药品 2→8）');
-  assert(P.matsByBuilding && P.matsByBuilding.hospitalLv && P.matsByBuilding.hospitalLv.gold===20 && P.matsByBuilding.hospitalLv.med===8, 'T2c 分通道价：医院 20💰 + 8💊，实验室 8💊（V355 药品统一 8）');
+  assert(!P.matsByBuilding && Game.produceMats('firstaid','hospitalLv').gold===10 && Game.produceMats('firstaid','labLv').gold===10, 'T2c 医院/实验室同价（V362 移除分通道价，均 8💊+10💰）');
 
   // T3 医院通道生产 + canProduce 统一判定
   g.hospitalLv = 1; g.res.med = 10; g.res.gold = 100;
   const doc = mkDuty('doctor','杜医');
   Game.assignHospital(doc.id);
   const chk = Game.canProduce('firstaid');
-  assert(chk.ok && chk.worker===doc && chk.mats.med===8 && chk.mats.gold===20, 'T3a canProduce 医院通道按医院价 20💰+8💊 判定');
+  assert(chk.ok && chk.worker===doc && chk.mats.med===8 && chk.mats.gold===10, 'T3a canProduce 医院通道按同价 10💰+8💊 判定（V362）');
   Game.makeFirstaid();
   assert((g.bagInst||[]).some(e=>e.id==='firstaid'), 'T3b 医院通道生产入包');
-  assert(g.res.med===2 && g.res.gold===80 && doc.stamina===9984, 'T3c 医院通道扣 8💊+20💰 + 15⚡（V253 医院价/V355 药品 8）');
+  assert(g.res.med===2 && g.res.gold===90 && doc.stamina===9984, 'T3c 医院通道扣 8💊+10💰 + 15⚡（V362 两通道同价）');
 
   // T4 canProduce 拦截原因（材料不足路径）
   g.res.med = 0;

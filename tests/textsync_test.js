@@ -48,7 +48,7 @@ assert(!DATA.CLASSES.thief.desc.includes('全场最快') && !DATA.CLASSES.scout.
 // T7 生产配方由 DATA 生成（绷带实为 2🧵）
 assert(eh.includes('医院生产：10⚡<br>2🧵<br>2💊'), 'T7a 绷带配方与 DATA 一致（逐资源一行，V296 药品上调）');
 assert(eh.includes('实验室生产：15⚡<br>1⚙️<br>3💊<br>8💰'), 'T7b 解毒针配方与 DATA 一致（逐资源一行）');
-assert(eh.includes('医院生产：10⚡<br>5💊<br>10💰') && eh.includes('实验室生产：10⚡<br>5💊<br>5💰'), 'T7c 止痛药百科分通道显示：医院 5💊+10💰 / 实验室 5💊+5💰（V355 药品统一 5）');
+assert(eh.includes('医院生产：10⚡<br>5💊<br>5💰') && eh.includes('实验室生产：10⚡<br>5💊<br>5💰'), 'T7c 止痛药百科两通道同价：医院/实验室均 5💊+5💰（V362）');
 
 // T8 资源用途与获取途径
 assert(html.includes('工坊打造/装备升级'), 'T8a 金属用途补充工坊');
@@ -59,8 +59,8 @@ assert(DATA.WORKSHOP.desc.includes('消耗品'), 'T8c 工坊说明含消耗品')
 const P9 = DATA.PRODUCE.firstaid;
 UI.openInv();
 const ih = elems['inv-list'].innerHTML;
-assert(ih.includes(`医院 ${Game.produceStamina(P9,'hospitalLv')}⚡ + ${Game.matsStr(P9.matsByBuilding.hospitalLv)}`), 'T9a 急救丸说明医院通道价与配置一致');
-assert(ih.includes(`实验室 ${Game.produceStamina(P9,'labLv')}⚡ + ${Game.matsStr(P9.mats)}`), 'T9b 急救丸说明实验室通道价与配置一致');
+assert(ih.includes(`医院/实验室 ${Game.produceStamina(P9,'hospitalLv')}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}`), 'T9a 急救丸说明两通道同价与配置一致（V362）');
+assert(!ih.includes('或实验室'), 'T9b 移除医院/实验室分通道展示');
 assert(!ih.includes('15⚡ + 2💊 + 20💰'), 'T9c 移除旧版混合价硬编码（医院实验室各显示各价）');
 const probe9 = '【探针9'+Date.now()+'】';
 P9.mats = { med:2, gold:10, probe:probe9 };

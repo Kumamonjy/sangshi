@@ -60,7 +60,22 @@ const [s1, s2] = g.chars;
   const sb = SB('stick');
   Game.salvageEquip(stick.uid);
   assert(g.bagInst.length===cntBefore-1 && Game.bagCount('stick')===0, 'T6a 分解移除实例+投影');
-  assert(g.res.gold===100+sb.gold && g.res.wood===sb.wood, `T6b 返还 = salvageBack 派生值（${g.res.gold}/${g.res.wood}）`);
+  assert(g.res.gold===100 && g.res.wood===sb.wood, `T6b 仅返材料、金币不变（金币 ${g.res.gold} / 木材 ${g.res.wood}）`);
+  // T6c/d V362 石块特殊：固定只返还 1 金属，不返金币
+  const stoneBack = SB('stone');
+  assert(stoneBack && stoneBack.metal===1 && stoneBack.gold===undefined && Object.keys(stoneBack).length===1, 'T6c 石块分解返还仅 1⚙️');
+  g.res.gold = 50; g.res.metal = 0;
+  const stoneInst = { uid:'testsalvstone', id:'stone', lv:0 };
+  g.bagInst.push(stoneInst);
+  Game.salvageEquip(stoneInst.uid);
+  assert(g.res.gold===50 && g.res.metal===1, 'T6d 石块分解：金币不变、金属 +1');
+  // T6e-g V362 医院/实验室生产道具：按生产材料 50% 返还，不返金币
+  const antidoteBack = SB('antidote');
+  assert(antidoteBack && antidoteBack.med===2 && antidoteBack.metal===1 && antidoteBack.gold===undefined, 'T6e 解毒针返还 2💊+1⚙️，不返金币');
+  const bandageBack = SB('bandage');
+  assert(bandageBack && bandageBack.med===1 && bandageBack.fabric===1 && bandageBack.gold===undefined, 'T6f 绷带返还 1💊+1🧵');
+  const firstaidBack = SB('firstaid');
+  assert(firstaidBack && firstaidBack.med===4 && firstaidBack.gold===undefined, 'T6g 急救丸返还 4💊（8 的一半）');
 
   // T7 穿戴实例：穿上后离开背包、卸下放回、lv 跟随
   const clothInst = g.bagInst.find(e=>e.id==='cloth');

@@ -15,7 +15,7 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   const P = DATA.PRODUCE.painkiller;
   assert(Array.isArray(P.building) && P.building.includes('hospitalLv') && P.building.includes('labLv'), 'T2a 医院或实验室双通道');
   assert(P.stamina===10 && P.mats.med===5 && P.mats.gold===5, 'T2b 配方 10⚡ + 5💊 + 5💰（实验室价，V355 药品 2→5）');
-  assert(P.matsByBuilding && P.matsByBuilding.hospitalLv && P.matsByBuilding.hospitalLv.gold===10 && P.matsByBuilding.hospitalLv.med===5, 'T2c 分通道价：医院 10💰 + 5💊，实验室 5💊（V355 药品统一 5）');
+  assert(!P.matsByBuilding && Game.produceMats('painkiller','hospitalLv').gold===5 && Game.produceMats('painkiller','labLv').gold===5, 'T2c 医院/实验室同价（V362 移除分通道价，均 5💊+5💰）');
 
   // T3 医院（第一通道）生产
   g.hospitalLv = 1; g.res.med = 10; g.res.gold = 100;
@@ -23,7 +23,7 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   Game.assignHospital(doc.id);
   Game.makePainkiller();
   assert((g.bagInst||[]).some(e=>e.id==='painkiller'), 'T3a 医院通道生产入包');
-  assert(g.res.med===5 && g.res.gold===90 && doc.stamina===9989, 'T3b 医院通道扣 5💊+10💰 + 10⚡（V253 医院价/V355 药品 5）');
+  assert(g.res.med===5 && g.res.gold===95 && doc.stamina===9989, 'T3b 医院通道扣 5💊+5💰 + 10⚡（V362 两通道同价）');
 
   // T4 实验室（第二通道）：撤医院当值、拆医院用实验室
   g.hospitalLv = 0; g.hospitalDoc = null;

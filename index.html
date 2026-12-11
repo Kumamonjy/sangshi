@@ -1323,7 +1323,7 @@ DATA.PRODUCE = {
   },
   painkiller: {
     building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:10, mats:{ med:5, gold:5 },
-    matsByBuilding:{ hospitalLv:{ med:5, gold:10 } },   // V253 分通道价：医院生产 10💰；V355 药品消耗统一为 5💊（原实验室 2 / 医院 3）
+    /* V362：医院/实验室同价（移除 V253 分通道价），两通道均为 5💊+5💰 */
     noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产止痛药', action2:'生产止痛药',
     buildToast:'需要先建造医院或实验室',
     lackMsg:lv=>`💊 材料不足：生产 1 粒止痛药需要 ${Game.matsStr(Game.produceMats('painkiller', lv))}`,
@@ -1331,7 +1331,7 @@ DATA.PRODUCE = {
   },
   firstaid: {
     building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:15, mats:{ med:8, gold:10 },
-    matsByBuilding:{ hospitalLv:{ med:8, gold:20 } },   // V253 分通道价：医院生产 20💰；V355 药品消耗统一为 8💊（原实验室 2 / 医院 3）
+    /* V362：医院/实验室同价（移除 V253 分通道价），两通道均为 8💊+10💰 */
     noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产急救丸', action2:'生产急救丸',
     buildToast:'需要先建造医院或实验室',
     lackMsg:lv=>`⛑️ 材料不足：生产 1 枚急救丸需要 ${Game.matsStr(Game.produceMats('firstaid', lv))}`,
@@ -1923,11 +1923,14 @@ const Game = {
     UI.renderChars();
     if (UI.itemSlotCid) UI.openItemSlot(UI.itemSlotCid);   // 弹窗内库存同步刷新
   },
-  /* 分解返还（唯一定义）：打造材料 × 50% 向上取整；执行层与分解弹窗共用 */
+  /* 分解返还（唯一定义）：V362 仅返还打造材料（金属/木材/布料）的 50%，向上取整，不返金币；
+     石块为野外基础投掷物固定只返 1 金属；医院/实验室生产的消耗品按生产材料（med/金属/布料）50% 返还 */
   salvageBack(id) {
+    if (id === 'stone') return { metal:1 };
     const r = DATA.RECIPES.find(x=>x.id===id);
-    if (!r) return null;
-    return Object.fromEntries(Object.entries(r.cost).map(([k,v])=>[k, Math.ceil(v*0.5)]));
+    const cost = r ? r.cost : (DATA.PRODUCE[id] ? DATA.PRODUCE[id].mats : null);
+    if (!cost) return null;
+    return Object.fromEntries(Object.entries(cost).filter(([k])=>k!=='gold').map(([k,v])=>[k, Math.ceil(v*0.5)]));
   },
   salvageEquip(uid) {
     const g = Game.g;
@@ -3744,7 +3747,7 @@ const UI = {
     const g = Game.g;
     const insts = (g.bagInst||[]).slice().sort((a,b)=>a.id===b.id?(a.lv||0)-(b.lv||0):a.id.localeCompare(b.id));
     UI.modal(`<h3>♻️ 分解装备</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">分解背包中的装备，返还 50% 制造成本（向上取整）。穿戴中的装备需先卸下才能分解。</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">分解背包中的装备，返还 50% 打造材料（金属/木材/布料，向上取整，不返金币）；医院/实验室生产的消耗品按生产材料 50% 返还；石块固定只返还 1⚙️。穿戴中的装备需先卸下才能分解。</div>
       ${insts.length
         ? insts.map(inst=>{
             const e = DATA.EQUIPS[inst.id];
@@ -4173,7 +4176,7 @@ const UI = {
       </div>
       ${itemPanel}
       <div class="panel"><h3>⛑️ 急救丸使用说明</h3>
-        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：${(() => { const P = DATA.PRODUCE.firstaid; return `医院 ${Game.produceStamina(P,'hospitalLv')}⚡ + ${Game.matsStr(P.matsByBuilding.hospitalLv)} 或实验室 ${Game.produceStamina(P,'labLv')}⚡ + ${Game.matsStr(P.mats)}（随配置同步）`; })()}；药物（💊）主要在<b>市中心医院</b>区域获得</div>
+        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：${(() => { const P = DATA.PRODUCE.firstaid; return `医院/实验室 ${Game.produceStamina(P,'hospitalLv')}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}（两通道同价，V362）`; })()}；药物（💊）主要在<b>市中心医院</b>区域获得</div>
       </div>
       <div class="panel"><h3>🍞 食物消耗</h3>
         <div class="wiki-p">每天结束时每名幸存者按职业消耗食物（食量见各职业图鉴）。断粮（食物为 0 或不够分）时，没吃到饭的人<b>不会掉血、不会饿死</b>，但当天生命与体力都不恢复。食物主要在<b>废弃超市</b>区域获得。</div>
@@ -4401,7 +4404,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>6 个装备槽位</b>（武器/头盔/衣服/鞋子/饰品/道具），同一部位只能穿一件；造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 制造成本 ×（当前级+1）× 0.7（升级成本已下调 30%）；射程不随升级变化<br>
-        · <b>分解</b>：返还 50% 制造成本（向上取整）；穿戴中的装备需先卸下才能分解<br>
+        · <b>分解</b>：返还 50% 打造材料（金属/木材/布料，向上取整，<b>不返金币</b>）；医院/实验室生产的消耗品按生产材料 50% 返还；石块固定只返 1⚙️；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
         · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>
         · 探险胜利有概率获得装备掉落，直接放入背包（分层规则见百科「🗺️ 地图」页）</div>

@@ -939,7 +939,7 @@ DATA.ZOMBIES = {
   savage:  { name:'凶猛丧尸', icon:'🦍', desc:'肌肉极度发达的变异体，凶残嗜血，攻击性极强。狂暴撕咬后会陷入亢奋状态。',
              base:{ maxHp:250, atk:55, def:10, range:1, move:4, critRate:5, critDmg:150 }, exp:22, gold:[4,6], weight:12,
              skills:[{ name:'狂暴撕咬', desc:'对 1 格内一名敌人造成 160% 攻击力的伤害，并使自身进入「强力」状态持续 2 回合（攻击力 +20%）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.6, range:1, selfStrong:2 }] },
-  bomber:  { name:'自爆丧尸', icon:'💥', desc:'体内滋生易燃气体的变异体，濒死时会发生剧烈爆炸：对相邻 1 格角色造成 400% 攻击力的爆炸伤害并使其陷入中毒（3 回合）。',
+  bomber:  { name:'自爆丧尸', icon:'💥', desc:'体内滋生易燃气体的变异体，濒死时会发生剧烈爆炸：对相邻 1 格角色造成 400% 攻击力的爆炸伤害并使其陷入中毒（3 回合）；爆炸还会连锁引爆相邻爆炸桶，并炸碎相邻石头（原地留下石头物资箱）。',
              base:{ maxHp:160, atk:25, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:14, gold:[2,3], explodeRate:4 },
   gasbag:  { name:'毒气丧尸', icon:'🤢', desc:'行走毒源，攻击即释放毒气：对相邻 1 格所有角色造成 110% 攻击力伤害并使其陷入中毒（5 回合）。',
              base:{ maxHp:200, atk:35, def:5, range:1, move:1, critRate:5, critDmg:150 }, exp:16, gold:[3,4], gasMult:1.1 },
@@ -6046,6 +6046,13 @@ const Battle = {
     Battle.subtitle(`💥 ${u.name} 自爆！`);
     // 自爆波及相邻桶（油桶/液氮桶/毒气桶，含斜角 8 格）→ 依次连锁引爆
     const ring = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+    // V357 爆炸波及瓦砾 → 先炸碎清除，原地留下石头物资箱（即使连锁引爆耗时或战斗随即结束也不会漏掉）
+    let cleared = 0;
+    ring.forEach(([dr,dc])=>{
+      const rr=u.row+dr, cc=u.col+dc;
+      if (Battle.inMap(rr,cc) && Battle.b.terrain[rr][cc]==='rubble'){ Battle.b.terrain[rr][cc]='stonebox'; cleared++; Battle.floatDmg(rr, cc, '💥', '#d0c090'); }
+    });
+    if (cleared) Battle.log(`🪨 爆炸波及碎石，清除 ${cleared} 处瓦砾，原地留下📦石头物资箱`, 'good');
     Battle._barrelSeq = 0;
     for (const [dr,dc] of ring) {
       const rr=u.row+dr, cc=u.col+dc;
@@ -6054,13 +6061,6 @@ const Battle = {
         if (Battle.isBarrelLike(Battle.b.terrain[rr][cc])) await Battle.explodeBarrel(rr, cc, u);
       }
     }
-    // V348 爆炸波及瓦砾 → 炸碎清除，原地留下石头物资箱（与其他 AOE 攻击一致）
-    let cleared = 0;
-    ring.forEach(([dr,dc])=>{
-      const rr=u.row+dr, cc=u.col+dc;
-      if (Battle.inMap(rr,cc) && Battle.b.terrain[rr][cc]==='rubble'){ Battle.b.terrain[rr][cc]='stonebox'; cleared++; Battle.floatDmg(rr, cc, '💥', '#d0c090'); }
-    });
-    if (cleared) Battle.log(`🪨 爆炸波及碎石，清除 ${cleared} 处瓦砾，原地留下📦石头物资箱`, 'good');
     Battle.b.units.filter(x=>x.hp>0 && x.side==='ally' && Battle.manhattan(x,u)<=1).forEach(v=>{
       Battle.rawDamage(v, DMG, u);
       if (v.hp <= 0) {
@@ -6209,8 +6209,6 @@ const Battle = {
       }
       if (!u.sts || !Object.keys(u.sts).length) return;
       if (u.sts.poison) { Battle.statusDamage(u, 'poison', '毒发'); dirty = true; }
-      // 自爆丧尸毒发身亡时引爆
-      if (u.side==='enemy' && u.hp<=0 && (DATA.ZOMBIES[u.zombieType]?.explodeRate || DATA.ZOMBIES[u.zombieType]?.explodeDmg)) { Battle.explode(u); dirty = true; }
       if (u.hp>0 && u.sts.heal) {
         const h = Math.max(1, Math.round(u.maxHp * DATA.STATUSES.heal.healPct));
         const before = u.hp;
@@ -6236,6 +6234,8 @@ const Battle = {
         if (u.side==='ally' && !u.isTower) Battle.log(`🔥 ${u.name} 燃烧烧灼，体力 -${s}`, 'bad');
         dirty = true;
       }
+      // 自爆丧尸状态身亡（毒发/燃烧等）时引爆（V357：补上燃烧身亡路径，与受击致死一致）
+      if (u.side==='enemy' && u.hp<=0 && (DATA.ZOMBIES[u.zombieType]?.explodeRate || DATA.ZOMBIES[u.zombieType]?.explodeDmg)) { Battle.explode(u); dirty = true; }
       // 全部状态计时递减（含强/眩晕等纯修正状态）
       Object.keys(u.sts).forEach(k=>{
         u.sts[k].t--;
@@ -6559,6 +6559,7 @@ const Battle = {
             if (t.side === 'enemy') {   // 敌方：计入击杀
               Battle.stat(u, 'kill', 1);
               Battle.killEnemy(t);
+              if (DATA.ZOMBIES[t.zombieType]?.explodeRate || DATA.ZOMBIES[t.zombieType]?.explodeDmg) Battle.explode(t);   // V357 固定伤害击杀同样触发自爆
             } else {                    // 被友方范围技波及倒下 → 重伤撤离
               Battle.downAlly(t, '被「'+sk.name+'」波及，倒下了', `🩸 ${t.name} 重伤倒地！`);
             }

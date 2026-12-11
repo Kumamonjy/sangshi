@@ -61,6 +61,29 @@ const mkB = () => ({ units:[], selected:null, pendingSkill:null, terrain:Array.f
   assert(!Battle.isBarrelLike(b.terrain[4][5]), 'T10a 相邻油桶被自爆连锁引爆');
   assert(b.terrain[2][5]==='stonebox' && b.terrain[4][4]==='stonebox', 'T10b 相邻瓦砾被炸碎为石头物资箱（含斜角）');
 
+  // T11 V357 燃烧身亡同样引爆并清除相邻石头（此前只有毒发路径会引爆）
+  const civ6 = Game.createChar('civilian','民6',false); Game.g.chars.push(civ6);
+  const a6 = Battle.mkAlly(civ6, 3, 4); a6.def = 0; a6.hp = a6.maxHp = 9999; b.units.push(a6);
+  const z6 = Battle.mkZombie('bomber', 3, 3, false); b.units.push(z6);
+  b.terrain[2][3] = 'rubble'; b.terrain[3][2] = 'rubble';
+  z6.sts.burn = { t: 5 }; z6.hp = 1;
+  Battle.tickStatuses('enemy');
+  await Battle.sleep(400);
+  assert(z6.exploded && (9999 - a6.hp) === Math.round(z6.atk*4), `T11a 燃烧身亡触发自爆（伤害 ${9999-a6.hp}）`);
+  assert(b.terrain[2][3]==='stonebox' && b.terrain[3][2]==='stonebox', 'T11b 燃烧身亡的自爆同样清除相邻石头');
+
+  // T12 V357 固定伤害技能击杀同样触发自爆并清除石头（此前 fixedDmg 分支只计击杀）
+  const zFar = Battle.mkZombie('walker', 0, 10, false); zFar.hp = 9999; zFar.maxHp = 9999; b.units.push(zFar);   // 保留活敌，避免提前结算战斗
+  const civ7 = Game.createChar('nurse','护7',false); Game.g.chars.push(civ7);
+  const a7 = Battle.mkAlly(civ7, 6, 6); a7.def = 0; a7.stamina = 100; b.units.push(a7);
+  const z7 = Battle.mkZombie('bomber', 6, 5, false); z7.hp = 5; b.units.push(z7);
+  b.terrain[5][5] = 'rubble'; b.terrain[7][5] = 'rubble';
+  const skFixed = { name:'注射毒药', cost:0, cd:0, type:'attack', shape:'target', fixedDmg:10, range:1 };
+  await Battle.execSkill(a7, { sk: skFixed, target: z7 });
+  await Battle.sleep(400);
+  assert(z7.exploded, 'T12a 固定伤害技能击杀自爆丧尸同样引爆');
+  assert(b.terrain[5][5]==='stonebox' && b.terrain[7][5]==='stonebox', 'T12b 该自爆同样清除相邻石头');
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e=>{ console.error('TEST ERROR:', e.message); process.exit(1); });

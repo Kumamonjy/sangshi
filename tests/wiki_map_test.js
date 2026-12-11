@@ -66,5 +66,16 @@ assert(fightBody.includes('攻击范围 -1') && fightBody.includes('移动力 -1
 assert(DATA.WEATHERS.find(w=>w.id==='sunny').prob==='50%' && DATA.WEATHERS.find(w=>w.id==='rain').prob==='25%' && DATA.WEATHERS.find(w=>w.id==='fog').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='snow').prob==='15%', 'T10c 天气概率数据（晴50 / 雨25 / 雾10 / 雪15）');
 assert(fightBody.includes('出现概率') && fightBody.includes('<td>50%</td>') && fightBody.includes('<td>25%</td>'), 'T10d 天气表显示概率列');
 
+// T11 尸潮来袭：地图页与敌人页收录（V349）
+UI.wikiTab='map'; UI.openWiki();
+const mapBody = elems['wiki-content'].innerHTML;
+assert(mapBody.includes('🌊 尸潮来袭 · 营地防线') && mapBody.includes('阵地中间一行') && mapBody.includes('不可撤离'), 'T11a 地图页收录尸潮专属地图（营地防线/工事/不可撤离）');
+assert(mapBody.includes('积水 8 / 石头 14 / 废墟 8 / 物资箱 6 / 油桶 4'), 'T11b 尸潮地图地形配比展示');
+UI.wikiTab='enemy'; UI.openWiki();
+const enemyBody2 = elems['wiki-content'].innerHTML;
+assert(enemyBody2.includes('尸潮来袭编成') && enemyBody2.includes('游荡丧尸') && enemyBody2.includes('丧尸犬') && enemyBody2.includes('肥胖丧尸') && enemyBody2.includes('长舌丧尸') && enemyBody2.includes('自爆丧尸'), 'T11c 敌人页收录尸潮编成（2★ 主力池等概率）');
+assert(enemyBody2.includes(`基地总人数 + ${DATA.HORDE.extra}`) && enemyBody2.includes('无星级修正'), 'T11d 编成数量与等级规则');
+assert(DATA.HORDE.terrain.water===8 && DATA.HORDE.terrain.rubble===14 && DATA.HORDE.pool.walker===30 && DATA.HORDE.extra===3, 'T11e HORDE 配置锚定（地形/池/数量加成）');
+
 console.log('--- done ---');
 process.exit(0);

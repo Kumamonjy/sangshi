@@ -4326,6 +4326,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
         <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
         <div class="wiki-p" style="margin-top:4px">同一星级内各类型<b>等概率</b>随机抽取（V327），实际构成每局都会变化。</div>
+        <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：敌人从 ⭐⭐ 主力池<b>等概率</b>抽取——🚶 游荡丧尸 / 🐕 丧尸犬 / 🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸；数量 = <b>基地总人数 + ${DATA.HORDE.extra}</b>；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。全员自动出战（存活且未重伤，每人消耗 15⚡；工事操作员操控工事不占出战位）。守住奖励约 2 星产出 ×1.5（金币 20-40 ＋ 食物/医疗/金属/木材/布料）＋经验与赏金；失守则金币与全部资源 -30%、存活者全员重伤。地图与规则详见「🗺️ 地图」页的「尸潮来袭 · 营地防线」。</div>
       </div>`;
     const slotName = id => (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });
@@ -4412,6 +4413,9 @@ const UI = {
       <div class="wiki-sec panel"><h4>🧭 敌情与地形</h4>
         <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:22%"><col style="width:28%"><col style="width:50%"></colgroup><tr><th>区域</th><th>地形</th><th>丧尸构成（星级 · 等概率）</th></tr>${eRows}</table></div>
         <div class="wiki-p" style="margin-top:6px">同一<b>星级</b>内各类型<b>等概率</b>出现（V327）；<b>N-M 只</b>为每局丧尸数量区间；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
+      </div>
+      <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>
+        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 8 / 石头 14 / 废墟 8 / 物资箱 6 / 油桶 4，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，类型从 2★ 主力池等概率抽取（详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">

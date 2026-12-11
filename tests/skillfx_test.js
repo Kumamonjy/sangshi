@@ -73,7 +73,7 @@ const g = Game.g;
   const acidSk = DATA.ZOMBIES.acid.skills[0];
   const h40 = f4.hp, hm0 = mate.hp;
   await Battle.execSkill(acid, { sk: acidSk, cell:[9,4] });
-  const dAcid = Math.max(1, Math.round(10*2.0) - f4.def);
+  const dAcid = Math.max(1, Math.round(20*2.0) - f4.def);
   assert(f4.hp===h40-dAcid && mate.hp===hm0-dAcid, `T4a 十字 5 格 200% 无差别（敌人与同伴各 -${dAcid}）`);
   assert(calls.proj.length===1 && calls.proj[0].icon==='🧪' && calls.proj[0].to[1]===4, 'T4b 投掷弹道飞向落点（酸液图标 🧪）');
   assert(calls.blast.length===1 && calls.blast[0].c1==='#8ee060', 'T4c 落点爆发为酸绿配色');

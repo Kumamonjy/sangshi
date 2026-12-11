@@ -1,5 +1,5 @@
 /* V261 强酸丧尸（acid）：180血/10攻/5防/移3/射程3/暴击5%/150%；
-   技能「喷吐强酸」= 3 格内十字 5 格 200% 攻击力伤害 + 中毒 1 回合（敌我不分）+ 残留毒气 2 回合（踩中中毒 1）CD3；
+   技能「喷吐强酸」= 3 格内十字 5 格 200% 攻击力伤害 + 中毒 1 回合（敌我不分）+ 残留毒气 3 回合（踩中中毒 1）CD3；
    出场：医院 6 / 林场 8 / 工厂 6 / 商业街 5 / 军事基地 5（劫掠者营地不出现），三图总和 100 保持 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
@@ -10,13 +10,13 @@ const g = Game.g;
   // ===== T1 定义与数值 =====
   const A = DATA.ZOMBIES.acid;
   assert(A && A.name==='强酸丧尸' && A.icon==='☣️' && (A.species||'zombie')==='zombie', 'T1a 强酸丧尸定义（丧尸阵营，自动入图鉴）');
-  assert(A.base.maxHp===180 && A.base.atk===10 && A.base.def===5, 'T1b 基础 180血/10攻/5防');
+  assert(A.base.maxHp===180 && A.base.atk===20 && A.base.def===5, 'T1b 基础 180血/20攻（V348）/5防');
   assert(A.base.move===3 && A.base.range===3 && A.base.critRate===5 && A.base.critDmg===150, 'T1c 移速3/射程3/暴击5%/暴伤150%');
   assert(A.exp===18 && A.gold[0]===4 && A.gold[1]===6, 'T1d 奖励略高：18 经验 / 4-6 金币');
   const sk = A.skills[0];
   assert(sk.name==='喷吐强酸' && sk.shape==='aoe' && sk.range===3 && sk.area===1, 'T1e 技能：十字 5 格，射程 3');
   assert(sk.mult===2.0 && sk.poison.turns===1 && sk.cd===3 && sk.cost===0, 'T1f 200% 攻击力 + 中毒 1 回合 + CD3 无消耗');
-  assert(sk.gas.turns===2 && sk.gas.poisonTurns===1 && !sk.hitsAll, 'T1g 残留毒气 2 回合（踩中中毒 1）；无差别由 V262 结算层统一（hitsAll 已删）');
+  assert(sk.gas.turns===3 && sk.gas.poisonTurns===1 && !sk.hitsAll, 'T1g 残留毒气 3 回合（V348，踩中中毒 1）；无差别由 V262 结算层统一（hitsAll 已删）');
 
   // ===== T2 出场池：2★以上丧尸图有概率，营地/1★ 图不出现，权重腾挪保持 100 =====
   const Z = id => DATA.ZONES.find(z=>z.id===id);
@@ -27,7 +27,7 @@ const g = Game.g;
   assert(poolSum(Z('hospital'))===100 && poolSum(Z('forest'))===100 && poolSum(Z('factory'))===100
     && poolSum(Z('street'))===100 && poolSum(Z('base'))===100, 'T2d 五图池权重各合计 100');
   const zl = Battle.mkZombie('acid', 5, 5, 1);
-  assert(zl && zl.name==='强酸丧尸' && zl.hp===180 && zl.atk===10 && zl.range===3, 'T2e mkZombie 实例化正确');
+  assert(zl && zl.name==='强酸丧尸' && zl.hp===180 && zl.atk===20 && zl.range===3, 'T2e mkZombie 实例化正确');
 
   // ===== T3 技能行为：十字 5 格 200% + 中毒 1 + 毒气 2（敌我不分，含丧尸同伴）=====
   const mkA = (uid,r,c) => Battle.mkAlly({ uid, name:'幸存者', cls:'civilian', level:1, exp:0, av:'🧍',
@@ -42,11 +42,11 @@ const g = Game.g;
   Battle.b.pendingSkill = sk; Battle.b.pendingSkiller = zl;
   zl.row=10; zl.col=10;   // 施放者远离落点，验证落点十字
   await Battle.execSkill(zl, { cell:[5,6] });
-  assert(z1.hp===hpZ1-20 && z2.hp===hpZ2-20, 'T3a 十字内丧尸同伴受伤：200%×10=20（敌我不分）');
-  assert(u.hp===hpU-20, `T3b 幸存者受 20 点（10×200%，结算防御0；实际 -${hpU-u.hp}）`);
+  assert(z1.hp===hpZ1-40 && z2.hp===hpZ2-40, 'T3a 十字内丧尸同伴受伤：200%×20=40（敌我不分）');
+  assert(u.hp===hpU-40, `T3b 幸存者受 40 点（20×200%（V348），结算防御0；实际 -${hpU-u.hp}）`);
   assert(u.sts && u.sts.poison && u.sts.poison.t===1 && z1.sts && z1.sts.poison && z1.sts.poison.t===1, 'T3c 命中者中毒 1 回合');
   const gk = ['5,6','4,6','6,6','5,5','5,7'];
-  assert(gk.every(k=>Battle.b.gas[k]===2), 'T3d 十字 5 格残留毒气 2 回合');
+  assert(gk.every(k=>Battle.b.gas[k]===3), 'T3d 十字 5 格残留毒气 3 回合（V348）');
   assert(gk.every(k=>Battle.b.gasDur[k]===1), 'T3e 毒气格标注踩毒中毒 1 回合');
   assert(!Battle.b.gas['3,6'] && !Battle.b.gas['5,8'], 'T3f 落点外无毒气');
 

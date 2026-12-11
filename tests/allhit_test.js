@@ -72,7 +72,7 @@ const g = Game.g;
   const dAoe = Math.max(1, Math.round(acid.atk*2.0));
   assert(mate4.hp===hpM4-dAoe, `T5a 十字内队友被强酸波及（-${hpM4-mate4.hp}，无差别）`);
   assert(foe4.hp===hpF4-dAoe, 'T5b 十字内敌人受强酸伤害');
-  assert(Battle.b.gas['5,4']===2 && Battle.b.gas['5,3']===2, 'T5c 毒气残留照常');
+  assert(Battle.b.gas['5,4']===3 && Battle.b.gas['5,3']===3, 'T5c 毒气残留照常（V348 3 回合）');
 
   // ===== T6 构造层源码断言：玩家端/AI 端 sweep、结算层三分支均无 side 过滤 =====
   assert(html.includes(".filter(t=>t&&t.hp>0&&t!==u);   // V262 无差别：友军同范围内也会被扫到（横扫不扫自己）"), 'T6a 玩家端 sweep 构造无差别（不含自己）');

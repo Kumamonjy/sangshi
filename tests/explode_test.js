@@ -49,6 +49,18 @@ const mkB = () => ({ units:[], selected:null, pendingSkill:null, terrain:Array.f
   Battle.tickStatuses('enemy');
   assert(z4.exploded && (9999 - a4.hp) === Math.round(z4.atk*4), `T9 毒发身亡触发自爆（伤害 ${9999-a4.hp}）`);
 
+  // T10 V348 自爆波及地形：相邻桶连锁引爆（含斜角）+ 相邻瓦砾炸碎为石头物资箱
+  const civ5 = Game.createChar('civilian','民5',false); Game.g.chars.push(civ5);
+  const a5 = Battle.mkAlly(civ5, 10, 10); a5.hp = a5.maxHp = 9999; b.units.push(a5);
+  const z5 = Battle.mkZombie('bomber', 3, 5, false); b.units.push(z5);
+  b.terrain[4][5] = 'barrel';    // 相邻油桶（正交）
+  b.terrain[2][5] = 'rubble';    // 相邻石头（正交）
+  b.terrain[4][4] = 'rubble';    // 相邻石头（斜角）
+  await Battle.applyDamage(a5, z5, z5.maxHp, false, 1, '测试斩杀2');
+  await Battle.sleep(900);   // 自爆为异步触发（不 await）：等连锁引爆与瓦砾清除完成
+  assert(!Battle.isBarrelLike(b.terrain[4][5]), 'T10a 相邻油桶被自爆连锁引爆');
+  assert(b.terrain[2][5]==='stonebox' && b.terrain[4][4]==='stonebox', 'T10b 相邻瓦砾被炸碎为石头物资箱（含斜角）');
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e=>{ console.error('TEST ERROR:', e.message); process.exit(1); });

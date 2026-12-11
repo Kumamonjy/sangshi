@@ -30,6 +30,11 @@ const mkWounded=(name,uid,row,col,hp,maxHp,stamina)=>Battle.mkAlly({ uid, name, 
   assert(b.mode==='skill' && b.targetMode==='heal', 'T2a 进入治疗瞄准');
   assert(b.targetSet.some(([r,c])=>r===5&&c===7), 'T2b 距离2边界内友方可选');
   assert(!b.targetSet.some(([r,c])=>r===8&&c===5), 'T2c 距离3超程不可选');
+  doc.hp = 100;
+  Battle.pickSkill(0);
+  assert(b.targetSet.some(([r,c])=>r===5&&c===5), 'T2d 急救目标集含自己（V358）');
+  Battle.pickSkill(1);
+  assert(b.targetSet.some(([r,c])=>r===5&&c===5), 'T2e 医务护理目标集含自己（V358）');
 
   // ===== T3 急救结算：150% 攻击力 =====
   b.pendingSkill = fa;
@@ -45,6 +50,18 @@ const mkWounded=(name,uid,row,col,hp,maxHp,stamina)=>Battle.mkAlly({ uid, name, 
   assert(w2.hp === 145+30, 'T4b 医务护理回复 30 = 100%×30 攻击力');
   assert(doc.stamina === 75-25, 'T4c 医务护理消耗25体力');
   assert(doc.cds['急救']===3 && doc.cds['医务护理']===3, 'T4d 两技能独立冷却');
+
+  // ===== T5 自我治疗结算（V358：医生/护士可对自己施放治疗） =====
+  const doc2 = Battle.mkAlly({ uid:'d2', name:'自医', cls:'doctor', level:1, exp:0, av:'⚕️',
+    hp:100, maxHp:250, stamina:110, maxStamina:110, atk:30, def:10, range:1, move:3, critRate:0, critDmg:150 }, 5, 5);
+  Battle.b = mkB([doc2]); Battle.b.selected = doc2;
+  Battle.b.pendingSkill = fa;
+  await Battle.doHeal(doc2, doc2);
+  assert(doc2.hp === 100+45, 'T5a 急救治疗自己 +45');
+  doc2.hasAttacked = false;
+  Battle.b.pendingSkill = mc;
+  await Battle.doHeal(doc2, doc2);
+  assert(doc2.hp === 145+30, 'T5b 医务护理治疗自己 +30');
 
   console.log('--- done ---');
   process.exit(0);

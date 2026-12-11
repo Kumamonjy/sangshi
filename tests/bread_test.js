@@ -82,7 +82,7 @@ const [s1, s2] = g.chars;
   Battle.finish('win');
   assert(s1.item===null, 'T4h 战后回写空槽');
 
-  // ===== T5 includeSelf 目标集（吃面包含自己 / 美味料理不含） =====
+  // ===== T5 includeSelf 目标集（吃面包含自己 / 美味料理 V358 起同样含自己） =====
   const me2 = Battle.mkAlly(s1, 5, 5);
   Battle.b = { units:[me2], selected:me2, terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
     mode:null, turn:1, phase:'player', weather:'sunny', stats:{}, log:[], logEl:null, loot:{}, ruins:{}, over:false, subtitleT:null, zLevel:1, speed:1, zone:DATA.ZONES[0], doubledReward:false };
@@ -93,12 +93,12 @@ const [s1, s2] = g.chars;
   const tset = (Battle.b.targetSet||[]).map(p=>p.join(','));
   assert(tset.includes('5,5'), 'T5a 吃面包目标集含自己格');
   const me3 = Battle.mkAlly(s2, 5, 5);
-  me3.skills = [{ name:'美味料理', cost:25, cd:3, type:'regen', shape:'target', regenAmt:15, range:1 }];
+  me3.skills = [DATA.CLASSES.chef.skills[1]];   // 美味料理（真实配置）
   me3.stamina = 100; me3.maxStamina = 150;
   Battle.b.units = [me3]; Battle.b.selected = me3; Battle.b.mode=null;
   Battle.pickSkill(0);
   const tset2 = (Battle.b.targetSet||[]).map(p=>p.join(','));
-  assert(!tset2.includes('5,5'), 'T5b 美味料理不含自己格（行为未回归）');
+  assert(tset2.includes('5,5'), 'T5b 美味料理目标集含自己格（V358：厨师可给自己加体力）');
 
   // ===== T6 面包不进工坊配方、不可升级 =====
   assert(!DATA.RECIPES.some(r=>r.id==='bread'), 'T6a 面包不在工坊配方');

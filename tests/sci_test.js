@@ -49,7 +49,7 @@ const [s1] = g.chars;
   const log2 = Battle.b.log.flatMap(e=>e.msgs).map(x=>x.m).join('|');
   assert(!/解除/.test(log2), 'T4 无负面时日志无「解除」');
 
-  // ===== T5 includeSelf 目标集（特种医疗含自己 / 医务护理不含） =====
+  // ===== T5 includeSelf 目标集（特种医疗含自己 / 医务护理 V358 起同样含自己） =====
   const me2 = Battle.mkAlly(s1, 5, 5);
   me2.skills = [Object.assign({}, sk)];
   me2.hp = 50; me2.maxHp = 300;   // 掉血 → 自己可被选
@@ -64,7 +64,7 @@ const [s1] = g.chars;
   Battle.b.units = [me3]; Battle.b.selected = me3; Battle.b.mode = null;
   Battle.pickSkill(0);
   ts = (Battle.b.targetSet||[]).map(p=>p.join(','));
-  assert(!ts.includes('5,5'), 'T5b 医务护理不含自己（行为未回归）');
+  assert(ts.includes('5,5'), 'T5b 医务护理目标集含自己（V358：医生/护士可自疗）');
 
   // ===== T6 负面状态标记 =====
   const bads = ['poison','bleed','burn','weak','lame'].every(k=>DATA.STATUSES[k].bad===true);

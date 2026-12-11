@@ -1123,6 +1123,9 @@ DATA.EQUIPS = {
             desc:'攻击力 +10，射程 1；自带技能「棍棒打击」：1 格内单体 140% 伤害（冷却 3 回合，消耗 15 体力）' },
   slingshot: { id:'slingshot', name:'弹弓', slot:'weapon', icon:'🪃', stats:{atk:5}, range:2,       desc:'攻击力 +5，射程 2（远程）' },
   whip:   { id:'whip',   name:'鞭子', slot:'weapon', icon:'🪢', stats:{atk:10}, range:2,          desc:'攻击力 +10，射程 2（远程）' },
+  netgun: { id:'netgun', name:'捕猎网枪', slot:'weapon', icon:'🕸️', stats:{atk:5}, range:2,
+            skill:{ name:'撒网', desc:'消耗15体力，对 2 格内的一名敌人造成 20% 攻击力的伤害，并使其陷入禁锢状态 1 回合（无法移动，仍可攻击 / 技能 / 休息）。', cost:15, cd:3, type:'attack', shape:'target', mult:0.2, range:2, root:{turns:1} },
+            desc:'攻击力 +5，射程 2（远程）；自带技能「撒网」：2 格内单体 20% 伤害并禁锢 1 回合（冷却 3 回合，消耗 15 体力）' },
   bow:    { id:'bow',    name:'木弓', slot:'weapon', icon:'🏹', stats:{atk:5}, range:3,             desc:'攻击力 +5，射程 3（远程）' },
   compoundbow: { id:'compoundbow', name:'复合弓', slot:'weapon', icon:'🎯', stats:{atk:30}, range:4,
             skill:{ name:'精准射箭', desc:'消耗20体力，对 3 格内的一名敌人造成 150% 攻击力的伤害。', cost:20, cd:3, type:'attack', shape:'target', mult:1.5, range:3 },
@@ -1221,7 +1224,7 @@ DATA.TOWERS = {
    暴击率 +1% ≈ 3~5💰（数值 <8% 无实战意义；当前仅手枪+3%、熊熊+5%）
    生命 +5    ≈ 4💰        体力 +5 ≈ 3💰
    ── 价格锚点（自带技能/特殊能力另计 15~25💰 溢价）──
-   武器：木棍13 → 弹弓13 → 鞭子19 → 匕首19 → 菜刀23(流血) → 双截棍25 → 棍棒29 → 木弓43(TOP) →
+   武器：木棍13 → 弹弓13 → 鞭子19 → 网枪38(V350·禁锢强控·技能溢价25) → 匕首19 → 菜刀23(流血) → 双截棍25 → 棍棒29 → 木弓43(TOP) →
         长矛51 → 木盾45(纯防御·HP50/防15·移-1/体-10) → 铁锹54 → 大铁锤47(-1移速/-10体力) → 消防斧58 → 复合弓100(TOP·射程4) →
         手枪104(TOP 全场最贵；V229 高级装备金币 ×1.15，材料不变)；电击警棍：不可打造，仅军事基地/野外营地掉落（V241·攻20/射1/电击眩晕）
    头部：棒球帽13 → 布帽21 → 安全帽35      护甲：布衣31 → 运动背心42 → 比基尼72(暴击流·零防·V239 金币×1.2) → 毛衣48 → 棉袄88
@@ -1245,6 +1248,7 @@ DATA.RECIPES = [
   { id:'stick',  cost:{ gold:13, wood:11 }, stamina:10 },
   { id:'slingshot', cost:{ gold:13, wood:7, fabric:3 }, stamina:12 },
   { id:'whip',   cost:{ gold:19, fabric:5, metal:2 }, stamina:10 },
+  { id:'netgun', cost:{ gold:38, fabric:8, wood:4 }, stamina:12 },   // V350 网枪：弹弓档（atk5/r2≈13💰）+ 强控技能溢价 25；网体偏🧵布
   { id:'bow',    cost:{ gold:43, wood:15, fabric:10 }, stamina:20 },
   /* V234 复合弓射程 3→4（全场唯一射程 4），成本再上调：100💰+24🪵+15🧵+19⚙️（材料全场最高，金币仍低于手枪 104） */
   { id:'compoundbow', cost:{ gold:100, wood:24, fabric:15, metal:19 }, stamina:26 },

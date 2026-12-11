@@ -16,7 +16,7 @@ function mkB(units){
   const zombies = all.filter(Z=>Z.species==='zombie');
   assert(zombies.length>=10, `T1b 丧尸类敌人 ${zombies.length} 种`);
   const raiders = all.filter(Z=>Z.species==='raider');
-  assert(raiders.length===11 && raiders.every(Z=>['劫匪','暴徒','绑匪','酒鬼','劫掠枪手','劫掠医师','劫掠机枪手','劫掠装甲兵','炸弹狂人','斧王','匪首'].includes(Z.name)), 'T1c 劫掠者类 11 种（V282 新增炸弹狂人）');
+  assert(raiders.length===12 && raiders.every(Z=>['劫匪','暴徒','绑匪','酒鬼','劫掠枪手','劫掠医师','劫掠机枪手','劫掠装甲兵','炸弹狂人','斧王','匪首','扒手'].includes(Z.name)), 'T1c 劫掠者类 12 种（V282 新增炸弹狂人 / V353 新增扒手）');
 
   // ===== T2 劫匪定义 =====
   const mug = DATA.ZOMBIES.raider_mug;

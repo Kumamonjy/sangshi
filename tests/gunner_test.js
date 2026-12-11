@@ -47,7 +47,7 @@ const g = Game.g;
   UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
   await Battle.start(camp);
   const types = new Set(Battle.b.units.filter(u=>u.side==='enemy').map(u=>u.zombieType));
-  assert([...types].every(t=>['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_boss'].includes(t)), 'T4e 营地实战生成全为劫掠者（含医师/装甲兵/匪首）');
+  assert([...types].every(t=>['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_boss','raider_pickpocket'].includes(t)), 'T4e 营地实战生成全为劫掠者（含医师/装甲兵/匪首/扒手）');
 
   // ===== T5 wiki 收录：敌人图鉴劫掠者分组 + 地图页概率 =====
   UI.wikiTab='enemy'; UI.openWiki();

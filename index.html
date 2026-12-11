@@ -448,6 +448,10 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .unit.defending::after { content:'🛡'; position:absolute; top:-8px; right:-6px; font-size:11px; }
 .unit.tower { border-color:#c9a227; box-shadow:0 0 6px rgba(201,162,39,.55); }
 .unit .psn { position:absolute; top:-9px; left:-4px; font-size:10px; letter-spacing:-2px; text-shadow:0 0 3px #000; animation:psnPulse 1.2s infinite; }
+/* V353 变异敌人：紫色霓虹描边 + 内侧虚线环 + 左下词条徽标，与普通敌人一眼区分 */
+.unit.affixed { border-color:#b06bff; box-shadow:0 0 9px rgba(176,107,255,.85), inset 0 1px 0 rgba(255,255,255,.14); }
+.unit.affixed::before { content:''; position:absolute; inset:1px; border-radius:5px; border:1px dashed rgba(210,170,255,.65); pointer-events:none; }
+.unit .affx { position:absolute; bottom:-8px; left:-3px; font-size:10px; text-shadow:0 0 3px #000; animation:psnPulse 1.4s infinite; }
 @keyframes psnPulse { 0%,100%{opacity:1} 50%{opacity:.45} }
 .unit.acted { filter:grayscale(.75) brightness(.6); }
 .unit.selected-unit { animation:selPulse 1s infinite; }
@@ -968,6 +972,9 @@ DATA.ZOMBIES = {
   raider_snatcher:{ name:'绑匪', icon:'🪢', species:'raider', desc:'劫掠者团伙中的猎手，擅长用绳索与铁链限制目标行动。会使用「绑架」捆缚猎物——被禁锢的回合无法移动，但仍可攻击与施放技能。',
              base:{ maxHp:180, atk:40, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0,
              skills:[{ name:'绑架', desc:'对 1 格内一名敌人造成 120% 攻击力的伤害，并使其陷入禁锢状态持续 1 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, root:{turns:1} }] },
+  raider_pickpocket:{ name:'扒手', icon:'🪝', species:'raider', desc:'匪帮里手脚最利落的小偷，专挑幸存者贴身下手。一手「妙手空空」既割开伤口，又顺手摸走你仓库里的金币——被他贴身缠上，损失的不只是血。',
+             base:{ maxHp:150, atk:45, def:5, range:1, move:4, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0,
+             skills:[{ name:'妙手空空', desc:'选择 1 格范围内的一名角色，造成 120% 攻击力的伤害，并窃取玩家仓库 10 金币（仓库不足时有多少偷多少）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, stealGold:10 }] },
   raider_drunk:{ name:'酒鬼', icon:'🍾', species:'raider', desc:'劫掠者团伙里的疯子，整天酒瓶不离手。会朝人群「投掷燃烧瓶」——火焰不分敌我，连同伴都可能被一起烧到！',
              base:{ maxHp:250, atk:55, def:10, range:2, move:3, critRate:10, critDmg:180 }, exp:28, gold:[6,9], weight:0,
              skills:[{ name:'投掷燃烧瓶', desc:'向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 40 点伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合。', cost:0, cd:4, type:'attack', shape:'aoe', range:2, area:1, fixedDmg:40, burn:{turns:2}, fire:{turns:2} }] },
@@ -1011,6 +1018,7 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
   raider_mug:2, raider_snatcher:2, raider_thug:2, witch:2,
   savage:3, armored:3, pouncer:3, chiller:3, sting:3, shrieker:3, bull:3,
   raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
+  raider_pickpocket:2,
   raider_axe:4, raider_bomber:4,
 };
   Object.entries(STAR_MAP).forEach(([k,st])=>{ if (DATA.ZOMBIES[k]) DATA.ZOMBIES[k].star = st; }); }
@@ -1040,13 +1048,13 @@ DATA.ZONES = [
     main:{wood:[8,14]}, sub:{food:[2,4],metal:[1,2]}, count:[6,7], starMix:{1:[2,2], 2:[3,4], 3:[1,1]}, boss:false, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, searchDrop:{ids:['stick','club'], rate:0.10}, crateSpecial:{ids:['stick','club'], rate:0.10},
     terrain:{ water:5, rubble:4, ruin:5, crate:4, iceN:7, forest:19 } },
   { id:'camp',    name:'野外营地', icon:'⛺', danger:2, desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——金币丰厚，守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为珍藏的电击警棍）。',
-    main:{gold:[25,38]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,8], starMix:{2:[6,7], 3:[1,1]}, pool:{raider_mug:20, raider_snatcher:18, raider_thug:16, raider_drunk:18, raider_gunner:10, raider_medic:8, raider_shield:10}, boss:false, gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
+    main:{gold:[25,38]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,8], starMix:{2:[6,7], 3:[1,1]}, pool:{raider_mug:18, raider_snatcher:16, raider_thug:14, raider_drunk:16, raider_gunner:10, raider_medic:8, raider_shield:10, raider_pickpocket:8}, boss:false, gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:5, rubble:6, ruin:5, crate:4, barrel:10, forest:6 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。翻遍工具箱或许能找到一把铁锹。深处偶尔能听到沉重的脚步声……',
     main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, boss:false, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
     terrain:{ water:2, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, pool:{runner:4, brute:9, licker:5, savage:6, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
+    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, pool:{runner:3, brute:8, licker:4, savage:5, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, raider_pickpocket:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
     main:{metal:[9,14]}, sub:{med:[3,6],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:4, raider_mg:1, raider_medic:2, bull:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
@@ -1570,6 +1578,16 @@ DATA.STATUSES = {
   stun:   { name:'眩晕', icon:'💫', color:'#e8d06a', bad:true, desc:'无法行动' },
   frozen: { name:'冰冻', icon:'❄️', color:'#a8d8f0', bad:true, desc:'无法行动（与眩晕一致）' },
   root:   { name:'禁锢', icon:'⛓️', color:'#e0a060', bad:true, desc:'无法移动，但仍可攻击 / 使用技能 / 休息' },
+};
+
+/* V353 变异词条：每场战斗每名敌人生成时各有 15%（AFFIX_RATE）概率随机获得 1 个词条。
+   词条只在本场战斗中作用于该敌人个体，不改 DATA.ZOMBIES 原表，也不影响经验/赏金。 */
+DATA.AFFIX_RATE = 0.15;
+DATA.AFFIXES = {
+  berserk: { name:'狂暴', icon:'🔥', color:'#ff6b4a', atkMod:0.30, desc:'攻击力 +30%' },
+  regen:   { name:'再生', icon:'💚', color:'#8fd08f', healPct:0.05, desc:'每回合结束恢复 5% 生命' },
+  venom:   { name:'剧毒', icon:'☠️', color:'#9be26e', poisonTurns:2, desc:'攻击命中额外附加中毒 2 回合' },
+  swift:   { name:'迅猛', icon:'💨', color:'#7fc4e0', moveMod:1, desc:'移动力 +1' },
 };
 
 /* =====================================================
@@ -4336,6 +4354,8 @@ const UI = {
         <div class="wiki-p" style="margin-top:4px">👉 表格可<b>左右滑动</b>查看完整内容</div>
         <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>（V332）；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
         <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
+        <div class="wiki-p" style="margin-top:6px">🧬 <b>变异词条</b>（V353）：战斗中每名敌人有 <b>${Math.round(DATA.AFFIX_RATE*100)}%</b> 概率随机变异，获得下列 1 个词条——血量、攻击、移动力会同步变化，头顶显示<b>紫色霓虹描边</b>与词条图标，名字前带【词条】前缀，务必先看清再决定要不要硬拼。词条不影响经验与赏金。</div>
+        <div class="table-scroll" style="margin-top:4px"><table class="wiki-table"><tr><th>词条</th><th>效果</th></tr>${Object.values(DATA.AFFIXES).map(A=>`<tr><td><b style="color:${A.color}">${A.icon} ${A.name}</b></td><td>${A.desc}</td></tr>`).join('')}</table></div>
         <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
         <div class="wiki-p" style="margin-top:4px">同一星级内各类型<b>等概率</b>随机抽取（V327），实际构成每局都会变化。</div>
         <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：敌人从 ⭐⭐ 主力池<b>等概率</b>抽取——🚶 游荡丧尸 / 🐕 丧尸犬 / 🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸；数量 = <b>基地总人数 + ${DATA.HORDE.extra}</b>；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。全员自动出战（存活且未重伤，每人消耗 15⚡；工事操作员操控工事不占出战位）。守住奖励约 2 星产出 ×1.5（金币 20-40 ＋ 食物/医疗/金属/木材/布料）＋经验与赏金；失守则金币与全部资源 -30%、存活者全员重伤。地图与规则详见「🗺️ 地图」页的「尸潮来袭 · 营地防线」。</div>
@@ -4809,6 +4829,8 @@ const Battle = {
       const pos = Battle.findFree(b, 0, 2);
       if (pos) b.units.push(Battle.mkZombie(Z.bossType||'behemoth', pos.r, pos.c, zLevel));
     }
+    // V353 变异词条：本场新生成的敌方单位各掷一次（_affixRolled 保证同一单位不重复掷）
+    b.units.forEach(u=>{ if (u.side==='enemy') Battle.rollAffix(u); });
   },
   /* 区域通关产出：主产出 + 次产出，同名资源合并 */
   /* 星级产出系数（V270）：无该星配置或未传 → ×1（兼容旧测试直接构造的参数） */
@@ -5063,6 +5085,31 @@ const Battle = {
     };
   },
 
+  /* V353 变异词条：入场的敌人各掷一次 15% —— 命中则随机挂 1 个词条（狂暴/再生/剧毒/迅猛）。
+     · 只改个体数值与标记，不动 DATA.ZOMBIES 原表，也不影响经验与赏金
+     · 名称加【词条】前缀、clsTag 追加词条名、格子加紫色描边 → 与普通敌人一眼可分
+     · Battle.AFFIX_RATE 可覆盖概率（测试置 0 即关闭，保证断言确定性） */
+  AFFIX_RATE: null,
+  rollAffix(u, forceId) {
+    if (!u || u.side!=='enemy' || u._affixRolled) return null;
+    u._affixRolled = true;
+    const rate = Battle.AFFIX_RATE===null || Battle.AFFIX_RATE===undefined ? DATA.AFFIX_RATE : Battle.AFFIX_RATE;
+    if (!forceId && Math.random() >= rate) return null;
+    const ids = Object.keys(DATA.AFFIXES);
+    const id = forceId || ids[Math.floor(Math.random()*ids.length)];
+    Battle.applyAffix(u, id);
+    return id;
+  },
+  applyAffix(u, id) {
+    const A = DATA.AFFIXES[id];
+    if (!A || u.affix) return;
+    u.affix = id;
+    if (A.atkMod) u.atk = Math.round(u.atk * (1 + A.atkMod));
+    if (A.moveMod) u.move += A.moveMod;
+    u.name = `【${A.name}】` + u.name;
+    u.clsTag = A.name + '·' + u.clsTag;
+  },
+
   /* 防御工事单位：无体力、不可移动、自动开火；被摧毁只在本场消失 */
   mkTower(key, lv, row, col) {
     const T = DATA.TOWERS[key];
@@ -5281,8 +5328,8 @@ const Battle = {
       }
       if (fireT) inner += `<div class="fire-fx">🔥<b>${fireT}</b></div>`;
       if (u) {
-        inner += `<div class="unit ${u.side} ${u.isTower?'tower':''} ${u===b.selected?'selected-unit':''} ${u._acting?'acting-unit':''} ${u.isDefending?'defending':''} ${(u.side==='ally'&&u.hasAttacked&&u.hasMoved)?'acted':''}" onclick="Battle.cellClick(${r},${c})">
-          ${u.icon}${(u.sts&&Object.keys(u.sts).length)?`<div class="psn">${Object.keys(u.sts).map(k=>DATA.STATUSES[k].icon).join('')}</div>`:''}<div class="uhp"><div style="width:${Math.max(0,Math.round(u.hp/u.maxHp*100))}%"></div></div>
+        inner += `<div class="unit ${u.side} ${u.isTower?'tower':''} ${u===b.selected?'selected-unit':''} ${u._acting?'acting-unit':''} ${u.isDefending?'defending':''} ${u.affix?'affixed':''} ${(u.side==='ally'&&u.hasAttacked&&u.hasMoved)?'acted':''}" onclick="Battle.cellClick(${r},${c})">
+          ${u.icon}${(u.sts&&Object.keys(u.sts).length)?`<div class="psn">${Object.keys(u.sts).map(k=>DATA.STATUSES[k].icon).join('')}</div>`:''}${u.affix?`<div class="affx">${DATA.AFFIXES[u.affix].icon}</div>`:''}<div class="uhp"><div style="width:${Math.max(0,Math.round(u.hp/u.maxHp*100))}%"></div></div>
         </div>`;
       } else {
         inner += `<div style="position:absolute;inset:0" onclick="Battle.cellClick(${r},${c})"></div>`;
@@ -6130,6 +6177,18 @@ const Battle = {
     const b = Battle.b;
     let dirty = false;
     b.units.filter(u=>u.hp>0 && (!side || u.side===side)).forEach(u=>{
+      /* V353 变异词条「再生」：每回合结束恢复 5% 生命（与「治愈」状态各自独立结算，可叠加） */
+      if (u.affix==='regen') {
+        const h = Math.max(1, Math.round(u.maxHp * DATA.AFFIXES.regen.healPct));
+        const before = u.hp;
+        u.hp = Math.min(u.maxHp, u.hp + h);
+        const got = Math.min(h, u.maxHp - before);
+        if (got > 0) {
+          Battle.floatDmg(u.row, u.col, '💚+'+got, DATA.AFFIXES.regen.color, false, true);
+          Battle.log(`💚 ${u.name} 再生生效，恢复 ${got} 生命`, 'bad');
+          dirty = true;
+        }
+      }
       if (!u.sts || !Object.keys(u.sts).length) return;
       if (u.sts.poison) { Battle.statusDamage(u, 'poison', '毒发'); dirty = true; }
       // 自爆丧尸毒发身亡时引爆
@@ -6253,6 +6312,10 @@ const Battle = {
     if (def.side==='ally' && def.hp<=0) {
       if (def.isTower) Battle.towerDown(def);
       else Battle.downAlly(def, '倒下了', `🩸 ${def.name} 重伤倒地！`);
+    }
+    /* V353 变异词条「剧毒」：敌方攻击（普攻 / 攻击技能）命中存活的我方目标 → 额外附加中毒 */
+    if (att && att.side==='enemy' && att.affix==='venom' && def.side==='ally' && def.hp>0) {
+      Battle.applyStatus(def, 'poison', DATA.AFFIXES.venom.poisonTurns, att.uid);
     }
     Battle.renderMap(); Battle.renderPanels();   // 死亡清理后定稿 DOM
     /* 受击特效挂到定稿后的节点（renderMap 重建 innerHTML 会连类带飘字一起清掉，先挂会被冲掉） */
@@ -6498,6 +6561,19 @@ const Battle = {
           }
           if (t.hp > 0 && sk.freeze) {
             Battle.applyStatus(t, 'frozen', sk.freeze.turns, u.uid);   // 寒颤尸：命中后冰冻（无法行动）
+          }
+          if (sk.stealGold) {
+            // 妙手空空（扒手）：直接从玩家仓库窃取金币，仓库不足时有多少偷多少
+            const R = (Game.g && Game.g.res) ? Game.g.res : null;
+            const got = (R && R.gold !== undefined) ? Math.min(sk.stealGold, Math.max(0, R.gold)) : 0;
+            if (got > 0) {
+              R.gold -= got;
+              Battle.floatDmg(t.row, t.col, '-'+got+'💰', '#ff8a70');
+              Battle.log(`🪝 ${u.name} 对 ${t.name} 使出「${sk.name}」，从仓库窃走 ${UI.resIcon('gold')} ×${got}`, 'bad');
+              Battle.subtitle(`🪝 ${u.name}：${sk.name}！仓库金币 -${got}`);
+            } else {
+              Battle.log(`🪝 ${u.name} 使出「${sk.name}」，仓库空空如也，一无所获`, 'warn');
+            }
           }
           if (sk.stealPct) {
             // 妙手神偷：窃取目标总生命值 2% 的金币（击杀后照偷）
@@ -6898,6 +6974,7 @@ const Battle = {
       for (let i=0;i<n;i++) {
         const [r,c] = spots[i];
         const z = Battle.mkZombie(sk.summonType, r, c, b.zLevel);
+        Battle.rollAffix(z);   // V353 召唤增援同样按 15% 掷变异词条
         b.units.push(z);
         Battle.floatDmg(r, c, ZS.icon, '#c58fff');
         if (Battle.fireAt(r,c)) Battle.fireBurn(z);   // 召唤到火里也会被点燃

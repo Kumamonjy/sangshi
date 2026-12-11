@@ -35,6 +35,9 @@ function setup() {
    *   SB(id)       salvageBack：分解返还
    */
   const T = window.__T;
+  /* V353 变异词条默认在测试中关闭（概率置 0），避免随机词条让既有数值断言抖动；
+     专门测词条的用例自行设置 Battle.AFFIX_RATE 或调用 Battle.rollAffix(u, '词条id') 强制指定 */
+  T.Battle.AFFIX_RATE = 0;
   const REC = id => T.DATA.RECIPES.find(r=>r.id===id);
   const CC = (id, lv=0) => T.Game.craftCost(id, lv);
   const FM = (c, sep) => T.UI.fmtMats(c, sep);

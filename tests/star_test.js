@@ -11,7 +11,8 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   const Z = DATA.ZOMBIES;
   assert(Z.walker.star===1 && Z.runner.star===1 && Z.rat.star===1, 'T1a ⭐1 炮灰：游荡/丧尸犬/老鼠');
   assert(Z.brute.star===2 && Z.licker.star===2 && Z.bomber.star===2 && Z.gasbag.star===2 && Z.acid.star===2
-    && Z.raider_mug.star===2 && Z.raider_snatcher.star===2 && Z.raider_thug.star===2 && Z.witch.star===2, 'T1b ⭐⭐ 主力 9 种（V327 暴徒降 2 星 / V347 腐化医者降 2 星）');
+    && Z.raider_mug.star===2 && Z.raider_snatcher.star===2 && Z.raider_thug.star===2 && Z.witch.star===2
+    && Z.raider_pickpocket.star===2, 'T1b ⭐⭐ 主力 10 种（V327 暴徒降 2 星 / V347 腐化医者降 2 星 / V353 扒手新增）');
   assert(Z.savage.star===3 && Z.pouncer.star===3 && Z.chiller.star===3 && Z.sting.star===3 && Z.shrieker.star===3
     && Z.raider_drunk.star===3
     && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 10 种（V347 腐化医者移出）');

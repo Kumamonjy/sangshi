@@ -47,7 +47,7 @@ const g = Game.g;
   // ===== T5 营地实战采样：全劫掠者、⭐⭐⭐×1 配额下装甲兵可再出现（V330 3星+1） =====
   UI.teamSelected = g.chars.slice(0,1).map(c=>c.id);
   g.chars.forEach(c=>c.stamina=100);
-  const RAIDERS = ['raider_mug','raider_snatcher','raider_thug','raider_drunk','raider_gunner','raider_medic','raider_shield'];
+  const RAIDERS = ['raider_mug','raider_snatcher','raider_thug','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_pickpocket'];
   let bad = false, sawShield = false;
   for (let i=0;i<60;i++) { Battle.start(camp); const es=Battle.b.units.filter(u=>u.side==='enemy');
     if (es.length===0 || es.some(u=>u.zombieType==='raider_boss') || es.some(u=>!RAIDERS.includes(u.zombieType))) bad=true;

@@ -1963,8 +1963,8 @@ const Game = {
     return supply;
   },
   /* ===== 家园访客：每天随过夜刷新一次（新档/旧档迁移也生成），无付费重刷 =====
-     merchant.buys = 回收报价×2（玩家卖资源换金币，统一 2.5 金币/份）
-     merchant.sell = 出售报价×1（玩家花金币买资源，统一 3 金币/份），三笔报价物资互不相同
+     merchant.buys = 回收报价×3（玩家卖资源换金币，统一 2.5 金币/份）
+     merchant.sell = 出售报价×1（玩家花金币买资源，统一 3 金币/份），四笔报价物资互不相同
      wanderer      = 预生成的完整角色（不进队伍），招募价 120金+20食物 */
   rollVisitors(target) {
     const g = target || Game.g;
@@ -1977,12 +1977,12 @@ const Game = {
       const gold = Math.max(1, Math.round(amt * (buySide ? V.buyPrice : V.sellPrice)));
       return { res, amt, gold, done:false };
     };
-    const rb1 = pickRes([]), rb2 = pickRes([rb1]), rs = pickRes([rb1, rb2]);   // 三笔报价物资互不相同
+    const rb1 = pickRes([]), rb2 = pickRes([rb1]), rb3 = pickRes([rb1, rb2]), rs = pickRes([rb1, rb2, rb3]);   // V360：四笔报价物资互不相同
     const wanderer = Game.createChar(pick(Object.keys(DATA.CLASSES)));
     wanderer.recruited = false;
-    g.visitors = { day:g.day, merchant:{ buys:[mkOffer(rb1,true), mkOffer(rb2,true)], sell:mkOffer(rs,false) }, wanderer };
+    g.visitors = { day:g.day, merchant:{ buys:[mkOffer(rb1,true), mkOffer(rb2,true), mkOffer(rb3,true)], sell:mkOffer(rs,false) }, wanderer };
   },
-  /* 商人交易：kind='buys'（idx 0/1）玩家卖资源（回收）/ 'sell' 玩家买资源；每日报价各限成交一笔 */
+  /* 商人交易：kind='buys'（idx 0/1/2）玩家卖资源（回收）/ 'sell' 玩家买资源；每日报价各限成交一笔 */
   tradeMerchant(kind, idx) {
     const g = Game.g;
     const m = g.visitors && g.visitors.merchant;
@@ -2799,7 +2799,7 @@ const UI = {
     UI.renderBuild();   // 营地场景与建筑卡（含重伤角标、访客热点、天气压暗）
   },
 
-  /* ---- 家园访客：流动商人（回收/出售各一笔）+ 流浪者（60金+20食物招募） ---- */
+  /* ---- 家园访客：流动商人（回收 3 笔/出售 1 笔）+ 流浪者（60金+20食物招募） ---- */
   openVisitors() {
     const g = Game.g;
     const v = g.visitors;
@@ -2823,7 +2823,7 @@ const UI = {
         : `<button class="btn small primary" ${(g.res.gold<RC.gold||g.res.food<RC.food)?'disabled':''} onclick="Game.recruitWanderer()">招募消耗<br>-${RC.gold}${UI.resIcon('gold')} -${RC.food}${UI.resIcon('food')}</button>`;
       body = `
       <div class="panel"><h3>🧳 流动商人</h3>${m.buys.map(rowBuy).join('')}${rowSell}
-        <div class="wiki-p" style="margin-top:6px;color:var(--txt2)">每天回收两种、出售一种物资，各限成交一次；次日商人与流浪者都会换新（无法付费重刷）</div></div>
+        <div class="wiki-p" style="margin-top:6px;color:var(--txt2)">每天回收三种、出售一种物资，各限成交一次；次日商人与流浪者都会换新（无法付费重刷）</div></div>
       <div class="panel"><h3>🧍 流浪者</h3>
         <div class="loot-line"><span>${w.av||C.icon} ${w.name} <span class="tag">${C.name}</span> Lv.${w.level}</span>${wBtn}</div>
         ${!w.recruited?`<div class="wiki-p" style="margin-top:6px">${UI.talentTags(w, true)}</div><div class="wiki-p" style="margin-top:4px">${UI.statLine(w, true)}</div>`:''}
@@ -4235,7 +4235,7 @@ const UI = {
           <tr><td><b>❤️ 生命</b></td><td>吃到晚饭每天 +50（重伤者回满自动解除重伤）；急救丸可立即回 60 并解重伤</td></tr>
           <tr><td><b>🍞 食物</b></td><td>每名成员按职业日耗（见「🧍 职业」页表格；贪吃 +1 / 节俭 −1）；不够全营吃时弹晚餐分配勾选谁吃——吃到 +50⚡+50❤️，没吃到当天不恢复（不会饿死）；可点「↩ 返回」继续当天行动（探险/生产搜集食物），稍后再过夜</td></tr>
           <tr><td><b>📻 广播站</b></td><td>营地与外界的联络渠道。目前开放「幸存者招募」：首次免费看 3 名候选者，此后唯一刷新方式是 20💰 播报（名单持久保存，不随天数自动刷新）；招募无人数上限；后续将解锁求援、空投、情报等用途</td></tr>
-          <tr><td><b>🚶 家园访客</b></td><td>每天一位流动商人（回收 2 种物资换金币、出售 1 种物资，各限成交一次）+ 一位流浪者（${DATA.VISITOR.recruitCost.gold}💰+${DATA.VISITOR.recruitCost.food}🍞 招募）；随过夜刷新，无法付费重刷</td></tr>
+          <tr><td><b>🚶 家园访客</b></td><td>每天一位流动商人（回收 3 种物资换金币、出售 1 种物资，各限成交一次）+ 一位流浪者（${DATA.VISITOR.recruitCost.gold}💰+${DATA.VISITOR.recruitCost.food}🍞 招募）；随过夜刷新，无法付费重刷</td></tr>
           <tr><td><b>🌊 尸潮来袭</b></td><td>每 10 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 15⚡；工事操作员操控工事），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +3，难度约 2 星；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。<b>守城结束后回到营地，不会自动进入下一天</b>——由玩家自行点「进入下一天」结算过夜。</td></tr>
           <tr><td><b>💀 击杀赏金</b></td><td>每次探险结算时，按击败敌人的难度额外获得金币：越强的敌人赏金越高（图鉴 gold 列，单只 1~10💰，Boss 10~12💰）；撤离与失败同样照计，不吃区域奖励的减半规则</td></tr>
           <tr><td><b>🏥 医院</b></td><td>建造后指派医生/护士当值可生产绷带、止痛药、急救丸（配方见「🧰 装备」页）</td></tr>

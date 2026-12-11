@@ -1,16 +1,16 @@
-/* V134 家园访客：流动商人（回收×2 + 出售×1，三笔物资互不相同）+ 流浪者（120金+20食物招募）+ 每日过夜刷新、无付费重刷 */
+/* V134 家园访客：流动商人（回收×3 + 出售×1，四笔物资互不相同）+ 流浪者（60金+20食物招募）+ 每日过夜刷新、无付费重刷 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
 const g = Game.g;
 
 (async () => {
-  // T1 新档即有访客：回收×2 + 出售×1 + 流浪者 + day 匹配
+  // T1 新档即有访客：回收×3 + 出售×1 + 流浪者 + day 匹配
   const v = g.visitors;
   assert(v && v.day === g.day, 'T1a 新档生成当日访客');
-  assert(v.merchant && Array.isArray(v.merchant.buys) && v.merchant.buys.length===2 && v.merchant.sell && v.wanderer, 'T1b 商人双回收+单出售 + 流浪者齐备');
-  const tres = [v.merchant.buys[0].res, v.merchant.buys[1].res, v.merchant.sell.res];
-  assert(new Set(tres).size === 3, 'T1c 三笔报价物资互不相同');
+  assert(v.merchant && Array.isArray(v.merchant.buys) && v.merchant.buys.length===3 && v.merchant.sell && v.wanderer, 'T1b 商人三回收+单出售 + 流浪者齐备（V360）');
+  const tres = [...v.merchant.buys.map(o=>o.res), v.merchant.sell.res];
+  assert(new Set(tres).size === 4, 'T1c 四笔报价物资互不相同');
 
   // T2 报价合理性：资源在池内、数量在区间、价格按统一单价（回收 2.5💰/份、出售 3💰/份）
   const V = DATA.VISITOR;
@@ -22,7 +22,7 @@ const g = Game.g;
   assert(v.merchant.sell.gold === v.merchant.sell.amt*V.sellPrice, 'T2d 出售价 = 数量×3');
   assert(V.recruitCost.gold===60 && V.recruitCost.food===20, 'T2e 流浪者招募价 60金+20食物');
 
-  // T3 回收成交（两笔独立）：扣资源加金币 + done + 二次拦截
+  // T3 回收成交（三笔独立）：扣资源加金币 + done + 二次拦截
   const b0 = v.merchant.buys[0];
   g.res[b0.res] = b0.amt; g.res.gold = 100;
   const gold0 = g.res.gold, res0 = g.res[b0.res];
@@ -30,7 +30,7 @@ const g = Game.g;
   assert(g.res.gold === gold0 + b0.gold && g.res[b0.res] === res0 - b0.amt, 'T3a 回收成交：资源变金币');
   assert(String(elems['res-gold'].textContent) === String(g.res.gold) && String(elems['res-'+b0.res].textContent) === String(g.res[b0.res]),
     'T3e 成交后主界面资源面板即时刷新');
-  assert(b0.done === true && v.merchant.buys[1].done === false, 'T3b 该笔标记成交、另一笔不受影响');
+  assert(b0.done === true && v.merchant.buys[1].done === false && v.merchant.buys[2].done === false, 'T3b 该笔标记成交、其余两笔不受影响');
   const g1 = g.res.gold;
   Game.tradeMerchant('buys', 0);
   assert(g.res.gold === g1, 'T3c 同一报价二次成交被拦截');
@@ -39,6 +39,11 @@ const g = Game.g;
   const g2 = g.res.gold;
   Game.tradeMerchant('buys', 1);
   assert(g.res.gold === g2 + b1.gold && b1.done === true, 'T3d 第二笔回收可独立成交');
+  const b2 = v.merchant.buys[2];
+  g.res[b2.res] = b2.amt;
+  const g3 = g.res.gold;
+  Game.tradeMerchant('buys', 2);
+  assert(g.res.gold === g3 + b2.gold && b2.done === true, 'T3f 第三笔回收可独立成交（V360）');
 
   // T4 出售成交：扣金币加资源 + done + 二次拦截
   const s0 = v.merchant.sell;
@@ -77,7 +82,7 @@ const g = Game.g;
   const oldDay = g.visitors.day;
   Game.nextDay();
   assert(g.visitors.day === g.day && g.day === oldDay+1, 'T7a 过夜刷新访客 day');
-  assert(g.visitors.merchant.buys.every(o=>o.done===false) && g.visitors.merchant.sell.done === false, 'T7b 新的一天三笔报价全部重置');
+  assert(g.visitors.merchant.buys.every(o=>o.done===false) && g.visitors.merchant.sell.done === false, 'T7b 新的一天四笔报价全部重置');
   assert(!/onclick="Game\.rollVisitors/.test(html) && !/rollVisitors\(\)"/.test(html), 'T7c 无按钮入口触发 rollVisitors（不可付费重刷）');
   assert(html.includes('无法付费重刷'), 'T7d UI 明确标注无法付费重刷');
 
@@ -92,7 +97,7 @@ const g = Game.g;
   UI.openVisitors();
   const mh = Object.values(elems).map(e=>e.innerHTML).join('');
   assert(mh.includes('流动商人') && mh.includes('流浪者'), 'T9c 弹窗含双访客面板');
-  assert((mh.match(/卖出<br>/g)||[]).length===2, 'T9d 弹窗渲染两条回收报价');
+  assert((mh.match(/卖出<br>/g)||[]).length===3, 'T9d 弹窗渲染三条回收报价（V360）');
   assert(mh.includes('买入') && mh.includes('招募消耗'), 'T9e 按钮文案：买入/招募消耗');
 
   // T10 随机名字池扩容：90 个且无重复，新名字已加入

@@ -70,12 +70,13 @@ assert(fightBody.includes('出现概率') && fightBody.includes('<td>50%</td>') 
 UI.wikiTab='map'; UI.openWiki();
 const mapBody = elems['wiki-content'].innerHTML;
 assert(mapBody.includes('🌊 尸潮来袭 · 营地防线') && mapBody.includes('阵地中间一行') && mapBody.includes('不可撤离'), 'T11a 地图页收录尸潮专属地图（营地防线/工事/不可撤离）');
-assert(mapBody.includes('积水 8 / 石头 14 / 废墟 8 / 物资箱 6 / 油桶 4'), 'T11b 尸潮地图地形配比展示');
+assert(mapBody.includes('积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2'), 'T11b 尸潮地图地形配比展示（V359）');
 UI.wikiTab='enemy'; UI.openWiki();
 const enemyBody2 = elems['wiki-content'].innerHTML;
-assert(enemyBody2.includes('尸潮来袭编成') && enemyBody2.includes('游荡丧尸') && enemyBody2.includes('丧尸犬') && enemyBody2.includes('肥胖丧尸') && enemyBody2.includes('长舌丧尸') && enemyBody2.includes('自爆丧尸'), 'T11c 敌人页收录尸潮编成（2★ 主力池等概率）');
-assert(enemyBody2.includes(`基地总人数 + ${DATA.HORDE.extra}`) && enemyBody2.includes('无星级修正'), 'T11d 编成数量与等级规则');
-assert(DATA.HORDE.terrain.water===8 && DATA.HORDE.terrain.rubble===14 && DATA.HORDE.pool.walker===30 && DATA.HORDE.extra===3, 'T11e HORDE 配置锚定（地形/池/数量加成）');
+assert(enemyBody2.includes('尸潮来袭编成') && enemyBody2.includes('游荡丧尸') && enemyBody2.includes('丧尸犬') && enemyBody2.includes('肥胖丧尸') && enemyBody2.includes('长舌丧尸') && enemyBody2.includes('自爆丧尸'), 'T11c 敌人页收录尸潮编成（按星级概率抽取）');
+assert(enemyBody2.includes(`基地总人数 + ${DATA.HORDE.extra}`) && enemyBody2.includes('无星级修正') && enemyBody2.includes('27%') && enemyBody2.includes('60%'), 'T11d 编成数量、等级规则与星级概率');
+assert(DATA.HORDE.terrain.water===6 && DATA.HORDE.terrain.rubble===8 && DATA.HORDE.terrain.ruin===10 && DATA.HORDE.terrain.forest===4 && DATA.HORDE.terrain.iceN===2 && DATA.HORDE.extra===3, 'T11e HORDE 配置锚定（地形/数量加成）');
+assert(DATA.HORDE.starRate[1]===0.27 && DATA.HORDE.starRate[2]===0.60 && DATA.HORDE.starRate[3]===0.10 && DATA.HORDE.starRate[4]===0.03, 'T11f HORDE 星级概率 27/60/10/3');
 
 console.log('--- done ---');
 process.exit(0);

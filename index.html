@@ -1026,8 +1026,8 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
 /* 尸潮来袭：每 10 天（第 10/20/30 天）点「进入下一天」时强制守城一场；地图与探险一致，工事部署在中间一行 */
 DATA.HORDE = {
   name:'营地防线', icon:'🌊', interval:10, midRow:6, extra:3,
-  terrain:{ water:8, rubble:14, ruin:8, crate:6, barrel:4 },
-  pool:{ walker:30, runner:25, brute:20, licker:15, bomber:10 },   // 参照 2 星区域
+  terrain:{ water:6, rubble:8, ruin:10, crate:6, barrel:4, forest:4, iceN:2 },   // V359：积水-2 / 石头-6 / 废墟+2 / 树林+4 / 液氮桶+2
+  starRate:{ 1:0.27, 2:0.60, 3:0.10, 4:0.03 },   // V359 每只敌人星级概率（4 = 4★及以上）
   gold:[20,40],                                                    // 守城额外金币
   loot:{ food:[6,10], med:[2,4], metal:[3,5], wood:[2,5], fabric:[1,3] },   // 约 2 星产出的 1.5 倍
   lossPct:0.3,                                                     // 失守：金币与全部资源 -30%
@@ -4359,7 +4359,7 @@ const UI = {
         <div class="table-scroll" style="margin-top:4px"><table class="wiki-table"><tr><th>词条</th><th>效果</th></tr>${Object.values(DATA.AFFIXES).map(A=>`<tr><td><b style="color:${A.color}">${A.icon} ${A.name}</b></td><td>${A.desc}</td></tr>`).join('')}</table></div>
         <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
         <div class="wiki-p" style="margin-top:4px">同一星级内各类型<b>等概率</b>随机抽取（V327），实际构成每局都会变化。</div>
-        <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：敌人从 ⭐⭐ 主力池<b>等概率</b>抽取——🚶 游荡丧尸 / 🐕 丧尸犬 / 🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸；数量 = <b>基地总人数 + ${DATA.HORDE.extra}</b>；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。全员自动出战（存活且未重伤，每人消耗 15⚡；工事操作员操控工事不占出战位）。守住奖励约 2 星产出 ×1.5（金币 20-40 ＋ 食物/医疗/金属/木材/布料）＋经验与赏金；失守则金币与全部资源 -30%、存活者全员重伤。地图与规则详见「🗺️ 地图」页的「尸潮来袭 · 营地防线」。</div>
+        <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——⭐ <b>27%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· ⭐⭐ <b>60%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🧪 腐化医者）· ⭐⭐⭐ <b>10%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· ⭐⭐⭐⭐+ <b>3%</b>（🪓 斧王 / 💣 炸弹狂人 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。全员自动出战（存活且未重伤，每人消耗 15⚡；工事操作员操控工事不占出战位）。守住奖励约 2 星产出 ×1.5（金币 20-40 ＋ 食物/医疗/金属/木材/布料）＋经验与赏金；失守则金币与全部资源 -30%、存活者全员重伤。地图与规则详见「🗺️ 地图」页的「尸潮来袭 · 营地防线」。</div>
       </div>`;
     const slotName = id => (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });
@@ -4448,7 +4448,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">同一<b>星级</b>内各类型<b>等概率</b>出现（V327）；<b>N-M 只</b>为每局丧尸数量区间；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
       </div>
       <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>
-        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 8 / 石头 14 / 废墟 8 / 物资箱 6 / 油桶 4，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，类型从 2★ 主力池等概率抽取（详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
+        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，类型从 2★ 主力池等概率抽取（详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
@@ -4799,8 +4799,21 @@ const Battle = {
       b.units.push(Battle.mkAlly(c, pos.r, pos.c));
     });
   },
+  /* V359 尸潮星级掷骰：累进概率 27% 1★ / 60% 2★ / 10% 3★ / 3% 4★及以上 */
+  hordeStarRoll() {
+    const R = DATA.HORDE.starRate, r = Math.random();
+    let acc = 0;
+    for (const st of [1,2,3]) { acc += R[st]; if (r < acc) return st; }
+    return 4;
+  },
+  /* V359 尸潮各星级候选：1~3★ 仅丧尸（同星等概率），4★+ 含斧王/炸弹狂人与 Boss 暴君变异体 */
+  hordeStarPool(st) {
+    if (st >= 4) return ['raider_axe','raider_bomber','behemoth'];
+    return Object.keys(DATA.ZOMBIES).filter(k=>DATA.ZOMBIES[k].star===st && DATA.ZOMBIES[k].species==='zombie' && !DATA.ZOMBIES[k].boss);
+  },
   /* 敌方从顶部生成：V280 星级配额制——按 starMix 各星数量区间掷骰，V327 该星类型等概率抽取；
-     无 starMix（尸潮等）回退旧逻辑：数量按区间（+丧尸潮加成）或指定数量，类型同样等概率抽，Boss 按区域配置 */
+     无 starMix（尸潮等）回退旧逻辑：数量按区间（+丧尸潮加成）或指定数量，类型同样等概率抽，Boss 按区域配置；
+     V359 尸潮（starRate）改为固定总数下逐只按星级概率抽取 */
   spawnEnemies(b, Z, zLevel, extra, countOverride) {
     const pickType = pool => { const ks = Object.keys(pool); return ks.length ? ks[Math.floor(Math.random()*ks.length)] : null; };
     if (Z.starMix && countOverride==null) {
@@ -4817,6 +4830,14 @@ const Battle = {
         Object.entries(Z.bonusPool).forEach(([k, p])=>{
           if (Math.random() < p) { const pos = Battle.findFree(b, 0, 3); if (pos) b.units.push(Battle.mkZombie(k, pos.r, pos.c, zLevel)); }
         });
+      }
+    } else if (Z.starRate && countOverride!=null) {
+      // V359 尸潮：总数固定（基地人数 + extra），每只独立掷星级后从该星候选池等概率抽取
+      for (let i=0, n=countOverride; i<n; i++) {
+        const cand = Battle.hordeStarPool(Battle.hordeStarRoll());
+        const zt = cand.length ? cand[Math.floor(Math.random()*cand.length)] : null;
+        const pos = zt && Battle.findFree(b, 0, 3);
+        if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel));
       }
     } else {
       const n = countOverride!=null ? countOverride : rnd(Z.count[0], Z.count[1]) + (extra||0);

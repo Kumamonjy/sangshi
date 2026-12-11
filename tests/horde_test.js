@@ -30,7 +30,10 @@ const g = Game.g;
   g.towerArrowLv = 1; g.towerArrowOp = cs[3].id;   // cs3 操控工事，不占出战位
   g.weather = 'sunny';
   const W0 = g.res.wood, M0 = g.res.metal;
+  const rate0 = DATA.HORDE.starRate;
+  DATA.HORDE.starRate = { 1:0, 2:1, 3:0, 4:0 };   // 本段固定 2★，避免随机 Boss 干扰工事/数量断言
   Battle.startHorde();
+  DATA.HORDE.starRate = rate0;
   const b = Battle.b;
   assert(b && b.horde && b.zone.id==='horde', 'T3a 进入守城战');
   const foes = b.units.filter(u=>u.side==='enemy');
@@ -93,6 +96,37 @@ const g = Game.g;
   assert(g.res.gold === 350, 'T7c 失守仍扣 30% 资源');
   assert(modals.some(h=>h.includes('营地失守') && h.includes('-30%')), 'T7d 展示失守损失明细弹窗');
   assert(modals.some(h=>h.includes('不会自动跳天')), 'T7e 弹窗提示由玩家自行点「进入下一天」');
+
+  // ===== T8 V359 尸潮星级概率与地形 =====
+  const R = DATA.HORDE.starRate;
+  assert(R[1]===0.27 && R[2]===0.60 && R[3]===0.10 && R[4]===0.03, 'T8a 每只敌人星级概率 27/60/10/3');
+  const seq = [0, 0.269, 0.27, 0.86, 0.869, 0.87, 0.969, 0.97, 0.999];
+  const exp = [1, 1, 2, 2, 2, 3, 3, 4, 4];
+  const origRandom = Math.random; let si = 0;
+  Math.random = () => seq[si++];
+  const got = seq.map(()=>Battle.hordeStarRoll());
+  Math.random = origRandom;
+  assert(got.join() === exp.join(), `T8b 累进阈值边界正确（${got.join('/')}）`);
+  assert(Battle.hordeStarPool(1).length && Battle.hordeStarPool(1).every(t=>DATA.ZOMBIES[t].star===1 && DATA.ZOMBIES[t].species==='zombie'), 'T8c 1★ 只抽丧尸');
+  assert(Battle.hordeStarPool(2).length && Battle.hordeStarPool(2).every(t=>DATA.ZOMBIES[t].star===2 && DATA.ZOMBIES[t].species==='zombie'), 'T8d 2★ 只抽丧尸');
+  assert(Battle.hordeStarPool(3).length && Battle.hordeStarPool(3).every(t=>DATA.ZOMBIES[t].star===3 && DATA.ZOMBIES[t].species==='zombie'), 'T8e 3★ 只抽丧尸');
+  const p4 = Battle.hordeStarPool(4);
+  assert(p4.includes('raider_axe') && p4.includes('raider_bomber') && p4.includes('behemoth') && p4.length===3, 'T8f 4★+ 含斧王/炸弹狂人/Boss 暴君');
+  const HR = DATA.HORDE.terrain;
+  assert(HR.water===6 && HR.rubble===8 && HR.ruin===10 && HR.crate===6 && HR.barrel===4 && HR.forest===4 && HR.iceN===2, 'T8g 尸潮地形：积水-2/石头-6/废墟+2/树林+4/液氮+2');
+  assert(DATA.HORDE.extra===3, 'T8h 总敌人数仍为基地人数+3');
+
+  // ===== T9 固定星级开战：总数与星级一致 =====
+  g.chars = [0,1,2].map(i=>Game.createChar('civilian','潮'+i));
+  g.chars.forEach(c=>{ c.stamina=100; c.hp=c.maxHp; c.injured=false; });
+  g.day = 10; g.hordeDone = 0; g.weather = 'sunny';
+  g.towerArrowLv = 0; g.towerBallistaLv = 0; g.towerArrowOp = null; g.towerBallistaOp = null;
+  DATA.HORDE.starRate = { 1:1, 2:0, 3:0, 4:0 };
+  Battle.startHorde();
+  DATA.HORDE.starRate = rate0;
+  const hf = Battle.b.units.filter(u=>u.side==='enemy');
+  assert(hf.length === g.chars.length + 3, 'T9a 总敌人数 = 基地人数+3');
+  assert(hf.every(u=>u.star===1 && DATA.ZOMBIES[u.zombieType].species==='zombie' && !u.boss), 'T9b 全部为 1★ 丧尸');
 
   console.log('--- done ---');
   process.exit(0);

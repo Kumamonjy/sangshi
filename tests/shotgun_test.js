@@ -23,7 +23,7 @@ const [s1] = g.chars;
   assert(sk && sk.name==='踹它一脚' && sk.shape==='target' && sk.range===1 && sk.mult===1.2, 'T2b 踹它一脚：1格单体 120% 攻击力');
   assert(sk.cost===10 && sk.cd===2, 'T2c 消耗 10 体力 / 冷却 2 回合');
   const pr = DATA.RECIPES.find(r=>r.id==='spikeshoes');
-  assert(pr && pr.cost.gold===52 && pr.cost.fabric===14 && pr.stamina===12, 'T2d 钉鞋配方 52💰+14🧵+5⚙️ / 12⚡');
+  assert(pr && pr.cost.gold===52 && pr.cost.fabric===14 && pr.cost.metal===8 && pr.stamina===12, 'T2d 钉鞋配方 52💰+14🧵+8⚙️ / 12⚡（V352 金属 5→8）');
   assert(!DATA.TOP_EQUIPS.includes('spikeshoes'), 'T2e 普通档：不纳入 TOP（任何地图可掉）');
 
   // ===== T3 工坊打造 + 穿戴生效 =====

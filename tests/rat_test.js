@@ -53,6 +53,20 @@ const g = Game.g;
   assert(dmg===15, `T4a 鼠疫撕咬伤害 200%×10−防御5=15（实际 ${dmg}）`);
   assert(a1.sts.poison && a1.sts.poison.t===1, 'T4b 目标陷入中毒 1 回合');
 
+  // ===== T5 AI 评估：高防目标下普攻与技能同为 1 伤，仍应优先放毒技能（V361） =====
+  const tankCh = Game.createChar('civilian','建国',false); g.chars.push(tankCh);
+  const tank = Battle.mkAlly(tankCh, 4, 5);
+  tank.def = 35;
+  const zr2 = Battle.mkZombie('rat', 5, 5, 6);   // atk 15
+  Battle.b = { units:[tank, zr2], selected:null,
+    terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
+    mode:null, turn:2, phase:'enemy', weather:'sunny', stats:{}, log:[], logEl:null,
+    loot:{}, ruins:{}, over:false, subtitleT:null, zLevel:6, speed:1, zone:market, doubledReward:false, pendingSkill:null, targetMode:null };
+  const plan = Battle.aiPlanZombie(zr2, [tank]);
+  assert(plan && plan.act.type==='skill' && plan.act.sk.name==='鼠疫撕咬', 'T5a 高防（35）下 AI 仍优先选择鼠疫撕咬');
+  assert(plan.act.cast && plan.act.cast.target === tank, 'T5b 技能目标锁定建国');
+  assert(plan.val > Math.max(1, zr2.atk - tank.def), `T5c 毒伤价值计入评估（评分 ${plan.val} > 普攻 1）`);
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e=>{ console.error('TEST ERROR:', e.stack||e.message); process.exit(1); });

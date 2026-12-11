@@ -6930,7 +6930,10 @@ const Battle = {
         const d = sk.shape==='ring1' ? Math.max(Math.abs(t.row-u.row),Math.abs(t.col-u.col)) : Battle.manhattan(u,t);
         if (d <= (sk.shape==='ring1' ? 1 : (sk.range||1))) {
           const rootBonus = sk.root ? Math.round((t.atk||0)*0.5) : 0;   // V248 禁锢期望价值计入评估（约半次目标攻击）
-          const v = dmgOf(t) + rootBonus;
+          // V361 单体毒附加期望价值（10% 最大生命/回合×回合数）：此前只有 AOE/直线计入，
+          // 导致「鼠疫撕咬」对高防目标与普攻同为 1 伤时被判定为等值而不放技能
+          const poisonBonus = sk.poison ? Math.round((t.maxHp||0)*0.1*(sk.poison.turns||2)) : 0;
+          const v = dmgOf(t) + rootBonus + poisonBonus;
           if (v>bd){bd=v;bt=t;}
         }
       });

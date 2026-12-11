@@ -19,11 +19,13 @@ const g = Game.g;
   assert(R('cap')===17 && R('chood')===28 && R('helmet')===46, 'T2d 头部锚点 17/28/46（V336 防具资源+30%）');
   assert(R('cloth')===41 && R('sportvest')===55 && R('bikini')===72 && R('sweater')===63 && R('paddedcoat')===115 && R('cshoes')===26, 'T2e 护甲/鞋子锚点 布衣41/运动背心55/比基尼72(暴击流不调)/毛衣63/棉袄115/布鞋26（V336）');
   assert(R('cottonshoes')===49 && R('rainboots')===51 && R('heels')===66 && R('sneakers')===111, 'T2g 鞋子线锚点 棉鞋49/雨靴51/高跟鞋66(暴击流不调)/运动鞋111（V336）');
+  assert(R('shotgun')===138 && R('spikeshoes')===52, 'T2i 新增锚点 双管猎枪138 / 钉鞋52（V351）');
   assert(R('bracer')===10 && R('bottle')===10 && R('thermos')===18, 'T2f 饰品锚点 10/10/18（V226）');
 
   // ===== T3 权重体系一致性抽查：射程3 卖得比同级近战贵 =====
   assert(R('compoundbow') > R('hammer'), 'T3a 复合弓(射程3,95) > 大铁锤(攻高,70)：射程溢价成立');
-  assert(R('pistol') > R('compoundbow'), 'T3b 手枪仍为全场最贵');
+  assert(R('pistol') > R('compoundbow'), 'T3b 手枪 > 复合弓');
+  assert(R('shotgun') > R('pistol'), 'T3c 双管猎枪为全场最贵（V351：atk50/crit5%/射程3 压过手枪）');
 
   console.log('--- done ---');
   process.exit(0);

@@ -1059,7 +1059,7 @@ DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
 /* 顶级装备分层：危险度 ≤2 的区域探险不掉落（需深入 d3+ 区域获取或工坊打造）；运动鞋（V237）首件移速+1；
    V241 区域专属掉落（DROP_ONLY）：不进任何通用掉落池，仅由 exclusiveEquip 区域产出——
    水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（必掉装备中约三成） */
-DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes'];
+DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun'];
 DATA.DROP_ONLY = ['stunbaton','crystalshoes'];
 
 /* 天赋：招募角色随机获得1~3个（最多3个，互不重复；1个60%/2个30%/3个10%；生命/攻击/防御/体力作用于基础值并随升级成长，射程/移速/暴击为固定加成）
@@ -1112,6 +1112,9 @@ DATA.EQUIPS = {
   heels: { id:'heels', name:'高跟鞋', slot:'shoes', icon:'👠', stats:{critRate:5, critDmg:10},        desc:'暴击率 +5%，暴击伤害 +10%；牺牲防护换取致命一击的暴击流鞋履' },
   sneakers: { id:'sneakers', name:'运动鞋', slot:'shoes', icon:'🥾', stats:{hp:30, def:10, move:1, stamina:30}, desc:'生命值 +30，防御力 +10，移动力 +1，体力值 +30；轻量高帮，末日铁律：跑得快才活得久' },
   crystalshoes: { id:'crystalshoes', name:'水晶鞋', slot:'shoes', icon:'🩰', stats:{hp:30, def:10, critRate:8, critDmg:16}, desc:'生命值 +30，防御力 +10，暴击率 +8%，暴击伤害 +16%；传说午夜就会消失的水晶鞋——高级装备，不可打造，仅商业街废墟掉落' },
+  spikeshoes: { id:'spikeshoes', name:'钉鞋', slot:'shoes', icon:'👟', stats:{atk:5, def:5, stamina:5},
+            skill:{ name:'踹它一脚', desc:'消耗10体力，对 1 格内的一名敌人造成 120% 攻击力的伤害。', cost:10, cd:2, type:'attack', shape:'target', mult:1.2, range:1 },
+            desc:'攻击力 +5，防御力 +5，体力值 +5；自带技能「踹它一脚」：1 格内单体 120% 伤害（冷却 2 回合，消耗 10 体力）' },
   chood:  { id:'chood',  name:'布帽', slot:'head',   icon:'👒', stats:{hp:30, def:10},                desc:'生命值 +30，防御力 +10' },
   cap:    { id:'cap',    name:'棒球帽', slot:'head', icon:'🧢', stats:{hp:15, stamina:15},            desc:'生命值 +15，体力值 +15' },
   helmet: { id:'helmet', name:'安全帽', slot:'head', icon:'🪖', stats:{hp:40, def:15},               desc:'生命值 +40，防御力 +15' },
@@ -1139,14 +1142,16 @@ DATA.EQUIPS = {
   pistol: { id:'pistol', name:'手枪', slot:'weapon', icon:'🔫', stats:{atk:35, critRate:3}, range:3,
             skill:{ name:'火力压制', desc:'消耗25体力，对3格内一名敌人造成 160% 攻击力的伤害（可跨地形远程打击）。', cost:25, cd:3, type:'attack', shape:'target', mult:1.6, range:3 },
             desc:'攻击力 +35，暴击率 +3%，射程 3（远程）；自带技能「火力压制」：3 格内单体 160% 伤害（冷却 3 回合，消耗 25 体力）' },
+  shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'💥', stats:{atk:50, critRate:5}, range:3,
+            desc:'攻击力 +50，暴击率 +5%，射程 3（远程）；双管齐发的猎枪，全场面板攻击最高的武器（无自带技能）；打造消耗极高，不可从低星地图掉落' },
   dagger: { id:'dagger', name:'匕首', slot:'weapon', icon:'🗡️', stats:{atk:10}, range:1,
-            desc:'攻击力 +12，射程 1' },
+            desc:'攻击力 +10，射程 1' },
   shovel: { id:'shovel', name:'铁锹', slot:'weapon', icon:'⛏️', stats:{atk:20}, range:2,
             skill:{ name:'挥扫', desc:'消耗25体力，选择一个方向，对身前 3×1 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.7 },
-            desc:'攻击力 +18，射程 2（中距）；自带「挥扫」：横扫身前 3×1 范围，70% 攻击力伤害（冷却 3 回合，消耗 25 体力）' },
+            desc:'攻击力 +20，射程 2（中距）；自带「挥扫」：横扫身前 3×1 范围，70% 攻击力伤害（冷却 3 回合，消耗 25 体力）' },
   hammer: { id:'hammer', name:'大铁锤', slot:'weapon', icon:'🔨', stats:{atk:30, move:-1, stamina:-10}, range:2,
             skill:{ name:'挥扫', desc:'消耗25体力，选择一个方向，对身前 3×1 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:25, cd:3, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:1, mult:0.7 },
-            desc:'攻击力 +28，移速 -1，体力值 -10，射程 2（中距）；自带「挥扫」：横扫身前 3×1 范围，70% 攻击力伤害（冷却 3 回合，消耗 25 体力）' },
+            desc:'攻击力 +30，移速 -1，体力值 -10，射程 2（中距）；自带「挥扫」：横扫身前 3×1 范围，70% 攻击力伤害（冷却 3 回合，消耗 25 体力）' },
   woodshield: { id:'woodshield', name:'木盾', slot:'weapon', icon:'🛡️', stats:{hp:50, def:15, stamina:-10, move:-1}, range:1,
             desc:'生命值 +50，防御力 +15，体力值 -10，移动 -1，射程 1；纯防御盾牌（武器槽），无攻击力加成——坦克定位，输出交给队友' },
   cleaver:{ id:'cleaver',name:'菜刀', slot:'weapon', icon:'🔪', stats:{atk:10}, range:1,
@@ -1226,9 +1231,9 @@ DATA.TOWERS = {
    ── 价格锚点（自带技能/特殊能力另计 15~25💰 溢价）──
    武器：木棍13 → 弹弓13 → 鞭子19 → 网枪38(V350·禁锢强控·技能溢价25) → 匕首19 → 菜刀23(流血) → 双截棍25 → 棍棒29 → 木弓43(TOP) →
         长矛51 → 木盾45(纯防御·HP50/防15·移-1/体-10) → 铁锹54 → 大铁锤47(-1移速/-10体力) → 消防斧58 → 复合弓100(TOP·射程4) →
-        手枪104(TOP 全场最贵；V229 高级装备金币 ×1.15，材料不变)；电击警棍：不可打造，仅军事基地/野外营地掉落（V241·攻20/射1/电击眩晕）
+        手枪104(TOP；V229 高级装备金币 ×1.15，材料不变) → 双管猎枪138(TOP·V351 全场面板最高 atk50/crit5/射程3·无技能)；电击警棍：不可打造，仅军事基地/野外营地掉落（V241·攻20/射1/电击眩晕）
    头部：棒球帽13 → 布帽21 → 安全帽35      护甲：布衣31 → 运动背心42 → 比基尼72(暴击流·零防·V239 金币×1.2) → 毛衣48 → 棉袄88
-   鞋子：布鞋20 → 棉鞋37 → 雨靴39 → 高跟鞋66(暴击流·零防·V239) → 运动鞋85(TOP·移+1)；水晶鞋：不可打造，商业街专属掉落（TOP·暴击8/16+防5/HP20·V240）  饰品：护腕10 → 水瓶10 → 保温杯18
+   鞋子：布鞋20 → 棉鞋37 → 雨靴39 → 钉鞋52(V351·攻5/防5/体5·踹它一脚) → 高跟鞋66(暴击流·零防·V239) → 运动鞋85(TOP·移+1)；水晶鞋：不可打造，商业街专属掉落（TOP·暴击8/16+防5/HP20·V240）  饰品：护腕10 → 水瓶10 → 保温杯18
    ── 规则 ──
    ① 新装备总价 = Σ(属性×单价) + 技能溢价 + 射程档位修正
    ② 破表定价 = 设计溢价，必须注明理由（如手枪可跨地形射击）
@@ -1259,6 +1264,8 @@ DATA.RECIPES = [
   { id:'nunchaku', cost:{ gold:25, wood:7, metal:8 }, stamina:18 },
   { id:'spear',  cost:{ gold:58, wood:14, metal:14 }, stamina:25 },
   { id:'pistol', cost:{ gold:104, metal:24, fabric:11 }, stamina:30 },
+  /* V351 双管猎枪：全场面板攻击最高（atk50/crit5%/射程3）+ 无技能，金币与材料全校最高档 */
+  { id:'shotgun', cost:{ gold:138, wood:15, metal:26, fabric:9 }, stamina:30 },
   { id:'shovel', cost:{ gold:54, wood:15, metal:9 }, stamina:25 },
   { id:'hammer', cost:{ gold:55, wood:6, metal:17 }, stamina:28 },
   { id:'woodshield', cost:{ gold:45, wood:13, fabric:5 }, stamina:18 },
@@ -1273,6 +1280,7 @@ DATA.RECIPES = [
      V238 高跟鞋金币↑（40→55）材料↓（🧵11→5）⚡10→6，与比基尼同步；V239 暴击流金币再 ×1.2：55→66 */
   { id:'heels', cost:{ gold:66, fabric:5 }, stamina:6 },
   { id:'sneakers', cost:{ gold:111, fabric:21, metal:8 }, stamina:15 },   // V336 防具资源+30%
+  { id:'spikeshoes', cost:{ gold:52, fabric:14, metal:5 }, stamina:12 },   // V351 钉鞋：攻5+防5+体5（≈38💰）+ 技能「踹它一脚」溢价 14
   { id:'cloth',  cost:{ gold:41, fabric:16 }, stamina:15 },   // V336
   /* V236 护甲线扩充：布衣31 → 运动背心42（均衡轻甲）→ 比基尼45（暴击流·零防）→ 毛衣48 → 棉袄88（重甲·体-15）；
      暴伤定价 1%≈0.5💰，比基尼按「暴击率5%×4 + 暴伤10%×0.5 + 零防补偿」定价；
@@ -5020,8 +5028,16 @@ const Battle = {
     const eq = it && it.count>0 ? DATA.EQUIPS[it.id] : null;   // 道具（消耗品）技能：携带中且有余量才可用
     const wRef = c.equip && c.equip.weapon;
     const wEq = wRef ? DATA.EQUIPS[wRef.id] : null;            // 武器自带技能：装备即永久可用（无消耗、只吃冷却）
+    /* V351：装备技能不再限于武器槽——武器/头盔/衣服/鞋子/饰品任一槽的 skill 都随穿戴生效（道具槽另走 equipSkill 余量逻辑） */
+    const gearSkills = [];
+    if (c.equip) Object.entries(c.equip).forEach(([slot, ref])=>{
+      if (slot === 'item' || !ref || !ref.id) return;
+      const ge = DATA.EQUIPS[ref.id];
+      if (ge && ge.skill) gearSkills.push(ge.skill);
+    });
+    void wEq;
     const baseSkills = C.skills || (C.skill ? [C.skill] : []);
-    const skills = baseSkills.concat(eq && eq.skill ? [eq.skill] : [], wEq && wEq.skill ? [wEq.skill] : []);
+    const skills = baseSkills.concat(eq && eq.skill ? [eq.skill] : [], gearSkills);
     return {
       uid:'u'+uidCounter++, side:'ally', ref:c, name:c.name, icon:c.av||C.icon, clsTag:C.name, level:c.level,
       hp:Math.max(1, Math.min(c.hp, Game.effHp(c))), maxHp:Game.effHp(c), atk:Game.effAtk(c), def:Game.effDef(c), range:Game.effRange(c), move:Game.effMove(c),

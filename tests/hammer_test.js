@@ -13,7 +13,7 @@ g.res.gold = 500; g.res.wood = 30; g.res.metal = 40; g.res.fabric = 30;
   assert(hm && hm.name==='大铁锤' && hm.slot==='weapon' && hm.icon==='🔨', 'T1a 大铁锤注册（武器槽 🔨）');
   assert(hm.stats.atk===30 && hm.stats.move===-1 && hm.stats.stamina===-10 && hm.range===2, 'T1b 攻+30 / 移速-1 / 体力-10 / 射程2（V337）');
   assert(JSON.stringify(hm.skill)===JSON.stringify(DATA.EQUIPS.shovel.skill), 'T1c 挥扫与铁锹参数完全一致（sweep2 3×1 70% 25⚡ CD3）');
-  assert(hm.desc.includes('+28') && hm.desc.includes('移速 -1') && hm.desc.includes('体力值 -10'), 'T1d desc 同步');
+  assert(hm.desc.includes('+30') && hm.desc.includes('移速 -1') && hm.desc.includes('体力值 -10'), 'T1d desc 同步（V351 校正为真实 +30）');
 
   // ===== T2 配方与工坊打造（普通档）=====
   const rc = DATA.RECIPES.find(r=>r.id==='hammer');

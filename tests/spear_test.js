@@ -1,4 +1,4 @@
-/* V85 长矛（武器自带技能「穿刺」）+ 毛衣（衣服 hp35/def10） */
+/* V85 长矛（武器自带技能「穿刺」）+ 毛衣（衣服 hp55/def15）；V366 长矛攻 15→18 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store, REC, CC, FM, SB } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -12,7 +12,7 @@ const g = Game.g;
 (async () => {
   // T1 定义与配方
   const SP = DATA.EQUIPS.spear, SW = DATA.EQUIPS.sweater;
-  assert(SP && SP.slot==='weapon' && SP.stats.atk===15 && SP.range===2, 'T1a 长矛：攻+15 / 射程 2');
+  assert(SP && SP.slot==='weapon' && SP.stats.atk===18 && SP.range===2, 'T1a 长矛：攻+18 / 射程 2（V366 15→18）');
   assert(SP.skill && SP.skill.shape==='line' && SP.skill.lineLen===2 && SP.skill.mult===1.0 && SP.skill.cost===20 && SP.skill.cd===2 && !SP.skill.equipSkill, 'T1b 穿刺：直线2格 100% / 20⚡ / CD2 / 非消耗型');
   assert(SW && SW.slot==='armor' && SW.stats.hp===55 && SW.stats.def===15, 'T1c 毛衣：生命+55 / 防御+15（V337）');
   const rSp = REC('spear'), rSw = REC('sweater');
@@ -28,7 +28,7 @@ const g = Game.g;
   assert(sp1 && sw1, 'T2a 打造入包');
   Game.equipChar(s1.id, 'weapon', sp1.uid);
   Game.equipChar(s1.id, 'armor', sw1.uid);
-  assert(Game.effAtk(s1)===s1.atk+15 && Game.effRange(s1)===2, 'T2b 穿枪：攻 +15 / 射程 1→2');
+  assert(Game.effAtk(s1)===s1.atk+18 && Game.effRange(s1)===2, 'T2b 穿枪：攻 +18 / 射程 1→2（V366）');
   assert(Game.effHp(s1)===s1.maxHp+55 && Game.effDef(s1)===s1.def+15, 'T2c 穿毛衣：生命 +55 / 防御 +15');
 
   // T3 mkAlly 聚合武器技能（不消耗装备）

@@ -17,8 +17,8 @@ const g = Game.g;
   assert(R('club')===29 && R('spear')===58 && R('shovel')===54 && R('fireaxe')===58, 'T2b 武器锚点 29/58/54/58（V339 长矛涨价与消防斧持平）');
   assert(R('woodshield')===45 && R('hammer')===55 && R('compoundbow')===100 && R('pistol')===104, 'T2c 武器锚点 木盾45/大铁锤55（V339 涨价理顺与铁锹倒挂）/复合弓100/手枪104');
   assert(R('cap')===17 && R('chood')===28 && R('helmet')===46, 'T2d 头部锚点 17/28/46（V336 防具资源+30%）');
-  assert(R('cloth')===41 && R('sportvest')===55 && R('bikini')===72 && R('sweater')===63 && R('paddedcoat')===115 && R('cshoes')===26, 'T2e 护甲/鞋子锚点 布衣41/运动背心55/比基尼72(暴击流不调)/毛衣63/棉袄115/布鞋26（V336）');
-  assert(R('cottonshoes')===49 && R('rainboots')===51 && R('heels')===66 && R('sneakers')===111, 'T2g 鞋子线锚点 棉鞋49/雨靴51/高跟鞋66(暴击流不调)/运动鞋111（V336）');
+  assert(R('cloth')===41 && R('sportvest')===55 && R('bikini')===72 && R('sweater')===70 && R('paddedcoat')===115 && R('cshoes')===26, 'T2e 护甲/鞋子锚点 布衣41/运动背心55/比基尼72(暴击流不调)/毛衣70(V366 63→70)/棉袄115/布鞋26');
+  assert(R('cottonshoes')===49 && R('rainboots')===47 && R('heels')===66 && R('sneakers')===111, 'T2g 鞋子线锚点 棉鞋49/雨靴47(V366 51→47)/高跟鞋66(暴击流不调)/运动鞋111');
   assert(R('shotgun')===138 && R('spikeshoes')===52, 'T2i 新增锚点 双管猎枪138 / 钉鞋52（V351）');
   assert(R('bracer')===10 && R('bottle')===10 && R('thermos')===18, 'T2f 饰品锚点 10/10/18（V226）');
 

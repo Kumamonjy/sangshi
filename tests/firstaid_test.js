@@ -1,4 +1,4 @@
-/* V113 急救丸（回60血+解重伤，医院/实验室双通道）+ 删除药物治重伤 + canProduce 统一判定 */
+/* V113/V364 急救丸（回60血+解重伤，医院独占）+ 删除药物治重伤 + canProduce 统一判定 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -11,9 +11,9 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   const fa = DATA.EQUIPS.firstaid;
   assert(fa && fa.consumable && fa.skill.flatHeal===60, 'T1 急救丸定义：消耗品回 60 血');
 
-  // T2 双通道配置
+  // T2 医院独占配置（V364）
   const P = DATA.PRODUCE.firstaid;
-  assert(Array.isArray(P.building) && P.building.includes('hospitalLv') && P.building.includes('labLv'), 'T2a 医院/实验室双通道');
+  assert(P.building==='hospitalLv' && P.duty==='hospitalDoc', 'T2a 急救丸医院独占（V364 移除实验室通道）');
   assert(P.stamina===15 && P.mats.med===8 && P.mats.gold===10, 'T2b 配方 15⚡ + 8💊 + 10💰（实验室价，V355 药品 2→8）');
   assert(!P.matsByBuilding && Game.produceMats('firstaid','hospitalLv').gold===10 && Game.produceMats('firstaid','labLv').gold===10, 'T2c 医院/实验室同价（V362 移除分通道价，均 8💊+10💰）');
 
@@ -32,6 +32,15 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   const chk2 = Game.canProduce('firstaid');
   assert(!chk2.ok && chk2.lack && (chk2.why||'').includes('急救丸'), 'T4 材料不足时 why 提示急救丸配方');
   g.res.med = 10;
+
+  // T4b 实验室不再生产急救丸（V364 医院独占）
+  const hLv = g.hospitalLv, hDoc = g.hospitalDoc;
+  g.hospitalLv = 0; g.hospitalDoc = null; g.labLv = 1; g.res.med = 10; g.res.gold = 100;
+  const sci = mkDuty('scientist','钱博士'); Game.assignLab(sci.id);
+  const n0 = (g.bagInst||[]).filter(e=>e.id==='firstaid').length;
+  Game.makeFirstaid();
+  assert((g.bagInst||[]).filter(e=>e.id==='firstaid').length===n0 && g.res.med===10 && g.res.gold===100, 'T4b 实验室已建也不产急救丸（医院独占）');
+  g.hospitalLv = hLv; g.hospitalDoc = hDoc; g.labLv = 0;
 
   // T5 营地使用：重伤角色 → 回 60 血 + 解除重伤 + 背包 -1
   g.bagInst = (g.bagInst||[]).filter(e=>e.id!=='firstaid');   // 清空旧急救丸，保证数量确定

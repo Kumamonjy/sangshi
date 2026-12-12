@@ -1,4 +1,4 @@
-/* V112 止痛药（医院/实验室双通道生产，回 40 血）+ 药物资源禁止直接回血 */
+/* V112/V364 止痛药（医院独占生产，回 40 血）+ 药物资源禁止直接回血 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -11,9 +11,9 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   const pk = DATA.EQUIPS.painkiller;
   assert(pk && pk.consumable && pk.slot==='item' && pk.skill.flatHeal===40, 'T1 止痛药定义：消耗品回 40 血');
 
-  // T2 双通道配置
+  // T2 医院独占配置（V364）
   const P = DATA.PRODUCE.painkiller;
-  assert(Array.isArray(P.building) && P.building.includes('hospitalLv') && P.building.includes('labLv'), 'T2a 医院或实验室双通道');
+  assert(P.building==='hospitalLv' && P.duty==='hospitalDoc', 'T2a 止痛药医院独占（V364 移除实验室通道）');
   assert(P.stamina===10 && P.mats.med===5 && P.mats.gold===5, 'T2b 配方 10⚡ + 5💊 + 5💰（实验室价，V355 药品 2→5）');
   assert(!P.matsByBuilding && Game.produceMats('painkiller','hospitalLv').gold===5 && Game.produceMats('painkiller','labLv').gold===5, 'T2c 医院/实验室同价（V362 移除分通道价，均 5💊+5💰）');
 
@@ -25,14 +25,14 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   assert((g.bagInst||[]).some(e=>e.id==='painkiller'), 'T3a 医院通道生产入包');
   assert(g.res.med===5 && g.res.gold===95 && doc.stamina===9989, 'T3b 医院通道扣 5💊+5💰 + 10⚡（V362 两通道同价）');
 
-  // T4 实验室（第二通道）：撤医院当值、拆医院用实验室
+  // T4 实验室不再生产止痛药（V364 医院独占）
   g.hospitalLv = 0; g.hospitalDoc = null;
   g.labLv = 1; g.res.med = 10; g.res.gold = 100;
   const sci = mkDuty('scientist','钱博士');
   Game.assignLab(sci.id);
+  const bagN = (g.bagInst||[]).filter(e=>e.id==='painkiller').length;
   Game.makePainkiller();
-  assert((g.bagInst||[]).filter(e=>e.id==='painkiller').length===2, 'T4a 实验室通道生产入包');
-  assert(g.res.med===5 && g.res.gold===95, 'T4b 实验室通道同配方扣料（实验室价 5💰 / 5💊）');
+  assert((g.bagInst||[]).filter(e=>e.id==='painkiller').length===bagN && g.res.med===10 && g.res.gold===100, 'T4 实验室已建也不产止痛药（医院独占）');
 
   // T5 战斗使用：flatHeal 40
   Battle.b = { units:[], selected:null, terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
@@ -48,12 +48,12 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   assert(Game.useMed===undefined && UI.useMed===undefined, 'T6a useMed 函数已移除');
   assert(!html.includes("使用药物 (1)"), 'T6b 人物信息页不再有直接用药按钮');
 
-  // T7 医院与实验室都未建时拦截
+  // T7 医院未建时拦截
   const savedH = g.hospitalLv, savedL = g.labLv;
   g.hospitalLv = 0; g.labLv = 0;
   const med0 = g.res.med;
   Game.makePainkiller();
-  assert(g.res.med===med0, 'T7 未建医院/实验室时生产被拦截');
+  assert(g.res.med===med0, 'T7 未建医院时生产被拦截');
   g.hospitalLv = savedH; g.labLv = savedL;
 
   console.log('--- done ---');

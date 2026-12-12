@@ -59,7 +59,8 @@ const g = Game.g;
   assert(p.includes('科学怪人'), 'T4c 首屏一行状态显示实验员');
   UI.openBuildingModal('lab');
   mh = elems['modal-body'].innerHTML;
-  ['解毒针','止痛药','急救丸'].forEach(n=>assert(mh.includes(n), `T4d 弹窗产物含 ${n}`));
+  ['解毒针','强力针'].forEach(n=>assert(mh.includes(n), `T4d 弹窗产物含 ${n}`));
+  assert(!mh.includes('止痛药') && !mh.includes('急救丸'), 'T4d2 实验室不再产止痛药/急救丸（V364 医院独占）');
   assert(!mh.includes('华大夫'), 'T4e 实验室弹窗候选不含非科学家（切换正确）');
   UI.closeModal();
 

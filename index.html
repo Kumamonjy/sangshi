@@ -1188,6 +1188,9 @@ DATA.EQUIPS = {
   antidote: { id:'antidote', name:'解毒针', slot:'item', icon:'💉', consumable:true, campUse:{ hp:50 },
             skill:{ name:'注射解毒针', desc:'为 1 格内一名友方（含自己）恢复 50 点生命，并解除其中毒状态。使用后消耗 1 支解毒针。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:50, mult:0, range:1, includeSelf:true, cure:true, cureList:['poison'], equipSkill:true, eqName:'解毒针' },
             desc:'消耗品 · 不提供属性；自带技能「注射解毒针」：为 1 格内一名友方（含自己）恢复 50 点生命并解除中毒，使用后消耗 1 支' },
+  powerneedle: { id:'powerneedle', name:'强力针', slot:'item', icon:'💉', consumable:true,
+            skill:{ name:'注射强力针', desc:'为 1 格内一名友方（含自己）注射强力针，攻击力提升 10%，持续 5 回合。使用后消耗 1 支强力针。', cost:0, cd:1, type:'buff', shape:'target', range:1, includeSelf:true, buff:{ id:'power', turns:5 }, equipSkill:true, eqName:'强力针' },
+            desc:'消耗品 · 不提供属性；自带技能「注射强力针」：为 1 格内一名友方（含自己）提升 10% 攻击力，持续 5 回合，使用后消耗 1 支' },
   bandage: { id:'bandage', name:'绷带', slot:'item', icon:'🩹', consumable:true, campUse:{ hp:25 },
             skill:{ name:'包扎伤口', desc:'为 1 格内一名友方（含自己）恢复 25 点生命，并解除其流血状态。使用后消耗 1 卷绷带。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:25, mult:0, range:1, includeSelf:true, cure:true, cureList:['bleed'], equipSkill:true, eqName:'绷带' },
             desc:'消耗品 · 不提供属性；自带技能「包扎伤口」：为 1 格内一名友方（含自己）恢复 25 点生命并解除流血，使用后消耗 1 卷' },
@@ -1324,6 +1327,12 @@ DATA.PRODUCE = {
     lackMsg:'🧪 材料不足：生产 1 支解毒针需要 8💰 + 1⚙️金属 + 3💊药物',
     okMsg:c=>`💉 ${c.name} 制成了 1 支解毒针放入背包（剩 ${c.stamina}⚡）`,
   },
+  powerneedle: {
+    building:'labLv', duty:'labChef', stamina:15, mats:{ gold:12, metal:2, med:4 },
+    noDuty:'⚠️ 请先在「职务指派」中安排科学家当值', action:'生产', action2:'生产强力针',
+    lackMsg:'🧪 材料不足：生产 1 支强力针需要 12💰 + 2⚙️金属 + 4💊药物',
+    okMsg:c=>`💉 ${c.name} 制成了 1 支强力针放入背包（剩 ${c.stamina}⚡）`,
+  },
   bandage: {
     building:'hospitalLv', duty:'hospitalDoc', stamina:10, mats:{ fabric:2, med:2 },
     noDuty:'⚠️ 请先在「职务指派」中安排医生或护士当值', action:'生产绷带',
@@ -1331,18 +1340,18 @@ DATA.PRODUCE = {
     okMsg:c=>`🩹 ${c.name} 制成了 1 卷绷带放入背包（剩 ${c.stamina}⚡）`,
   },
   painkiller: {
-    building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:10, mats:{ med:5, gold:5 },
-    /* V362：医院/实验室同价（移除 V253 分通道价），两通道均为 5💊+5💰 */
-    noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产止痛药', action2:'生产止痛药',
-    buildToast:'需要先建造医院或实验室',
+    building:'hospitalLv', duty:'hospitalDoc', stamina:10, mats:{ med:5, gold:5 },
+    /* V364：恢复线归医院独占（实验室不再生产止痛药/急救丸） */
+    noDuty:'⚠️ 请先在「职务指派」中安排医生或护士当值', action:'生产止痛药',
+    buildToast:'需要先建造医院',
     lackMsg:lv=>`💊 材料不足：生产 1 粒止痛药需要 ${Game.matsStr(Game.produceMats('painkiller', lv))}`,
     okMsg:c=>`💊 ${c.name} 制成了 1 粒止痛药放入背包（剩 ${c.stamina}⚡）`,
   },
   firstaid: {
-    building:['hospitalLv','labLv'], duty:['hospitalDoc','labChef'], stamina:15, mats:{ med:8, gold:10 },
-    /* V362：医院/实验室同价（移除 V253 分通道价），两通道均为 8💊+10💰 */
-    noDuty:'⚠️ 需在医院指派医生/护士当值，或在实验室指派科学家当值', action:'生产急救丸', action2:'生产急救丸',
-    buildToast:'需要先建造医院或实验室',
+    building:'hospitalLv', duty:'hospitalDoc', stamina:15, mats:{ med:8, gold:10 },
+    /* V364：恢复线归医院独占（实验室不再生产止痛药/急救丸） */
+    noDuty:'⚠️ 请先在「职务指派」中安排医生或护士当值', action:'生产急救丸',
+    buildToast:'需要先建造医院',
     lackMsg:lv=>`⛑️ 材料不足：生产 1 枚急救丸需要 ${Game.matsStr(Game.produceMats('firstaid', lv))}`,
     okMsg:c=>`⛑️ ${c.name} 制成了 1 枚急救丸放入背包（剩 ${c.stamina}⚡）`,
   },
@@ -1478,7 +1487,7 @@ DATA.VISITOR = {
 DATA.LAB = {
   name:'实验室', icon:'🧪',
   buildCost:110, upgradeCost:180, maxLv:5,   // 每级生产体力 -2（最低 5）
-  desc:'科学家当值可生产解毒针（中毒免疫的核心）等消耗品。每升 1 级，生产消耗体力 -2⚡（最低 5⚡）。',
+  desc:'科学家当值可生产解毒针、强力针等战斗消耗品。每升 1 级，生产消耗体力 -2⚡（最低 5⚡）。',
 };
 DATA.HOSPITAL = {
   name:'医院', icon:'🏥',
@@ -1495,7 +1504,7 @@ const BUILD_CONFIG = {
     buildMsg:()=>'🍳 厨房建造完成！指派厨师当值后开始产出食物',
     upMsg:(lv,K)=>`🍳 厨房升级到 Lv.${lv}，每日产出提升到 ${K.out(lv)} 份食物` },
   lab:      { data:()=>DATA.LAB, lv:'labLv', name:'实验室',
-    buildMsg:()=>'🧪 实验室建造完成！指派科学家当值，即可生产解毒针',
+    buildMsg:()=>'🧪 实验室建造完成！指派科学家当值，即可生产解毒针与强力针',
     upMsg:lv=>`🧪 实验室升级到 Lv.${lv}，生产体力消耗 -${(lv-1)*2}⚡` },
   hospital: { data:()=>DATA.HOSPITAL, lv:'hospitalLv', name:'医院',
     buildMsg:()=>'🏥 医院建造完成！指派医生或护士当值，即可生产绷带',
@@ -1526,7 +1535,7 @@ const DUTY_CONFIG = {
     unassignMsg:c=>`${c.name} 已撤出厨房，恢复自由行动` },
   lab: { slot:'labChef', cls:'scientist', data:()=>DATA.LAB,
     already:'已经在实验室当值了',
-    assignMsg:c=>`🧪 ${c.name} 开始在实验室当值（生产解毒针，不影响出战）`,
+    assignMsg:c=>`🧪 ${c.name} 开始在实验室当值（生产解毒针 / 强力针，不影响出战）`,
     unassignMsg:c=>`${c.name} 已撤出实验室，恢复自由行动` },
   workshop: { slot:'workshopChef', lv:'workshopLv',
     checks:['already','conflict'],
@@ -1583,6 +1592,7 @@ DATA.STATUSES = {
   heal:   { name:'治愈', icon:'💚', color:'#8fd08f', healPct:0.05, desc:'每回合恢复 5% 生命值' },
   regen:  { name:'调息', icon:'🌀', color:'#7fc4e0', regenPct:0.05, desc:'每回合恢复 5% 体力值' },
   strong: { name:'强力', icon:'💪', color:'#f2c14e', atkMod:0.20, desc:'攻击力提升 20%' },
+  power:  { name:'强攻', icon:'💉', color:'#ff9d5c', atkMod:0.10, desc:'攻击力提升 10%（强力针）' },
   lame:   { name:'瘸腿', icon:'🦽', color:'#d0d0d0', moveMod:-1, bad:true, desc:'移动速度降低 1' },
   stun:   { name:'眩晕', icon:'💫', color:'#e8d06a', bad:true, desc:'无法行动' },
   frozen: { name:'冰冻', icon:'❄️', color:'#a8d8f0', bad:true, desc:'无法行动（与眩晕一致）' },
@@ -2865,7 +2875,7 @@ const UI = {
   /* 选人弹窗元数据：职责一句话 + 无合适人选提示 */
   DUTY_PICK_META: {
     kitchen:      { icon:'🍳', pick:'厨师',   hint:'负责烤面包与每日食物产出（消耗当值者体力）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='chef')?'没有可指派的厨师（可能已担任其他职务）':`去广播站招募一位厨师（${DATA.CLASSES.chef.price} 💰）` },
-    lab:          { icon:'🧪', pick:'实验员', hint:'生产解毒针（消耗当值者体力与材料）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='scientist')?'没有可指派的科学家（可能已担任其他职务）':`去广播站招募一位科学家（${DATA.CLASSES.scientist.price} 💰）` },
+    lab:          { icon:'🧪', pick:'实验员', hint:'生产解毒针 / 强力针（消耗当值者体力与材料）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='scientist')?'没有可指派的科学家（可能已担任其他职务）':`去广播站招募一位科学家（${DATA.CLASSES.scientist.price} 💰）` },
     workshop:     { icon:'⚒️', pick:'工匠',   hint:'打造装备（不限职业，打造消耗当值者体力）', empty:()=>'没有可指派的成员' },
     hospital:     { icon:'🏥', pick:'医务人员', hint:'生产绷带（消耗当值者体力与材料）', empty:g=>g.chars.some(c=>!c.dead&&(c.cls==='doctor'||c.cls==='nurse'))?'没有可指派的医生/护士（可能已担任其他职务）':`去广播站招募一位医生（${DATA.CLASSES.doctor.price} 💰）或护士（${DATA.CLASSES.nurse.price} 💰）` },
     farm:         { icon:'🌾', pick:'耕作者', hint:'每天消耗体力换食物产出（不限职业）', empty:()=>'没有可指派的成员' },
@@ -2911,7 +2921,7 @@ const UI = {
     const rows = [
       { type:'kitchen', built:g.kitchenLv>0, icon:'🍳', name:'厨房', hint:`厨师：每天 -${DATA.KITCHEN.workCost}⚡ → 产 ${DATA.KITCHEN.out(g.kitchenLv)} 🍞`,
         occ:occOf(g.kitchenChef), sub:effSub },
-      { type:'lab', built:g.labLv>0, icon:'🧪', name:'实验室', hint:`解毒针 ${Game.produceStamina(DATA.PRODUCE.antidote,'labLv')}⚡+${Game.matsStr(DATA.PRODUCE.antidote.mats)}`,
+      { type:'lab', built:g.labLv>0, icon:'🧪', name:'实验室', hint:['antidote','powerneedle'].map(id=>`${DATA.PRODUCE[id].action==='生产'?(id==='antidote'?'解毒针':'强力针'):DATA.PRODUCE[id].action} ${Game.produceStamina(DATA.PRODUCE[id],'labLv')}⚡+${Game.matsStr(DATA.PRODUCE[id].mats)}`).join(' ｜ '),
         occ:occOf(g.labChef), sub:effSub },
       { type:'workshop', built:g.workshopLv>0, icon:'⚒️', name:'工坊', hint:`打造装备（耗当值者体力 ${Math.min(...DATA.RECIPES.map(r=>r.stamina))}~${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡ · 不限职业）`,
         occ:occOf(g.workshopChef), sub:effSub },
@@ -3080,7 +3090,7 @@ const UI = {
             + (sci ? `<div class="wiki-p" style="margin-top:8px">🔬 实验员：<b>${sci.name}</b>（⚡ ${sci.stamina}/${Game.effSt(sci)}${sci.injured?'，重伤停产':''}）</div>` : '');
         }
         return cardShell('🧪', '实验室', g.labLv, true,
-          `指派科学家当值，生产解毒针 / 止痛药 / 急救丸，成品入背包。` + (g.labLv>0?`<br>升级：每级生产体力 -2⚡（当前 -${(g.labLv-1)*2}⚡，最低 5⚡）。`:''),
+          `指派科学家当值，生产解毒针 / 强力针，成品入背包。` + (g.labLv>0?`<br>升级：每级生产体力 -2⚡（当前 -${(g.labLv-1)*2}⚡，最低 5⚡）。`:''),
           labBody);
       };
 
@@ -3427,7 +3437,7 @@ const UI = {
   /* V275 建筑快捷弹窗（医院/实验室通用）：指派当值 + 生产消耗品（首屏只留大类按钮，操作进弹窗） */
   BUILDING_MODAL: {
     hospital: { name:'医院', icon:'🏥', lvKey:'hospitalLv', dutyKey:'hospitalDoc', dutyLabel:'医务员', cls:['doctor','nurse'], assignCall:'assignHospital', produce:['bandage','painkiller','firstaid'], lvHint:'升级每级生产体力 -2⚡', recruit:'医生/护士' },
-    lab:      { name:'实验室', icon:'🧪', lvKey:'labLv', dutyKey:'labChef', dutyLabel:'实验员', cls:['scientist'], assignCall:'assignLab', produce:['antidote','painkiller','firstaid'], lvHint:'升级每级生产体力 -2⚡', recruit:'科学家' },
+    lab:      { name:'实验室', icon:'🧪', lvKey:'labLv', dutyKey:'labChef', dutyLabel:'实验员', cls:['scientist'], assignCall:'assignLab', produce:['antidote','powerneedle'], lvHint:'升级每级生产体力 -2⚡', recruit:'科学家' },
   },
   openBuildingModal(key, assign) { UI.bmKey = key; UI.bmAssign = !!assign; UI.renderBuildingModal(); },
   toggleBuildingAssign() { UI.bmAssign = !UI.bmAssign; UI.renderBuildingModal(); },
@@ -4199,7 +4209,7 @@ const UI = {
       </div>
       ${itemPanel}
       <div class="panel"><h3>⛑️ 急救丸使用说明</h3>
-        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：${(() => { const P = DATA.PRODUCE.firstaid; return `医院/实验室 ${Game.produceStamina(P,'hospitalLv')}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}（两通道同价，V362）`; })()}；药物（💊）主要在<b>市中心医院</b>区域获得</div>
+        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：${(() => { const P = DATA.PRODUCE.firstaid; return `医院 ${Game.produceStamina(P,'hospitalLv')}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}（医院独占，V364）`; })()}；药物（💊）主要在<b>市中心医院</b>区域获得</div>
       </div>
       <div class="panel"><h3>🍞 食物消耗</h3>
         <div class="wiki-p">每天结束时每名幸存者按职业消耗食物（食量见各职业图鉴）。断粮（食物为 0 或不够分）时，没吃到饭的人<b>不会掉血、不会饿死</b>，但当天生命与体力都不恢复。食物主要在<b>废弃超市</b>区域获得。</div>
@@ -4284,7 +4294,7 @@ const UI = {
           { icon:'🏋️', d:DATA.GYM, out:`训练者每日 -${DATA.GYM.staminaCost}⚡、+${DATA.GYM.expAmt} 经验`, note:`需体力≥${DATA.GYM.staminaCost} 且未重伤；不影响出战` },
           { icon:'🌾', d:DATA.FARM, out:`每日 +${[1,2,3,4,5].map(l=>DATA.FARM.out(l)).join('/')} 份食物`, note:'任意职业当值（-50⚡/天）；不影响出战' },
           { icon:'🏥', d:DATA.HOSPITAL, out:'生产绷带/止痛药/急救丸', note:'医生或护士当值；每级生产体力 -2⚡（最低 5⚡）' },
-          { icon:'🧪', d:DATA.LAB, out:'生产解毒针/止痛药/急救丸', note:'科学家当值；每级生产体力 -2⚡（最低 5⚡）' },
+          { icon:'🧪', d:DATA.LAB, out:'生产解毒针/强力针', note:'科学家当值；每级生产体力 -2⚡（最低 5⚡）' },
           { icon:'🏭', d:DATA.WORKSHOP, out:'打造装备与消耗品', note:`工匠当值（不限职业）；每级材料 -10%；打造耗体力 ${Math.min(...DATA.RECIPES.map(r=>r.stamina))}⚡~${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡` },
           { icon:'🗄️', d:DATA.HALL, out:'收藏技能书/图腾；研读书籍习得后天天赋（每本限 3 次）', note:`单级建筑；研读耗 ${DATA.HALL_LEARN_STAMINA}⚡（体力上限需≥${DATA.HALL_LEARN_STAMINA}）；每本书限研读 3 次，用尽消失；3★/4★ 探险带回藏品` },
         ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b></td><td>建造 ${d.buildMats?Game.matsStr({gold:d.buildCost, ...d.buildMats}):d.buildCost}｜${d.maxLv>1?`升级 ${Array.from({length:d.maxLv-1},(_,i)=>Game.upCost(d,i+1)).join('/')}｜上限 Lv.${d.maxLv}`:'无需升级'}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
@@ -5238,11 +5248,12 @@ const Battle = {
     return DATA.TERRAIN[t].walk;
   },
   moveCost(r,c){ return DATA.TERRAIN[Battle.b.terrain[r][c]].moveCost; },
-  /* 状态修正后的实际攻击力（强力 +20% / 虚弱 -20%） */
+  /* 状态修正后的实际攻击力（强力 +20% / 强攻 +10% / 虚弱 -20%） */
   effAtk(u) {
     let a = u.atk;
     if (u.sts) {
       if (u.sts.strong) a = Math.round(a * (1 + DATA.STATUSES.strong.atkMod));
+      if (u.sts.power) a = Math.round(a * (1 + DATA.STATUSES.power.atkMod));
       if (u.sts.weak) a = Math.max(1, Math.round(a * (1 + DATA.STATUSES.weak.atkMod)));
     }
     return Math.max(1, a);
@@ -5793,6 +5804,12 @@ const Battle = {
       const rc = Battle.attackCells(u, skRange, sk.equipSkill).concat(sk.includeSelf ? [[u.row,u.col]] : []);
       b.targetSet = rc.filter(([r,c])=>{ const t=Battle.unitAt(r,c); return t && t.side==='ally' && (!sk.selfOnly || t.uid===u.uid) && t.stamina<t.maxStamina; });
       if (!b.targetSet.length) { UI.toast('射程内没有需要回复体力的友方'); b.mode=null; b.targetMode=null; return; }
+    } else if (sk.type==='buff') {
+      // 增益类（强力针）：选择射程内任意友方（含自己），不受当前生命/体力限制
+      b.mode='skill'; b.targetMode='buff';
+      const bc = Battle.attackCells(u, skRange, sk.equipSkill).concat(sk.includeSelf ? [[u.row,u.col]] : []);
+      b.targetSet = bc.filter(([r,c])=>{ const t=Battle.unitAt(r,c); return t && t.side==='ally' && (!sk.selfOnly || t.uid===u.uid); });
+      if (!b.targetSet.length) { UI.toast('射程内没有可施加增益的友方'); b.mode=null; b.targetMode=null; return; }
     } else if (sk.shape==='aoe') {
       // 选择落点（默认空地或敌人均可；sk.emptyCell 时仅限空格），对落点周围 area 格内所有敌人造成伤害
       b.mode='skill'; b.targetMode='aoe';
@@ -5870,6 +5887,7 @@ const Battle = {
       const u0 = b.selected, sk = b.pendingSkill || (u0.skills&&u0.skills[0]) || u0.skill;
       if (sk.type==='heal') return Battle.doHeal(u0, u);
       if (sk.type==='regen') return Battle.doRegen(u0, u);
+      if (sk.type==='buff') return Battle.doBuff(u0, u);
       if (sk.shape==='aoe') return Battle.execSkill(u0, { sk, cell:[r,c] });
       if (sk.shape==='sweep2') return Battle.execSkill(u0, { sk, dir:[r,c] });
       if (sk.shape==='line') return Battle.execSkill(u0, { sk, dir:[r,c] });
@@ -6743,6 +6761,22 @@ const Battle = {
     Battle.subtitle(`🍲 ${sk.name} +${got}⚡`);
     Battle.log(`🍲 ${doc.name} 使用技能【${sk.name}】，我方【${target.name}】恢复 ${got} 点体力`, 'good');
     if (sk.regenStatus) Battle.applyStatus(target, 'regen', sk.regenStatus.turns, doc.uid);   // 香烟：调息状态
+    await Battle.endSupport(doc);   // 已行动标记 → 清空瞄准态 → 渲染 → 流血 → 全员检查
+  },
+
+  /* 增益类道具技能（强力针）：给 1 格内友方（含自己）施加攻击力增益状态，可对满血目标使用 */
+  async doBuff(doc, target) {
+    const b = Battle.b, sk = b.pendingSkill || (doc.skills&&doc.skills[0]) || doc.skill;
+    Battle.consumeEquipSkill(doc, sk);       // 道具技能（消耗品）：使用即消耗 1 个，用尽后移除
+    Battle.paySkillCost(doc, sk);            // 体力与 CD
+    const bf = sk.buff || { id:'power', turns:5 };
+    const S = DATA.STATUSES[bf.id];
+    Battle.applyStatus(target, bf.id, bf.turns, doc.uid);
+    const pct = Math.round((S.atkMod||0)*100);
+    Battle.floatDmg(target.row, target.col, `💉攻+${pct}%`, '#ff9d5c');
+    Battle.fxAt(target.row, target.col, 'heal-glow', 250);
+    Battle.log(`💉 ${doc.name} 使用技能【${sk.name}】，我方【${target.name}】进入「${S.name}」状态 ${bf.turns} 回合（攻击力 +${pct}%）`, 'good');
+    Battle.subtitle(`💉 ${sk.name}：攻击力 +${pct}%（${bf.turns} 回合）`);
     await Battle.endSupport(doc);   // 已行动标记 → 清空瞄准态 → 渲染 → 流血 → 全员检查
   },
 

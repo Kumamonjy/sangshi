@@ -71,9 +71,9 @@ const [s1, s2] = g.chars;
   assert(g.res.gold===50 && g.res.metal===1, 'T6d 石块分解：金币不变、金属 +1');
   // T6e-g V362 医院/实验室生产道具：按生产材料 50% 返还，不返金币
   const antidoteBack = SB('antidote');
-  assert(antidoteBack && antidoteBack.med===2 && antidoteBack.metal===1 && antidoteBack.gold===undefined, 'T6e 解毒针返还 2💊+1⚙️，不返金币');
+  assert(antidoteBack && antidoteBack.med===3 && antidoteBack.metal===1 && antidoteBack.gold===undefined, 'T6e 解毒针返还 3💊+1⚙️，不返金币（V365 6💊/2⚙️ 的一半）');
   const bandageBack = SB('bandage');
-  assert(bandageBack && bandageBack.med===1 && bandageBack.fabric===1 && bandageBack.gold===undefined, 'T6f 绷带返还 1💊+1🧵');
+  assert(bandageBack && bandageBack.med===2 && bandageBack.fabric===1 && bandageBack.gold===undefined, 'T6f 绷带返还 2💊+1🧵（V365 3💊/2🧵 的一半，向上取整）');
   const firstaidBack = SB('firstaid');
   assert(firstaidBack && firstaidBack.med===4 && firstaidBack.gold===undefined, 'T6g 急救丸返还 4💊（8 的一半）');
   // T6h/i V363 返还全部由函数按 DATA.SALVAGE 动态计算，不再写死单件清单

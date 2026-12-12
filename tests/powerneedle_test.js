@@ -35,8 +35,8 @@ function mkB(units){
 
   // ===== T4 生产配置（实验室独占） =====
   const P = DATA.PRODUCE.powerneedle;
-  assert(P && P.building==='labLv' && P.duty==='labChef' && P.stamina===15 && P.mats.gold===12 && P.mats.metal===2 && P.mats.med===4,
-    'T4a 实验室 15⚡ + 12💰 + 2⚙️ + 4💊');
+  assert(P && P.building==='labLv' && P.duty==='labChef' && P.stamina===15 && P.mats.gold===14 && P.mats.metal===2 && P.mats.med===6,
+    'T4a 实验室 15⚡ + 14💰 + 2⚙️ + 6💊');
   assert(DATA.PRODUCE.painkiller.building==='hospitalLv' && DATA.PRODUCE.firstaid.building==='hospitalLv', 'T4b 止痛药/急救丸已改医院独占（V364）');
 
   // ===== T5 生产入包 =====
@@ -48,7 +48,7 @@ function mkB(units){
   const n0 = (g.bagInst||[]).filter(e=>e.id==='powerneedle').length;
   Game.produce('powerneedle');
   assert((g.bagInst||[]).filter(e=>e.id==='powerneedle').length===n0+1, 'T5b 生产入包');
-  assert(g.res.gold===88 && g.res.metal===8 && g.res.med===6 && sci.stamina===9984, 'T5c 扣 12💰+2⚙️+4💊 + 15⚡');
+  assert(g.res.gold===86 && g.res.metal===8 && g.res.med===4 && sci.stamina===9984, 'T5c 扣 14💰+2⚙️+6💊 + 15⚡');
 
   // ===== T6 战斗使用 =====
   Game.carryItem(g.chars[0].id, 'powerneedle');

@@ -46,8 +46,8 @@ assert(eh.includes('长矛') && !eh.includes('长枪'), 'T6b 百科同步新名�
 assert(!DATA.CLASSES.thief.desc.includes('全场最快') && !DATA.CLASSES.scout.desc.includes('全场最快'), 'T6c 不再宣称唯一最快');
 
 // T7 生产配方由 DATA 生成（绷带实为 2🧵）
-assert(eh.includes('医院生产：10⚡<br>2🧵<br>2💊'), 'T7a 绷带配方与 DATA 一致（逐资源一行，V296 药品上调）');
-assert(eh.includes('实验室生产：15⚡<br>1⚙️<br>3💊<br>8💰'), 'T7b 解毒针配方与 DATA 一致（逐资源一行）');
+assert(eh.includes('医院生产：10⚡<br>2🧵<br>3💊'), 'T7a 绷带配方与 DATA 一致（逐资源一行，V365 药耗对齐）');
+assert(eh.includes('实验室生产：15⚡<br>2⚙️<br>6💊<br>10💰'), 'T7b 解毒针配方与 DATA 一致（逐资源一行，V365 药耗对齐）');
 assert(eh.includes('医院生产：10⚡<br>5💊<br>5💰') && !eh.includes('实验室生产：10⚡<br>5💊<br>5💰'), 'T7c 止痛药百科仅医院通道（V364 医院独占）');
 
 // T8 资源用途与获取途径

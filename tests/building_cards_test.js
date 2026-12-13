@@ -109,6 +109,28 @@ const g = Game.g;
   p = panel();
   assert(p.includes('UI.openDormModal()') && p.includes('🛏️ 入住管理'), 'T8 寝室首屏 [入住管理]');
 
+  // ===== T9 V368 P1 界面精简 =====
+  // ① 待处理角标：清空厨房当值后，建筑格右上角出现红点；按钮不再内嵌 ⚠️
+  Game.unassignDuty('kitchen');
+  UI.campSel='kitchen'; p = panel();
+  assert((p.match(/warn-dot/g)||[]).length>=1, 'T9a 缺当值者时建筑格显示待处理角标');
+  assert(!p.includes('👤 指派 <span'), 'T9b 卡片按钮不再内嵌 ⚠️');
+  Game.assignKitchen(chef.id);
+  // ② 工坊四入口改 2×2 网格
+  UI.campSel='workshop'; p = panel();
+  assert(p.includes('grid-template-columns:1fr 1fr'), 'T9c 工坊按钮 2×2 网格');
+  assert(p.includes('🔨 打造') && p.includes('👤 工匠'), 'T9d 工坊四入口保留');
+  // ③ 防御工事塔卡不再重复操作员状态；玩家可见文本无版本号
+  UI.campSel='defense'; p = panel();
+  assert(!p.includes('👤 操作员：'), 'T9e 塔卡不再重复操作员状态');
+  assert(!/V\d{3}/.test(p), 'T9f 玩家可见文本无版本号');
+  // ④ 职务页：未建造建筑折叠为一行
+  g.labLv = 0; g.hospitalLv = 0;
+  UI.renderDuty();
+  const dh = elems['duty-page'].innerHTML;
+  assert(dh.includes('未建造') && dh.includes('建造后才能在此指派人员'), 'T9g 未建造建筑折叠为一行');
+  assert(!dh.includes("openDutyPicker('lab')"), 'T9h 未建造建筑不再渲染选人按钮');
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e=>{ console.error('TEST ERROR:', e.stack||e.message); process.exit(1); });

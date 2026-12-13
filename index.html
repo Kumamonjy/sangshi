@@ -179,10 +179,17 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 }
 .camp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .camp-tile {
-  padding:9px 2px 7px; text-align:center; cursor:pointer;
+  padding:9px 2px 7px; text-align:center; cursor:pointer; position:relative;
   background:rgba(20,26,15,.6); border:1px solid var(--line2); border-radius:10px;
   transition:transform .08s, border-color .15s; user-select:none; -webkit-user-select:none;
   box-shadow:0 2px 5px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.06);
+}
+/* V368 待处理角标：缺人/空置等异常从按钮文案移到建筑格右上角 */
+.camp-tile .warn-dot {
+  position:absolute; top:-5px; right:-5px; min-width:16px; height:16px; padding:0 4px;
+  border-radius:9px; background:var(--red); border:1px solid var(--red2); color:#fff;
+  font-size:10px; font-weight:bold; line-height:14px; text-align:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.5);
 }
 .camp-tile:active { transform:scale(.95); }
 .camp-tile.sel { border-color:var(--sel); box-shadow:0 0 0 1px var(--sel); }
@@ -2949,26 +2956,24 @@ const UI = {
     let html = `<div class="panel"><div class="row" style="justify-content:space-between;align-items:center">
       <span class="wiki-p" style="margin:0;font-size:12px">每人每天一个职务 · 换岗免费 · 进下一天结算</span>
       <button class="btn primary small" onclick="Game.recommendDuty();UI.renderDuty()">✨ 一键分配</button></div></div>`;
-    /* 每建筑一个独立 panel，纵向排列（V335b） */
-    rows.forEach(R=>{
+    /* 每建筑一个独立 panel，纵向排列（V335b）；V368 未建造建筑折叠为一行，避免长列表 */
+    const builtRows = rows.filter(R=>R.built);
+    const unbuiltRows = rows.filter(R=>!R.built);
+    builtRows.forEach(R=>{
       /* V367 防御工事合并为一个面板：两座塔的操作员在同一处查看/分配 */
       if (R.custom) {
         const keys = ['arrow','ballista'].filter(k=>(g[DATA.TOWERS[k].lvKey]||0) > 0);
-        html += `<div class="panel"><h3>${R.icon} ${R.name} ${R.built ? `<span class="tag blue">${keys.length} 座</span>` : '<span class="tag">未建造</span>'}</h3><div class="duty-hint">${R.hint}</div>`;
-        if (R.built) {
-          keys.forEach(k=>{
-            const T = DATA.TOWERS[k], id = g[T.opKey];
-            html += `<div class="duty-line"><span class="tag">${T.icon} ${T.name}</span>${id ? `<span class="tag blue">👤 ${Game.towerOpText(k)}<a class="chip-x" onclick="Game.unassignTowerOp('${k}');UI.renderDuty()">✕</a></span>` : '<span class="tag yellow">空缺</span>'}</div>`;
-          });
-          html += `<div class="row" style="margin-top:10px"><button class="btn primary small" onclick="UI.openTowerOpsModal()">👤 人员分配</button></div>`;
-        }
+        html += `<div class="panel"><h3>${R.icon} ${R.name} <span class="tag blue">${keys.length} 座</span></h3><div class="duty-hint">${R.hint}</div>`;
+        keys.forEach(k=>{
+          const T = DATA.TOWERS[k], id = g[T.opKey];
+          html += `<div class="duty-line"><span class="tag">${T.icon} ${T.name}</span>${id ? `<span class="tag blue">👤 ${Game.towerOpText(k)}<a class="chip-x" onclick="Game.unassignTowerOp('${k}');UI.renderDuty()">✕</a></span>` : '<span class="tag yellow">空缺</span>'}</div>`;
+        });
+        html += `<div class="row" style="margin-top:10px"><button class="btn primary small" onclick="UI.openTowerOpsModal()">👤 人员分配</button></div>`;
         html += `</div>`;
         return;
       }
       html += `<div class="panel">`;
-      if (!R.built) {
-        html += `<h3>${R.icon} ${R.name} <span class="tag">未建造</span></h3><div class="duty-hint">${R.hint}</div>`;
-      } else if (R.arr) {
+      if (R.arr) {
         const n = R.arr.length;
         html += `<h3>${R.icon} ${R.name} <span class="tag ${n>=R.cap?'':'yellow'}">${n}/${R.cap}${n>=R.cap?' 已满':''}</span></h3><div class="duty-hint">${R.hint}</div>`;
         R.arr.forEach(o=>{
@@ -2985,6 +2990,11 @@ const UI = {
       }
       html += `</div>`;
     });
+    if (unbuiltRows.length) {
+      html += `<div class="panel"><h3>🏚️ 未建造 <span class="tag">${unbuiltRows.length} 座</span></h3>
+        <div class="duty-hint">建造后才能在此指派人员。</div>
+        <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${unbuiltRows.map(R=>`<span class="tag">${R.icon} ${R.name}</span>`).join('')}</div></div>`;
+    }
     document.getElementById('duty-page').innerHTML = html;
   },
   renderBuild() {
@@ -3028,8 +3038,8 @@ const UI = {
         lv === 0
           ? buildRow(K, 'Game.buildKitchen()', '建造厨房')
           : `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openKitchenModal(true)">👤 指派${chef?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
-          <button class="btn" style="flex:1" onclick="UI.openKitchenModal()">🥖 烤面包</button>
+          <button class="btn" style="flex:1" onclick="UI.openKitchenModal(true)">👤 指派</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openKitchenModal()">🥖 烤面包</button>
         </div>`
             + upRow(lv, K, 'Game.upgradeKitchen()', `<span class="tag yellow">每日产出 ${K.out(lv)} 🍞</span>`)
             + occNote(chef ? `👨‍🍳 厨师：<b>${chef.name}</b>（⚡ ${chef.stamina}/${Game.effSt(chef)}${chef.injured?'，重伤停产':''}）` : null, '⚠️ 未指派厨师，厨房空转没有产出。', ''));
@@ -3044,7 +3054,7 @@ const UI = {
         dlv === 0
           ? buildRow(Dm, 'Game.buildDorm()', '建造寝室')
           : `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openDormModal()">🛏️ 入住管理${beds.length?'':` <span style="color:var(--red2)">⚠️</span>`}</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openDormModal()">🛏️ 入住管理</button>
         </div>`
             + upRow(dlv, Dm, 'Game.upgradeDorm()', `<span class="tag yellow">床位 ${beds.length}/${dlv}</span>`)
             + occNote(bedNames.length ? '🛏️ 入住：'+bedNames.join('、') : null, '⚠️ 床位全部空置。', ''));
@@ -3059,7 +3069,7 @@ const UI = {
         tlv === 0
           ? buildRow(Tn, 'Game.buildTent()', '搭建帐篷')
           : `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openTentModal()">⛺ 入住管理${tentNames.length?'':` <span style="color:var(--red2)">⚠️</span>`}</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openTentModal()">⛺ 入住管理</button>
         </div>`
             + upRow(tlv, Tn, 'Game.upgradeTent()', `<span class="tag yellow">铺位 ${tentNames.length}/${tlv}</span>`)
             + occNote(tentNames.length ? '⛺ 入住：'+tentNames.join('、') : null, '⚠️ 铺位全部空置。', ''));
@@ -3074,7 +3084,7 @@ const UI = {
         glv === 0
           ? buildRow(Dg, 'Game.buildGym()', '建造健身房')
           : `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openGymModal()">🏋️ 训练管理${slots.length?'':` <span style="color:var(--red2)">⚠️</span>`}</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openGymModal()">🏋️ 训练管理</button>
         </div>`
             + upRow(glv, Dg, 'Game.upgradeGym()', `<span class="tag yellow">训练位 ${slots.length}/${glv}</span>`)
             + occNote(gymNames.length ? '🏋️ 训练中：'+gymNames.join('、') : null, '⚠️ 训练位全部空置。', ''));
@@ -3088,7 +3098,7 @@ const UI = {
         flv === 0
           ? buildRow(F, 'Game.buildFarm()', '建造农场')
           : `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openFarmModal(true)">👤 指派${fw?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openFarmModal(true)">👤 指派</button>
         </div>`
             + upRow(flv, F, 'Game.upgradeFarm()', `<span class="tag yellow">每日产出 ${F.out(flv)} 🍞</span>`)
             + occNote(fw ? `🌾 耕作者：<b>${fw.name}</b>（⚡ ${fw.stamina}/${Game.effSt(fw)}${fw.injured?'，重伤停产':''}）` : null, '⚠️ 无人耕作，农场没有产出。', ''));
@@ -3103,8 +3113,8 @@ const UI = {
           const sci = g.labChef ? g.chars.find(c=>c.id===g.labChef && !c.dead) : null;
           /* V275 生产入口统一走「💊 生产」弹窗（与医院同构）；体力按具体物品而定（弹窗内展示），卡片不再显示统一值 */
           labBody = `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab', true)">👤 指派${sci?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
-          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab')">💊 生产</button>
+          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab', true)">👤 指派</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openBuildingModal('lab')">💊 生产</button>
         </div>`
             + upRow(g.labLv, L, "Game.upgradeBuilding('lab')", '')
             + (sci ? `<div class="wiki-p" style="margin-top:8px">🔬 实验员：<b>${sci.name}</b>（⚡ ${sci.stamina}/${Game.effSt(sci)}${sci.injured?'，重伤停产':''}）</div>` : '');
@@ -3124,8 +3134,8 @@ const UI = {
           const doc = g.hospitalDoc ? g.chars.find(c=>c.id===g.hospitalDoc && !c.dead) : null;
           /* V273 生产入口统一走「💊 生产」弹窗（旧三按钮已删除）；体力按具体物品而定（弹窗内展示），卡片不再显示统一值 */
           hospBody = `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('hospital', true)">👤 指派${doc?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
-          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('hospital')">💊 生产</button>
+          <button class="btn" style="flex:1" onclick="UI.openBuildingModal('hospital', true)">👤 指派</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openBuildingModal('hospital')">💊 生产</button>
         </div>`
             + upRow(g.hospitalLv, H, "Game.upgradeBuilding('hospital')", '')
             + (doc ? `<div class="wiki-p" style="margin-top:8px">⚕️ 医务员：<b>${doc.name}</b>（⚡ ${doc.stamina}/${Game.effSt(doc)}${doc.injured?'，重伤停产':''}）</div>` : '');
@@ -3142,11 +3152,11 @@ const UI = {
       CARDS.workshop = () => {
         const wBody = wlv === 0
           ? buildRow(W, 'Game.buildWorkshop()', '建造工坊')
-          : `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openCraftModal()">🔨 打造</button>
-          <button class="btn" style="flex:1" onclick="UI.openUpgradeModal()">⬆️ 升级</button>
-          <button class="btn" style="flex:1" onclick="UI.openSalvageModal()">♻️ 分解</button>
-          <button class="btn" style="flex:1" onclick="UI.openDuty()">👤 工匠${smith?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <button class="btn primary" onclick="UI.openCraftModal()">🔨 打造</button>
+          <button class="btn" onclick="UI.openUpgradeModal()">⬆️ 升级</button>
+          <button class="btn" onclick="UI.openSalvageModal()">♻️ 分解</button>
+          <button class="btn" onclick="UI.openDuty()">👤 工匠</button>
         </div>
         <div class="wiki-p" style="margin-top:8px">${smith
             ? `⚒️ 工匠：<b>${smith.name}</b>（⚡ ${smith.stamina}/${Game.effSt(smith)}${smith.injured?'，<span style="color:var(--red2)">重伤停产</span>':''}）`
@@ -3167,7 +3177,7 @@ const UI = {
         const hBody = hlv === 0
           ? buildRow(H, 'Game.buildBuilding(\'hall\')', '建造收藏室')
           : `<div class="row" style="margin-top:10px">
-          <button class="btn" style="flex:1" onclick="UI.openHallModal('book')">📖 技能书${owned?'':' <span style="color:var(--red2)">⚠️</span>'}</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openHallModal('book')">📖 技能书</button>
           <button class="btn" style="flex:1" onclick="UI.openHallModal('totem')">🗿 图腾</button>
         </div>
         <div class="wiki-p" style="margin-top:8px">🗄️ 藏品：<b>${owned}</b>/${DATA.COLLECTIBLES.length}　📖 已研读成员：<b>${learners}</b> 人${owned?'':'　<span style="color:var(--red2)">尚无收藏——3★/4★ 区域探险有概率带回</span>'}</div>`;
@@ -3179,9 +3189,6 @@ const UI = {
         const T = DATA.TOWERS[k];
         CARDS[k] = () => {
           const lv = g[T.lvKey] || 0, grow = 1 + 0.1 * Math.max(0, lv-1);
-          const opId = g[T.opKey] || null, opC = opId ? g.chars.find(x=>x.id===opId) : null;
-          const op = Game.towerOperator(k);
-          const opState = op ? `<b>${op.name}</b>${Game.towerAmmoLack(k)?' <span style="color:var(--red2)">（弹药不足，无法参战）</span>':''}` : (opC ? `<b>${opC.name}</b> <span style="color:var(--red2)">（${opC.dead?'已阵亡':'重伤'}，无法参战）</span>` : '<span style="color:var(--red2)">空缺</span>');
           const stats = `<div class="row" style="margin-top:8px;flex-wrap:wrap">
             <span class="tag red">❤️ ${Math.round(T.hp*grow)}</span>
             <span class="tag">🗡️ ${Math.round(T.atk*grow)}</span>
@@ -3193,9 +3200,8 @@ const UI = {
             ? `${stats}
               <div class="wiki-p" style="margin-top:8px">建造成本：<b>${Game.towerCostStr(T.buildCost)}</b>${Game.canAfford(T.buildCost)?'':'　<span style="color:var(--red2)">资源不足</span>'}</div>
               <button class="btn primary" style="margin-top:8px" ${Game.canAfford(T.buildCost)?'':'disabled'} onclick="Game.buildTower('${k}')">🏰 建造${T.name}</button>
-              <div class="wiki-p" style="margin-top:8px;font-size:12px;color:var(--txt2)">建成后需指派操作员（操作员不可出战）才能参战，每次参战消耗弹药 ${Game.ammoStr(T)}（V333 不耗体力）：随机落在战场底部两行，无体力、不可移动、每回合自动攻击；被摧毁只在本场消失，下次探索重新出现。</div>`
+              <div class="wiki-p" style="margin-top:8px;font-size:12px;color:var(--txt2)">建成后需指派操作员（操作员不可出战）才能参战，每次参战消耗弹药 ${Game.ammoStr(T)}：随机落在战场底部两行，无体力、不可移动、每回合自动攻击；被摧毁只在本场消失，下次探索重新出现。</div>`
             : `${stats}
-              <div class="wiki-p" style="margin-top:8px">👤 操作员：${opState}${op?'':'　<span style="color:var(--txt2)">（在顶部「人员分配」中指派）</span>'}</div>
               <div class="wiki-p" style="margin-top:4px">🏹 参战消耗：${Game.ammoStr(T)}（资源不足时本塔不参战）</div>
               ${upRow(lv, { upgradeCost:T.upgradeCost, maxLv:T.maxLv }, `Game.upTower('${k}')`, lv>1?`<span class="tag yellow">属性 +${(lv-1)*10}%</span>`:'')}`;
           return cardShell(T.icon, T.name, lv, lv>0, T.desc, body);
@@ -3229,18 +3235,35 @@ const UI = {
     const visitor = !!g.visitors;
     /* 防御工事总入口：显示已建数量，点击后展开箭塔/弩塔 */
     const twBuilt = ['arrow','ballista'].filter(k=>(g[DATA.TOWERS[k].lvKey]||0)>0).length;
+    const twWarn = ['arrow','ballista'].some(k=>(g[DATA.TOWERS[k].lvKey]||0)>0 && !Game.towerOperator(k));
+    /* V368 待处理角标：缺当值者/空置/未收藏等异常，统一显示在建筑格右上角 */
+    const hasAlive = id => !!(id && g.chars.some(c=>c.id===id && !c.dead));
+    const warnOf = {
+      kitchen:  g.kitchenLv>0 && !hasAlive(g.kitchenChef),
+      dorm:     g.dormLv>0 && !(g.dormBeds||[]).some(id=>hasAlive(id)),
+      tent:     g.tentLv>0 && !(g.tentBeds||[]).some(id=>hasAlive(id)),
+      gym:      g.gymLv>0 && !(g.gymSlots||[]).some(id=>hasAlive(id)),
+      farm:     g.farmLv>0 && !hasAlive(g.farmWorker),
+      hospital: g.hospitalLv>0 && !hasAlive(g.hospitalDoc),
+      lab:      g.labLv>0 && !hasAlive(g.labChef),
+      workshop: (g.workshopLv||0)>0 && !hasAlive(g.workshopChef),
+      hall:     (g.hallLv||0)>0 && !(g.collectibles||[]).length,
+    };
     const scene = `<div class="camp-scene" id="home-camp-scene">
       <div class="camp-grid">
         ${LAYOUT.map(b=>{
           const lv = lvOf[b.id]();
           const built = lv>0;
+          const warn = warnOf[b.id];
           return `<div class="camp-tile${built?'':' off'}${sel===b.id?' sel':''}" onclick="UI.campSel='${b.id}';UI.renderBuild()">
+            ${warn?'<span class="warn-dot" title="有待处理">!</span>':''}
             <div class="ci">${b.icon}</div>
             <div class="cn">${b.name}${built?` <span class="clv">Lv.${lv}</span>`:''}</div>
             ${built?'':'<div class="cb">待建造</div>'}
           </div>`;
         }).join('')}
         <div class="camp-tile def${twBuilt?'':' off'}${sel==='defense'?' sel':''}" onclick="UI.campSel='defense';UI.renderBuild()">
+          ${twWarn?'<span class="warn-dot" title="有待处理">!</span>':''}
           <div class="ci">🏰</div>
           <div class="cn">防御工事${twBuilt?` <span class="clv">已建${twBuilt}/2</span>`:''}</div>
           ${twBuilt?'':'<div class="cb">待建造</div>'}
@@ -3726,7 +3749,7 @@ const UI = {
     const op = opId ? g.chars.find(c=>c.id===opId && !c.dead) : null;
     const opDead = opId && !op;
     UI.modal(`<h3>${T.icon} ${T.name} Lv.${g[T.lvKey]} · 操作员</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每次参战消耗弹药 ${Game.ammoStr(T)}（V333 不再消耗体力）；操作员本人不可出战。塔随机落在战场底部两行，无体力、不可移动，每回合自动攻击射程内最近敌人；被摧毁只在本场消失。${T.skill?`技能「${T.skill.name}」：${T.skill.desc}`:''}</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每次参战消耗弹药 ${Game.ammoStr(T)}；操作员本人不可出战。塔随机落在战场底部两行，无体力、不可移动，每回合自动攻击射程内最近敌人；被摧毁只在本场消失。${T.skill?`技能「${T.skill.name}」：${T.skill.desc}`:''}</div>
       <div class="wiki-p" style="margin-top:4px;font-size:12px">
         <div class="row" style="gap:6px">
           <span style="flex:1;min-width:0">${op

@@ -23,16 +23,17 @@ const [s1, s2] = g.chars;
   assert(g.bagInst.length===n0+1 && Game.bagCount('stick')===1, 'T2 制造生成独立实例');
   const stick = g.bagInst[g.bagInst.length-1];
 
-  // T3 升级：成本 = 制造成本 × (lv+1)，属性 +20%（期望值派生自 craftCost）
+  // T3 升级：成本 = 打造材料 × 40%（每级相同，V373），属性 +20%（期望值派生自 craftCost）
   g.res.gold = (CC('stick').gold + CC('stick',1).gold) * 3; g.res.wood = (CC('stick').wood + CC('stick',1).wood) * 3;
   const g30 = g.res.gold, w30 = g.res.wood;
   const stickE = DATA.EQUIPS.stick;
   const u1 = CC('stick', 0), u2 = CC('stick', 1);
-  Game.upgradeEquip(stick.uid);          // +1（当前级0，系数×1）
+  Game.upgradeEquip(stick.uid);          // +1（打造价 × 40%）
   assert(stick.lv===1 && g.bagInst.length===n0+1, `T3a 升级到 +1（${stick.lv}）`);
-  assert(g.res.gold===g30-u1.gold && g.res.wood===w30-u1.wood, `T3b +1 成本 = craftCost 派生值（${g.res.gold}/${g.res.wood}）`);
-  Game.upgradeEquip(stick.uid);          // +2（当前级1，系数×2）
-  assert(stick.lv===2 && g.res.gold===g30-u1.gold-u2.gold && g.res.wood===w30-u1.wood-u2.wood, `T3c +2 成本 = craftCost 派生值累计`);
+  assert(g.res.gold===g30-u2.gold && g.res.wood===w30-u2.wood, `T3b +1 成本 = craftCost 派生值（${g.res.gold}/${g.res.wood}）`);
+  Game.upgradeEquip(stick.uid);          // +2（同价）
+  assert(stick.lv===2 && g.res.gold===g30-u2.gold-u2.gold && g.res.wood===w30-u2.wood-u2.wood, `T3c +2 成本 = craftCost 派生值累计`);
+  assert(u2.gold===Math.ceil(u1.gold*0.4) && u2.wood===Math.ceil(u1.wood*0.4), 'T3f 升级价 = 打造价 × 40%（向上取整）');
   // 属性系数：攻 +5 → +1 级 = round(5*1.2)=6
   const probe = { equip:{ weapon:{ uid:'x', id:'stick', lv:1 } }, maxHp:0, maxStamina:0, atk:0, def:0 };
   const st1 = Game.equipStats(probe);

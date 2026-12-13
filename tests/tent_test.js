@@ -101,7 +101,7 @@ const [s1, s2] = g.chars;
   Game.assignTent(pick1.id);
   UI.renderBuild();
   bh = elems['build-page'].innerHTML;
-  assert(bh.includes('铺位 1/1') && bh.includes('⛺ 入住：'), 'T8f 面板显示铺位占用与入住名单');
+  assert(bh.includes('铺位 1/1') && bh.includes('⛺ 入住 1/1：'), 'T8f 面板显示铺位占用与入住人数/名单（V369）');
   UI.renderDuty();
   const dh = elems['duty-page'] ? elems['duty-page'].innerHTML : Object.values(elems).map(e=>e.innerHTML).join('');
   assert(dh.includes('帐篷') && dh.includes(pick1.name), 'T8g 职务页帐篷模块（建筑名标题+入住者chip）');

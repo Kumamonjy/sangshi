@@ -80,7 +80,7 @@ const [s1, s2] = g.chars;
   Game.assignBed(pick1.id);
   bh = elems['build-page'].innerHTML;
   assert(g7.dormBeds.length===1 && g7.dormBeds[0]===pick1.id, 'T7e 点选角色直接入住');
-  assert(bh.includes('入住：') && !bh.includes('craft-pick'), 'T7f 面板入住名单显示，列表不留在面板');
+  assert(bh.includes('入住 1/1：') && !bh.includes('craft-pick'), 'T7f 面板入住人数/容量与名单，列表不留在面板（V369）');
   Game.unassignBed(pick1.id);
   UI.openDormModal();
   mh = elems['modal-body'].innerHTML;

@@ -130,6 +130,16 @@ const g = Game.g;
   const dh = elems['duty-page'].innerHTML;
   assert(dh.includes('未建造') && dh.includes('建造后才能在此指派人员'), 'T9g 未建造建筑折叠为一行');
   assert(!dh.includes("openDutyPicker('lab')"), 'T9h 未建造建筑不再渲染选人按钮');
+  // ===== T10 V369 P2：升级缺料提示 + 统一岗位模板 =====
+  g.hospitalLv = 1; g.res.gold = 0;
+  UI.campSel='kitchen'; p = panel();
+  assert(p.includes('材料不足：缺') && p.includes('升级到 Lv.2'), 'T10a 升级按钮补缺料提示');
+  g.res.gold = 500;
+  Game.assignHospital(doc.id);
+  UI.openBuildingModal('hospital');
+  mh = elems['modal-body'].innerHTML;
+  assert(mh.includes('撤下') && mh.includes('医务员'), 'T10b 统一岗位模板：状态行 + 撤下');
+  UI.closeModal();
 
   console.log('--- done ---');
   process.exit(0);

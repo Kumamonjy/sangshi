@@ -3248,7 +3248,7 @@ const UI = {
       hospital: g.hospitalLv>0 && !hasAlive(g.hospitalDoc),
       lab:      g.labLv>0 && !hasAlive(g.labChef),
       workshop: (g.workshopLv||0)>0 && !hasAlive(g.workshopChef),
-      hall:     (g.hallLv||0)>0 && !(g.collectibles||[]).length,
+      hall:     (g.hallLv||0)>0 && DATA.COLLECTIBLES.some(i=>i.type==='book' && (g.collectibles||[]).includes(i.id) && (g.bookUses[i.id]===undefined?3:g.bookUses[i.id])>0),
     };
     const scene = `<div class="camp-scene" id="home-camp-scene">
       <div class="camp-grid">

@@ -140,6 +140,19 @@ const g = Game.g;
   mh = elems['modal-body'].innerHTML;
   assert(mh.includes('撤下') && mh.includes('医务员'), 'T10b 统一岗位模板：状态行 + 撤下');
   UI.closeModal();
+  // ===== T11 V370 收藏室角标：仅当有未研读技能书 =====
+  Game.g = Game.newGame(); Game.currentSlot = 1;
+  const g2 = Game.g;
+  g2.hallLv = 1;
+  const bookId = DATA.COLLECTIBLES.find(i=>i.type==='book').id;
+  UI.campSel='hall';
+  g2.collectibles = [bookId]; g2.bookUses = { [bookId]: 0 };
+  UI.renderBuild();
+  let hh = elems['build-page'].innerHTML;
+  assert(!hh.includes('warn-dot'), 'T11a 研读次数用尽时不显示角标');
+  g2.bookUses[bookId] = 2;
+  UI.renderBuild(); hh = elems['build-page'].innerHTML;
+  assert(hh.includes('warn-dot'), 'T11b 有未研读技能书时显示角标');
 
   console.log('--- done ---');
   process.exit(0);

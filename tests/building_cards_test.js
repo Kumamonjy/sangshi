@@ -73,20 +73,27 @@ const g = Game.g;
   assert(mh.includes('华大夫') && mh.includes('南护士'), 'T5b 医院弹窗候选含医生/护士');
   UI.closeModal();
 
-  // ===== T6 防御工事：属性留首屏 + [操作员] 弹窗直选 =====
+  // ===== T6 防御工事：顶部统一人员分配入口（V367 合并两塔操作员按钮） =====
   g.gold = 999; g.res.gold = 2000; g.res.wood = 100; g.res.metal = 100;
   Game.buildTower('arrow'); Game.buildTower('ballista');
   UI.campSel='defense';
   p = panel();
   assert(p.includes('❤️') && p.includes('🗡️'), 'T6a 属性标签留首屏');
-  assert(p.includes("UI.openTowerModal('arrow', true)"), 'T6b 首屏 [操作员] 弹窗入口');
+  assert(p.includes('UI.openTowerOpsModal()') && p.includes('防御工事 · 人员'), 'T6b 顶部统一「人员分配」入口');
+  assert(!p.includes("UI.openTowerModal('arrow'") && !p.includes("UI.openTowerModal('ballista'"), 'T6b2 塔卡内不再有独立操作员按钮');
+  assert(p.includes('箭塔：') && p.includes('弩塔：'), 'T6b3 顶部汇总两塔操作员状态');
   assert(!p.includes('每回合自动选择射程内最近敌人开火'), 'T6c 机制长说明收进弹窗');
-  UI.openTowerModal('arrow', true);
+  UI.openTowerOpsModal();
   mh = elems['modal-body'].innerHTML;
-  assert(mh.includes('操作员') && mh.includes('弹药'), 'T6d 弹窗含操作员说明与弹药消耗（V333 不再耗体力）');
+  assert(mh.includes('操作员') && mh.includes('弹药') && mh.includes('箭塔') && mh.includes('弩塔'), 'T6d 合并弹窗含两塔与弹药说明（V333 不再耗体力）');
+  UI.toggleTowerOpsAssign('arrow');
+  mh = elems['modal-body'].innerHTML;
   assert(mh.includes('兵哥') && (mh.includes('南护士')||mh.includes('农夫老张')), 'T6e 塔候选任意职业');
-  UI.quickAssignTower(nur.id);
-  assert(g.towerArrowOp===nur.id, 'T6f 弹窗直选指派操作员');
+  UI.quickAssignTowerOps(nur.id);
+  assert(g.towerArrowOp===nur.id, 'T6f 合并弹窗直选指派箭塔操作员');
+  UI.toggleTowerOpsAssign('ballista');
+  UI.quickAssignTowerOps(nur.id);
+  assert(g.towerBallistaOp===nur.id && g.towerArrowOp===null, 'T6g 同一人改派弩塔自动从箭塔撤下（V367）');
   UI.closeModal();
 
   // ===== T7 工坊：四按钮 + 工匠状态行，资源 tag 与尾注删除 =====

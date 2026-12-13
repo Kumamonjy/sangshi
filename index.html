@@ -1899,7 +1899,7 @@ const Game = {
     UI.toast(old ? (newName?`🔄 换上 ${newName}${(inst.lv?' +'+inst.lv:'')}，卸下 ${oldName}`:`🧳 卸下 ${oldName}`) : `✅ 装备 ${newName}${(inst.lv?' +'+inst.lv:'')}`);
     UI.renderChars();
   },
-  /* 装备升级：+1 级成本 = 打造材料 × 40%（每级相同，向上取整），属性加成成长：生命/防御/体力类 ×(1+0.25×级)、其余 ×(1+0.2×级)，最高 +5 */
+  /* 装备升级：升到 +n 的成本 = 打造材料 × n × 35%（逐项向上取整），属性加成成长：生命/防御/体力类 ×(1+0.25×级)、其余 ×(1+0.2×级)，最高 +5 */
   upgradeEquip(uid) {
     const g = Game.g;
     const inst = Game.findEquipInst(uid);
@@ -2354,14 +2354,14 @@ const Game = {
   },
   /* 统一生产入口：建造检查 → 当值者/重伤/体力检查 → 材料检查 → 扣除 → 入背包
      厨房面包/实验室解毒针走 DATA.PRODUCE；工坊配方（RECIPES）动态适配 */
-  /* 工坊材料成本统一入口：打造 = 基价 × 工坊折扣；装备升级 = 基价 × 工坊折扣 × 40%（每级相同，向上取整） */
+  /* 工坊材料成本统一入口：打造 = 基价 × 工坊折扣；升到 +lv = 基价 × (lv) × 35%，即「基价 ×（当前级+1）× 0.35」（逐项向上取整） */
   craftCost(id, lv=0) {
     const r = DATA.RECIPES.find(x=>x.id===id);
     if (!r) return null;
     const disc = 1 - 0.1*(((this.g&&this.g.workshopLv)||1) - 1);
-    const upDisc = lv>0 ? 0.4 : 1;   // V373 装备升级资源消耗 = 打造价的 40%（打造 lv=0 不变；工坊折扣照常叠加）
+    const upMul = lv>0 ? 0.35*lv : 1;   // V374 升级消耗 = 基价 ×（当前级+1）× 0.35（lv 为升级后的等级；打造 lv=0 不变；工坊折扣照常叠加）
     const out = {};
-    Object.entries(r.cost).forEach(([k,v])=>{ out[k] = Math.ceil(v*disc*upDisc); });
+    Object.entries(r.cost).forEach(([k,v])=>{ out[k] = Math.ceil(v*disc*upMul); });
     return out;
   },
   /* 统一生产配置：PRODUCE 直配 或 RECIPES 动态工坊打造（唯一出口，UI 与执行层共用） */
@@ -3808,7 +3808,7 @@ const UI = {
     g.chars.forEach(c=>{ if (!c.dead && c.equip) Object.values(c.equip).forEach(eq=>{ if (eq && typeof eq==='object' && eq.id) insts.push({ uid:eq.uid, id:eq.id, lv:eq.lv||0, where:'👕 '+c.name }); }); });
     insts.sort((a,b)=>a.id===b.id?(a.lv||0)-(b.lv||0):a.id.localeCompare(b.id));
     UI.modal(`<h3>⬆️ 升级装备</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每升一级：属性加成 +20%（基于初始值），最高 +5。费用 = 打造材料的 40%（每级相同，向上取整）${(g.workshopLv||1)>1?`，已含工坊折扣 -${((g.workshopLv||1)-1)*10}%`:''}。</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每升一级：属性加成 +20%（基于初始值），最高 +5。费用 = 打造材料 ×（当前级+1）× 35%（向上取整）${(g.workshopLv||1)>1?`，已含工坊折扣 -${((g.workshopLv||1)-1)*10}%`:''}。</div>
       ${insts.length
         ? insts.map(inst=>{
             const e = DATA.EQUIPS[inst.id];
@@ -4482,7 +4482,7 @@ const UI = {
         · 每人有 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
         · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
         · <b>材料来源</b>：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
-        · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料的 <b>40%</b>（每级相同，向上取整，工坊折扣照常叠加）；射程不随升级变化<br>
+        · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化<br>
         · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
         · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>

@@ -68,9 +68,9 @@ assert(h.includes('工坊制造 💰×13<br>🪵×11<br>10⚡'), 'T8a 木棍配�
 assert(!h.includes('工坊制造 💰×19 + '), 'T8b 不再使用 + 连接');
 UI.wikiEquipSlot = 'all'; UI.equipSort = null;
 
-// T9 V373 升级费用说明 = 打造材料的 40%（每级相同）
+// T9 V374 升级费用说明 = 基价 ×（当前级+1）× 0.35
 h = body();
-assert(h.includes('打造材料的 <b>40%</b>') && !h.includes('×（当前级+1）'), 'T9 百科升级费用改为打造价的 40%');
+assert(h.includes('×（当前级+1）× <b>0.35</b>') && !h.includes('打造材料的 <b>40%</b>'), 'T9 百科升级费用改为基价×（当前级+1）×0.35');
 
 console.log('--- done ---');
 process.exit(0);

@@ -3834,19 +3834,26 @@ const UI = {
     const g = Game.g;
     const insts = (g.bagInst||[]).filter(x=>Game.salvageBack(x.id))   // 仅列出有回收基准（配方/生产）的装备
       .sort((a,b)=>a.id===b.id?(a.lv||0)-(b.lv||0):a.id.localeCompare(b.id));
+    /* 相同装备/道具合并为一行并显示数量：分解返还只与 id 有关，与强化等级无关 */
+    const groups = []; const gmap = {};
+    insts.forEach(inst=>{
+      if (!gmap[inst.id]) { gmap[inst.id] = { id:inst.id, list:[] }; groups.push(gmap[inst.id]); }
+      gmap[inst.id].list.push(inst);
+    });
     UI.modal(`<h3>♻️ 分解装备</h3>
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">分解背包中的装备，按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}。穿戴中的装备需先卸下才能分解。</div>
-      ${insts.length
-        ? insts.map(inst=>{
-            const e = DATA.EQUIPS[inst.id];
-            const back = UI.fmtMats(Game.salvageBack(inst.id) || {});
+      ${groups.length
+        ? groups.map(gr=>{
+            const e = DATA.EQUIPS[gr.id];
+            const back = UI.fmtMats(Game.salvageBack(gr.id) || {});
+            const first = gr.list[0];   // 同 id 下优先分解强化等级最低的一件
             return `<div class="char-card" style="align-items:center;margin-top:8px">
               <div style="font-size:22px">${e.icon}</div>
               <div style="flex:1;min-width:0">
-                <b>${e.name}</b> <span class="tag blue">${UI.slotCn(e.slot)}</span>${UI.eqLvTag(inst)}<br>
-                <span style="font-size:12px;color:var(--yellow)">返还：${back}</span>
+                <b>${e.name}</b> <span class="tag blue">${UI.slotCn(e.slot)}</span> <span class="tag yellow">×${gr.list.length}</span><br>
+                <span style="font-size:12px;color:var(--yellow)">每件返还：${back}</span>
               </div>
-              <button class="btn small" onclick="Game.salvageEquip('${inst.uid}')">分解</button>
+              <button class="btn small" onclick="Game.salvageEquip('${first.uid}')">分解</button>
             </div>`;
           }).join('')
         : '<div class="wiki-p" style="color:var(--txt2)">背包里没有可分解的装备</div>'}

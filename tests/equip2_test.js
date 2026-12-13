@@ -142,6 +142,17 @@ const [s1, s2] = g.chars;
   UI.openSalvageModal();
   const svHtml = elems['modal-body'] ? elems['modal-body'].innerHTML : '';
   assert(svHtml.includes('分解装备') && svHtml.includes('返还'), 'T11b 分解弹窗渲染');
+  // T11c V372 相同装备/道具合并为一行并显示数量
+  const bagBak = g.bagInst.slice();
+  g.bagInst = [
+    { uid:'svb1', id:'bandage', lv:0 }, { uid:'svb2', id:'bandage', lv:1 }, { uid:'svb3', id:'bandage', lv:0 },
+    { uid:'sva1', id:'antidote', lv:0 },
+  ];
+  UI.openSalvageModal();
+  const mergeHtml = elems['modal-body'].innerHTML;
+  assert((mergeHtml.match(/绷带/g)||[]).length===1 && mergeHtml.includes('×3'), 'T11e 同种道具合并为一行并显示数量 ×3');
+  assert(mergeHtml.includes('解毒针') && mergeHtml.includes('×1'), 'T11f 单件同样显示 ×1');
+  g.bagInst = bagBak;
   UI.openCraftModal();
   assert((elems['modal-body'] ? elems['modal-body'].innerHTML : '').includes('打造装备'), 'T11c 打造弹窗渲染');
 

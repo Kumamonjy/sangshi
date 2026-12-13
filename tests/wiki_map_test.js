@@ -38,10 +38,11 @@ assert(body.includes('<th>装备掉落</th>') && body.includes('10% · 仅武器
 assert(body.includes('<span style="color:var(--yellow)">含顶级装备</span>') && body.includes('不含顶级装备') && body.includes('table-scroll'), 'T6c 掉落列标注顶级装备获取，表格可左右滑动');
 assert(!body.includes('装备掉落分层'), 'T6d 探险规则不再重复掉落介绍');
 
-// T7 规则说明
-['8 人', '15⚡', '精品物资箱', '不消耗天数', '出战平均等级'].forEach(k=>{
+// T7 规则说明（等级/成长规则统一收在敌人页，地图页不再重复）
+['8 人', '15⚡', '精品物资箱', '不消耗天数'].forEach(k=>{
   assert(body.includes(k), `T7 规则含「${k}」`);
 });
+assert(!body.includes('出战平均等级'), 'T7b 地图页不再重复敌人等级公式（已收归敌人页）');
 
 // T8 数据驱动：临时加一张图后自动出现在百科，无需改渲染代码
 DATA.ZONES.push({ id:'__tmp__', name:'临时测试区', icon:'🧪', danger:5,

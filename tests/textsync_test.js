@@ -14,7 +14,7 @@ assert(dh.includes(`打造装备（耗当值者体力 ${minS}~${maxS}⚡ · 不�
 assert(!dh.includes('长矛'), 'T1b 不再写死具体装备名');
 
 // T2 百科·建筑表：费用直接取 DATA + upCost，与实际建造/升级一致
-UI.wikiTab = 'play'; UI.openWiki();
+UI.wikiTab = 'camp'; UI.openWiki();
 const wh = elems['wiki-content'].innerHTML;
 const up = d => [1,2,3,4].map(l=>Game.upCost(d,l)).join('/');
 assert(wh.includes(`建造 ${DATA.KITCHEN.buildCost}｜升级 ${up(DATA.KITCHEN)}`), 'T2a 厨房费用与 DATA 一致');
@@ -33,7 +33,7 @@ UI.campSel = 'farm'; UI.renderBuild();
 assert(elems['build-page'].innerHTML.includes('2/4/6/8/10'), 'T4b 农场卡产出区间动态');
 
 // T5 天赋数量描述与实际概率一致
-UI.wikiTab = 'talent'; UI.openWiki();
+UI.wikiTab = 'cls'; UI.openWiki();
 const th = elems['wiki-content'].innerHTML;
 assert(th.includes('1 个 60% / 2 个 30% / 3 个 10%') && !th.includes('等概率'), 'T5a 天赋数量写成实际概率');
 assert(th.includes('生命/攻击/防御/体力类天赋作用于基础值') && th.includes('射程/移速/暴击类为固定加成'), 'T5b 天赋成长范围准确');

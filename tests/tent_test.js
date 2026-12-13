@@ -105,7 +105,7 @@ const [s1, s2] = g.chars;
   UI.renderDuty();
   const dh = elems['duty-page'] ? elems['duty-page'].innerHTML : Object.values(elems).map(e=>e.innerHTML).join('');
   assert(dh.includes('帐篷') && dh.includes(pick1.name), 'T8g 职务页帐篷模块（建筑名标题+入住者chip）');
-  UI.wikiTab='play'; UI.openWiki();
+  UI.wikiTab='camp'; UI.openWiki();
   const wh = elems['wiki-content'].innerHTML;
   assert(wh.includes('⛺ 帐篷') && wh.includes('建造 40💰 + 6🧵 + 10🪵 + 4⚙️') && wh.includes('上限 Lv.6'), 'T8h 百科帐篷行（建造价/上限 Lv.6）');
   assert(wh.includes('搭建帐篷分配铺位'), 'T8i 百科帐篷详情=desc 直读');

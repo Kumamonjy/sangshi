@@ -1117,7 +1117,7 @@ DATA.SLOTS = [
   { id:'item',   name:'道具', icon:'🎒' },
 ];
 DATA.EQUIPS = {
-  cloth:  { id:'cloth',  name:'布衣', slot:'armor',  icon:'👕', stats:{hp:40, def:10},                desc:'生命值 +40，防御力 +10（V336 防具强化）' },
+  cloth:  { id:'cloth',  name:'布衣', slot:'armor',  icon:'👕', stats:{hp:40, def:10},                desc:'生命值 +40，防御力 +10' },
   bikini: { id:'bikini', name:'比基尼', slot:'armor', icon:'🩱', stats:{critRate:5, critDmg:10},       desc:'暴击率 +5%，暴击伤害 +10%；零防御的极限输出流护甲，赌一把暴击的 daring 之选' },
   sportvest: { id:'sportvest', name:'运动背心', slot:'armor', icon:'🦺', stats:{hp:30, def:10, stamina:20}, desc:'生命值 +30，防御力 +10，体力值 +20；轻量透气，体力特长的拉扯型护甲' },
   paddedcoat: { id:'paddedcoat', name:'棉袄', slot:'armor', icon:'🧥', stats:{hp:90, def:25, stamina:-15}, desc:'生命值 +90，防御力 +25，体力值 -15；末日寒冬的重装之选，臃肿但保命' },
@@ -4264,7 +4264,7 @@ const UI = {
       </div>
       ${itemPanel}
       <div class="panel"><h3>⛑️ 急救丸使用说明</h3>
-        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：${(() => { const P = DATA.PRODUCE.firstaid; return `医院 ${Game.produceStamina(P,'hospitalLv')}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}（医院独占，V364）`; })()}；药物（💊）主要在<b>市中心医院</b>区域获得</div>
+        <div class="wiki-p">· 战斗中：通过「服用急救丸」技能，为 1 格内一名友方（含自己）恢复 60 生命<br>· 营地中：在<b>物资仓库</b>（背包道具点「使用」）或<b>人物信息</b>页使用，恢复 60 生命；对<b>重伤</b>成员使用还可解除重伤<br>· 生产：${(() => { const P = DATA.PRODUCE.firstaid; return `医院 ${Game.produceStamina(P,'hospitalLv')}⚡ + ${Game.matsStr(Game.produceMats('firstaid','hospitalLv'))}（医院独占）`; })()}；药物（💊）主要在<b>市中心医院</b>区域获得</div>
       </div>
       <div class="panel"><h3>🍞 食物消耗</h3>
         <div class="wiki-p">每天结束时每名幸存者按职业消耗食物（食量见各职业图鉴）。断粮（食物为 0 或不够分）时，没吃到饭的人<b>不会掉血、不会饿死</b>，但当天生命与体力都不恢复。食物主要在<b>废弃超市</b>区域获得。</div>
@@ -4291,7 +4291,7 @@ const UI = {
     }).join('');
     const skillRows = Object.entries(DATA.CLASSES).map(([k,C])=>{
       const list = (C.skills || [C.skill].filter(Boolean));
-      const txt = list.map(sk=>`<b>${sk.name}</b>：${sk.desc}`).join('<br>');
+      const txt = list.map(sk=>`<b>${sk.name}</b>（CD ${sk.cd}）：${sk.desc}`).join('<br>');
       return `<tr><td><b>${C.icon} ${C.name}</b></td><td>${C.food} 份/天</td><td>${txt||'无'}</td></tr>`;
     }).join('');
     const zomRow = ([k,Z])=>{
@@ -4327,20 +4327,11 @@ const UI = {
           <tr><td><b>🍞 食物</b></td><td>每名成员按职业日耗（见「🧍 职业」页表格；贪吃 +1 / 节俭 −1）；不够全营吃时弹晚餐分配勾选谁吃——吃到 +50⚡+50❤️，没吃到当天不恢复（不会饿死）；可点「↩ 返回」继续当天行动（探险/生产搜集食物），稍后再过夜</td></tr>
           <tr><td><b>📻 广播站</b></td><td>营地与外界的联络渠道。目前开放「幸存者招募」：首次免费看 3 名候选者，此后唯一刷新方式是 20💰 播报（名单持久保存，不随天数自动刷新）；招募无人数上限；后续将解锁求援、空投、情报等用途</td></tr>
           <tr><td><b>🚶 家园访客</b></td><td>每天一位流动商人（回收 3 种物资换金币、出售 1 种物资，各限成交一次）+ 一位流浪者（${DATA.VISITOR.recruitCost.gold}💰+${DATA.VISITOR.recruitCost.food}🍞 招募）；随过夜刷新，无法付费重刷</td></tr>
-          <tr><td><b>🌊 尸潮来袭</b></td><td>每 10 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 15⚡；工事操作员操控工事），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +3，难度约 2 星；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。<b>守城结束后回到营地，不会自动进入下一天</b>——由玩家自行点「进入下一天」结算过夜。</td></tr>
-          <tr><td><b>💀 击杀赏金</b></td><td>每次探险结算时，按击败敌人的难度额外获得金币：越强的敌人赏金越高（图鉴 gold 列，单只 1~10💰，Boss 10~12💰）；撤离与失败同样照计，不吃区域奖励的减半规则</td></tr>
-          <tr><td><b>🏥 医院</b></td><td>建造后指派医生/护士当值可生产绷带、止痛药、急救丸（配方见「🧰 装备」页）</td></tr>
+          <tr><td><b>🌊 尸潮来袭</b></td><td>每 10 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 15⚡；工事操作员操控工事、不占出战位），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +3，每只按星级概率掷点（见「🧟 敌人」页）；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。<b>守城结束后回到营地，不会自动进入下一天</b>——由玩家自行点「进入下一天」结算过夜。</td></tr>
+          <tr><td><b>💀 击杀赏金</b></td><td>每次探险结算时，按击败敌人的难度额外获得金币（图鉴「赏金」列，单只 1~10💰、Boss 10~12💰）；失败照常结算，<b>撤离时赏金减半</b>。</td></tr>
         </table>
       </div>`;
     const secBuild = `
-      <div class="wiki-sec panel"><h4>🧰 装备与工坊</h4>
-        <div class="wiki-p">
-        · 每名角色 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>；初始无装备，工坊制造后到人物信息点击格位穿卸，探险胜利掉落装备（普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备；水晶鞋仅商业街——掉装备时约半数，电击警棍仅军事基地（约半数）与野外营地（约三成））；新档背包自带 2 布衣、2 布鞋、2 石块<br>
-        · 全部配方成本、升级（生命/防御/体力类 +25%/级、其余 +20%/级，最高 +5）与分解（返 50%）规则见「🧰 装备」页表格<br>
-        · 材料来源：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
-        · 🗄️ <b>藏品掉落</b>：3★/4★ 区域（工厂/商业街/军事基地）探险胜利后有 ${Math.round(DATA.HALL_DROP_RATE*100)}% 概率带回未收藏的技能书（📕📗📘）或图腾（🐺🦅）——在收藏室收藏，技能书可研读（每本限 3 次，用尽后可重新带回）
-        </div>
-      </div>
       <div class="wiki-sec panel"><h4>🏠 营地建筑</h4>
         <table class="wiki-table"><tr><th>建筑</th><th>建造 / 升级（💰）</th><th>产出</th><th>当值与要点</th></tr>${[
           { icon:'🍳', d:DATA.KITCHEN, out:`每日 +${[1,2,3,4,5].map(l=>DATA.KITCHEN.out(l)).join('/')} 份食物`, note:'厨师当值（-50⚡/天），体力不足停产；可烤面包（1🍞+10⚡）' },
@@ -4352,26 +4343,21 @@ const UI = {
           { icon:'🧪', d:DATA.LAB, out:'生产解毒针/强力针', note:'科学家当值；每级生产体力 -2⚡（最低 5⚡）' },
           { icon:'🏭', d:DATA.WORKSHOP, out:'打造装备与消耗品', note:`工匠当值（不限职业）；每级材料 -10%；打造耗体力 ${Math.min(...DATA.RECIPES.map(r=>r.stamina))}⚡~${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡` },
           { icon:'🗄️', d:DATA.HALL, out:'收藏技能书/图腾；研读书籍习得后天天赋（每本限 3 次）', note:`单级建筑；研读耗 ${DATA.HALL_LEARN_STAMINA}⚡（体力上限需≥${DATA.HALL_LEARN_STAMINA}）；每本书限研读 3 次，用尽消失；3★/4★ 探险带回藏品` },
-        ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b></td><td>建造 ${d.buildMats?Game.matsStr({gold:d.buildCost, ...d.buildMats}):d.buildCost}｜${d.maxLv>1?`升级 ${Array.from({length:d.maxLv-1},(_,i)=>Game.upCost(d,i+1)).join('/')}｜上限 Lv.${d.maxLv}`:'无需升级'}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
-        <div class="wiki-p" style="margin-top:6px">建筑产出于每日过夜结算；换人/撤职随时免费。升级费用随当前等级递增：基准价 ×(0.8+0.3×当前等级)（帐篷升级材料同比例递增）。装备详情见「🧰 装备」页。</div>
-        <div class="wiki-p" style="margin-top:6px"><b>建筑详情</b>（随配置同步）：<br>${[
-          { icon:'🍳', d:DATA.KITCHEN }, { icon:'🛏️', d:DATA.DORM }, { icon:'⛺', d:DATA.TENT }, { icon:'🏋️', d:DATA.GYM }, { icon:'🌾', d:DATA.FARM },
-          { icon:'🏥', d:DATA.HOSPITAL }, { icon:'🧪', d:DATA.LAB }, { icon:'🏭', d:DATA.WORKSHOP }, { icon:'🗄️', d:DATA.HALL },
-        ].map(({icon,d})=>`· ${icon} <b>${d.name}</b>：${d.desc||'（暂无介绍）'}`).join('<br>')}</div>
+        ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b><br><span style="font-size:11px;color:var(--txt2)">${d.desc||'（暂无介绍）'}</span></td><td>建造 ${d.buildMats?Game.matsStr({gold:d.buildCost, ...d.buildMats}):d.buildCost}｜${d.maxLv>1?`升级 ${Array.from({length:d.maxLv-1},(_,i)=>Game.upCost(d,i+1)).join('/')}｜上限 Lv.${d.maxLv}`:'无需升级'}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
+        <div class="wiki-p" style="margin-top:6px">建筑产出于每日过夜结算；换人/撤职随时免费。升级费用随当前等级递增：基准价 ×(0.8+0.3×当前等级)（帐篷升级材料同比例递增）。装备与工坊详情见「🧰 装备」页。</div>
       </div>`;
     const secTower = `
       <div class="wiki-sec panel"><h4>🏰 防御工事</h4>
         <table class="wiki-table"><tr><th>工事</th><th>建造 / 升级（💰）</th><th>生命 / 攻击 / 防御 / 射程 / 暴击</th><th>要点</th></tr>
         ${['arrow','ballista'].map(k=>{
           const T = DATA.TOWERS[k];
-          return `<tr><td><b>${terrainIcon(T)} ${T.name}</b></td>
+          return `<tr><td><b>${terrainIcon(T)} ${T.name}</b><br><span style="font-size:11px;color:var(--txt2)">${T.desc||''}</span></td>
             <td>建造 ${Game.towerCostStr(T.buildCost)}<br>升级 ${[1,2,3,4].map(l=>Game.upCost({upgradeCost:T.upgradeCost}, l)).join('/')}</td>
             <td>${T.hp} / ${T.atk} / ${T.def} / ${T.range} 格 / ${Math.round(T.critRate*100)}%（暴伤 ${Math.round(T.critDmg*100)}%）</td>
             <td>${T.skill?`技能「${T.skill.name}」：直线 ${T.skill.lineLen} 格内所有敌人受到 100% 攻击力伤害，冷却 ${T.skill.cd} 回合；`:'每回合自动攻击射程内最近的敌人；'}无体力、不可移动</td></tr>`;
         }).join('')}
         </table>
-        <div class="wiki-p" style="margin-top:6px"><b>工事详情</b>（随配置同步）：${['arrow','ballista'].map(k=>`${DATA.TOWERS[k].desc}`).join('')}</div>
-        <div class="wiki-p" style="margin-top:6px">每类最多建造 <b>1 座</b>，可升级至 Lv.5（每级生命/攻击 +10%，基准价 ×(1+0.5×当前等级)）。建成后需在「职务」中<b>指派一名操作员</b>（任意健康成员即可，不要求体力），<b>每次参战消耗弹药</b>：箭塔 🪵3 ⚙️2、弩塔 🪵2 ⚙️3（V333 起<b>不再消耗体力</b>），弹药不足时该塔本场不参战；操作员<b>不可出战</b>（重伤或阵亡时工事无法参战）。参战时<b>不占出战位</b>：外出探索时随机部署在战场<b>底部两行</b>的空位，玩家行动结束后自动开火，弩塔在直线可命中 ≥2 名敌人时会优先施放「穿射」。工事没有体力限制；被摧毁只在本场消失，下次探索自动重建，也不会造成角色重伤。</div>
+        <div class="wiki-p" style="margin-top:6px">每类最多建造 <b>1 座</b>，可升级至 Lv.5（每级生命/攻击 +10%，基准价 ×(1+0.5×当前等级)）。建成后需在「职务」中<b>指派一名操作员</b>（任意健康成员即可，不要求体力），<b>每次参战消耗弹药</b>：箭塔 🪵3 ⚙️2、弩塔 🪵2 ⚙️3，弹药不足时该塔本场不参战；操作员<b>不可出战</b>（重伤或阵亡时工事无法参战）。参战时<b>不占出战位</b>，且<b>不消耗体力</b>：外出探索随机部署在战场<b>底部两行</b>的空位，尸潮守城固定部署在阵地<b>中间一行</b>；玩家行动结束后自动开火，弩塔在直线可命中 ≥2 名敌人时会优先施放「穿射」。被摧毁只在本场消失，下次探索自动重建，也不会造成角色重伤。</div>
       </div>`;
     const secSave = `
       <div class="wiki-sec panel"><h4>💾 存档说明</h4>
@@ -4380,12 +4366,12 @@ const UI = {
     const secCls = `
       <div class="wiki-sec panel"><h4>🧍 职业基础属性（Lv.1）</h4>
         <table class="wiki-table"><tr><th>职业</th><th>生命</th><th>攻击</th><th>防御</th><th>射程</th><th>移速</th><th>暴击率</th><th>体力</th><th>招募价</th></tr>${clsRows}</table>
-        <div class="wiki-p" style="margin-top:6px">每次升级：<b>生命 / 攻击 / 防御 / 体力</b> 提升各自基础值的 <b>10%</b>（射程、移速、暴击不变），升级时立刻回复成长部分。经验按击败的丧尸类型结算（见「🧟 敌人」页经验列）：<b>出战全员每人全额</b>，探险失败减半、撤离按实际击败数计，<b>重伤成员仅 50%</b>（向上取整）。升级所需经验 100 起每级 +30。招募角色随机附带 1~3 个天赋（见「🍀 天赋」页）。</div>
+        <div class="wiki-p" style="margin-top:6px">每次升级：<b>生命 / 攻击 / 防御 / 体力</b> 提升各自基础值的 <b>10%</b>（射程、移速、暴击不变），升级时立刻回复成长部分。经验按击败敌人结算（见「🧟 敌人」页经验列）：<b>出战全员每人全额</b>，探险失败减半、撤离照常，<b>重伤成员仅 50%</b>（向上取整）。升级所需经验 100 起每级 +30。招募角色随机附带 1~3 个先天天赋（见下方「先天天赋一览」）。</div>
       </div>`;
     const secSkill = `
       <div class="wiki-sec panel"><h4>⚗️ 食物消耗与专属技能</h4>
-        <table class="wiki-table"><tr><th>职业</th><th>日耗食物</th><th>专属技能（冷却3回合）</th></tr>${skillRows}</table>
-        <div class="wiki-p" style="margin-top:6px">技能在战斗中使用，消耗体力并有 3 回合冷却；各技能的效果、消耗与射程已列于上表。${Object.values(DATA.CLASSES).filter(c=>(c.skills||[]).length>1).map(c=>c.name).join('、')}拥有两个职业技能。</div>
+        <table class="wiki-table"><tr><th>职业</th><th>日耗食物</th><th>专属技能（冷却随技能 2~4 回合）</th></tr>${skillRows}</table>
+        <div class="wiki-p" style="margin-top:6px">技能在战斗中使用，消耗体力，冷却回合因技能而异（见上表 CD 标注）；各技能的效果、消耗与射程已列于上表。${Object.values(DATA.CLASSES).filter(c=>(c.skills||[]).length>1).map(c=>c.name).join('、')}拥有两个职业技能。</div>
       </div>`;
     const secTalent = `
       <div class="wiki-sec panel"><h4>🍀 先天天赋一览</h4>
@@ -4408,9 +4394,9 @@ const UI = {
         · <b>休息</b>：恢复 4 点体力，且本回合受到的伤害减半（休息后本回合行动结束）<br>
         · <b>技能</b>：消耗体力，有冷却回合，详见职业图鉴<br>
         · 天气影响：🌧️ 雨天战场随机出现 6-8 格分散河水（不可通行）；🌫️ 雾天所有单位射程 −1（最低 1）<br>
-        · <b>撤离</b>：随时可以撤离，保留已拾取物资但无通关奖励<br>
+        · <b>撤离</b>：随时可以撤离，无通关奖励；<b>已拾取物资与击杀赏金减半</b>，经验照常，且不掉落装备/搜索发现/藏品<br>
         · 角色血量归零后变为<b>重伤</b>（不真正死亡），回基地后用药物治愈才能再次出战<br>
-        · 全队重伤 = 探险失败，已拾取物资损失一半
+        · 全队重伤 = 探险失败：<b>已拾取物资减半、经验减半</b>，无通关奖励（击杀赏金照常结算）
         </div>
       </div>`;
     const secWeather = `
@@ -4427,16 +4413,14 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">🌲 <b>树林翻找</b>：与废墟相同（消耗 1 次攻击，每处限 1 次），随机获得金币 2-5 或木材 1-2（二选一）；树林同样阻挡通行、不可破坏，且会挡住蛮牛丧尸的冲锋。</div>
       </div>`;
     /* 状态页与 DATA.STATUSES 全量对应；持续时间由施加的技能决定 */
-    const STATUS_WHEN = { poison:'每回合结束', bleed:'每次行动后（移动/攻击/技能，休息除外）', burn:'每回合结束', weak:'持续生效', heal:'每回合结束', regen:'每回合结束', strong:'持续生效', lame:'持续生效', stun:'被眩晕的回合（无法行动）', root:'持续生效（无法移动，可攻击/技能/休息）', frozen:'被冰冻的回合（无法行动）' };
+    const STATUS_WHEN = { poison:'每回合结束', bleed:'每次行动后（移动/攻击/技能，休息除外）', burn:'每回合结束', weak:'持续生效', heal:'每回合结束', regen:'每回合结束', strong:'持续生效', power:'持续生效', lame:'持续生效', stun:'被眩晕的回合（无法行动）', root:'持续生效（无法移动，可攻击/技能/休息）', frozen:'被冰冻的回合（无法行动）' };
     const statusRows = Object.entries(DATA.STATUSES).map(([k,S])=>
-      `<tr><td><span style="color:${S.color}">${S.icon} ${S.name}</span></td><td>${S.desc}</td><td>${STATUS_WHEN[k]}</td></tr>`
+      `<tr><td><span style="color:${S.color}">${S.icon} ${S.name}</span></td><td>${S.desc}</td><td>${STATUS_WHEN[k]||'持续生效'}</td></tr>`
     ).join('');
     const secStatus = `
       <div class="wiki-sec panel"><h4>🧪 战斗状态</h4>
         <table class="wiki-table"><tr><th>状态</th><th>效果</th><th>触发时机</th></tr>${statusRows}</table>
-        <div class="wiki-p" style="margin-top:6px">· 状态持续时间由施加方（技能 / 丧尸攻击 / 爆炸）决定，同名状态再次命中只会<b>刷新</b>持续时间，不同状态可以共存<br>
-        · 持续生效类（虚弱/强力/瘸腿）在生效期间实时修正属性；眩晕的单位在其回合无法行动<br>
-        · 中毒/燃烧/治愈/调息在<b>每回合结束</b>时统一结算；流血在<b>每次行动</b>（移动、攻击、技能、休息）后结算<br>
+        <div class="wiki-p" style="margin-top:6px">· 状态持续时间由施加方（技能 / 丧尸攻击 / 爆炸）决定；同名状态再次命中只<b>刷新</b>持续时间，不同状态可以共存<br>
         · 状态伤害<b>无视防御</b>，中毒/燃烧/流血造成的击杀与伤害归属施加者<br>
         · 单位头顶显示状态图标，点选单位可在信息栏查看剩余回合数</div>
       </div>`;
@@ -4444,13 +4428,11 @@ const UI = {
       <div class="wiki-sec panel"><h4>⚔️ 敌人图鉴</h4>
         <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:8%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:9%"><col style="width:6%"><col style="width:5%"><col style="width:21%"><col style="width:21%"></colgroup><tr><th>类型</th><th>星级</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>特性</th><th>技能</th></tr>${zomRows}</table></div>
         <div class="wiki-p" style="margin-top:4px">👉 表格可<b>左右滑动</b>查看完整内容</div>
-        <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>（V332）；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）；「丧尸潮」额外增加 ${DATA.HORDE.extra} 只并使奖励翻倍。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
-        <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>（V280）：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
-        <div class="wiki-p" style="margin-top:6px">🧬 <b>变异词条</b>（V353）：战斗中每名敌人有 <b>${Math.round(DATA.AFFIX_RATE*100)}%</b> 概率随机变异，获得下列 1 个词条——血量、攻击、移动力会同步变化，头顶显示<b>紫色霓虹描边</b>与词条图标，名字前带【词条】前缀，务必先看清再决定要不要硬拼。<b style="color:#c58fff">击杀变异敌人按词条难度放大经验与赏金（最高 ×2）</b>，等于用风险换收益。</div>
+        <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
+        <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
+        <div class="wiki-p" style="margin-top:6px">🧬 <b>变异词条</b>：战斗中每名敌人有 <b>${Math.round(DATA.AFFIX_RATE*100)}%</b> 概率随机变异，获得下列 1 个词条——血量、攻击、移动力会同步变化，头顶显示<b>紫色霓虹描边</b>与词条图标，名字前带【词条】前缀，务必先看清再决定要不要硬拼。<b style="color:#c58fff">击杀变异敌人按词条难度放大经验与赏金（最高 ×2）</b>，等于用风险换收益。</div>
         <div class="table-scroll" style="margin-top:4px"><table class="wiki-table"><tr><th>词条</th><th>效果</th></tr>${Object.values(DATA.AFFIXES).map(A=>`<tr><td><b style="color:${A.color}">${A.icon} ${A.name}</b></td><td>${A.desc}</td></tr>`).join('')}</table></div>
-        <div class="table-scroll" style="margin-top:8px"><table class="wiki-table"><tr><th>地图</th><th>敌人构成（星级 × 数量区间）</th></tr>${DATA.ZONES.map(Z=>`<tr><td>${Z.icon} ${Z.name}</td><td>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}</td></tr>`).join('')}</table></div>
-        <div class="wiki-p" style="margin-top:4px">同一星级内各类型<b>等概率</b>随机抽取（V327），实际构成每局都会变化。</div>
-        <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——⭐ <b>27%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· ⭐⭐ <b>60%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🧪 腐化医者）· ⭐⭐⭐ <b>10%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· ⭐⭐⭐⭐+ <b>3%</b>（🪓 斧王 / 💣 炸弹狂人 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。全员自动出战（存活且未重伤，每人消耗 15⚡；工事操作员操控工事不占出战位）。守住奖励约 2 星产出 ×1.5（金币 20-40 ＋ 食物/医疗/金属/木材/布料）＋经验与赏金；失守则金币与全部资源 -30%、存活者全员重伤。地图与规则详见「🗺️ 地图」页的「尸潮来袭 · 营地防线」。</div>
+        <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——⭐ <b>${Math.round(DATA.HORDE.starRate[1]*100)}%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· ⭐⭐ <b>${Math.round(DATA.HORDE.starRate[2]*100)}%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🧪 腐化医者）· ⭐⭐⭐ <b>${Math.round(DATA.HORDE.starRate[3]*100)}%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· ⭐⭐⭐⭐+ <b>${Math.round(DATA.HORDE.starRate[4]*100)}%</b>（🪓 斧王 / 💣 炸弹狂人 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。守城流程与奖惩见「📖 玩法」页。</div>
       </div>`;
     const slotName = id => (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });
@@ -4490,12 +4472,14 @@ const UI = {
         <div class="wiki-subtabs">${sortBtn('asc')}${sortBtn('desc')}</div>
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
-        · 每人有 <b>6 个装备槽位</b>（武器/头盔/衣服/鞋子/饰品/道具），同一部位只能穿一件；造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
+        · 每人有 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
+        · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
+        · <b>材料来源</b>：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 制造成本 ×（当前级+1）× 0.7（升级成本已下调 30%）；射程不随升级变化<br>
         · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
         · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>
-        · 探险胜利有概率获得装备掉落，直接放入背包（分层规则见百科「🗺️ 地图」页）</div>
+        · 🗄️ <b>藏品掉落</b>：3★/4★ 区域探险胜利后有 ${Math.round(DATA.HALL_DROP_RATE*100)}% 概率带回未收藏的技能书/图腾，收藏与研读规则见「🧍 角色」页</div>
       </div>`;
     /* 地图页：区域门槛/产出 + 敌情/地形 + 通用规则（数据全部来自 DATA.ZONES，新增地图自动出现在此处） */
     const secMap = (() => {
@@ -4536,42 +4520,39 @@ const UI = {
       </div>
       <div class="wiki-sec panel"><h4>🧭 敌情与地形</h4>
         <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:22%"><col style="width:28%"><col style="width:50%"></colgroup><tr><th>区域</th><th>地形</th><th>丧尸构成（星级 · 等概率）</th></tr>${eRows}</table></div>
-        <div class="wiki-p" style="margin-top:6px">同一<b>星级</b>内各类型<b>等概率</b>出现（V327）；<b>N-M 只</b>为每局丧尸数量区间；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
+        <div class="wiki-p" style="margin-top:6px">同一<b>星级</b>内各类型<b>等概率</b>出现；<b>N-M 只</b>为每局丧尸数量区间；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
       </div>
       <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>
-        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，类型从 2★ 主力池等概率抽取（详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
+        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，每只按星级概率掷点（⭐${Math.round(DATA.HORDE.starRate[1]*100)}% / ⭐⭐${Math.round(DATA.HORDE.starRate[2]*100)}% / ⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}% / ⭐⭐⭐⭐+${Math.round(DATA.HORDE.starRate[4]*100)}%，详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
         · 编队最多 <b>8 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
-        · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离保留已拾取物资但无通关奖励；全员倒下则物资减半<br>
+        · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离无通关奖励，<b>拾取物资与击杀赏金减半、经验照常</b>；全员倒下则物资与经验减半<br>
         · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：10% 特殊饰品 / 否则 50% 三倍物资 / 40% 四倍物资<br>
         · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆（三种爆炸桶都会炸碎周围瓦砾并留下石头物资箱）<br>
         · <b>范围攻击技一律无差别</b>：直线贯穿（百步穿杨/毒刺飞射/穿射等）、横扫（腐臭横扫/泼火锅汤/横扫千军等）、落点范围（奔袭/燃烧瓶/喷吐强酸）都会命中范围内的<b>所有单位（敌我双方）</b>——队友挡道同样会被波及，开火前注意走位！<br>
         · 油桶爆炸/燃烧瓶会在<b>地面残留火焰 2 回合</b>：踩上或停留在火焰中会<b>燃烧 2 回合</b>（每回合掉生命与体力）<br>
         · 液氮桶炸裂会在<b>地面残留冰面 2 回合</b>：站在冰面上的单位<b>移动力视为 1</b>（离开后恢复；冰冻/禁锢状态优先级更高）<br>
-        · 毒气桶炸裂会在<b>地面残留毒气 3 回合</b>：踩上或停留在毒气中会<b>中毒 3 回合</b>（每回合损 10% 生命，可用解毒针解除）；强酸丧尸的「喷吐强酸」也会残留毒气 3 回合，踩中中毒 1 回合；冰面/火焰/毒气互相覆盖（后出现的覆盖先前的）<br>
-        · 丧尸等级 = <b>出战平均等级 − 1</b>（最低 1），每级生命/攻击/防御按基础值 +10%；「丧尸潮」额外 +${DATA.HORDE.extra} 只且奖励翻倍</div>
+        · 毒气桶炸裂会在<b>地面残留毒气 3 回合</b>：踩上或停留在毒气中会<b>中毒 3 回合</b>（每回合损 10% 生命，可用解毒针解除）；强酸丧尸的「喷吐强酸」也会残留毒气 3 回合，踩中中毒 1 回合；冰面/火焰/毒气互相覆盖（后出现的覆盖先前的）</div>
       </div>`;
     })();
     const TABS = [
       { id:'play',   name:'📖 玩法' },
+      { id:'camp',   name:'🏠 营地' },
       { id:'map',    name:'🗺️ 地图' },
-      { id:'cls',    name:'🧍 职业' },
-      { id:'talent', name:'🍀 天赋' },
+      { id:'cls',    name:'🧍 角色' },
       { id:'equip',  name:'🧰 装备' },
       { id:'fight',  name:'⚔️ 战斗' },
-      { id:'status', name:'🧪 状态' },
       { id:'enemy',  name:'🧟 敌人' },
     ];
     const groups = {
-      play:   secGoal + secLoop + secBuild + secTower + secSave,
+      play:   secGoal + secLoop + secSave,
+      camp:   secBuild + secTower,
       map:    secMap,
-      cls:    secCls + secSkill,
-      talent: secTalent,
+      cls:    secCls + secSkill + secTalent,
       equip:  secEquip,
-      fight:  secFight + secWeather + secTerrain,
-      status: secStatus,
+      fight:  secFight + secStatus + secWeather + secTerrain,
       enemy:  secZombie,
     };
     const tab = UI.wikiTab || 'play';

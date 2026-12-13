@@ -39,7 +39,7 @@ const g = Game.g;
   assert(barrel.filter.includes('155') && html.includes('T.filter ? `<span style="filter:${T.filter}">${T.icon}</span>`'), 'T4c 油桶红化滤镜数据驱动，其他地形原色输出');
 
   // ===== T5 wiki 状态表收录 =====
-  UI.wikiTab='status'; UI.openWiki();
+  UI.wikiTab='fight'; UI.openWiki();
   const sh = elems['wiki-content'].innerHTML;
   assert(sh.includes('冰冻') && sh.includes('❄️'), 'T5 百科战斗状态表含冰冻');
 

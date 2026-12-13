@@ -78,7 +78,7 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
   assert(!zone('market').pool.raider_snatcher && !zone('hospital').pool.raider_snatcher, 'T6c d1/d2 地图不出现绑匪');
 
   // ===== T7 wiki：状态表与敌人图鉴 =====
-  UI.wikiTab='status'; UI.openWiki();
+  UI.wikiTab='fight'; UI.openWiki();
   const sh = elems['wiki-content'].innerHTML;
   assert(sh.includes('禁锢') && sh.includes('无法移动'), 'T7a 百科战斗状态表含禁锢');
   UI.wikiTab='enemy'; UI.openWiki();

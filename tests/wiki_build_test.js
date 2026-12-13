@@ -14,8 +14,8 @@ const { UI, DATA, elems, Game, html } = setup();
   assert(DATA.TENT && typeof DATA.TENT.desc==='string' && DATA.TENT.maxLv===6, 'T1 TENT.desc 配置存在且 maxLv=6');
   assert(DATA.TENT.buildMats && DATA.TENT.upMats, 'T1 TENT 建造/升级材料配置存在');
 
-  // ===== T2 百科渲染：价格列与数据/函数一致 =====
-  UI.wikiTab='play'; UI.openWiki();
+  // ===== T2 百科渲染：价格列与数据/函数一致（营地页） =====
+  UI.wikiTab='camp'; UI.openWiki();
   const body = elems['wiki-content'].innerHTML;
   // 建造价直读
   assert(body.includes('建造 100｜') && body.includes('建造 130｜'), 'T2a 厨房 100 / 工坊 130 建造价直读');

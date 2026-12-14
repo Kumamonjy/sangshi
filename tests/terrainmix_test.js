@@ -13,7 +13,7 @@ const g = Game.g;
     camp:{water:5,rubble:6,ruin:5,crate:4,barrel:10,forest:6},
     factory:{water:2,rubble:15,ruin:8,crate:4,barrel:10,iceN:12,toxic:5}, street:{water:6,rubble:10,ruin:14,crate:6,barrel:3,iceN:2},
     base:{water:3,rubble:14,ruin:12,crate:5,barrel:6,iceN:9,toxic:3},
-    vault:{water:3,rubble:18,ruin:16,crate:5,barrel:5,iceN:4} };
+    vault:{rubble:18,ruin:16,crate:9,barrel:5,iceN:4} };
   assert(DATA.ZONES.length===9 && DATA.ZONES.every(z=>JSON.stringify(z.terrain)===JSON.stringify(EXP[z.id])), 'T1 九区域地形配方正确');
 
   // T2 start 按配方散布：工厂应出现 10 桶

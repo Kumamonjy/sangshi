@@ -1,7 +1,7 @@
 /* V253 百科/探索页/战斗生成 地形数量同源验证：
    DATA.ZONES[].terrain 为单一配置，百科敌情表 [wiki map] 与外出探索页均调 UI.terrainStr(Z.terrain)，
    战斗生成 Battle.buildTerrain 逐类型按 count 放置——改配置三处必须同步。
-   （注：雨天 rainRiver 会额外加 6-8 格河水，属天气机制非区域配方，本测试固定晴天排除干扰） */
+   （注：雨天 rainRiver 会按雨势额外加 2-8 格河水，属天气机制非区域配方，本测试固定晴天排除干扰） */
 const { setup, assert } = require('./_helper.js');
 const { UI, Battle, DATA, elems, Game } = setup();
 const strip = h => (h||'').replace(/<[^>]+>/g,'');   // 图标可能带 filter span，断言用纯文本

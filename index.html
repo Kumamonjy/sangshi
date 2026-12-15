@@ -1368,12 +1368,15 @@ DATA.PRODUCE = {
 };
 
 /* 天气 */
-/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.5 晴朗 / <0.75 下雨 / <0.85 浓雾 / 其余下雪），两处需保持一致 */
+/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.5 晴朗 / <0.6 小雨 / <0.7 中雨 / <0.75 大雨 / <0.85 浓雾 / 其余下雪），两处需保持一致
+   river：雨天额外生成的河水格数区间，无该字段则不是雨天 */
 DATA.WEATHERS = [
-  { id:'sunny', name:'☀️ 晴朗', desc:'视野良好，无额外影响。', prob:'50%' },
-  { id:'rain',  name:'🌧️ 下雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'25%' },
-  { id:'fog',   name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1，道具技能不受影响）。', prob:'10%' },
-  { id:'snow',  name:'❄️ 下雪', desc:'大雪封路，战斗中所有单位移动力 -1（最低为1）。', prob:'15%' },
+  { id:'sunny',     name:'☀️ 晴朗', desc:'视野良好，无额外影响。', prob:'50%' },
+  { id:'lightRain', name:'🌦️ 小雨', desc:'细雨打湿地面，随机出现 2-4 格分散的河水（不可通行）。', prob:'10%', river:[2,4] },
+  { id:'rain',      name:'🌧️ 中雨', desc:'雨势渐大，随机出现 4-6 格分散的河水（不可通行）。', prob:'10%', river:[4,6] },
+  { id:'heavyRain', name:'⛈️ 大雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'5%', river:[6,8] },
+  { id:'fog',       name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1，道具技能不受影响）。', prob:'10%' },
+  { id:'snow',      name:'❄️ 下雪', desc:'大雪封路，战斗中所有单位移动力 -1（最低为1）。', prob:'15%' },
 ];
 
 /* 地形 */
@@ -2164,7 +2167,7 @@ const Game = {
     if (lucky > 0) g.res.gold += lucky;
     // 天气
     const wroll = Math.random();
-    g.weather = wroll<0.5 ? 'sunny' : (wroll<0.75 ? 'rain' : (wroll<0.85 ? 'fog' : 'snow'));   // V346 晴50/雨25/雾10/雪15
+    g.weather = wroll<0.5 ? 'sunny' : (wroll<0.6 ? 'lightRain' : (wroll<0.7 ? 'rain' : (wroll<0.75 ? 'heavyRain' : (wroll<0.85 ? 'fog' : 'snow'))));   // V380 晴50/小雨10/中雨10/大雨5/雾10/雪15
     Game.rollVisitors();   // 家园访客每日刷新（唯一入口：过夜；无付费重刷）
     Game.renderHome();
     const hungry = alive.filter(c=>!set.has(c.id)).map(c=>c.name);
@@ -3303,9 +3306,10 @@ const UI = {
       ? CARDS[sel]()
       : `<div class="panel"><div class="wiki-p" style="text-align:center;color:var(--txt2)">👆 点击营地中的建筑，建造并使用功能；🚪 大门可外出探险</div></div>`;
     document.getElementById('build-page').innerHTML = scene + body;
-    // 天气渲染在场景上（雨/雾整体压暗）
+    // 天气渲染在场景上（雨/雾整体压暗，雨势越大越暗）
+    const RAIN_DIM = { lightRain:'brightness(.88) saturate(.92)', rain:'brightness(.78) saturate(.82)', heavyRain:'brightness(.68) saturate(.72)' };
     const sc = document.getElementById('home-camp-scene');
-    if (sc) sc.style.filter = g.weather==='rain' ? 'brightness(.72) saturate(.8)' : (g.weather==='fog' ? 'brightness(.8) contrast(.85)' : (g.weather==='snow' ? 'brightness(.95) saturate(.65)' : ''));
+    if (sc) sc.style.filter = RAIN_DIM[g.weather] || (g.weather==='fog' ? 'brightness(.8) contrast(.85)' : (g.weather==='snow' ? 'brightness(.95) saturate(.65)' : ''));
   },
 
   /* ---- 工坊三功能弹窗：打造 / 升级 / 分解 ---- */
@@ -4403,7 +4407,7 @@ const UI = {
         · 伤害公式：<b>攻击力 − 目标防御</b>，最低为 1；暴击时 × 暴击伤害倍率<br>
         · <b>休息</b>：恢复 4 点体力，且本回合受到的伤害减半（休息后本回合行动结束）<br>
         · <b>技能</b>：消耗体力，有冷却回合，详见职业图鉴<br>
-        · 天气影响：🌧️ 雨天战场随机出现 6-8 格分散河水（不可通行）；🌫️ 雾天所有单位射程 −1（最低 1）<br>
+        · 天气影响：🌦️ 小雨 / 🌧️ 中雨 / ⛈️ 大雨分别随机出现 2-4 / 4-6 / 6-8 格分散河水（不可通行）；🌫️ 雾天所有单位射程 −1（最低 1）<br>
         · <b>撤离</b>：随时可以撤离，无通关奖励；<b>已拾取物资与击杀赏金减半</b>，经验照常，且不掉落装备/搜索发现/藏品<br>
         · 角色血量归零后变为<b>重伤</b>（不真正死亡），回基地后用药物治愈才能再次出战<br>
         · 全队重伤 = 探险失败：<b>已拾取物资减半、经验减半</b>，无通关奖励（击杀赏金照常结算）
@@ -4533,7 +4537,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">同一<b>星级</b>内各类型<b>等概率</b>出现；<b>N-M 只</b>为每局丧尸数量区间；敌人从地图<b>上方随机位置</b>出现，出现深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；表格可<b>左右滑动</b>查看完整内容。丧尸属性成长见「🧟 敌人」页。</div>
       </div>
       <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>
-        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2，暴雨天照常随机产生积水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，每只按星级概率掷点（⭐${Math.round(DATA.HORDE.starRate[1]*100)}% / ⭐⭐${Math.round(DATA.HORDE.starRate[2]*100)}% / ⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}% / ⭐⭐⭐⭐+${Math.round(DATA.HORDE.starRate[4]*100)}%，详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
+        <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2，雨天（小雨/中雨/大雨）照常按雨势随机产生河水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，每只按星级概率掷点（⭐${Math.round(DATA.HORDE.starRate[1]*100)}% / ⭐⭐${Math.round(DATA.HORDE.starRate[2]*100)}% / ⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}% / ⭐⭐⭐⭐+${Math.round(DATA.HORDE.starRate[4]*100)}%，详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
@@ -4825,15 +4829,20 @@ const Battle = {
     for (let r=0;r<Battle.ROWS;r++) for (let c=0;c<Battle.COLS;c++)
       if (b.terrain[r][c]==='ruin' || b.terrain[r][c]==='forest') b.ruins[r+','+c] = 1;   // 每处废墟/树林可翻找 1 次（V307）
   },
-  /* 雨天：战场随机出现 6-8 格分散的河水（只淹空地、避让单位），
+  /* 雨天河道格数区间：小雨 2-4 / 中雨 4-6 / 大雨 6-8，非雨天返回 null */
+  rainRange() {
+    const w = DATA.WEATHERS.find(x=>x.id===Game.g.weather);
+    return (w && w.river) || null;
+  },
+  /* 雨天：战场随机出现 range 格分散的河水（只淹空地、避让单位），
      生成后做连通性校验，若把任何单位隔断则整批回滚重试 */
-  rainRiver(b) {
+  rainRiver(b, range=[6,8]) {
     const base = Battle.rainReach(b);      // 河道生成前可达的单位（容忍地图原本就存在的隔绝）
     const taken = new Set((b.units||[]).map(u=>u.row+','+u.col));
     const pool = [];
     for (let r=0;r<Battle.ROWS;r++) for (let c=0;c<Battle.COLS;c++)
       if (b.terrain[r][c]==='plain' && !taken.has(r+','+c)) pool.push([r,c]);
-    const target = Math.min(rnd(6,8), pool.length);
+    const target = Math.min(rnd(range[0], range[1]), pool.length);
     for (let attempt=0; attempt<10; attempt++) {
       // 洗牌后取前 target 格
       for (let i=pool.length-1;i>0;i--) { const j = rnd(0,i); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -5011,13 +5020,14 @@ const Battle = {
     Battle.spawnTeam(b, team);
     Battle.spawnTowers(b);
     Battle.spawnEnemies(b, Z, zLevel, 0);
-    const flood = Game.g.weather==='rain' ? Battle.rainRiver(b) : 0;
+    const rr = Battle.rainRange();
+    const flood = rr ? Battle.rainRiver(b, rr) : 0;
 
     UI.showScreen('scr-battle');
     document.querySelector('#scr-battle .b-top .flee').style.display = '';
     document.getElementById('btn-speed').textContent = '加速 x1';
     Battle.log(`── 进入 ${zone.name}（丧尸等级 Lv.${zLevel}）──`);
-    if (flood) Battle.log(`🌧️ 暴雨积水，${flood} 格化为河水（不可通行）`, 'bad');
+    if (flood) Battle.log(`🌧️ 降雨积水，${flood} 格化为河水（不可通行）`, 'bad');
     Battle.renderMap(); Battle.cellSize(); Battle.renderPanels(); Battle.renderInfo(null);
     UI.toast(`🧭 抵达 ${zone.name}，击溃所有丧尸或撤离即可结束探险`);
   },
@@ -5048,13 +5058,14 @@ const Battle = {
     Battle.spawnTeam(b, fighters);
     Battle.spawnTowers(b, H.midRow);
     Battle.spawnEnemies(b, H, zLevel, 0, g.chars.length + H.extra);   // 丧尸数 = 基地总人数 + 3
-    const flood = g.weather==='rain' ? Battle.rainRiver(b) : 0;
+    const rrH = Battle.rainRange();
+    const flood = rrH ? Battle.rainRiver(b, rrH) : 0;
     UI.showScreen('scr-battle');
     document.querySelector('#scr-battle .b-top .flee').style.display = 'none';   // 守城战不可撤离
     document.getElementById('btn-speed').textContent = '加速 x1';
     Battle.log(`── ${H.icon} 尸潮来袭！${H.name}（丧尸等级 Lv.${zLevel}，共 ${g.chars.length + H.extra} 只）──`, 'bad');
     Battle.log(`🛡️ 全员守城：${fighters.map(c=>c.name).join('、')}（各消耗 15⚡）`, 'good');
-    if (flood) Battle.log(`🌧️ 暴雨积水，${flood} 格化为河水（不可通行）`, 'bad');
+    if (flood) Battle.log(`🌧️ 降雨积水，${flood} 格化为河水（不可通行）`, 'bad');
     Battle.renderMap(); Battle.cellSize(); Battle.renderPanels(); Battle.renderInfo(null);
     UI.toast(`${H.icon} 尸潮来袭！守住营地——不可撤离`);
   },

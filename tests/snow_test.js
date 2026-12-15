@@ -1,4 +1,4 @@
-/* V380 天气：晴50/小雨10/中雨10/大雨5/雾10/雪15 + 下雪天所有单位移动力 -1（最低为1）+ 射程不受下雪影响 */
+/* V381 天气：晴50/小雨10/中雨10/大雨10/雾10/雪10 + 下雪天所有单位移动力 -1（最低为1）+ 射程不受下雪影响 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -9,7 +9,7 @@ const g = Game.g;
   const W = DATA.WEATHERS;
   assert(W.length===6 && W.map(w=>w.id).join()==='sunny,lightRain,rain,heavyRain,fog,snow', 'T1a 天气表六种：晴/小雨/中雨/大雨/雾/雪');
   assert(W.find(w=>w.id==='sunny').prob==='50%' && W.find(w=>w.id==='lightRain').prob==='10%' && W.find(w=>w.id==='rain').prob==='10%'
-    && W.find(w=>w.id==='heavyRain').prob==='5%' && W.find(w=>w.id==='fog').prob==='10%' && W.find(w=>w.id==='snow').prob==='15%', 'T1b 概率 50/10/10/5/10/15');
+    && W.find(w=>w.id==='heavyRain').prob==='10%' && W.find(w=>w.id==='fog').prob==='10%' && W.find(w=>w.id==='snow').prob==='10%', 'T1b 概率 50/10/10/10/10/10');
   assert(W.find(w=>w.id==='snow').desc.includes('移动力 -1'), 'T1c 下雪描述含移动力-1');
 
   // T2 过夜掷点：结果必属六类（含三档降雨）

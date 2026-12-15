@@ -1368,15 +1368,15 @@ DATA.PRODUCE = {
 };
 
 /* 天气 */
-/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.5 晴朗 / <0.6 小雨 / <0.7 中雨 / <0.75 大雨 / <0.85 浓雾 / 其余下雪），两处需保持一致
+/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.5 晴朗 / <0.6 小雨 / <0.7 中雨 / <0.8 大雨 / <0.9 浓雾 / 其余下雪），两处需保持一致
    river：雨天额外生成的河水格数区间，无该字段则不是雨天 */
 DATA.WEATHERS = [
   { id:'sunny',     name:'☀️ 晴朗', desc:'视野良好，无额外影响。', prob:'50%' },
   { id:'lightRain', name:'🌦️ 小雨', desc:'细雨打湿地面，随机出现 2-4 格分散的河水（不可通行）。', prob:'10%', river:[2,4] },
   { id:'rain',      name:'🌧️ 中雨', desc:'雨势渐大，随机出现 4-6 格分散的河水（不可通行）。', prob:'10%', river:[4,6] },
-  { id:'heavyRain', name:'⛈️ 大雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'5%', river:[6,8] },
+  { id:'heavyRain', name:'⛈️ 大雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'10%', river:[6,8] },
   { id:'fog',       name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1，道具技能不受影响）。', prob:'10%' },
-  { id:'snow',      name:'❄️ 下雪', desc:'大雪封路，战斗中所有单位移动力 -1（最低为1）。', prob:'15%' },
+  { id:'snow',      name:'❄️ 下雪', desc:'大雪封路，战斗中所有单位移动力 -1（最低为1）。', prob:'10%' },
 ];
 
 /* 地形 */
@@ -2167,7 +2167,7 @@ const Game = {
     if (lucky > 0) g.res.gold += lucky;
     // 天气
     const wroll = Math.random();
-    g.weather = wroll<0.5 ? 'sunny' : (wroll<0.6 ? 'lightRain' : (wroll<0.7 ? 'rain' : (wroll<0.75 ? 'heavyRain' : (wroll<0.85 ? 'fog' : 'snow'))));   // V380 晴50/小雨10/中雨10/大雨5/雾10/雪15
+    g.weather = wroll<0.5 ? 'sunny' : (wroll<0.6 ? 'lightRain' : (wroll<0.7 ? 'rain' : (wroll<0.8 ? 'heavyRain' : (wroll<0.9 ? 'fog' : 'snow'))));   // V381 晴50/小雨10/中雨10/大雨10/雾10/雪10
     Game.rollVisitors();   // 家园访客每日刷新（唯一入口：过夜；无付费重刷）
     Game.renderHome();
     const hungry = alive.filter(c=>!set.has(c.id)).map(c=>c.name);

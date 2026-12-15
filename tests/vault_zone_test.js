@@ -14,7 +14,7 @@ assert(types.every(k=>DATA.ZOMBIES[k].star===2), 'T4 敌人全部为 2★');
 assert(JSON.stringify(V.starMix)==='{"2":[7,9]}' && V.count[0]===7 && V.count[1]===9, 'T4b 星级配额仅 2★、数量 7~9');
 
 // 地形：无积水，石头/废墟多，物资箱更多（11），油桶 7、液氮桶少
-assert(!V.terrain.water && V.terrain.rubble>=15 && V.terrain.ruin>=14 && V.terrain.crate===11 && V.terrain.barrel===7 && V.terrain.iceN<=4, 'T5 无积水、物资箱 11、油桶 7、少量液氮桶');
+assert(!V.terrain.water && V.terrain.rubble>=15 && V.terrain.ruin===14 && V.terrain.crate===11 && V.terrain.barrel===7 && V.terrain.iceN<=4, 'T5 无积水、废墟 14、物资箱 11、油桶 7、少量液氮桶');
 
 // 探索界面区域卡
 elems['zone-list'] = mkEl();
@@ -27,7 +27,7 @@ assert(zh.includes('废弃金库') && zh.includes('主要产出') && zh.includes
   UI.teamSelected = [c.id];
   await Battle.start(V);
   const cnt = t => Battle.b.terrain.flat().filter(x=>x===t).length;
-  assert(cnt('crate')===11 && cnt('rubble')===18 && cnt('ruin')===16 && cnt('barrel')===7 && cnt('iceN')===4 && cnt('water')===0, `T7 战场按配方生成（箱${cnt('crate')}/石${cnt('rubble')}/墟${cnt('ruin')}/桶${cnt('barrel')}/氮${cnt('iceN')}/水${cnt('water')}）`);
+  assert(cnt('crate')===11 && cnt('rubble')===18 && cnt('ruin')===14 && cnt('barrel')===7 && cnt('iceN')===4 && cnt('water')===0, `T7 战场按配方生成（箱${cnt('crate')}/石${cnt('rubble')}/墟${cnt('ruin')}/桶${cnt('barrel')}/氮${cnt('iceN')}/水${cnt('water')}）`);
   const es = Battle.b.units.filter(u=>u.side==='enemy');
   assert(es.length>=7 && es.length<=9, `T8 敌人数 7~9（${es.length}）`);
   assert(es.every(u=>V.pool[u.zombieType]), 'T9 敌人全部来自本图概率池');

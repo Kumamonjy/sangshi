@@ -4589,32 +4589,27 @@ const UI = {
         const rate = Math.round((Z.dropRate||0.2)*100);
         return `${rate}% · ${Z.dropSlot==='weapon'?'仅武器':'全类型'}<br>${top}`;
       };
-      /* V388 合并「探险地图」与「敌情与地形」为一张表：
-         区域（含危险度/数量/简介≤40字）｜产出｜装备掉落｜地形｜星级配额｜敌人构成 */
+      /* V389：区域（危险度/深度/简介≤40字）｜产出｜装备掉落｜地形｜星级配额（逐星级换行） */
       const zRows = DATA.ZONES.map(z=>{
         const Z = Battle.zoneDef(z);
         const mix = Z.starMix || { 1: Z.count };
-        const groups = {};
-        Object.keys(Z.pool).forEach(k=>{ const st=(DATA.ZOMBIES[k]||{}).star||0; (groups[st]=groups[st]||[]).push(DATA.ZOMBIES[k] ? DATA.ZOMBIES[k].icon+' '+DATA.ZOMBIES[k].name : k); });
-        const pool = Object.keys(groups).sort((a,b)=>a-b).map(st=>`${'⭐'.repeat(Number(st))}：${groups[st].join('/')}`).join('　');
-        /* V387 星级配额：直接展示每个星级每局出现几只（同 starMixStr，a===b 时只显示单数） */
-        const quota = Object.entries(mix).map(([st,[a,b]])=>`${'⭐'.repeat(Number(st))}×${a===b?a:`${a}~${b}`}`).join('　');
+        /* V387 星级配额：直接展示每个星级每局出现几只（同 starMixStr，a===b 时只显示单数）；V389 每个星级单独一行 */
+        const quota = Object.entries(mix).map(([st,[a,b]])=>`${'⭐'.repeat(Number(st))}×${a===b?a:`${a}~${b}`}`).join('<br>');
         const bonus = Object.entries(Z.bonusPool||{}).map(([id,rate])=>`${(DATA.ZOMBIES[id]||{}).name||id} ${Math.round(rate*100)}%`).join(' / ');
         const boss = Z.boss ? `<br><b style="color:var(--yellow)">Boss：${(DATA.ZOMBIES[Z.bossType||'behemoth']||{}).name||''}</b>` : '';
         const brief = (z.brief || z.desc || '').slice(0, 40);   // V388 第一列简介不超过 40 字
         return `<tr>
-          <td><b>${z.icon} ${z.name}</b><br><span style="font-size:11px;color:var(--yellow)">${'★'.repeat(Z.danger)}</span><span style="font-size:11px;color:var(--txt2)"> · ${Z.count[0]}-${Z.count[1]} 只${Z.spawnRows>3?` · 上方 ${Z.spawnRows} 行`:''}</span><div style="font-size:11px;color:var(--txt2);margin-top:2px">${brief}</div></td>
+          <td><b>${z.icon} ${z.name}</b><br><span style="font-size:11px;color:var(--yellow)">${'★'.repeat(Z.danger)}</span>${Z.spawnRows>3?`<span style="font-size:11px;color:var(--txt2)"> · 上方 ${Z.spawnRows} 行出现</span>`:''}<div style="font-size:11px;color:var(--txt2);margin-top:2px">${brief}</div></td>
           <td>${UI.lootRangeStr(Z.main, Z.danger)}<br>＋ ${UI.lootRangeStr(Z.sub, Z.danger)}</td>
           <td style="white-space:nowrap">${dropStr(z)}</td>
           <td>${UI.terrainStr(Z.terrain)}</td>
           <td style="white-space:nowrap"><b style="color:var(--txt)">${quota}</b>${boss}${bonus?`<br><span style="font-size:11px;color:var(--txt2)">彩蛋：${bonus}</span>`:''}</td>
-          <td>${pool}</td>
         </tr>`;
       }).join('');
       return `
       <div class="wiki-sec panel"><h4>🗺️ 探险地图与敌情（${DATA.ZONES.length} 张）</h4>
-        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:25%"><col style="width:17%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:18%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th><th>敌人构成（星级内等概率）</th></tr>${zRows}</table></div>
-        <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从该星池<b>等概率</b>抽取类型），各星数量相加即该区域总敌人数；<b>N-M 只</b>为总数区间<br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长见「🧟 敌人」页</div>
+        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:28%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:24%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}</table></div>
+        <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从该星池<b>等概率</b>抽取类型），各星数量相加即该区域总敌人数<br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
         <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：商业街掉装备时约半数为水晶鞋、军事基地掉装备时约半数为电击警棍、野外营地必掉装备中约三成为电击警棍；特殊饰品（熊熊/兔兔）<b>任何区域</b>都有概率掉落（「仅武器」区域除外）<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
       </div>
       <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>

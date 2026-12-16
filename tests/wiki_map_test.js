@@ -8,7 +8,7 @@ const body = elems['wiki-content'].innerHTML;
 
 // T1 分页标签
 assert(body.includes("UI.wikiTab='map'") && body.includes('🗺️ 地图'), 'T1 百科新增地图分页标签');
-assert(body.includes('🗺️ 探险地图（9 张）'), 'T2 地图页标题显示总数');
+assert(body.includes('🗺️ 探险地图与敌情（9 张）'), 'T2 地图页标题显示总数（V388 合并为一张表）');
 
 // T3 七个区域全部列出（含新图）
 assert(DATA.ZONES.every(z=>body.includes(z.name)) && body.includes('废弃加油站') && body.includes('林场'),
@@ -21,20 +21,24 @@ assert(body.includes('★★★★') && body.includes('💰 12-20') && body.incl
 assert(!body.includes('解锁'), 'T4b 地图页不再显示解锁天数');
 
 // T5 敌情：概率构成 + Boss 标注
-assert(body.includes('🧭 敌情与地形') && body.includes('Boss：暴君变异体'), 'T5a 敌情表标注基地 Boss');
+assert(body.includes('🗺️ 探险地图与敌情') && body.includes('Boss：暴君变异体'), 'T5a 合并表标注基地 Boss');
+assert(!body.includes('🧭 敌情与地形'), 'T5a2 敌情与地形独立表格已合并（V388）');
 assert(body.includes('长舌丧尸') && body.includes('自爆丧尸') && body.includes('暴君变异体'), 'T5b 敌情表列出丧尸名称');
 assert(DATA.ZONES.every(z=>body.includes(`${z.count[0]}-${z.count[1]} 只`)), 'T5c 每区域显示丧尸数量区间');
 
-// T5e 敌情表布局：列顺序 区域→地形→星级配额→丧尸构成，加宽列 + 横向滚动（V387）
-assert(body.includes('<th>区域</th><th>地形</th><th>星级配额</th><th>丧尸构成（星级内等概率）</th>'), 'T5e 敌情表列顺序为 区域/地形/星级配额/丧尸构成');
-assert(body.includes('width:20%') && body.includes('width:22%') && body.includes('width:24%') && body.includes('width:34%'), 'T5f 敌情表列宽 20/22/24/34');
+// T5e 合并表布局：列顺序 区域→产出→装备掉落→地形→星级配额→敌人构成，加宽 + 横向滚动（V388）
+assert(body.includes('<th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th><th>敌人构成（星级内等概率）</th>'), 'T5e 合并表列顺序 区域/产出/掉落/地形/配额/构成');
+assert(body.includes('width:25%') && body.includes('width:17%') && body.includes('width:16%') && body.includes('width:18%'), 'T5f 合并表列宽 25/17/12/12/16/18');
 // T5g 星级配额：每个地图每个星级出现几只（V387）
 assert(body.includes('⭐×2~3'), 'T5g1 医院 1★ 配额 2~3 只');
 assert(body.includes('⭐⭐×7~9'), 'T5g2 废弃金库 2★ 配额 7~9 只');
 assert(body.includes('⭐⭐⭐×3~4') && body.includes('⭐⭐⭐⭐×0~1'), 'T5g3 军事基地 3★/4★ 配额区间');
 assert(body.includes('⭐⭐⭐×1'), 'T5g4 固定数量星级只显示单个数（×1）');
-assert(body.includes('星级配额') && body.includes('表示 1★ 敌人每局 2~3 只'), 'T5g5 配额含义说明');
+assert(body.includes('星级配额') && body.includes('表示 1★ 每局 2~3 只'), 'T5g5 配额含义说明');
 assert(body.includes('彩蛋：') && body.includes('暴君变异体 20%'), 'T5g6 工厂彩蛋敌人单独标注，不混入配额');
+// T5h 第一列简介 ≤40 字（V388）
+assert(DATA.ZONES.every(z=>z.brief && z.brief.length<=40), 'T5h1 每个区域都有 ≤40 字的 brief');
+assert(DATA.ZONES.every(z=>body.includes(z.brief)), 'T5h2 合并表第一列使用 brief 简介');
 
 // T6 地形配方
 assert(body.includes('🛢️</span>20') && body.includes('🌊4'), 'T6 地形配方（加油站油桶红化 20 只/医院积水 4，V334）');

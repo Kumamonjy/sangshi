@@ -1,4 +1,4 @@
-/* V320 自爆丧尸：自爆伤害 = 攻击力 × 400%（原固定 80 点）；相邻 1 格、中毒 3 回合、幂等防重复爆炸 */
+/* V383 自爆丧尸：自爆伤害 = 攻击力 × 400%；范围改为周围一圈（含斜角 8 格，与油桶一致）；中毒 3 回合、幂等防重复爆炸 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -10,11 +10,11 @@ const mkB = () => ({ units:[], selected:null, pendingSkill:null, terrain:Array.f
 (async () => {
   const cfg = DATA.ZOMBIES.bomber;
   assert(cfg.explodeRate===4 && !cfg.explodeDmg, 'T1 配置 explodeRate:4（400% 攻击力，移除固定 80）');
-  assert(cfg.desc.includes('400% 攻击力'), 'T2 图鉴描述含 400% 攻击力');
+  assert(cfg.desc.includes('400% 攻击力') && cfg.desc.includes('周围一圈') && cfg.desc.includes('8 格'), 'T2 图鉴描述含 400% 攻击力与周围一圈 8 格');
 
   const b = mkB(); Battle.b = b;
   const civ = Game.createChar('civilian','民1',false); Game.g.chars.push(civ);
-  const a1 = Battle.mkAlly(civ, 3, 4); a1.def = 0; a1.hp = a1.maxHp = 9999; b.units.push(a1);   // 相邻
+  const a1 = Battle.mkAlly(civ, 3, 4); a1.def = 0; a1.hp = a1.maxHp = 9999; b.units.push(a1);   // 相邻（正交）
   const z = Battle.mkZombie('bomber', 3, 3, false); b.units.push(z);
   assert(z.atk > 0, `T3 自爆丧尸攻击力 ${z.atk}`);
 
@@ -23,16 +23,23 @@ const mkB = () => ({ units:[], selected:null, pendingSkill:null, terrain:Array.f
   assert(dmg1 === Math.round(z.atk * 4), `T4 自爆伤害 = 攻击力×400%（期望 ${Math.round(z.atk*4)}，实际 ${dmg1}）`);
   assert(a1.sts.poison && a1.sts.poison.t===3, 'T5 幸存者陷入中毒 3 回合');
 
+  // T5b 斜角同样被波及（V383：范围由正交 4 格扩为周围一圈 8 格）
+  const civD = Game.createChar('civilian','民D',false); Game.g.chars.push(civD);
+  const aD = Battle.mkAlly(civD, 4, 4); aD.def = 0; aD.hp = aD.maxHp = 9999; b.units.push(aD);
+  const zD = Battle.mkZombie('bomber', 3, 3, false); b.units.push(zD);
+  await Battle.explode(zD);
+  assert(9999 - aD.hp === Math.round(zD.atk*4), `T5b 斜角相邻角色被波及（伤害 ${9999-aD.hp}）`);
+
   const hpMid = a1.hp;
   await Battle.explode(z);
   assert(a1.hp === hpMid, 'T6 exploded 幂等：重复调用不再造成伤害');
 
   const civ2 = Game.createChar('civilian','民2',false); Game.g.chars.push(civ2);
-  const a2 = Battle.mkAlly(civ2, 8, 8); a2.hp = a2.maxHp = 9999; b.units.push(a2);
+  const a2 = Battle.mkAlly(civ2, 9, 8); a2.hp = a2.maxHp = 9999; b.units.push(a2);
   const z2 = Battle.mkZombie('bomber', 7, 7, false); b.units.push(z2);
   z2.exploded = false;
   await Battle.explode(z2);
-  assert(a2.hp === 9999, 'T7 相距 2 格不受波及（范围仍为相邻 1 格）');
+  assert(a2.hp === 9999, 'T7 相隔 2 格（切比雪夫距离 2）不受波及');
 
   // T8 真实击杀触发（V340 回归：受击濒死路径 applyDamage 内部触发，而非直调 explode）
   const civ3 = Game.createChar('civilian','民3',false); Game.g.chars.push(civ3);

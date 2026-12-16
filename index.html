@@ -956,7 +956,7 @@ DATA.ZOMBIES = {
   savage:  { name:'凶猛丧尸', icon:'🦍', desc:'肌肉极度发达的变异体，凶残嗜血，攻击性极强。狂暴撕咬后会陷入亢奋状态。',
              base:{ maxHp:250, atk:55, def:10, range:1, move:4, critRate:5, critDmg:150 }, exp:22, gold:[4,6], weight:12,
              skills:[{ name:'狂暴撕咬', desc:'对 1 格内一名敌人造成 160% 攻击力的伤害，并使自身进入「强力」状态持续 2 回合（攻击力 +20%）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.6, range:1, selfStrong:2 }] },
-  bomber:  { name:'自爆丧尸', icon:'💥', desc:'体内滋生易燃气体的变异体，濒死时会发生剧烈爆炸：对相邻 1 格角色造成 400% 攻击力的爆炸伤害并使其陷入中毒（3 回合）；爆炸还会连锁引爆相邻爆炸桶，并炸碎相邻石头（原地留下石头物资箱）。',
+  bomber:  { name:'自爆丧尸', icon:'💥', desc:'体内滋生易燃气体的变异体，濒死时会发生剧烈爆炸：对周围一圈（含斜角共 8 格）的角色造成 400% 攻击力的爆炸伤害并使其陷入中毒（3 回合）；爆炸还会连锁引爆周围一圈的爆炸桶，并炸碎周围一圈的石头（原地留下石头物资箱）。',
              base:{ maxHp:160, atk:25, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:14, gold:[2,3], explodeRate:4 },
   gasbag:  { name:'毒气丧尸', icon:'🤢', desc:'行走毒源，攻击即释放毒气：对相邻 1 格所有角色造成 110% 攻击力伤害并使其陷入中毒（5 回合）。',
              base:{ maxHp:200, atk:35, def:5, range:1, move:1, critRate:5, critDmg:150 }, exp:16, gold:[3,4], gasMult:1.1 },
@@ -6178,7 +6178,7 @@ const Battle = {
       Battle.subtitle(`${S.icon} ${sent}`);
     }
   },
-  /* 自爆丧尸：死亡（击杀/毒发/燃烧身亡均触发）时对相邻 1 格的所有角色造成爆炸伤害并使幸存者中毒；波及相邻桶连锁引爆、相邻瓦砾清除（V348 与 AOE 一致） */
+  /* 自爆丧尸：死亡（击杀/毒发/燃烧身亡均触发）时对周围一圈（含斜角 8 格）的所有角色造成爆炸伤害并使幸存者中毒；波及相邻桶连锁引爆、相邻瓦砾清除（V383 与油桶一致改为 8 格） */
   async explode(u) {
     if (u.exploded) return;
     u.exploded = true;
@@ -6204,7 +6204,7 @@ const Battle = {
         if (Battle.isBarrelLike(Battle.b.terrain[rr][cc])) await Battle.explodeBarrel(rr, cc, u);
       }
     }
-    Battle.b.units.filter(x=>x.hp>0 && x.side==='ally' && Battle.manhattan(x,u)<=1).forEach(v=>{
+    Battle.b.units.filter(x=>x.hp>0 && x.side==='ally' && Math.max(Math.abs(x.row-u.row), Math.abs(x.col-u.col))<=1).forEach(v=>{
       Battle.rawDamage(v, DMG, u);
       if (v.hp <= 0) {
         if (v.isTower) { Battle.towerDown(v); return; }   // 工事被炸毁：本场消失，不计击杀

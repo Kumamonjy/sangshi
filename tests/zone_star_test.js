@@ -29,7 +29,7 @@ const g = Game.g;
   const c = Game.createChar('soldier','探索员',false); c.stamina=999; c.injured=false; c.level=5; g.chars.push(c);
   UI.teamSelected = [c.id];
   await Battle.start(DATA.ZONES.find(z=>z.id==='market'));
-  const mktZ = Battle.b.units.find(u=>u.side==='enemy' && u.zombieType==='walker');
+  const mktZ = Battle.b.units.find(u=>u.side==='enemy');   // V385：不再假设必出 walker（池内 55% × 4 只仍有缺口），改按实际类型校验成长
   const mktLv = Battle.b.zLevel;
   c.stamina = 999;
   await Battle.start(DATA.ZONES.find(z=>z.id==='base'));
@@ -37,8 +37,8 @@ const g = Game.g;
   const baseLv = Battle.b.zLevel;
   assert(mktLv===3, `T4a 1★ 超市丧尸等级 = 平均-1-1 → ${mktLv}`);
   assert(baseLv===5, `T4b 4★ 基地丧尸等级 = 平均-1+1（V332 修正表） → ${baseLv}`);
-  const W = DATA.ZOMBIES.walker.base.maxHp;
-  assert(mktZ.maxHp===Math.round(W*(1+0.1*(mktLv-1))), `T4c 超市丧尸按 Lv${mktLv} 成长（+10%/级）`);
+  const W = DATA.ZOMBIES[mktZ.zombieType].base.maxHp;
+  assert(mktZ.maxHp===Math.round(W*(1+0.1*(mktLv-1))), `T4c 超市丧尸（${mktZ.zombieType}）按 Lv${mktLv} 成长（+10%/级）`);
   const bz = DATA.ZOMBIES[baseZ.zombieType].base.maxHp;
   assert(baseZ.maxHp===Math.round(bz*(1+0.1*(baseLv-1))), `T4d 基地丧尸按 Lv${baseLv} 成长（+10%/级）`);
 

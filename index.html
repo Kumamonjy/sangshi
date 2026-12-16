@@ -4554,7 +4554,7 @@ const UI = {
         · 编队最多 <b>8 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
         · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离无通关奖励，<b>拾取物资与击杀赏金减半、经验照常</b>；全员倒下则物资与经验减半<br>
         · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：10% 特殊饰品 / 否则 50% 三倍物资 / 40% 四倍物资<br>
-        · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆（三种爆炸桶都会炸碎周围瓦砾并留下石头物资箱）<br>
+        · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆（三种爆炸桶都会炸碎周围瓦砾并留下石头物资箱）；敌人若被石头彻底堵死，会用普通攻击砸开挡路的石头（不产生物资箱）<br>
         · <b>范围攻击技一律无差别</b>：直线贯穿（百步穿杨/毒刺飞射/穿射等）、横扫（腐臭横扫/泼火锅汤/横扫千军等）、落点范围（奔袭/燃烧瓶/喷吐强酸）都会命中范围内的<b>所有单位（敌我双方）</b>——队友挡道同样会被波及，开火前注意走位！<br>
         · 油桶爆炸/燃烧瓶会在<b>地面残留火焰 2 回合</b>：踩上或停留在火焰中会<b>燃烧 2 回合</b>（每回合掉生命与体力）<br>
         · 液氮桶炸裂会在<b>地面残留冰面 2 回合</b>：站在冰面上的单位<b>移动力视为 1</b>（离开后恢复；冰冻/禁锢状态优先级更高）<br>
@@ -7253,6 +7253,48 @@ const Battle = {
     }
     return false;
   },
+  /* 是否被障碍完全隔断（只按地形判定、无视单位阻挡）：与所有角色都不在同一块可通行区域 */
+  isSealedOff(u, foes) {
+    const seen = new Set([u.row+','+u.col]);
+    const q = [[u.row,u.col]];
+    while (q.length) {
+      const [r,c] = q.shift();
+      [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr,nc])=>{
+        const k = nr+','+nc;
+        if (seen.has(k) || !Battle.isPassable(nr,nc)) return;
+        seen.add(k); q.push([nr,nc]);
+      });
+    }
+    return !foes.some(a=>a.hp>0 && seen.has(a.row+','+a.col));
+  },
+  /* 被障碍完全挡住时的破障：用一次普通攻击砸碎相邻石头（不产生石头物资箱），
+     多块相邻时优先砸「离最近角色最近」的那一块；每回合最多一次，消耗本回合行动 */
+  async enemyBreakObstacle(u, foes) {
+    if (!Battle.isSealedOff(u, foes)) return false;
+    const cands = [[1,0],[-1,0],[0,1],[0,-1]]
+      .map(([dr,dc])=>[u.row+dr, u.col+dc])
+      .filter(([r,c])=>Battle.inMap(r,c) && Battle.b.terrain[r][c]==='rubble');
+    if (!cands.length) return false;
+    let best = null, bestD = 1e9;
+    cands.forEach(([r,c])=>foes.forEach(a=>{
+      if (a.hp<=0) return;
+      const d = Math.abs(a.row-r)+Math.abs(a.col-c);
+      if (d < bestD) { bestD = d; best = [r,c]; }
+    }));
+    if (!best) return false;
+    const [r,c] = best;
+    if (u.range<=1) Battle.fxLunge(u, { row:r, col:c });
+    else await Battle.fxProjectile(u, { row:r, col:c }, '🟢');
+    await Battle.sleep(180);
+    Battle.b.terrain[r][c] = 'plain';   // 敌方破障不留物资箱，避免被反手捡走
+    Battle.floatDmg(r, c, '💥', '#d0c090');
+    Battle.subtitle(`🪨 ${u.name} 砸开挡路的石头`);
+    Battle.log(`🪨 ${u.name} 被彻底挡住去路，砸碎了挡路的石头`, '');
+    u.hasAttacked = true;
+    Battle.renderMap(); Battle.renderPanels();
+    await Battle.sleep(220);
+    return true;
+  },
   async _aiActCore(u, foes) {
     const b = Battle.b;
     if (!foes.length) return;
@@ -7318,6 +7360,12 @@ const Battle = {
       if (u.sts && u.sts.bleed) await Battle.bleedTick(u);
       if (u.side==='ally') { u.hasAttacked = true; Battle.checkExp(u); }
       Battle.checkBattleEnd();
+    } else if (u.side==='enemy') {
+      // 完全被障碍隔断且无普攻目标 → 用普通攻击砸开相邻石头（不使用技能破障）
+      if (await Battle.enemyBreakObstacle(u, foes)) {
+        if (u.sts && u.sts.bleed) await Battle.bleedTick(u);
+        Battle.checkBattleEnd();
+      }
     } else if (u.side==='ally') {
       // 我方自动行动：不移动（原地攻击或休息）；无普攻目标 → 与手动休息按钮一致：恢复 4 体力 + 减伤（isDefending）+ 流血结算
       u.isDefending = true; u.hasAttacked = true; u.hasMoved = true;

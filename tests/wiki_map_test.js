@@ -25,9 +25,16 @@ assert(body.includes('🧭 敌情与地形') && body.includes('Boss：暴君变�
 assert(body.includes('长舌丧尸') && body.includes('自爆丧尸') && body.includes('暴君变异体'), 'T5b 敌情表列出丧尸名称');
 assert(DATA.ZONES.every(z=>body.includes(`${z.count[0]}-${z.count[1]} 只`)), 'T5c 每区域显示丧尸数量区间');
 
-// T5e 敌情表布局：列顺序 区域→地形→丧尸构成，加宽列 + 横向滚动（V207）
-assert(body.includes('<th>区域</th><th>地形</th><th>丧尸构成（星级 · 等概率）</th>'), 'T5e 敌情表列顺序为 区域/地形/丧尸构成（V327 等概率）');
-assert(body.includes('width:22%') && body.includes('width:28%') && body.includes('width:50%'), 'T5f 敌情表列宽 22/28/50');
+// T5e 敌情表布局：列顺序 区域→地形→星级配额→丧尸构成，加宽列 + 横向滚动（V387）
+assert(body.includes('<th>区域</th><th>地形</th><th>星级配额</th><th>丧尸构成（星级内等概率）</th>'), 'T5e 敌情表列顺序为 区域/地形/星级配额/丧尸构成');
+assert(body.includes('width:20%') && body.includes('width:22%') && body.includes('width:24%') && body.includes('width:34%'), 'T5f 敌情表列宽 20/22/24/34');
+// T5g 星级配额：每个地图每个星级出现几只（V387）
+assert(body.includes('⭐×2~3'), 'T5g1 医院 1★ 配额 2~3 只');
+assert(body.includes('⭐⭐×7~9'), 'T5g2 废弃金库 2★ 配额 7~9 只');
+assert(body.includes('⭐⭐⭐×3~4') && body.includes('⭐⭐⭐⭐×0~1'), 'T5g3 军事基地 3★/4★ 配额区间');
+assert(body.includes('⭐⭐⭐×1'), 'T5g4 固定数量星级只显示单个数（×1）');
+assert(body.includes('星级配额') && body.includes('表示 1★ 敌人每局 2~3 只'), 'T5g5 配额含义说明');
+assert(body.includes('彩蛋：') && body.includes('暴君变异体 20%'), 'T5g6 工厂彩蛋敌人单独标注，不混入配额');
 
 // T6 地形配方
 assert(body.includes('🛢️</span>20') && body.includes('🌊4'), 'T6 地形配方（加油站油桶红化 20 只/医院积水 4，V334）');

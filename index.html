@@ -882,6 +882,16 @@ DATA.CLASSES = {
     base:{ maxHp:160, maxStamina:100, atk:25, def:5, range:1, move:2, critRate:5, critDmg:150 },
     price:170
   },
+  engineer: {
+    name:'工程师', icon:'🛠️', color:'eng', desc:'废土工程师，擅长就地改造地形：用碎石铺出路障，封锁丧尸的冲锋路线，为队友创造输出窗口。',
+    avatars:['🛠️','👷','🧑‍🔧','🏗️','⚙️','🧰'],
+    food:2,
+    skills:[
+      { name:'铺设路障', desc:'消耗25体力，在1格内（上下左右）选择一处空地铺设石头路障，阻挡通行；路障可被攻击清除，清除后原地留下石头物资箱。', cost:25, cd:3, type:'build', shape:'aoe', build:'rubble', range:1, emptyCell:true },
+    ],
+    base:{ maxHp:280, maxStamina:120, atk:35, def:15, range:1, move:3, critRate:5, critDmg:150 },
+    price:160
+  },
   musician: {
     name:'音乐家', icon:'🎵', color:'mus', desc:'用旋律鼓舞人心的演奏者：「演奏音乐」为 2 格内所有友方（含自己）恢复体力——人越多越划算，是队伍的续航引擎。',
     avatars:['🎵','🎻','🎹','🎺','🥁','🎤'],
@@ -5841,6 +5851,14 @@ const Battle = {
       return Battle.doRegenAoe(u, victims);
     }
     const skRange = sk.range || u.range;
+    if (sk.type==='build') {
+      // 工程师铺路障：仅自身 1 格内（曼哈顿）的空地，不覆盖任何单位/地形
+      b.mode='skill'; b.targetMode='build';
+      b.targetSet = Battle.attackCells(u, skRange, sk.equipSkill)
+        .filter(([r,c])=>!Battle.unitAt(r,c) && b.terrain[r][c]==='plain');
+      if (!b.targetSet.length) { UI.toast('1 格内没有可铺设路障的空地'); b.mode=null; b.targetMode=null; return; }
+      return Battle.renderMap();
+    }
     if (sk.type==='heal') {
       b.mode='skill'; b.targetMode='heal';
       const hc = Battle.attackCells(u, skRange, sk.equipSkill).concat(sk.includeSelf ? [[u.row,u.col]] : []);
@@ -6584,6 +6602,24 @@ const Battle = {
     const b = Battle.b;
     const sk = p.sk || b.pendingSkill || (u.skills&&u.skills[0]) || u.skill;
     if (u.hasAttacked) { UI.toast('本回合已攻击过'); return; }
+    if (sk.type==='build') {
+      // 工程师铺设路障：落点必须是射程内的空地且无单位；写入石头地形（不可通行）
+      const [br, bc] = p.cell || [];
+      if (!Battle.inMap(br, bc) || Battle.unitAt(br, bc) || b.terrain[br][bc] !== 'plain') { UI.toast('该格无法铺设路障'); return; }
+      Battle.paySkillCost(u, sk);
+      if (u.side==='ally') u.hasAttacked = true;
+      b.terrain[br][bc] = sk.build || 'rubble';
+      Battle.fxAt(br, bc, 'hit-white', 300);
+      Battle.floatDmg(br, bc, '🪨', '#d0c090');
+      Battle.subtitle('🪨 路障就位');
+      Battle.log(`${u.name} 铺设了石头路障，阻挡通行`, 'good');
+      b.mode=null; b.targetSet=null; b.targetMode=null; b.moveSet=null; b.pendingSkill=null;
+      await Battle.sleep(220);
+      Battle.renderMap(); Battle.renderPanels(); Battle.renderInfo(u);
+      Battle.checkAllActed();
+      Battle.checkBattleEnd();
+      return;
+    }
     Battle.fxAt(u.row, u.col, 'cast-glow', 400);   // sangshi 风格：技能施放金光
     Battle.paySkillCost(u, sk);            // 体力与 CD（与治疗/续航共用）
     if (u.side==='ally') u.hasAttacked = true;   // 行动标记仅我方需要（V224：丧尸标记会跨回合残留，误导玩家以为它已行动）

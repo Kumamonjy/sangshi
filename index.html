@@ -4609,7 +4609,7 @@ const UI = {
       return `
       <div class="wiki-sec panel"><h4>🗺️ 探险地图与敌情（${DATA.ZONES.length} 张）</h4>
         <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:28%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:24%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}</table></div>
-        <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从该星池<b>等概率</b>抽取类型），各星数量相加即该区域总敌人数<br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
+        <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从<b>全局</b>该星级的同类敌人中等概率抽取，每只独立掷骰<b>可重复</b>），各星数量相加即该区域总敌人数<br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
         <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：商业街掉装备时约半数为水晶鞋、军事基地掉装备时约半数为电击警棍、野外营地必掉装备中约三成为电击警棍；特殊饰品（熊熊/兔兔）<b>任何区域</b>都有概率掉落（「仅武器」区域除外）<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
       </div>
       <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>
@@ -5011,8 +5011,18 @@ const Battle = {
     return Object.keys(DATA.ZOMBIES).filter(k=>DATA.ZOMBIES[k].star===st && DATA.ZOMBIES[k].species==='zombie' && !DATA.ZOMBIES[k].boss);
   },
   /* 敌方从顶部生成：V280 星级配额制——按 starMix 各星数量区间掷骰，V327 该星类型等概率抽取；
+     V390 类型改为「全局物种池」：同星级从全局所有该物种敌人中等概率抽取（可重复），
+     地图 pool 只用于声明本图会出现哪些物种（丧尸 / 劫掠者），不再作为类型白名单；
      无 starMix（尸潮等）回退旧逻辑：数量按区间（+丧尸潮加成）或指定数量，类型同样等概率抽，Boss 按区域配置；
      V359 尸潮（starRate）改为固定总数下逐只按星级概率抽取 */
+  /* V390 全局物种池：某地图某星级的候选敌人 = 全局所有「该星级 + 本图允许物种 + 非 Boss」的敌人 */
+  zoneStarPool(Z, st) {
+    const species = new Set(Object.keys(Z.pool||{}).map(k=>(DATA.ZOMBIES[k]||{}).species).filter(Boolean));
+    return Object.keys(DATA.ZOMBIES).filter(k=>{
+      const z = DATA.ZOMBIES[k];
+      return z && z.star===Number(st) && !z.boss && species.has(z.species);
+    });
+  },
   spawnEnemies(b, Z, zLevel, extra, countOverride) {
     const pickType = pool => { const ks = Object.keys(pool); return ks.length ? ks[Math.floor(Math.random()*ks.length)] : null; };
     /* V377 出生深度按区域配置：默认顶部 3 行，spawnRows 可扩到更多行（林场 7 / 金库 6） */
@@ -5020,10 +5030,9 @@ const Battle = {
     const spawnPos = zt => zt && Battle.findFree(b, 0, rows-1);
     if (Z.starMix && countOverride==null) {
       Object.entries(Z.starMix).forEach(([st, [a, z]])=>{
+        const cand = Battle.zoneStarPool(Z, st);   // V390 全局物种池（等概率、可重复）
         for (let i=0, n=rnd(a, z); i<n; i++) {
-          const sub = {};
-          Object.entries(Z.pool).forEach(([k, w])=>{ if ((DATA.ZOMBIES[k]||{}).star===Number(st)) sub[k]=w; });
-          const zt = pickType(Object.keys(sub).length ? sub : Z.pool);
+          const zt = cand.length ? cand[Math.floor(Math.random()*cand.length)] : pickType(Z.pool);
           const pos = spawnPos(zt);
           if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel));
         }

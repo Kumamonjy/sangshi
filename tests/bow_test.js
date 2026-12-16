@@ -8,6 +8,10 @@ const g = Game.g;
 const SL = DATA.EQUIPS.slingshot, BOW = DATA.EQUIPS.bow, ST = DATA.EQUIPS.stick;
 assert(SL && SL.slot==='weapon' && SL.stats.atk===5 && SL.range===2, 'T1a 弹弓：攻+5 / 射程 2');
 assert(BOW && BOW.slot==='weapon' && BOW.stats.atk===5 && BOW.range===3, 'T1b 木弓：攻+5 / 射程 3（V338 削弱）');
+// V386：木弓也带「精准射箭」（与复合弓同名同系数：3 格单体 150% / 20⚡ / CD3）
+assert(BOW.skill && BOW.skill.name==='精准射箭' && BOW.skill.shape==='target' && BOW.skill.range===3
+  && BOW.skill.mult===1.5 && BOW.skill.cost===20 && BOW.skill.cd===3, 'T1b2 木弓自带技能「精准射箭」（150%/20⚡/CD3/射程3）');
+assert(BOW.desc.includes('精准射箭') && BOW.desc.includes('150%'), 'T1b3 木弓 desc 同步技能说明');
 assert(ST.range===1, 'T1c 木棍补 range:1（近战统一）');
 const rSl = REC('slingshot'), rBow = REC('bow');
 assert(rSl && CC('slingshot').gold===rSl.cost.gold && CC('slingshot').wood===rSl.cost.wood && CC('slingshot').fabric===rSl.cost.fabric, 'T1d 弹弓配方与 craftCost 派生一致');
@@ -44,6 +48,7 @@ const u = Battle.mkAlly(soldier, 5, 5);
 Battle.b = { units:[u], selected:u, terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
   mode:null, turn:1, phase:'player', weather:'sunny', stats:{}, log:[], logEl:null, loot:{gold:0,med:0,metal:0,food:0,fabric:0,wood:0}, ruins:{}, over:false, subtitleT:null, zLevel:1, speed:1, zone:DATA.ZONES[0], doubledReward:false };
 assert(u.range===3, 'T4a mkAlly 射程 3（武器加成生效）');
+assert(u.skills.some(s=>s.name==='精准射箭'), 'T4a2 穿木弓的角色战斗技能表含「精准射箭」');
 const foe = Battle.mkZombie('walker', 5, 8, 1);  // 距离 3
 Battle.b.units.push(foe);
 const atkSet = Battle.attackCells(u, u.range);

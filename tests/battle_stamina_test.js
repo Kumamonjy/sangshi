@@ -73,6 +73,29 @@ const HIT = { name:'测试重击', desc:'', cost:30, cd:3, type:'attack', shape:
     assert(c.stamina === 0, `T3b 体力最低为 0，不会为负（${c.stamina}）`);
   }
 
+  // ===== T4 战败退场（重伤）：体力清零 =====
+  {
+    const g4 = Game.newGame(); Game.g = g4;
+    const a = g4.chars[0], b = g4.chars[1];
+    a.injured = b.injured = false;
+    a.hp = Game.effHp(a); b.hp = Game.effHp(b);
+    a.stamina = 100; b.stamina = 100;
+    UI.teamSelected = [a.id, b.id];
+    await Battle.start(DATA.ZONES[0]);
+    const ua = Battle.b.units.find(u => u.ref === a);
+    const ub = Battle.b.units.find(u => u.ref === b);
+    ua.hp = 0;
+    Battle.downAlly(ua, '倒下了');
+    assert(ua.stamina === 0 && a.stamina === 0, `T4a 倒下瞬间体力清零（${a.stamina}）`);
+    Battle.b.turn = 3;
+    Battle.finish('flee');
+    assert(a.stamina === 0, `T4b 战后仍为 0（不因回合扣费/升级回体力，${a.stamina}）`);
+    assert(a.injured === true && a.hp === 1, 'T4c 倒下者仍按重伤回写（hp 1）');
+    assert(b.stamina === 85 - 6, `T4d 未倒下者照常扣回合续航（${b.stamina}）`);
+    const html4 = elems['modal-body'] ? elems['modal-body'].innerHTML : '';
+    assert(html4.includes('体力清零'), 'T4e 结算界面注明重伤者体力清零');
+  }
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e => { console.log('TEST ERROR', e); process.exit(1); });

@@ -585,7 +585,9 @@ button:disabled { opacity:.45; cursor:not-allowed; }
   padding:8px 12px; box-shadow:0 6px 18px rgba(0,0,0,.6);
 }
 .b-unitinfo.open .u-extra { display:block; }
-.b-unitinfo .u-name { display:flex; align-items:center; gap:8px; font-weight:bold; }
+.b-unitinfo .u-name { display:flex; align-items:center; gap:8px; font-weight:bold; min-width:0; overflow:hidden; }
+.b-unitinfo .u-name b { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }   /* V392 长名字（含【词条】前缀）超宽时省略，不再把后面的标签挤成竖排 */
+.b-unitinfo .u-name .tag { flex:0 0 auto; white-space:nowrap; }   /* V392 标签禁止收缩：中文可逐字换行，一旦被压窄就会竖排并溢出信息栏 */
 .b-unitinfo .u-name .cls { font-size:11px; }
 .b-unitinfo .u-stats { display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--txt2); margin-top:3px; }
 .b-unitinfo .u-stats b { color:var(--txt); font-weight:normal; }

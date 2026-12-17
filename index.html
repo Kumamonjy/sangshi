@@ -6054,14 +6054,25 @@ const Battle = {
     if (Battle.ATK_FLY.includes(type)) return Battle.fxTravel(type, att, d, opts);
     Battle.fxStrike(type, att, d);
   },
+  /* V404 特效层坐标：格子中心相对特效层的位置。
+     地图在 .map-wrap 内是居中的（offsetLeft 只相对 #battle-map），直接拿 offsetLeft 会让特效整体偏移，
+     所以优先用 getBoundingClientRect 求差；无布局环境（测试桩）回退到 offset 计算。 */
+  fxCenter(cell, layer) {
+    const rectOf = el => (el && typeof el.getBoundingClientRect==='function') ? el.getBoundingClientRect() : null;
+    const cr = rectOf(cell), lr = rectOf(layer);
+    if (cr && lr && (cr.width||cr.height) && (lr.width||lr.height))
+      return { x: cr.left-lr.left+cr.width/2, y: cr.top-lr.top+cr.height/2 };
+    return { x:(cell.offsetLeft||0)+(cell.offsetWidth||36)/2, y:(cell.offsetTop||0)+(cell.offsetHeight||36)/2 };
+  },
   /* 近战打击印记：挂在目标格中心，按攻击者方向旋转 */
   fxStrike(type, att, def) {
     const box = Battle.fxLayerEl(); if (!box) return;
     const cell = box.map.children[def.row*Battle.COLS + def.col]; if (!cell) return;
     const ang = Math.atan2(att.row-def.row, att.col-def.col) * 180/Math.PI;
+    const p = Battle.fxCenter(cell, box.layer);
     const el = document.createElement('div');
     el.className = 'atk-fx strike-fx fx-'+type;
-    el.style.cssText = `left:${(cell.offsetLeft||0)+(cell.offsetWidth||36)/2}px;top:${(cell.offsetTop||0)+(cell.offsetHeight||36)/2}px;--ang:${ang}deg;`;
+    el.style.cssText = `left:${p.x}px;top:${p.y}px;--ang:${ang}deg;`;
     el.innerHTML = Battle.strikeMarkup(type);
     box.layer.appendChild(el);
     setTimeout(()=>el.remove(), 420);
@@ -6083,25 +6094,30 @@ const Battle = {
       default:      return '<i class="ring"></i><b>✳</b>';
     }
   },
-  /* 飞行类弹道：枪线 / 箭矢 / 投掷物 / 喷吐（时长按类型 140~240ms） */
+  /* 飞行类弹道：枪线 / 箭矢 / 投掷物 / 喷吐（时长按类型 140~240ms，随倍速同步缩放） */
   async fxTravel(type, att, def, opts) {
     const box = Battle.fxLayerEl(); if (!box) return;
     const c1 = box.map.children[att.row*Battle.COLS + att.col];
     const c2 = box.map.children[def.row*Battle.COLS + def.col];
     if (!c1 || !c2) return;
-    const dx = (c2.offsetLeft||0)-(c1.offsetLeft||0), dy = (c2.offsetTop||0)-(c1.offsetTop||0);
+    const p1 = Battle.fxCenter(c1, box.layer), p2 = Battle.fxCenter(c2, box.layer);
+    const dx = p2.x-p1.x, dy = p2.y-p1.y;
     const ang = Math.atan2(dy, dx)*180/Math.PI;
+    const dur = type==='gun' ? 140 : type==='arrow' ? 200 : type==='spit' ? 220 : 240;
+    const sp = Math.max(1, (Battle.b && Battle.b.speed) || 1);
     const el = document.createElement('div');
     el.className = 'atk-fx travel-fx fx-'+type;
-    el.style.left = ((c1.offsetLeft||0)+(c1.offsetWidth||36)/2 - 8) + 'px';
-    el.style.top  = ((c1.offsetTop||0)+(c1.offsetHeight||36)/2 - 8) + 'px';
     if (type==='throw') el.textContent = opts.icon || (att.wId && (DATA.EQUIPS[att.wId]||{}).icon) || '🪨';
     box.layer.appendChild(el);
+    /* 以「起飞点 = 攻击者格心」定位：按自身尺寸回退半宽半高（弹丸高度各不相同，固定 -8 会偏心） */
+    el.style.left = (p1.x - (el.offsetWidth||16)/2) + 'px';
+    el.style.top  = (p1.y - (el.offsetHeight||8)/2) + 'px';
+    /* 过渡时长与等待时长同步除以倍速，避免 2 倍速时弹丸只飞一半就被移除 */
+    el.style.transitionDuration = (dur/sp) + 'ms';
     void el.offsetWidth;
     el.style.transform = type==='throw'
       ? `translate(${dx}px, ${dy}px) rotate(540deg)`
       : `translate(${dx}px, ${dy}px) rotate(${ang}deg)`;
-    const dur = type==='gun' ? 140 : type==='arrow' ? 200 : type==='spit' ? 220 : 240;
     await Battle.sleep(dur);
     el.remove();
   },
@@ -6152,8 +6168,8 @@ const Battle = {
     if (!wrap || !c1 || !c2) return;
     let layer = wrap.querySelector('.battle-fx-layer');
     if (!layer) { layer = document.createElement('div'); layer.className = 'battle-fx-layer'; wrap.appendChild(layer); }
-    const x1 = (c1.offsetLeft||0) + (c1.offsetWidth||0)/2, y1 = (c1.offsetTop||0) + (c1.offsetHeight||0)/2;
-    const x2 = (c2.offsetLeft||0) + (c2.offsetWidth||0)/2, y2 = (c2.offsetTop||0) + (c2.offsetHeight||0)/2;
+    const b1 = Battle.fxCenter(c1, layer), b2 = Battle.fxCenter(c2, layer);
+    const x1 = b1.x, y1 = b1.y, x2 = b2.x, y2 = b2.y;
     const beam = document.createElement('div');
     beam.className = 'beam-fx';
     beam.style.cssText = `left:${x1}px;top:${y1}px;width:${Math.hypot(x2-x1,y2-y1)}px;--bc:${color||'#ffd76b'};transform:rotate(${Math.atan2(y2-y1,x2-x1)}rad);`;

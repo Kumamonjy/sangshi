@@ -1,4 +1,4 @@
-/* V172 新武器 手枪：攻+40 / 暴击+3% / 射程3，自带军人技能「火力压制」（3格单体160%，25⚡ CD3）；全场最贵配方 110💰+8⚙️+3🧵 */
+/* V172 新武器 手枪（V397 攻击 35→30）/ 暴击+3% / 射程3，自带军人技能「火力压制」（3格单体160%，25⚡ CD3）；打造消耗 104💰+8⚙️+3🧵 保持不变 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store, REC, CC, FM, SB } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -11,7 +11,7 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
   // T1 定义：攻+40 / 暴击+3% / 射程3
   const P = DATA.EQUIPS.pistol;
   assert(P && P.name==='手枪' && P.slot==='weapon' && P.icon==='🔫', 'T1a 手枪定义（武器槽）');
-  assert(P.stats.atk===35 && P.stats.critRate===3 && P.range===3, 'T1b 攻+35 / 暴击率+3% / 射程3');
+  assert(P.stats.atk===30 && P.stats.critRate===3 && P.range===3, 'T1b 攻+30 / 暴击率+3% / 射程3（V397）');
 
   // T2 技能：火力压制为手枪独立技能对象（V173 军人一技能已换为擒拿，互不影响）
   const sk = P.skill, grap = DATA.CLASSES.soldier.skills[0];
@@ -33,7 +33,7 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
   const c1 = Game.createChar('civilian','枪手'); c1.stamina = 9999; c1.talents = []; Game.applyTalents(c1); Game.recalc(c1); g.chars.push(c1);
   const baseCrit = c1.critRate;
   Game.equipChar(c1.id, 'weapon', inst.uid);
-  assert(Game.effAtk(c1)===c1.atk+35, 'T4b 装备手枪 effAtk +35');
+  assert(Game.effAtk(c1)===c1.atk+30, 'T4b 装备手枪 effAtk +30');
   assert(Game.effRange(c1)===3, 'T4c 射程 3');
   assert(Game.effCrit(c1)===baseCrit+3, `T4d 暴击率 +3（${baseCrit}→${Game.effCrit(c1)}）`);
 

@@ -221,6 +221,25 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 
 .home-foot { padding:10px 12px 14px; }
 .home-tip { font-size:11px; color:var(--dim); text-align:center; margin-top:8px; }
+/* V395 主界面今日状态条 */
+.home-status { display:flex; gap:6px; flex-wrap:wrap; margin:0 12px 8px; }
+.hs-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:10px;
+  font-size:11px; background:rgba(20,26,15,.6); border:1px solid var(--line2); color:var(--txt2);
+  box-shadow:0 1px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05); }
+.hs-chip.warn { color:#e8c565; border-color:rgba(212,167,44,.5); background:rgba(212,167,44,.10); }
+.hs-chip.bad  { color:var(--red2); border-color:rgba(192,91,64,.55); background:rgba(192,91,64,.12); }
+.hs-chip.good { color:var(--green2); border-color:rgba(125,163,69,.45); }
+.hs-chip[onclick]:active { transform:scale(.95); }
+/* V395 探险区域星级筛选 */
+.zone-filter { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+.zf-chip { padding:5px 11px; border-radius:14px; font-size:12px; background:var(--panel2);
+  border:1px solid var(--line2); color:var(--txt2); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+.zf-chip.on { background:linear-gradient(180deg,#5c7d2e,#486522); border-color:#7a9a44; color:#eef3dd; font-weight:bold; }
+/* V395 战斗：伤害预览 / 结束行动待办提示 */
+.u-preview { margin-top:6px; padding:6px 8px; border-radius:8px; font-size:12px;
+  background:rgba(255,255,255,.04); border:1px dashed var(--line2); color:var(--txt2); }
+.u-preview b { color:var(--txt); }
+.b-foot .end.has-idle { background:linear-gradient(180deg,#9a7a1e,#7d6418); border-color:#c99e35; color:#fdf3d8; }
 .home-tools { margin-left:auto; display:flex; gap:6px; }
 .home-tool {
   width:30px; height:30px; border-radius:8px; font-size:15px;
@@ -737,9 +756,10 @@ button:disabled { opacity:.45; cursor:not-allowed; }
       </div>
     </div>
     <div class="page" id="home-body">
+      <div class="home-status" id="home-status"></div>
       <div id="build-page"></div>
       <div class="home-foot">
-        <button class="btn primary" id="btn-rest" style="width:100%" onclick="Game.restDay()">🌙 进入下一天（过夜结算）</button>
+        <button class="btn primary" id="btn-rest" style="width:100%" onclick="UI.confirmRest()">🌙 进入下一天（过夜结算）</button>
         <div class="home-tip" id="home-tip"></div>
       </div>
     </div>
@@ -839,7 +859,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
     <div class="b-foot">
       <button onclick="Battle.showLog()">战斗记录</button>
       <button id="btn-speed" onclick="Battle.toggleSpeed()">加速 x1</button>
-      <button class="end" onclick="Battle.endPlayerTurn()">结束行动</button>
+      <button class="end" id="btn-end" onclick="Battle.askEndTurn()">结束行动</button>
     </div>
     <div id="battle-subtitle"></div>
   </div>
@@ -1767,6 +1787,7 @@ const Game = {
     const g = {
       day: 1,
       weather: 'sunny',
+      zoneClears: {},        // V395 各区域通关次数（探险页 ✅ 标记）
       fxSimple: false,       // V391 攻击特效：false=标准 / true=简易（战斗顶栏可切，随存档保存）
       res: { gold: 500, med: 3, metal: 3, food: 12, fabric: 3, wood: 3 },
       chars: [],
@@ -2837,6 +2858,7 @@ const Game = {
     if (Game.g.towerBallistaOp === undefined) Game.g.towerBallistaOp = null;
     if (Game.g.kitchenChef === undefined) Game.g.kitchenChef = null;
     if (Game.g.fxSimple === undefined) Game.g.fxSimple = false;   // V391 旧档补默认：标准攻击特效
+    if (!Game.g.zoneClears || typeof Game.g.zoneClears!=='object') Game.g.zoneClears = {};   // V395 旧档补默认
     if (Game.g.workshopChef === undefined) Game.g.workshopChef = null;
     if (typeof Game.g.dormLv !== 'number') Game.g.dormLv = 0;
     if (!Array.isArray(Game.g.dormBeds)) Game.g.dormBeds = [];
@@ -2978,6 +3000,24 @@ const UI = {
     if (foodShort) msgs.push(`🚨 食物预警：今晚晚餐需 ${demand} 份，供给仅 ${supply} 份（存粮${g.res.food}+当值产出${supply-g.res.food}）——有人要挨饿，快去探险或指派生产！`);
     else if (g.chars.some(c=>c.injured&&!c.dead)) msgs.push('⚠️ 注意：有成员重伤，请及时处理');
     document.getElementById('home-tip').textContent = msgs.join(' ');
+    /* V395 今日状态条：尸潮倒计时 / 晚餐供需 / 重伤 / 体力不足 / 访客 / 可出战 */
+    const total = g.chars.filter(c=>!c.dead).length;
+    const ready = g.chars.filter(Game.canBattle).length;
+    const lowSt = g.chars.filter(c=>!c.dead && !c.injured && c.stamina < 15).length;
+    const injuredN = g.chars.filter(c=>c.injured && !c.dead).length;
+    const visitorsN = g.visitors ? (1 + (g.visitors.wanderer?1:0)) : 0;
+    const interval = DATA.HORDE.interval;
+    const toHorde = (interval - (g.day % interval)) % interval;
+    const chips = [];
+    chips.push(horde ? '<span class="hs-chip bad">🌊 今晚尸潮</span>'
+      : `<span class="hs-chip ${toHorde<=2?'warn':''}">🌊 尸潮 D-${toHorde || interval}</span>`);
+    chips.push(`<span class="hs-chip ${foodShort?'bad':'good'}">🍞 晚餐 ${supply}/${demand}</span>`);
+    if (injuredN) chips.push(`<span class="hs-chip bad" onclick="UI.openChars()">🩸 重伤 ${injuredN}</span>`);
+    if (lowSt) chips.push(`<span class="hs-chip warn" onclick="UI.openChars()">⚡ 体力不足 ${lowSt}</span>`);
+    if (visitorsN) chips.push(`<span class="hs-chip warn" onclick="UI.openVisitors()">💬 访客 ${visitorsN}</span>`);
+    chips.push(`<span class="hs-chip">🧍 可出战 ${ready}/${total}</span>`);
+    if (g.todayExplored) chips.push(`<span class="hs-chip">🧭 今日探索 ${g.todayExplored}</span>`);
+    document.getElementById('home-status').innerHTML = chips.join('');
     const restBtn = document.getElementById('btn-rest');
     if (restBtn) restBtn.textContent = horde ? '🌊 迎战尸潮（尸潮夜）' : '🌙 进入下一天（过夜结算）';
     const tip = document.getElementById('home-tip');
@@ -4199,10 +4239,41 @@ const UI = {
     }).join('') || '<div class="panel">暂无候选者，请点击右上角"播报"。</div>');
   },
 
+  /* V395 过夜预览：点「进入下一天」先给一份今晚结算清单，确认后才推进时间 */
+  confirmRest() {
+    const g = Game.g;
+    if (Game.hordePending()) { Battle.startHorde(); return; }
+    const demand = Game.mealDemand(), supply = Game.mealSupply();
+    const short = Math.max(0, demand - supply);
+    const injuredN = g.chars.filter(c=>c.injured&&!c.dead).length;
+    const interval = DATA.HORDE.interval, tomorrow = g.day + 1;
+    const hordeTomorrow = tomorrow % interval === 0;
+    const rows = [
+      `<div class="loot-line"><span>🍞 晚餐</span><b style="color:${short?'var(--red2)':'var(--green2)'}">${supply} / ${demand} 份${short?`（${short} 人将挨饿，不掉血）`:''}</b></div>`,
+      `<div class="loot-line"><span>💤 恢复</span><b>用餐者 +50⚡ +50❤️；寝室/帐篷入住者额外恢复</b></div>`,
+      `<div class="loot-line"><span>🩸 重伤</span><b>${injuredN?`${injuredN} 人（需药物治疗，不会自动痊愈）`:'无'}</b></div>`,
+      `<div class="loot-line"><span>🌦️ 明早天气</span><b>过夜后随机刷新</b></div>`,
+      hordeTomorrow ? `<div class="loot-line"><span>🌊 提醒</span><b style="color:var(--red2)">明晚是尸潮夜（第 ${tomorrow} 天），今晚别把体力用光</b></div>` : ''
+    ].join('');
+    UI.modal(`<h3>🌙 过夜确认 · 第 ${g.day} 天</h3>${rows}
+      <div class="wiki-p" style="margin-top:8px;color:var(--txt2)">今日已探索 ${g.todayExplored||0} 次。确认后进入夜晚结算，时间推进到第 ${tomorrow} 天。</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" style="flex:1" onclick="UI.doRest()">确认过夜</button>
+        <button class="btn" style="flex:1" onclick="UI.closeModal()">再等等</button>
+      </div>`);
+  },
+  doRest() { UI.closeModal(); Game.restDay(); },
+
   /* ---- 探险区域 ---- */
+  zoneFilter: 0,
+  setZoneFilter(st) { UI.zoneFilter = st; UI.openZones(); },
   openZones() {
     const el = document.getElementById('zone-list');
-    el.innerHTML = DATA.ZONES.map(z=>{
+    const f = UI.zoneFilter || 0;
+    const chips = [0,1,2,3,4].map(st=>
+      `<button class="zf-chip ${f===st?'on':''}" onclick="UI.setZoneFilter(${st})">${st?'★'.repeat(st):'全部'}</button>`).join('');
+    const list = DATA.ZONES.filter(z=>!f || (z.danger||2)===f);
+    const cards = list.map(z=>{
       const Z = Battle.zoneDef(z);
       const m = Battle.starMult(z.danger);
       const mainStr = UI.lootRangeStr(Z.main, z.danger), subStr = UI.lootRangeStr(Z.sub, z.danger), terrStr = UI.terrainStr(Z.terrain);
@@ -4210,10 +4281,12 @@ const UI = {
       const strTag = dz===0 ? '' : `　<b style="color:${dz>0?'var(--red2)':'var(--green2)'}">丧尸强度 ${dz>0?'+':''}${dz} 级</b>`;
       const multTag = m>1 ? `<span class="tag yellow">星级产出 ×${m}</span>` : '';
       const bossTag = (Z.boss || Z.bonusPool) ? '<span class="tag red">💀 首领出没</span>' : '';   // V292 有首领/暴君的图显性警示
+      const clearN = (Game.g.zoneClears||{})[z.id]||0;   // V395 通关记录
+      const clearTag = clearN ? `<span class="tag green">✅ 已通关 ×${clearN}</span>` : '<span class="tag">🆕 未通关</span>';
       return `<div class="zone-card" onclick="UI.openTeam('${z.id}')">
         <div class="zic">${z.icon}</div>
         <div style="flex:1">
-          <div class="zt">${z.name} <span class="danger-stars">${'★'.repeat(z.danger)}</span>${multTag}${bossTag}</div>
+          <div class="zt">${z.name} <span class="danger-stars">${'★'.repeat(z.danger)}</span>${multTag}${bossTag}${clearTag}</div>
           <div class="zd">${z.desc}</div>
           <div class="zd" style="margin-top:4px"><b style="color:var(--txt)">主要产出：</b>${mainStr}<br><b style="color:var(--txt)">次要产出：</b>${subStr}　＋ 战斗中拾取物资箱</div>
           <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">战场地形：</b>${terrStr}</div>
@@ -4222,6 +4295,7 @@ const UI = {
         <div style="color:var(--green2)">›</div>
       </div>`;
     }).join('');
+    el.innerHTML = `<div class="zone-filter">${chips}</div>` + (cards || '<div class="wiki-p">该危险度暂无探险区域</div>');
     UI.showScreen('scr-zones');
   },
   resIcon(k){ return {gold:'💰',med:'💊',metal:'⚙️',food:'🍞',fabric:'🧵',wood:'🪵'}[k]||k; },
@@ -4278,7 +4352,7 @@ const UI = {
       return `<div class="char-card ${sel?'selected':''} ${ok?'':'disabled'}" onclick="${ok?`UI.toggleTeam('${c.id}')`:''}">
         <div class="avatar ${C.color}">${c.av||C.icon}<span class="lvl">Lv.${c.level}</span></div>
         <div style="flex:1">
-          <div class="row"><b>${c.name}</b><span class="tag">${C.name}</span>${twOp?`<span class="tag yellow">${DATA.TOWERS[twOp].icon} ${DATA.TOWERS[twOp].name}操控（不可出战）</span>`:''}${onDuty?'<span class="tag yellow">🍳 厨房当值</span>':''}${c.injured?'<span class="tag red">重伤</span>':''}</div>
+          <div class="row"><b>${c.name}</b><span class="tag">${C.name}</span>${twOp?`<span class="tag yellow">${DATA.TOWERS[twOp].icon} ${DATA.TOWERS[twOp].name}操控（不可出战）</span>`:''}${onDuty?'<span class="tag yellow">🍳 厨房当值</span>':''}${c.injured?'<span class="tag red">重伤</span>':''}${(!ok&&!c.injured&&c.stamina<15)?`<span class="tag red">⚡ 体力 ${c.stamina}（不足 15）</span>`:''}</div>
           <div class="wiki-p">${UI.statLine(c, true)}</div>
           ${(C.skills||[C.skill].filter(Boolean)).map(sk=>`<div class="wiki-p"><span class="tag blue">${sk.name}</span>${sk.range!==undefined&&sk.range!==c.range?`<span class="tag yellow">技能射程 ${sk.range}</span>`:''}</div>`).join('')}
           <div class="row" style="flex-wrap:wrap;margin-top:3px">${UI.talentTags(c)}</div>
@@ -5727,6 +5801,13 @@ const Battle = {
     ph.className = 'phase ' + b.phase;
     document.getElementById('b-weather').textContent = UI.weatherInfo().name;
     Battle.syncFxBtn();   // V391 特效开关状态同步（标准 ✨ / 简易 ✕）
+    /* V395 结束行动按钮：直接标出还有几人未行动，避免忘点/多点 */
+    const idleN = b.phase==='player' ? as.filter(u=>!u.hasAttacked).length : 0;
+    const endBtn = document.getElementById('btn-end');
+    if (endBtn) {
+      endBtn.textContent = idleN ? `结束行动（${idleN} 人未动）` : '结束行动';
+      endBtn.classList.toggle('has-idle', idleN>0);
+    }
   },
   /* V304 信息卡展开层技能介绍：我方/敌方/防御工事通用（unitSkills 统一出口：
      我方=职业+武器+道具技能 / 丧尸主动技能 / 塔技能；显示名称+消耗+冷却+描述，随配置同步） */
@@ -5768,14 +5849,31 @@ const Battle = {
     const stsHtml = (u.sts && Object.keys(u.sts).length)
       ? Object.entries(u.sts).map(([k,v])=>`<span style="color:${DATA.STATUSES[k].color};margin-right:8px">${DATA.STATUSES[k].icon} ${DATA.STATUSES[k].name} ${v.t}回合</span>`).join('')
       : '✅ 无异常状态';
+    /* V395 伤害预览：已选中我方单位时，点敌人直接给出「预计伤害 + 是否会被反击」，不用自己算
+       紧凑值放属性行（不占高度），完整说明放进展开层，避免撑破 58px 信息栏 */
+    let preview = '', previewMini = '';
+    const sel = (Battle.b && Battle.b._peekAlly && Battle.b._peekAlly.hp>0) ? Battle.b._peekAlly
+      : (Battle.b && Battle.b.selected && Battle.b.selected.side==='ally' && Battle.b.selected.hp>0 ? Battle.b.selected : null);
+    if (u.side==='enemy' && u.hp>0 && sel && sel.side==='ally' && sel.hp>0 && !sel.isTower) {
+      const dist = Battle.manhattan(sel, u), rng = Battle.effRange(sel), inR = dist <= rng;
+      const dmg = inR ? Battle.expectedDamage(sel, u) : 0;
+      const crit = sel.critRate || 0;
+      const counter = (inR && u.hp > dmg) ? Math.max(1, Math.round(Battle.effAtk(u) - sel.def)) : 0;
+      previewMini = inR
+        ? `<span style="color:var(--yellow)">⚔️<b>${dmg}</b></span>`
+        : '<span style="color:var(--red2)">⚔️ 超程</span>';
+      preview = `<div class="u-preview">⚔️ <b>${sel.name}</b> → <b>${u.name}</b>：` + (inR
+        ? `预计 <b style="color:var(--yellow)">${dmg}</b> 点伤害（暴击率 ${crit}%）` + (counter ? `；对方反击约 <b style="color:var(--red2)">${counter}</b> 点` : '：可击杀，不会反击')
+        : `超出射程（距离 ${dist} / 射程 ${rng}），需先移动`) + '</div>';
+    }
     el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b style="white-space:nowrap">${u.name}</b> <span class="tag ${u.side==='enemy'?'red':''}">${u.clsTag} Lv.${u.level}</span>${u.side==='enemy'&&u.star&&!u.isTower?`<span class="tag yellow">${'★'.repeat(u.star)}</span>`:''}${u.isDefending?'<span class="tag yellow">💤 休息中</span>':''}</div>
       <div class="u-stats">
         <span>❤️<b>${u.hp}/${u.maxHp}</b></span>
         ${u.side==='ally'?`<span>⚡<b>${u.stamina}/${u.maxStamina}</b></span>`:''}
         <span>🗡️<b>${Battle.effAtk(u)}</b>${u.sts&&u.sts.strong?'<i style="color:var(--green2);font-style:normal;font-size:11px">▲</i>':(u.sts&&u.sts.weak?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':'')}</span><span>🛡️<b>${u.def}</b></span>
-        <span>👟<b>${Battle.effMove(u)}</b>${u.sts&&u.sts.lame?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}${Battle.b&&Battle.b.ice&&Battle.iceAt(u.row,u.col)?'<i style="color:#a8d8f0;font-style:normal;font-size:11px"> ❄️</i>':''}</span><span>🎯<b>${Battle.effRange(u)}</b></span>
+        <span>👟<b>${Battle.effMove(u)}</b>${u.sts&&u.sts.lame?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}${Battle.b&&Battle.b.ice&&Battle.iceAt(u.row,u.col)?'<i style="color:#a8d8f0;font-style:normal;font-size:11px"> ❄️</i>':''}</span><span>🎯<b>${Battle.effRange(u)}</b></span>${previewMini}
       </div>
-      <div class="u-extra"><div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}${Battle.skillInfoHtml(u)}</div></div>`;
+      <div class="u-extra"><div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}${Battle.skillInfoHtml(u)}</div>${preview}</div>`;
   },
 
   /* ---------- 日志与字幕 ---------- */
@@ -6083,6 +6181,9 @@ const Battle = {
   /* ---------- 玩家指令 ---------- */
   selectUnit(u) {
     const b = Battle.b;
+    /* V395 点敌人时保留刚才选中的我方单位，用于伤害预览（否则预览永远无法触发） */
+    if (u.side==='enemy' && b.selected && b.selected.side==='ally' && b.selected.hp>0) b._peekAlly = b.selected;
+    if (u.side==='ally') b._peekAlly = null;
     b.selected = u; b.mode = null; b.moveSet = null; b.targetSet = null; b.targetMode = null;
     /* V313 点击敌方单位 → 计算并缓存其移动范围（暗红显示）；点我方/防御工事 → 清除 */
     b._enemyPreview = (u.side==='enemy' && !u.isTower) ? Battle.enemyPreview(u) : null;
@@ -6257,6 +6358,19 @@ const Battle = {
   },
 
   /* 地图点击路由 */
+  /* V395 地形速查：点到障碍/资源格时用 toast 说明，不用切百科 */
+  TERRAIN_TIPS: {
+    water:'不可通行；雨天还会额外生成河水',
+    rubble:'不可通行；可被攻击清除，清除后原地留下石头物资箱（1 石块 + 0~2 金属）',
+    stonebox:'走上去拾取：石块×1 + 金属 0~2',
+    ruin:'不可通行、不可破坏；可翻找一次随机物资，也能挡冲锋',
+    forest:'不可通行；站在树旁攻击可翻找一次（金币或木材）',
+    crate:'走上去拾取随机物资',
+    pcrate:'地图上方的精品箱：三倍/四倍物资，或特殊饰品',
+    barrel:'受击爆炸：周围 8 格 100 伤害 + 燃烧 5 回合，可连锁引爆',
+    iceN:'受击炸裂：周围 8 格 60 低温伤害 + 冰冻 1 回合，可连锁',
+    toxic:'受击炸裂：周围 8 格 20 伤害 + 中毒 3 回合，可连锁',
+  },
   async cellClick(r,c) {
     const b = Battle.b;
     if (b.over || b.phase!=='player') return;
@@ -6298,6 +6412,12 @@ const Battle = {
     }
     if (u) return Battle.selectUnit(u);
     if (b._enemyPreview) { b._enemyPreview = null; Battle.renderMap(); }   // V313 点击空白格清除敌方范围预览
+    /* V395 点到障碍/资源格：给出地形速查 */
+    const tt = b.terrain[r][c];
+    if (tt && tt!=='plain' && Battle.TERRAIN_TIPS[tt]) {
+      const D = DATA.TERRAIN[tt] || {};
+      UI.toast(`${D.icon||''} ${D.name||''}：${Battle.TERRAIN_TIPS[tt]}`);
+    }
   },
 
   async doMove(u, r, c) {
@@ -7257,6 +7377,20 @@ const Battle = {
   },
 
   /* ---------- 回合流转 ---------- */
+  /* V395 结束行动前确认：列出未行动角色，避免「以为都动过」或误触直接进敌方回合 */
+  askEndTurn() {
+    const b = Battle.b;
+    if (!b || b.over || b.phase!=='player') return;
+    const idle = b.units.filter(u=>u.side==='ally'&&!u.isTower&&u.hp>0&&!u.hasAttacked);
+    if (!idle.length) return Battle.endPlayerTurn();
+    const names = idle.slice(0,6).map(u=>u.name).join('、') + (idle.length>6?'…':'');
+    UI.modal(`<h3>⏭ 结束我方回合</h3>
+      <div class="wiki-p">还有 <b style="color:var(--yellow)">${idle.length}</b> 名角色未行动：${names}。<br>结束后他们会<b>自动原地攻击或休息</b>，随后进入丧尸回合。</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn warn" style="flex:1" onclick="UI.closeModal();Battle.endPlayerTurn()">确认结束</button>
+        <button class="btn" style="flex:1" onclick="UI.closeModal()">继续行动</button>
+      </div>`);
+  },
   async endPlayerTurn() {
     const b = Battle.b;
     if (b.over || b.phase!=='player') return;
@@ -7278,7 +7412,7 @@ const Battle = {
     if (!b.over) { await Battle.towerPhase(); if (b.over) return; }
     Battle.tickStatuses('ally');   // V267 我方状态在我方回合结束递减（毒发/燃烧/治愈/眩晕计时）
     b.phase = 'enemy';
-    b.mode=null; b.moveSet=null; b.targetSet=null; b.selected=null; b._enemyPreview=null;   // V313 回合切换清除敌方范围预览
+    b.mode=null; b.moveSet=null; b.targetSet=null; b.selected=null; b._enemyPreview=null; b._peekAlly=null;   // V313 回合切换清除敌方范围预览（V395 同步清除伤害预览来源）
     Battle.renderPanels(); Battle.renderInfo(null); Battle.renderMap();
     await Battle.sleep(400);
     // 丧尸依次行动（单只异常不影响整体回合流转）
@@ -7706,7 +7840,12 @@ const Battle = {
     const b = Battle.b;
     if (b.over) return;
     if (b.horde) { UI.toast('🌊 尸潮守城战不可撤离，必须守住营地！'); return; }
-    UI.modal(`<h3>🏃 撤离战斗</h3><div class="wiki-p">确定撤离？已拾取的物资会保留，但无法获得区域通关奖励，本次探险仍会消耗一天。</div>
+    const half = {};
+    Object.entries(b.loot||{}).forEach(([k,v])=>{ const h=Math.floor(v/2); if (h>0) half[k]=h; });
+    const halfStr = Object.entries(half).map(([k,v])=>`${UI.resIcon(k)} ${v}`).join('　') || '暂无';
+    UI.modal(`<h3>🏃 撤离战斗</h3><div class="wiki-p">确定撤离？<b>不消耗天数</b>，但没有区域通关奖励：<br>
+      · 已拾取物资与击杀赏金<b>减半</b>（当前可得：${halfStr}）<br>
+      · 经验照常结算；<b>不掉落</b>装备 / 搜索发现 / 藏品</div>
       <div class="row" style="margin-top:12px"><button class="btn warn" onclick="Battle.finish('flee')">确认撤离</button><button class="btn" onclick="UI.closeModal()">继续战斗</button></div>`);
   },
 
@@ -7766,6 +7905,9 @@ const Battle = {
     } else if (result==='win') {
       rewards = Battle.zoneRewards(Battle.zoneDef(b.zone));   // 主产出 + 次产出统一随机
       if (doubled>1) Object.keys(rewards).forEach(k=>rewards[k]*=2);
+      /* V395 记录区域通关次数（探险页展示 ✅ 已通关 ×N） */
+      g.zoneClears = g.zoneClears || {};
+      g.zoneClears[b.zone.id] = (g.zoneClears[b.zone.id]||0) + 1;
     }
     if (result==='lose') {
       Object.keys(loot).forEach(k=>loot[k]=Math.floor(loot[k]/2));

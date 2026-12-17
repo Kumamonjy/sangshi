@@ -308,6 +308,9 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 /* 顶栏物资箱按钮：点击查看战利品；拾取新物资时闪烁提醒（V220） */
 .b-top .loot-btn { width:34px; height:30px; border-radius:8px; background:var(--panel2); border:1px solid var(--line2); font-size:15px; padding:0; line-height:1; flex-shrink:0; }
 .b-top .loot-btn:active { transform:scale(.92); }
+.b-top .fx-btn { width:30px; height:30px; border-radius:8px; background:var(--panel2); border:1px solid var(--line2); font-size:13px; padding:0; line-height:1; flex-shrink:0; color:var(--txt2); }
+.b-top .fx-btn:active { transform:scale(.92); }
+.b-top .fx-btn.off { opacity:.55; text-decoration:line-through; }
 @keyframes lootFlash { 0%,100% { box-shadow:none; transform:scale(1); } 40% { box-shadow:0 0 12px 3px rgba(212,167,44,.8); transform:scale(1.2); } }
 .loot-btn.loot-flash { animation:lootFlash .55s ease-out 2; border-color:var(--yellow); }
 
@@ -482,6 +485,78 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 @keyframes actPulse { 0%,100%{box-shadow:0 0 0 2px #fbbf24;} 50%{box-shadow:0 0 12px 4px #fbbf24;} }
 .unit.acting-unit { animation:actPulse 1s infinite; }
 .projectile { position:absolute; font-size:13px; font-weight:bold; z-index:15; pointer-events:none; text-shadow:0 1px 3px #000; transition:transform .18s linear; }
+/* ============ V391 攻击特效：按武器 / 敌种区分（克制版，单次 ≤300ms、1~3 个节点） ============ */
+.atk-fx { position:absolute; pointer-events:none; z-index:31; }
+/* 近战打击印记：原点为目标格中心，+X 轴指向攻击者（--ang 由 JS 计算） */
+.strike-fx { width:0; height:0; transform:rotate(var(--ang,0deg)); }
+.strike-fx i, .strike-fx b { position:absolute; display:block; }
+/* 劈砍：两道弧光由外向内扫过 */
+.fx-slash .arc { left:-6px; top:-27px; width:52px; height:52px; border-radius:50%;
+  border:3px solid transparent; border-top-color:#ffe9b0; filter:drop-shadow(0 0 4px rgba(255,215,120,.9));
+  animation:fxArc .26s ease-out forwards; }
+.fx-slash .a2 { border-top-color:transparent; border-right-color:#ffc861; animation-delay:.05s; }
+@keyframes fxArc { 0%{transform:rotate(-70deg) scale(.55); opacity:0;} 30%{opacity:1;} 100%{transform:rotate(60deg) scale(1); opacity:0;} }
+/* 突刺：细长枪芒沿攻击者方向刺出 */
+.fx-stab .spear { left:0; top:-1.5px; width:42px; height:3px; border-radius:2px; transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(255,255,255,0),#fff 55%,#ffd76b); box-shadow:0 0 8px #ffcf6b;
+  animation:fxStab .2s ease-out forwards; }
+@keyframes fxStab { 0%{transform:scaleX(.12); opacity:0;} 40%{opacity:1;} 100%{transform:scaleX(1); opacity:0;} }
+/* 钝击：冲击环 + 星芒 */
+.fx-blunt .ring { left:-20px; top:-20px; width:38px; height:38px; border-radius:50%;
+  border:2px solid rgba(255,228,164,.95); animation:fxRing .26s ease-out forwards; }
+.fx-blunt b { left:-9px; top:-10px; font-size:18px; color:#ffe6a3; text-shadow:0 0 8px rgba(255,180,70,.95);
+  animation:fxPop .26s ease-out forwards; }
+@keyframes fxRing { 0%{transform:scale(.3); opacity:1;} 100%{transform:scale(1.55); opacity:0;} }
+@keyframes fxPop { 0%{transform:scale(.2); opacity:0;} 40%{opacity:1;} 100%{transform:scale(1.25); opacity:0;} }
+/* 重击：更大的冲击环 + 三道地裂 */
+.fx-heavy .ring { left:-26px; top:-26px; width:50px; height:50px; border-width:3px;
+  border-color:rgba(255,182,110,.95); animation:fxRing .32s ease-out forwards; }
+.fx-heavy .crack { left:-2px; top:-1px; width:24px; height:2px; transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(255,214,140,.95),rgba(255,214,140,0)); animation:fxFade .3s ease-out forwards; }
+.fx-heavy .c2 { transform:rotate(38deg); }
+.fx-heavy .c3 { transform:rotate(-38deg); }
+@keyframes fxFade { 0%{opacity:0;} 25%{opacity:1;} 100%{opacity:0;} }
+/* 撕咬：上下齿弧咬合 + 血点 */
+.fx-bite .jaw { left:-13px; top:-4px; width:26px; height:13px; border:2px solid #ff8d6b; border-radius:13px 13px 0 0;
+  border-bottom:none; }
+.fx-bite .j1 { animation:fxBiteT .24s ease-out forwards; }
+.fx-bite .j2 { top:-9px; transform:rotate(180deg); border-radius:13px 13px 0 0; animation:fxBiteB .24s ease-out forwards; }
+@keyframes fxBiteT { 0%{transform:translateY(-5px); opacity:0;} 45%{opacity:1;} 100%{transform:translateY(3px); opacity:0;} }
+@keyframes fxBiteB { 0%{transform:rotate(180deg) translateY(-5px); opacity:0;} 45%{opacity:1;} 100%{transform:rotate(180deg) translateY(3px); opacity:0;} }
+.fx-bite .blood { width:4px; height:4px; border-radius:50%; background:#e0553f; opacity:.95; animation:fxBlood .28s ease-out forwards; }
+@keyframes fxBlood { 0%{transform:translate(0,0) scale(.6); opacity:1;} 100%{transform:translate(var(--bx,6px),var(--by,-8px)) scale(.3); opacity:0;} }
+/* 爪痕：三道平行抓痕 */
+.fx-claw .claw { left:-10px; width:24px; height:2px; border-radius:2px; transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(255,160,140,0),#ff9b7a); animation:fxClaw .24s ease-out forwards; }
+.fx-claw .k1 { top:-9px; } .fx-claw .k2 { top:-1px; } .fx-claw .k3 { top:7px; }
+@keyframes fxClaw { 0%{transform:translateX(-8px); opacity:0;} 45%{opacity:1;} 100%{transform:translateX(4px); opacity:0;} }
+/* 电击：三段折线电弧（只闪不位移，避免与静态旋转冲突） */
+.fx-zap .bolt { left:0; top:0; width:15px; height:2px; background:#a9ecff; box-shadow:0 0 8px #4fc3ff;
+  animation:fxZap .22s steps(2,end) forwards; }
+@keyframes fxZap { 0%{opacity:0;} 30%{opacity:1;} 60%{opacity:.35;} 100%{opacity:0;} }
+/* 寒霜：雪花 + 冰环 */
+.fx-chill .ring { left:-20px; top:-20px; width:38px; height:38px; border-radius:50%;
+  border:2px solid rgba(165,225,255,.95); box-shadow:0 0 10px rgba(130,205,255,.8); animation:fxRing .28s ease-out forwards; }
+.fx-chill b { left:-9px; top:-10px; font-size:18px; color:#dff3ff; text-shadow:0 0 8px rgba(120,200,255,.95);
+  animation:fxPop .3s ease-out forwards; }
+/* 鞭击：单道长弧抽击 */
+.fx-whip .lash { left:-4px; top:-20px; width:46px; height:46px; border-radius:50%;
+  border:2px solid transparent; border-top-color:#e8c98a; filter:drop-shadow(0 0 3px rgba(230,200,140,.8));
+  animation:fxArc .24s ease-out forwards; }
+/* 飞行类：枪线 / 箭矢 / 投掷物 / 喷吐 */
+.travel-fx { position:absolute; z-index:31; pointer-events:none; }
+.fx-gun { width:16px; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,rgba(255,220,140,0),#ffd76b,#fff); box-shadow:0 0 7px rgba(255,200,90,.95);
+  transition:transform .13s linear; }
+.fx-gun::before { content:''; position:absolute; left:-4px; top:-3px; width:8px; height:8px; border-radius:50%;
+  background:radial-gradient(circle,#fff,#ffb43c 60%,rgba(255,140,40,0)); animation:fxMuzzle .14s ease-out forwards; }
+@keyframes fxMuzzle { 0%{transform:scale(.3); opacity:1;} 100%{transform:scale(1.6); opacity:0;} }
+.fx-arrow { width:14px; height:2px; background:#e7d7a8; box-shadow:0 0 4px rgba(255,240,190,.6); transition:transform .2s linear; }
+.fx-arrow::after { content:''; position:absolute; right:-4px; top:-3px;
+  border-left:6px solid #fff4cf; border-top:4px solid transparent; border-bottom:4px solid transparent; }
+.fx-spit { width:9px; height:9px; border-radius:50%; background:radial-gradient(circle,#d6ff9a,#6fbf3f);
+  box-shadow:0 0 8px rgba(140,224,96,.9); transition:transform .22s linear; }
+.fx-throw { font-size:14px; line-height:1; text-shadow:0 1px 3px #000; transition:transform .24s linear; }
 @keyframes selPulse { 0%,100%{box-shadow:0 0 0 2px var(--sel);} 50%{box-shadow:0 0 10px 3px var(--sel);} }
 .unit .uhp {
   position:absolute; bottom:-7px; left:50%; transform:translateX(-50%); width:88%; height:5px;
@@ -742,6 +817,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
       <div class="turn-num">回合 <span id="b-turn">1</span></div>
       <div class="b-weather" id="b-weather">☀️ 晴朗</div>
       <button class="loot-btn" id="btn-loot" onclick="Battle.showLoot()">🧰</button>
+      <button class="fx-btn" id="btn-fx" onclick="Battle.toggleFx()" title="攻击特效：标准 / 简易">✨</button>
       <div class="phase player" id="b-phase">玩家回合</div>
       <button class="flee" onclick="Battle.confirmFlee()">撤离</button>
     </div>
@@ -1628,6 +1704,30 @@ DATA.STATUSES = {
    词条只在本场战斗中作用于该敌人个体，不改 DATA.ZOMBIES 原表。
    V354：击杀变异敌人按 rewardMul 放大经验与赏金（难度越高给得越多）。 */
 DATA.AFFIX_RATE = 0.15;
+/* V391 攻击特效类型表：普攻按「我方武器 id / 敌方种族 id」取表现，未登记时按射程兜底
+   类型：gun 枪击 / arrow 弓箭 / throw 投掷 / spit 喷吐 / stab 突刺 / slash 劈砍
+         blunt 钝击 / heavy 重击 / zap 电击 / whip 鞭击 / bite 撕咬 / claw 抓挠 / chill 寒霜 */
+DATA.ATK_FX = {
+  weapons: {
+    stick:'blunt', club:'blunt', nunchaku:'blunt', woodshield:'blunt',
+    dagger:'stab', spear:'stab',
+    cleaver:'slash', fireaxe:'slash', shovel:'slash',
+    hammer:'heavy', stunbaton:'zap', whip:'whip',
+    slingshot:'throw', netgun:'throw',
+    bow:'arrow', compoundbow:'arrow',
+    pistol:'gun', shotgun:'gun',
+  },
+  zombies: {
+    walker:'bite', rat:'bite', runner:'bite', savage:'bite', pouncer:'bite', bomber:'bite',
+    brute:'heavy', armored:'heavy', bull:'heavy', behemoth:'heavy', raider_shield:'heavy', raider_boss:'heavy',
+    licker:'whip', acid:'spit', gasbag:'spit', sting:'stab', chiller:'chill',
+    shrieker:'claw', witch:'claw',
+    raider_mug:'claw', raider_thug:'claw', raider_snatcher:'claw', raider_pickpocket:'claw',
+    raider_drunk:'claw', raider_medic:'claw',
+    raider_gunner:'gun', raider_mg:'gun', raider_axe:'slash', raider_bomber:'throw',
+  },
+  towers: { arrow:'arrow', crossbow:'arrow' },
+};
 DATA.AFFIXES = {
   berserk: { name:'狂暴', icon:'🔥', color:'#ff6b4a', atkMod:0.30, rewardMul:2.0, desc:'攻击力 +30%，击杀经验与赏金 ×2' },
   regen:   { name:'再生', icon:'💚', color:'#8fd08f', healPct:0.05, rewardMul:1.8, desc:'每回合结束恢复 5% 生命，击杀经验与赏金 ×1.8' },
@@ -1658,6 +1758,7 @@ const Game = {
     const g = {
       day: 1,
       weather: 'sunny',
+      fxSimple: false,       // V391 攻击特效：false=标准 / true=简易（战斗顶栏可切，随存档保存）
       res: { gold: 500, med: 3, metal: 3, food: 12, fabric: 3, wood: 3 },
       chars: [],
       seenMilestones: [],
@@ -2726,6 +2827,7 @@ const Game = {
     if (Game.g.towerArrowOp === undefined) Game.g.towerArrowOp = null;
     if (Game.g.towerBallistaOp === undefined) Game.g.towerBallistaOp = null;
     if (Game.g.kitchenChef === undefined) Game.g.kitchenChef = null;
+    if (Game.g.fxSimple === undefined) Game.g.fxSimple = false;   // V391 旧档补默认：标准攻击特效
     if (Game.g.workshopChef === undefined) Game.g.workshopChef = null;
     if (typeof Game.g.dormLv !== 'number') Game.g.dormLv = 0;
     if (!Array.isArray(Game.g.dormBeds)) Game.g.dormBeds = [];
@@ -5301,6 +5403,7 @@ const Battle = {
     const skills = baseSkills.concat(eq && eq.skill ? [eq.skill] : [], gearSkills);
     return {
       uid:'u'+uidCounter++, side:'ally', ref:c, name:c.name, icon:c.av||C.icon, clsTag:C.name, level:c.level,
+      wId: wRef ? wRef.id : null,   // V391 武器 id → 攻击特效类型
       hp:Math.max(1, Math.min(c.hp, Game.effHp(c))), maxHp:Game.effHp(c), atk:Game.effAtk(c), def:Game.effDef(c), range:Game.effRange(c), move:Game.effMove(c),
       critRate:Game.effCrit(c), critDmg:Game.effCritDmg(c), stamina:c.stamina, maxStamina:Game.effSt(c),
       skill:C.skill, skills, cds:{}, sts:{},
@@ -5613,6 +5716,7 @@ const Battle = {
     ph.textContent = b.phase==='player' ? '玩家回合' : (b.phase==='auto' ? '自动行动' : '丧尸回合');
     ph.className = 'phase ' + b.phase;
     document.getElementById('b-weather').textContent = UI.weatherInfo().name;
+    Battle.syncFxBtn();   // V391 特效开关状态同步（标准 ✨ / 简易 ✕）
   },
   /* V304 信息卡展开层技能介绍：我方/敌方/防御工事通用（unitSkills 统一出口：
      我方=职业+武器+道具技能 / 丧尸主动技能 / 塔技能；显示名称+消耗+冷却+描述，随配置同步） */
@@ -5803,6 +5907,100 @@ const Battle = {
     p.style.transform = `translate(${(c2.offsetLeft||0)-(c1.offsetLeft||0)}px, ${(c2.offsetTop||0)-(c1.offsetTop||0)}px)`;
     await Battle.sleep(190);
     p.remove();
+  },
+  /* ---------- V391 攻击特效：按武器 / 敌种区分（克制版，单次 1~3 个节点，≤300ms） ---------- */
+  ATK_FLY: ['gun','arrow','throw','spit'],
+  /* 简易模式：玩家手动关闭，或 3 倍速自动降级（只保留受击闪白，特效层不建节点） */
+  fxSimple() { return !!((Game.g && Game.g.fxSimple) || (Battle.b && Battle.b.speed>=3)); },
+  /* 攻击特效类型：塔=箭矢；敌方=种族表；我方=武器表；未登记按射程兜底 */
+  fxOf(u) {
+    if (!u) return 'blunt';
+    if (u.isTower) return ((DATA.ATK_FX.towers||{})[u.towerType]) || 'arrow';
+    if (u.side==='enemy') return (DATA.ATK_FX.zombies||{})[u.zombieType] || (u.range>1 ? 'spit' : 'claw');
+    return (u.wId && DATA.ATK_FX.weapons[u.wId]) || (u.range>1 ? 'gun' : 'blunt');
+  },
+  fxLayerEl() {
+    const map = document.getElementById('battle-map');
+    if (!map) return null;
+    const wrap = map.parentElement;
+    if (!wrap || typeof wrap.querySelector !== 'function') return null;
+    let layer = wrap.querySelector('.battle-fx-layer');
+    if (!layer) { layer = document.createElement('div'); layer.className = 'battle-fx-layer'; wrap.appendChild(layer); }
+    return { map, layer };
+  },
+  /* 统一入口：普攻 / 破障 / 借机攻击都走这里，opts.fx 可显式覆盖类型 */
+  async fxAttack(att, def, opts) {
+    opts = opts || {};
+    const d = Array.isArray(def) ? { row:def[0], col:def[1] } : def;
+    if (!att || !d || Battle.fxSimple()) return;
+    const type = opts.fx || Battle.fxOf(att);
+    if (Battle.ATK_FLY.includes(type)) return Battle.fxTravel(type, att, d, opts);
+    Battle.fxStrike(type, att, d);
+  },
+  /* 近战打击印记：挂在目标格中心，按攻击者方向旋转 */
+  fxStrike(type, att, def) {
+    const box = Battle.fxLayerEl(); if (!box) return;
+    const cell = box.map.children[def.row*Battle.COLS + def.col]; if (!cell) return;
+    const ang = Math.atan2(att.row-def.row, att.col-def.col) * 180/Math.PI;
+    const el = document.createElement('div');
+    el.className = 'atk-fx strike-fx fx-'+type;
+    el.style.cssText = `left:${(cell.offsetLeft||0)+(cell.offsetWidth||36)/2}px;top:${(cell.offsetTop||0)+(cell.offsetHeight||36)/2}px;--ang:${ang}deg;`;
+    el.innerHTML = Battle.strikeMarkup(type);
+    box.layer.appendChild(el);
+    setTimeout(()=>el.remove(), 420);
+  },
+  strikeMarkup(type) {
+    switch(type) {
+      case 'slash': return '<i class="arc a1"></i><i class="arc a2"></i>';
+      case 'stab':  return '<i class="spear"></i>';
+      case 'blunt': return '<i class="ring"></i><b>✳</b>';
+      case 'heavy': return '<i class="ring"></i><i class="crack c1"></i><i class="crack c2"></i><i class="crack c3"></i>';
+      case 'bite':  return '<i class="jaw j1"></i><i class="jaw j2"></i>'
+        + '<i class="blood" style="--bx:6px;--by:-9px"></i><i class="blood" style="--bx:-5px;--by:-7px;left:6px"></i><i class="blood" style="--bx:9px;--by:-2px;left:3px"></i>';
+      case 'claw':  return '<i class="claw k1"></i><i class="claw k2"></i><i class="claw k3"></i>';
+      case 'zap':   return '<i class="bolt" style="transform:rotate(-32deg) translate(4px,0)"></i>'
+        + '<i class="bolt" style="transform:rotate(26deg) translate(16px,-6px)"></i>'
+        + '<i class="bolt" style="transform:rotate(-24deg) translate(30px,-2px)"></i>';
+      case 'chill': return '<i class="ring"></i><b>❄</b>';
+      case 'whip':  return '<i class="lash"></i>';
+      default:      return '<i class="ring"></i><b>✳</b>';
+    }
+  },
+  /* 飞行类弹道：枪线 / 箭矢 / 投掷物 / 喷吐（时长按类型 140~240ms） */
+  async fxTravel(type, att, def, opts) {
+    const box = Battle.fxLayerEl(); if (!box) return;
+    const c1 = box.map.children[att.row*Battle.COLS + att.col];
+    const c2 = box.map.children[def.row*Battle.COLS + def.col];
+    if (!c1 || !c2) return;
+    const dx = (c2.offsetLeft||0)-(c1.offsetLeft||0), dy = (c2.offsetTop||0)-(c1.offsetTop||0);
+    const ang = Math.atan2(dy, dx)*180/Math.PI;
+    const el = document.createElement('div');
+    el.className = 'atk-fx travel-fx fx-'+type;
+    el.style.left = ((c1.offsetLeft||0)+(c1.offsetWidth||36)/2 - 8) + 'px';
+    el.style.top  = ((c1.offsetTop||0)+(c1.offsetHeight||36)/2 - 8) + 'px';
+    if (type==='throw') el.textContent = opts.icon || (att.wId && (DATA.EQUIPS[att.wId]||{}).icon) || '🪨';
+    box.layer.appendChild(el);
+    void el.offsetWidth;
+    el.style.transform = type==='throw'
+      ? `translate(${dx}px, ${dy}px) rotate(540deg)`
+      : `translate(${dx}px, ${dy}px) rotate(${ang}deg)`;
+    const dur = type==='gun' ? 140 : type==='arrow' ? 200 : type==='spit' ? 220 : 240;
+    await Battle.sleep(dur);
+    el.remove();
+  },
+  /* 特效开关：显示在战斗顶栏，随存档保存 */
+  toggleFx() {
+    if (!Game.g) return;
+    Game.g.fxSimple = !Game.g.fxSimple;
+    Battle.syncFxBtn();
+    UI.toast(Game.g.fxSimple ? '攻击特效：简易（省电 · 快节奏）' : '攻击特效：标准');
+    if (typeof Game.save==='function') Game.save();
+  },
+  syncFxBtn() {
+    const el = document.getElementById('btn-fx');
+    if (!el) return;
+    el.classList.toggle('off', !!(Game.g && Game.g.fxSimple));
+    el.textContent = (Game.g && Game.g.fxSimple) ? '✕' : '✨';
   },
   /* ---------- V263 技能特效体系（全部挂在 execSkill 公共通道，玩家/AI 自动统一） ---------- */
   /* 技能特效配色：fxColor 显式指定 > 火=橙 > 酸/毒=绿 > 穿刺=蓝白 > 默认金 */
@@ -6600,8 +6798,7 @@ const Battle = {
   async doAttack(att, def) {
     const b = Battle.b;
     if (att.side==='ally' && att.hasAttacked) { UI.toast('本回合已攻击过'); return; }
-    if (att.range<=1 && !att.isTower) Battle.fxLunge(att, def);   // 近战前冲（双方共用）
-    else await Battle.fxProjectile(att, def, att.side==='ally' ? '✦' : '🟢');   // 远程弹道
+    await Battle.fxAttack(att, def);   // V391 攻击特效按武器 / 敌种区分（枪击·箭矢·劈砍·撕咬…）
     const r1 = Battle.calcDamage(att, def);
     await Battle.applyDamage(att, def, r1.dmg, r1.crit, 1);
     if (att.side==='ally') { att.hasAttacked = true; Battle.checkExp(att); }
@@ -7263,8 +7460,7 @@ const Battle = {
   async aiExecuteZombie(u, act) {
     const b = Battle.b;
     if (act.type==='basic') {
-      if (u.range<=1) Battle.fxLunge(u, act.target);
-      else await Battle.fxProjectile(u, act.target, '🟢');
+      await Battle.fxAttack(u, act.target);
       const r1 = Battle.calcDamage(u, act.target);
       await Battle.applyDamage(u, act.target, r1.dmg, r1.crit, 1);
       return;
@@ -7390,8 +7586,7 @@ const Battle = {
     }));
     if (!best) return false;
     const [r,c] = best;
-    if (u.range<=1) Battle.fxLunge(u, { row:r, col:c });
-    else await Battle.fxProjectile(u, { row:r, col:c }, '🟢');
+    await Battle.fxAttack(u, { row:r, col:c }, { fx:'blunt' });   // 砸石头用钝击表现
     await Battle.sleep(180);
     Battle.b.terrain[r][c] = 'plain';   // 敌方破障不留物资箱，避免被反手捡走
     Battle.floatDmg(r, c, '💥', '#d0c090');
@@ -7459,8 +7654,7 @@ const Battle = {
           if (v.hp>0) Battle.applyStatus(v, 'poison', 5, u.uid);
         }
       } else {
-        if (u.range<=1) Battle.fxLunge(u, atk);   // 近战前冲特效
-        else await Battle.fxProjectile(u, atk, u.side==='ally' ? '✦' : '🟢');   // 远程弹道
+        await Battle.fxAttack(u, atk);   // V391 借机攻击同样按类型出特效
         const r1 = Battle.calcDamage(u, atk);
         await Battle.applyDamage(u, atk, r1.dmg, r1.crit, 1);
       }

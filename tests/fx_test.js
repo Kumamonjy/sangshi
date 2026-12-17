@@ -13,7 +13,7 @@ const g = Game.g;
   assert(html.includes("${u._acting?'acting-unit':''}"), 'T1e renderMap 挂 acting-unit');
   assert(html.includes("fxAt(u.row, u.col, 'cast-glow', 400)"), 'T1f execSkill 挂 cast-glow');
   assert(html.includes("fxAt(def.row, def.col, 'hit-white', 300)"), 'T1g applyDamage 挂 hit-white');
-  assert(html.includes("await Battle.fxProjectile(att, def"), 'T1h 远程普攻走弹道');
+  assert(html.includes("await Battle.fxAttack(att, def") && html.includes("ATK_FLY: ['gun','arrow','throw','spit']"), 'T1h 远程普攻走弹道（V391 统一 fxAttack：飞行类走 fxTravel）');
   assert(/#battle-map \{[^}]*position:relative/.test(html), 'T1i 地图容器 position:relative（弹道定位基准）');
   assert(html.includes("c1.offsetLeft") && html.includes("c2.offsetLeft"), 'T1j 弹道用首尾格子 offsetLeft 精确计算（含 gap/padding）');
 

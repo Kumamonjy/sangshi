@@ -155,18 +155,39 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   const wikiHtml = Object.keys(elems).some(k=>elems[k].innerHTML && elems[k].innerHTML.includes('腐化医者') && elems[k].innerHTML.includes('腐血仪式'));
   assert(wikiHtml, 'T13 百科丧尸图鉴含腐化医者与技能列');
 
-  // ---- T14 毒气丧尸路径不回归 ----
+  // ---- T14 毒气丧尸：普攻=射程2普通攻击（附1回合毒），技能=自身2格AOE（V407 重构） ----
+  const GB = DATA.ZOMBIES.gasbag;
+  assert(!GB.gasMult && GB.base.range===2 && GB.basicPoison===1, 'T14a 毒气丧尸：普攻射程 2 + 命中附带 1 回合中毒（不再攻击即放毒）');
+  assert(GB.skill && GB.skill.name==='释放毒气' && GB.skill.shape==='sweep' && GB.skill.area===2 && GB.skill.mult===1.1
+    && GB.skill.poison.turns===4 && GB.skill.cd===3 && GB.skill.hostileOnly===true,
+    'T14b 技能「释放毒气」：自身 2 格内 AOE 110% + 中毒 4 回合 / CD3 / 只伤幸存者');
   const a11 = mkAllyAt('soldier','丑', 5, 6);
   const gb = Battle.mkZombie('gasbag', 5, 5, 1);
   freshBattle([a11], [gb]);
   await Battle.zombieAct(gb);
-  assert(a11.hp<a11.maxHp && a11.sts && a11.sts.poison, 'T14 毒气丧尸：相邻释放毒气+中毒（旧逻辑不回归）');
-  /* V406 毒气丧尸射程 1→2：2 格外同样释放毒气 */
+  assert(a11.hp<a11.maxHp && a11.sts && a11.sts.poison && a11.sts.poison.t===4, 'T14c AI 优先放技能：相邻目标受伤 + 中毒 4 回合');
+  assert(gb.cds['释放毒气']===3, `T14d 技能进入 CD3（${gb.cds['释放毒气']}）`);
+  /* 2 格外仍在技能范围内 */
   const a12 = mkAllyAt('soldier','寅', 5, 7);
   const gb2 = Battle.mkZombie('gasbag', 5, 5, 1);
   freshBattle([a12], [gb2]);
   await Battle.zombieAct(gb2);
-  assert(a12.hp<a12.maxHp && a12.sts && a12.sts.poison, 'T14b 毒气丧尸：2 格外也能释放毒气（射程 2，V406）');
+  assert(a12.hp<a12.maxHp && a12.sts && a12.sts.poison, 'T14e 技能：2 格外目标同样被毒气波及');
+  /* 技能在 CD 时走普攻：2 格外单体伤害 + 1 回合中毒 */
+  const a13 = mkAllyAt('soldier','卯', 5, 7);
+  const gb3 = Battle.mkZombie('gasbag', 5, 5, 1);
+  gb3.cds['释放毒气'] = 2;   // zombieAct 会先把 CD 递减 1，置 2 保证本回合仍在冷却
+  freshBattle([a13], [gb3]);
+  await Battle.zombieAct(gb3);
+  assert(a13.hp<a13.maxHp && a13.sts && a13.sts.poison && a13.sts.poison.t===1, 'T14f 技能冷却中：2 格外普攻 + 仅 1 回合中毒');
+  /* 技能不伤友军（hostileOnly） */
+  const a14 = mkAllyAt('soldier','辰', 5, 6);
+  const gb4 = Battle.mkZombie('gasbag', 5, 5, 1);
+  const mate = Battle.mkZombie('walker', 4, 5, 1);
+  freshBattle([a14], [gb4, mate]);
+  const mateHp = mate.hp;
+  await Battle.zombieAct(gb4);
+  assert(gb4.cds['释放毒气']>0 && mate.hp===mateHp, 'T14g 毒气技能不伤害友军丧尸');
 
   console.log('--- done ---');
   process.exit(0);

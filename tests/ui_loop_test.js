@@ -59,11 +59,14 @@ function mkB(units, opt) {
   const foe = Battle.mkZombie('walker', 1, 5, 1);
   mkB([a1,a2,foe], { selected:a1 });
   Battle.renderPanels();
-  assert(elems['btn-end'].textContent === '结束行动（1 人未动）', `T4a 按钮标出未行动人数（${elems['btn-end'].textContent}）`);
+  assert(elems['btn-end'].innerHTML.includes('结束行动') && elems['btn-end'].innerHTML.includes('end-cnt">1<'), `T4a 按钮以角标标出未行动人数（${elems['btn-end'].innerHTML}）`);
   assert(elems['btn-end'].classList.contains('has-idle'), 'T4b 有未行动时高亮');
   a2.hasAttacked = true;
   Battle.renderPanels();
-  assert(elems['btn-end'].textContent === '结束行动' && !elems['btn-end'].classList.contains('has-idle'), 'T4c 全部行动后恢复普通样式');
+  assert(elems['btn-end'].innerHTML === '结束行动' && !elems['btn-end'].classList.contains('has-idle'), 'T4c 全部行动后恢复普通样式');
+  /* V399 底栏高度锁死：按钮文本再长也不折行（否则底栏变高会把地图挤得上移/下移） */
+  const footCss = html.slice(html.indexOf('.b-foot {'), html.indexOf('.b-foot .end-cnt'));
+  assert(/\.b-foot \{[^}]*height:48px/.test(footCss) && /\.b-foot button \{[^}]*white-space:nowrap/.test(footCss), 'T4d 底栏固定高度 + 按钮单行（地图位置不随回合跳动）');
 
   // ===== T5 结束行动确认 =====
   a2.hasAttacked = false;

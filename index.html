@@ -634,9 +634,13 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .skill-row .skill-st { font-size:11px; margin-top:2px; color:var(--green2); }
 .skill-row .skill-st.off { color:var(--red2); }
 .skill-row .skill-desc { font-size:12px; color:var(--txt2); margin-top:4px; }
-.b-foot { flex-shrink:0; display:flex; gap:6px; padding:6px 10px 10px; background:rgba(18,22,14,.95); border-top:1px solid var(--line); }
-.b-foot button { flex:1; padding:7px 0; border-radius:8px; font-size:13px; background:var(--panel2); border:1px solid var(--line2); }
-.b-foot .end { background:linear-gradient(180deg,#a04434,#823626); border-color:#c0604a; color:#fce8e0; font-weight:bold; }
+/* V399 底部操作条高度锁死：此前「结束行动（N 人未动）」在窄屏会折成两行，导致底栏变高、上方地图区变矮，敌方回合（按钮恢复短文本）时地图下移；现固定 48px 且按钮单行省略 */
+.b-foot { flex-shrink:0; display:flex; align-items:center; gap:6px; height:48px; padding:0 10px; background:rgba(18,22,14,.95); border-top:1px solid var(--line); }
+.b-foot button { flex:1; padding:7px 0; border-radius:8px; font-size:13px; background:var(--panel2); border:1px solid var(--line2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.b-foot .end { position:relative; background:linear-gradient(180deg,#a04434,#823626); border-color:#c0604a; color:#fce8e0; font-weight:bold; }
+.b-foot .end-cnt { position:absolute; top:-5px; right:-3px; min-width:16px; height:16px; padding:0 4px; border-radius:8px;
+  background:#d9534f; border:1px solid #f0a8a5; color:#fff; font-size:11px; line-height:14px; text-align:center; font-weight:bold;
+  box-shadow:0 1px 4px rgba(0,0,0,.55); }
 
 /* 战斗记录 */
 .log-entry { margin-bottom:8px; }
@@ -5797,11 +5801,12 @@ const Battle = {
     ph.className = 'phase ' + b.phase;
     document.getElementById('b-weather').textContent = UI.weatherInfo().name;
     Battle.syncFxBtn();   // V391 特效开关状态同步（标准 ✨ / 简易 ✕）
-    /* V395 结束行动按钮：直接标出还有几人未行动，避免忘点/多点 */
+    /* V395 结束行动按钮：直接标出还有几人未行动，避免忘点/多点
+       V399 未动人数改为角标（不再加长按钮文本），防止窄屏折行把底栏撑高、地图随回合上下跳动 */
     const idleN = b.phase==='player' ? as.filter(u=>!u.hasAttacked).length : 0;
     const endBtn = document.getElementById('btn-end');
     if (endBtn) {
-      endBtn.textContent = idleN ? `结束行动（${idleN} 人未动）` : '结束行动';
+      endBtn.innerHTML = idleN ? `结束行动<span class="end-cnt">${idleN}</span>` : '结束行动';
       endBtn.classList.toggle('has-idle', idleN>0);
     }
   },

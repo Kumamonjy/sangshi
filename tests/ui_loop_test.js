@@ -33,7 +33,10 @@ function mkB(units, opt) {
   UI.confirmRest();
   const mb = elems['modal-body'].innerHTML;
   assert(mb.includes('过夜确认') && mb.includes('确认过夜'), 'T2a 过夜前弹出预览确认');
-  assert(/晚餐\s*\d+ \/ \d+/.test(mb.replace(/<[^>]+>/g,'')), 'T2b 预览显示晚餐供需');
+  assert(/晚餐\s*需\s*\d+\s*份\s*·\s*可用\s*\d+\s*份/.test(mb.replace(/<[^>]+>/g,'')), 'T2b 预览显示晚餐需求与可用份数');
+  /* V400 标签列不被长说明挤压（否则「恢复」会逐字竖排） */
+  const lootCss = html.slice(html.indexOf('.loot-line {'), html.indexOf('.loot-line b'));
+  assert(/\.loot-line > span \{[^}]*flex:0 0 auto[^}]*white-space:nowrap/.test(lootCss), 'T2b2 预览行标签固定宽度单行，不竖排');
   assert(mb.includes('今日已探索') && mb.includes('第 2 天'), 'T2c 预览说明推进到第 2 天');
   assert(elems['modal-mask'].classList.contains('show'), 'T2d 弹窗已打开');
   const day0 = g.day;

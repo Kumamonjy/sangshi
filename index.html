@@ -651,8 +651,9 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 /* 结算面板 */
 .result-title { text-align:center; font-size:22px; font-weight:bold; letter-spacing:4px; margin:8px 0 4px; }
 .result-title.win { color:var(--green2); } .result-title.lose { color:var(--red2); } .result-title.flee { color:var(--yellow); }
-.loot-line { display:flex; justify-content:space-between; padding:5px 2px; font-size:13px; border-bottom:1px dashed var(--line); }
-.loot-line b { color:var(--yellow); }
+.loot-line { display:flex; justify-content:space-between; gap:10px; padding:5px 2px; font-size:13px; border-bottom:1px dashed var(--line); }
+.loot-line > span { flex:0 0 auto; white-space:nowrap; }   /* V400 标签不被长说明挤压（否则中文逐字竖排，如「恢复」变竖条） */
+.loot-line b { color:var(--yellow); flex:1 1 auto; min-width:0; text-align:right; }
 
 /* 百科 */
 .wiki-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding-bottom:8px; margin-bottom:12px; }
@@ -4249,10 +4250,10 @@ const UI = {
     const interval = DATA.HORDE.interval, tomorrow = g.day + 1;
     const hordeTomorrow = tomorrow % interval === 0;
     const rows = [
-      `<div class="loot-line"><span>🍞 晚餐</span><b style="color:${short?'var(--red2)':'var(--green2)'}">${supply} / ${demand} 份${short?`（${short} 人将挨饿，不掉血）`:''}</b></div>`,
+      `<div class="loot-line"><span>🍞 晚餐</span><b style="color:${short?'var(--red2)':'var(--green2)'}">需 ${demand} 份 · 可用 ${supply} 份${short?`（${short} 人挨饿，不掉血）`:''}</b></div>`,
       `<div class="loot-line"><span>💤 恢复</span><b>用餐者 +50⚡ +50❤️；寝室/帐篷入住者额外恢复</b></div>`,
       `<div class="loot-line"><span>🩸 重伤</span><b>${injuredN?`${injuredN} 人（需药物治疗，不会自动痊愈）`:'无'}</b></div>`,
-      `<div class="loot-line"><span>🌦️ 明早天气</span><b>过夜后随机刷新</b></div>`,
+      `<div class="loot-line"><span>🌦️ 明早天气</span><b>今晚过夜后刷新，次日生效</b></div>`,
       hordeTomorrow ? `<div class="loot-line"><span>🌊 提醒</span><b style="color:var(--red2)">明晚是尸潮夜（第 ${tomorrow} 天），今晚别把体力用光</b></div>` : ''
     ].join('');
     UI.modal(`<h3>🌙 过夜确认 · 第 ${g.day} 天</h3>${rows}

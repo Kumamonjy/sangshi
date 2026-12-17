@@ -1,4 +1,4 @@
-/* V351 双管猎枪 💥（攻+50/射程3/暴击+5%/无技能，138💰+15🪵+26⚙️+9🧵/30⚡·TOP）+ 钉鞋 👟（攻5/防5/体5，技能「踹它一脚」120% CD2 10⚡）+ 描述与真实值校正 */
+/* V351 双管猎枪 💥（V396 攻 50→70/射程3/暴击+5%/无技能，186💰+21🪵+34⚙️+12🧵/32⚡·TOP）+ 钉鞋 👟（攻5/防5/体5，技能「踹它一脚」120% CD2 10⚡）+ 描述与真实值校正 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -8,12 +8,12 @@ const [s1] = g.chars;
 (async () => {
   // ===== T1 双管猎枪定义 =====
   const sg = DATA.EQUIPS.shotgun;
-  assert(sg && sg.slot==='weapon' && sg.stats.atk===50 && sg.stats.critRate===5 && sg.range===3, 'T1a 双管猎枪：攻+50 / 暴击+5% / 射程3');
+  assert(sg && sg.slot==='weapon' && sg.stats.atk===70 && sg.stats.critRate===5 && sg.range===3, 'T1a 双管猎枪：攻+70 / 暴击+5% / 射程3（V396）');
   assert(!sg.skill, 'T1b 无自带技能');
   assert(DATA.TOP_EQUIPS.includes('shotgun'), 'T1c 纳入 TOP_EQUIPS（低星地图不掉）');
   const sr = DATA.RECIPES.find(r=>r.id==='shotgun');
-  assert(sr && sr.cost.gold===138 && sr.cost.wood===15 && sr.cost.metal===26 && sr.cost.fabric===9 && sr.stamina===30,
-    'T1d 配方 138💰+15🪵+26⚙️+9🧵 / 30⚡（全场造价最高）');
+  assert(sr && sr.cost.gold===186 && sr.cost.wood===21 && sr.cost.metal===34 && sr.cost.fabric===12 && sr.stamina===32,
+    'T1d 配方 186💰+21🪵+34⚙️+12🧵 / 32⚡（V396 随攻击上调，全场造价最高）');
   assert(sr.cost.gold > DATA.RECIPES.find(r=>r.id==='pistol').cost.gold, 'T1e 金币高于手枪（全场最贵）');
 
   // ===== T2 钉鞋定义与技能 =====
@@ -30,7 +30,7 @@ const [s1] = g.chars;
   g.workshopLv = 1;
   const wc = Game.createChar('civilian','工匠351'); wc.stamina = 300; wc.injured = false; g.chars.push(wc);
   Game.assignWorkshop(wc.id);
-  g.res.gold = 500; g.res.wood = 40; g.res.metal = 60; g.res.fabric = 40;
+  g.res.gold = 600; g.res.wood = 50; g.res.metal = 80; g.res.fabric = 50;
   Game.craft('shotgun'); Game.craft('spikeshoes');
   const sgInst = (g.bagInst||[]).find(e=>e.id==='shotgun');
   const spInst = (g.bagInst||[]).find(e=>e.id==='spikeshoes');
@@ -38,7 +38,7 @@ const [s1] = g.chars;
   const atk0 = Game.effAtk(s1), def0 = Game.effDef(s1), st0 = Game.effSt(s1);
   Game.equipChar(s1.id,'weapon',sgInst.uid);
   Game.equipChar(s1.id,'shoes',spInst.uid);
-  assert(Game.effAtk(s1)===atk0+55 && Game.effRange(s1)===3, `T3b 武器+50/鞋+5 攻击共 +55、射程 3（实际 ${Game.effAtk(s1)-atk0}）`);
+  assert(Game.effAtk(s1)===atk0+75 && Game.effRange(s1)===3, `T3b 武器+70/鞋+5 攻击共 +75、射程 3（实际 ${Game.effAtk(s1)-atk0}）`);
   assert(Game.effDef(s1)===def0+5 && Game.effSt(s1)===st0+5, 'T3c 钉鞋防御+5 / 体力+5 生效');
 
   // ===== T4 战斗：无技能，普攻 3 格；钉鞋技能 120% 结算 =====

@@ -11,7 +11,7 @@ const g = Game.g;
   assert(camp.gearDrop===true && camp.gearRate===0.4, 'T1b gearDrop+gearRate：40% 概率掉全池装备（V271）');
 
   // ===== T2 敌人池：全劫掠者 =====
-  const RAIDER_TYPES = ['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_pickpocket','raider_boss'];
+  const RAIDER_TYPES = ['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_pickpocket','raider_boss','raider_bigbro','raider_grunt'];
   const keys = Object.keys(camp.pool);
   assert(keys.length===8 && keys.every(k=>RAIDER_TYPES.includes(k)) && camp.pool.raider_medic===8 && camp.pool.raider_shield===10 && camp.pool.raider_pickpocket===8, 'T2a 敌人池仅含劫掠者 8 种（V318 医师 8% / 装甲兵 10%；V353 扒手 8%，其余同比例微调保权重合计 100）');
   assert(Object.values(camp.pool).reduce((a,b)=>a+b,0)===100, 'T2b 敌人池权重合计 100');

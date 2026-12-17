@@ -17,7 +17,7 @@ const multiset = arr => arr.reduce((m,k)=>(m[k]=(m[k]||0)+1, m), {});
 assert(pool('hospital',2).join(',')==='acid,bomber,brute,gasbag,licker,witch', 'T1a 医院 2★ 候选为全局 6 种丧尸（补齐肥胖/毒气）');
 assert(pool('forest',2).join(',')==='acid,bomber,brute,gasbag,licker,witch', 'T1b 林场 2★ 同为大池（不再缺毒气/腐化医者）');
 assert(pool('vault',2).join(',')==='raider_mug,raider_pickpocket,raider_snatcher,raider_thug', 'T1c 废弃金库 2★ = 全局 4 种劫掠者');
-assert(pool('camp',3).join(',')==='raider_drunk,raider_gunner,raider_medic,raider_mg,raider_shield', 'T1d 野外营地 3★ 含机枪手（全局 5 种劫掠者）');
+assert(pool('camp',3).join(',')==='raider_bigbro,raider_drunk,raider_gunner,raider_medic,raider_mg,raider_shield', 'T1d 野外营地 3★ 含机枪手与大哥（全局 6 种劫掠者）');
 assert(pool('base',2).length===10 && pool('base',2).includes('raider_pickpocket'), 'T1e 军事基地 2★ = 6 丧尸 + 4 劫掠者');
 assert(pool('base',4).join(',')==='raider_axe,raider_bomber', 'T1f 军事基地 4★ = 全局 2 种 4★ 劫掠者');
 

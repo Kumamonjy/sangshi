@@ -1070,6 +1070,11 @@ DATA.ZOMBIES = {
   raider_pickpocket:{ name:'扒手', icon:'🪝', species:'raider', desc:'匪帮里手脚最利落的小偷，专挑幸存者贴身下手。一手「妙手空空」既割开伤口，又顺手摸走你仓库里的金币——被他贴身缠上，损失的不只是血。',
              base:{ maxHp:150, atk:45, def:5, range:1, move:4, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0,
              skills:[{ name:'妙手空空', desc:'选择 1 格范围内的一名角色，造成 120% 攻击力的伤害，并窃取玩家仓库 10 金币（仓库不足时有多少偷多少）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, stealGold:10 }] },
+  raider_grunt:{ name:'小弟', icon:'👦', species:'raider', desc:'大哥身边跑腿的匪帮新人，没什么本事却人多势众，听到哨声就成群扑上来。只在大哥「召唤小弟」时出现，野外不会单独遇到。',
+             base:{ maxHp:180, atk:45, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:10, gold:[2,3], weight:0, star:1, summonOnly:true },
+  raider_bigbro:{ name:'大哥', icon:'🧔', species:'raider', desc:'匪帮里带小弟的中层头目，自己不算能打，却总在关键时刻吹哨召来一群小弟围殴。每 6 回合可在自身 2 格范围内随机召唤 2 名小弟——优先集火他，否则越打越多。',
+             base:{ maxHp:200, atk:40, def:10, range:1, move:2, critRate:5, critDmg:150 }, exp:26, gold:[6,8], weight:0,
+             skills:[{ name:'召唤小弟', icon:'📢', desc:'在自身 2 格范围内（曼哈顿距离）随机空位召唤 2 名小弟增援；只有 1 个空位时召唤 1 名，没有空位则本回合不使用此技能。', cost:0, cd:6, type:'summon', range:2, summonType:'raider_grunt', summonCount:2 }] },
   raider_drunk:{ name:'酒鬼', icon:'🍾', species:'raider', desc:'劫掠者团伙里的疯子，整天酒瓶不离手。会朝人群「投掷燃烧瓶」——火焰不分敌我，连同伴都可能被一起烧到！',
              base:{ maxHp:250, atk:55, def:10, range:2, move:3, critRate:10, critDmg:180 }, exp:28, gold:[6,9], weight:0,
              skills:[{ name:'投掷燃烧瓶', desc:'向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 40 点伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合。', cost:0, cd:4, type:'attack', shape:'aoe', range:2, area:1, fixedDmg:40, burn:{turns:2}, fire:{turns:2} }] },
@@ -1113,6 +1118,7 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
   raider_mug:2, raider_snatcher:2, raider_thug:2, witch:2,
   savage:3, armored:3, pouncer:3, chiller:3, sting:3, shrieker:3, bull:3,
   raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
+  raider_bigbro:3,   // V393 大哥入 3★ 劫掠者池；小弟（raider_grunt）仅召唤，不入池
   raider_pickpocket:2,
   raider_axe:4, raider_bomber:4,
 };
@@ -1727,6 +1733,7 @@ DATA.ATK_FX = {
     raider_mug:'claw', raider_thug:'claw', raider_snatcher:'claw', raider_pickpocket:'claw',
     raider_drunk:'claw', raider_medic:'claw',
     raider_gunner:'gun', raider_mg:'gun', raider_axe:'slash', raider_bomber:'throw',
+    raider_grunt:'claw', raider_bigbro:'claw',
   },
   towers: { arrow:'arrow', crossbow:'arrow' },
 };
@@ -5119,12 +5126,13 @@ const Battle = {
      地图 pool 只用于声明本图会出现哪些物种（丧尸 / 劫掠者），不再作为类型白名单；
      无 starMix（尸潮等）回退旧逻辑：数量按区间（+丧尸潮加成）或指定数量，类型同样等概率抽，Boss 按区域配置；
      V359 尸潮（starRate）改为固定总数下逐只按星级概率抽取 */
-  /* V390 全局物种池：某地图某星级的候选敌人 = 全局所有「该星级 + 本图允许物种 + 非 Boss」的敌人 */
+  /* V390 全局物种池：某地图某星级的候选敌人 = 全局所有「该星级 + 本图允许物种 + 非 Boss」的敌人
+     V393 summonOnly（如「小弟」）：只作为召唤物出现，不进入任何野外刷怪池 */
   zoneStarPool(Z, st) {
     const species = new Set(Object.keys(Z.pool||{}).map(k=>(DATA.ZOMBIES[k]||{}).species).filter(Boolean));
     return Object.keys(DATA.ZOMBIES).filter(k=>{
       const z = DATA.ZOMBIES[k];
-      return z && z.star===Number(st) && !z.boss && species.has(z.species);
+      return z && z.star===Number(st) && !z.boss && !z.summonOnly && species.has(z.species);
     });
   },
   spawnEnemies(b, Z, zLevel, extra, countOverride) {

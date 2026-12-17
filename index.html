@@ -1288,8 +1288,8 @@ DATA.EQUIPS = {
   pistol: { id:'pistol', name:'手枪', slot:'weapon', icon:'🔫', stats:{atk:30, critRate:3}, range:3,
             skill:{ name:'火力压制', desc:'消耗25体力，对3格内一名敌人造成 160% 攻击力的伤害（可跨地形远程打击）。', cost:25, cd:3, type:'attack', shape:'target', mult:1.6, range:3 },
             desc:'攻击力 +30，暴击率 +3%，射程 3（远程）；自带技能「火力压制」：3 格内单体 160% 伤害（冷却 3 回合，消耗 25 体力）' },
-  shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'💥', stats:{atk:70, critRate:5}, range:3,
-            desc:'攻击力 +70，暴击率 +5%，射程 3（远程）；双管齐发的猎枪，全场面板攻击最高的武器（无自带技能）；造价全场最高，不可从低星地图掉落' },
+  shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'💥', stats:{atk:70, critRate:15, critDmg:30}, range:3,
+            desc:'攻击力 +70，暴击率 +15%，暴击伤害 +30%，射程 3（远程）；双管齐发的猎枪，全场面板攻击最高的武器（无自带技能）；造价全场最高，不可从低星地图掉落' },
   dagger: { id:'dagger', name:'匕首', slot:'weapon', icon:'🗡️', stats:{atk:10}, range:1,
             desc:'攻击力 +10，射程 1' },
   shovel: { id:'shovel', name:'铁锹', slot:'weapon', icon:'⛏️', stats:{atk:20}, range:2,
@@ -1380,7 +1380,7 @@ DATA.TOWERS = {
    ── 价格锚点（自带技能/特殊能力另计 15~25💰 溢价）──
    武器：木棍13 → 弹弓13 → 鞭子19 → 网枪38(V350·禁锢强控·技能溢价25) → 匕首19 → 菜刀23(流血) → 双截棍25 → 棍棒29 → 木弓43(TOP) →
         长矛51 → 木盾45(纯防御·HP50/防15·移-1/体-10) → 铁锹54 → 大铁锤47(-1移速/-10体力) → 消防斧58 → 复合弓100(TOP·射程4) →
-        手枪104(TOP；V229 高级装备金币 ×1.15，材料不变) → 双管猎枪186(TOP·V351 引入 / V396 攻 50→70·造价 138→186 同步上调)；电击警棍：不可打造，仅军事基地/野外营地掉落（V241·攻20/射1/电击眩晕）
+        手枪104(TOP；V229 高级装备金币 ×1.15，材料不变) → 双管猎枪240(TOP·V351 引入 / V396 攻 50→70 / V405 暴击 15%+暴伤 30%·造价同步上调)；电击警棍：不可打造，仅军事基地/野外营地掉落（V241·攻20/射1/电击眩晕）
    头部：棒球帽13 → 布帽21 → 安全帽35      护甲：布衣31 → 运动背心42 → 比基尼72(暴击流·零防·V239 金币×1.2) → 毛衣48 → 棉袄88
    鞋子：布鞋20 → 棉鞋37 → 雨靴39 → 钉鞋52(V351·攻5/防5/体5·踹它一脚) → 高跟鞋66(暴击流·零防·V239) → 运动鞋85(TOP·移+1)；水晶鞋：不可打造，商业街专属掉落（TOP·暴击8/16+防5/HP20·V240）  饰品：护腕10 → 水瓶10 → 保温杯18
    ── 规则 ──
@@ -1413,8 +1413,9 @@ DATA.RECIPES = [
   { id:'nunchaku', cost:{ gold:25, wood:7, metal:8 }, stamina:18 },
   { id:'spear',  cost:{ gold:58, wood:14, metal:14 }, stamina:25 },
   { id:'pistol', cost:{ gold:104, metal:24, fabric:11 }, stamina:30 },
-  /* V351 双管猎枪：全场面板攻击最高（atk70/crit5%/射程3）+ 无技能，金币与材料全校最高档；V396 攻击 50→70，造价 138→186 同步上调 */
-  { id:'shotgun', cost:{ gold:186, wood:21, metal:34, fabric:12 }, stamina:32 },
+  /* V351 双管猎枪：全场面板攻击最高（atk70/射程3）+ 无技能，金币与材料全校最高档；V396 攻击 50→70，造价 138→186；
+     V405 暴击率 5→15%、新增暴伤 +30%，造价 186→240 同步上调 */
+  { id:'shotgun', cost:{ gold:240, wood:27, metal:44, fabric:16 }, stamina:40 },
   { id:'shovel', cost:{ gold:54, wood:15, metal:9 }, stamina:25 },
   { id:'hammer', cost:{ gold:55, wood:6, metal:17 }, stamina:28 },
   { id:'woodshield', cost:{ gold:45, wood:13, fabric:5 }, stamina:18 },

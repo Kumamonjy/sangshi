@@ -1,4 +1,4 @@
-/* V351 双管猎枪 💥（V396 攻 50→70/射程3/暴击+5%/无技能，186💰+21🪵+34⚙️+12🧵/32⚡·TOP）+ 钉鞋 👟（攻5/防5/体5，技能「踹它一脚」120% CD2 10⚡）+ 描述与真实值校正 */
+/* V351 双管猎枪 💥（V405 攻70/射程3/暴击+15%/暴伤+30%/无技能，240💰+27🪵+44⚙️+16🧵/40⚡·TOP）+ 钉鞋 👟（攻5/防5/体5，技能「踹它一脚」120% CD2 10⚡）+ 描述与真实值校正 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -8,12 +8,12 @@ const [s1] = g.chars;
 (async () => {
   // ===== T1 双管猎枪定义 =====
   const sg = DATA.EQUIPS.shotgun;
-  assert(sg && sg.slot==='weapon' && sg.stats.atk===70 && sg.stats.critRate===5 && sg.range===3, 'T1a 双管猎枪：攻+70 / 暴击+5% / 射程3（V396）');
+  assert(sg && sg.slot==='weapon' && sg.stats.atk===70 && sg.stats.critRate===15 && sg.stats.critDmg===30 && sg.range===3, 'T1a 双管猎枪：攻+70 / 暴击+15% / 暴伤+30% / 射程3（V405）');
   assert(!sg.skill, 'T1b 无自带技能');
   assert(DATA.TOP_EQUIPS.includes('shotgun'), 'T1c 纳入 TOP_EQUIPS（低星地图不掉）');
   const sr = DATA.RECIPES.find(r=>r.id==='shotgun');
-  assert(sr && sr.cost.gold===186 && sr.cost.wood===21 && sr.cost.metal===34 && sr.cost.fabric===12 && sr.stamina===32,
-    'T1d 配方 186💰+21🪵+34⚙️+12🧵 / 32⚡（V396 随攻击上调，全场造价最高）');
+  assert(sr && sr.cost.gold===240 && sr.cost.wood===27 && sr.cost.metal===44 && sr.cost.fabric===16 && sr.stamina===40,
+    'T1d 配方 240💰+27🪵+44⚙️+16🧵 / 40⚡（V405 随暴击上调，全场造价最高）');
   assert(sr.cost.gold > DATA.RECIPES.find(r=>r.id==='pistol').cost.gold, 'T1e 金币高于手枪（全场最贵）');
 
   // ===== T2 钉鞋定义与技能 =====

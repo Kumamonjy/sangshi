@@ -161,6 +161,12 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   freshBattle([a11], [gb]);
   await Battle.zombieAct(gb);
   assert(a11.hp<a11.maxHp && a11.sts && a11.sts.poison, 'T14 毒气丧尸：相邻释放毒气+中毒（旧逻辑不回归）');
+  /* V406 毒气丧尸射程 1→2：2 格外同样释放毒气 */
+  const a12 = mkAllyAt('soldier','寅', 5, 7);
+  const gb2 = Battle.mkZombie('gasbag', 5, 5, 1);
+  freshBattle([a12], [gb2]);
+  await Battle.zombieAct(gb2);
+  assert(a12.hp<a12.maxHp && a12.sts && a12.sts.poison, 'T14b 毒气丧尸：2 格外也能释放毒气（射程 2，V406）');
 
   console.log('--- done ---');
   process.exit(0);

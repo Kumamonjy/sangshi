@@ -30,7 +30,7 @@ const inst = g.bagInst.find(e=>e.id==='stick');
 Game.equipChar(c.id, 'weapon', inst.uid);
 UI.renderInv();
 const h2 = elems['inv-list'].innerHTML;
-assert(h2.includes('穿戴中') && /<div class="loot-line eq-row">[^]*?卸下<\/button>/.test(h2), 'T3 已穿戴行：标签与「卸下」按钮同一行且按钮可见');
+assert(h2.includes('穿戴') && !h2.includes('穿戴中') && /<div class="loot-line eq-row">[^]*?卸下<\/button>/.test(h2), 'T3 已穿戴行：标签与「卸下」按钮同一行且按钮可见');
 
 console.log('--- done ---');
 process.exit(0);

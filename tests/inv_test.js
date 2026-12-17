@@ -28,13 +28,13 @@ const g = Game.g;
   assert(c1.equip.weapon && c1.equip.weapon.id==='bow' && c1.equip.weapon.uid===uid, 'T3a 仓库一键穿戴成功');
   assert(!(g.bagInst||[]).some(e=>e.uid===uid), 'T3b 装备离开背包');
   UI.renderInv();
-  assert(elems['inv-list'].innerHTML.includes('穿戴中') && elems['inv-list'].innerHTML.includes(c1.name), 'T3c 已穿戴行显示穿戴者');
+  assert(elems['inv-list'].innerHTML.includes(c1.name + ' Lv.') && elems['inv-list'].innerHTML.includes(' 穿戴'), 'T3c 已穿戴行显示穿戴者');
 
   // T4 卸下流程：equipChar(null) 回包
   Game.equipChar(c1.id, 'weapon', null);
   assert((g.bagInst||[]).some(e=>e.uid===uid) && !c1.equip.weapon, 'T4 卸下后放回背包');
   UI.renderInv();
-  assert(!elems['inv-list'].innerHTML.includes(c1.name + ' 穿戴中'), 'T4b 仓库同步更新');
+  assert(!elems['inv-list'].innerHTML.includes(c1.name + ' Lv.'), 'T4b 仓库同步更新');
 
   // T5 道具携带/放回流程
   UI.invCarryTo(c1.id, 'stone');

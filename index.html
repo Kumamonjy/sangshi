@@ -4524,7 +4524,7 @@ const UI = {
         <div class="wiki-subtabs"><span style="font-size:11px;color:var(--dim);align-self:center;flex-shrink:0">排序</span>${sortTabs}</div>
         ${wornRows.length?`<div class="wiki-p" style="margin-top:4px">👕 <b>已穿戴（${wornRows.length}${filterName}）</b></div>`:''}
         ${wornRows.map(({c,slot,eq})=>{ const e=DATA.EQUIPS[eq.id], lv=eq.lv?' +'+eq.lv:'';
-          return `<div class="loot-line eq-row"><div class="eq-main"><div class="eq-title">${e.icon} ${e.name}${lv} <span class="tag blue">${slotCn(slot)}</span> <span class="tag yellow">👤 ${c.name} Lv.${c.level} 穿戴中</span></div></div><button class="btn small" onclick="Game.equipChar('${c.id}','${slot}',null);UI.renderInv()">卸下</button></div>`; }).join('')}
+          return `<div class="loot-line eq-row"><div class="eq-main"><div class="eq-title">${e.icon} ${e.name}${lv} <span class="tag blue">${slotCn(slot)}</span> <span class="tag yellow">👤 ${c.name} Lv.${c.level} 穿戴</span></div></div><button class="btn small" onclick="Game.equipChar('${c.id}','${slot}',null);UI.renderInv()">卸下</button></div>`; }).join('')}
         ${(f!=='item' && bagRows.length)?`<div class="wiki-p" style="margin-top:8px">🧳 <b>背包装备${filterName}（${bagRows.length}）</b></div>`:''}
         ${(f!=='item')?bagRows.map(inst=>{ const e=DATA.EQUIPS[inst.id], lv=inst.lv?' +'+inst.lv:'';
           return `<div class="loot-line eq-row"><div class="eq-main"><div class="eq-title">${e.icon} ${e.name}${lv} <span class="tag blue">${slotCn(e.slot)}</span> <span class="tag" title="按属性折算的粗略强度，仅用于排序对比">⚖${UI.equipPower(inst)}</span></div><div class="eq-desc">${e.desc}</div></div><button class="btn primary small" onclick="UI.invPickChar('${inst.uid}')">穿戴</button></div>`; }).join(''):''}

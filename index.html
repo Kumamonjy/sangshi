@@ -3000,17 +3000,13 @@ const UI = {
     if (foodShort) msgs.push(`🚨 食物预警：今晚晚餐需 ${demand} 份，供给仅 ${supply} 份（存粮${g.res.food}+当值产出${supply-g.res.food}）——有人要挨饿，快去探险或指派生产！`);
     else if (g.chars.some(c=>c.injured&&!c.dead)) msgs.push('⚠️ 注意：有成员重伤，请及时处理');
     document.getElementById('home-tip').textContent = msgs.join(' ');
-    /* V395 今日状态条：尸潮倒计时 / 晚餐供需 / 重伤 / 体力不足 / 访客 / 可出战 */
+    /* V395 今日状态条：晚餐供需 / 重伤 / 体力不足 / 访客 / 可出战（V398 移除尸潮倒计时，改由下方按钮文案提示） */
     const total = g.chars.filter(c=>!c.dead).length;
     const ready = g.chars.filter(Game.canBattle).length;
     const lowSt = g.chars.filter(c=>!c.dead && !c.injured && c.stamina < 15).length;
     const injuredN = g.chars.filter(c=>c.injured && !c.dead).length;
     const visitorsN = g.visitors ? (1 + (g.visitors.wanderer?1:0)) : 0;
-    const interval = DATA.HORDE.interval;
-    const toHorde = (interval - (g.day % interval)) % interval;
     const chips = [];
-    chips.push(horde ? '<span class="hs-chip bad">🌊 今晚尸潮</span>'
-      : `<span class="hs-chip ${toHorde<=2?'warn':''}">🌊 尸潮 D-${toHorde || interval}</span>`);
     chips.push(`<span class="hs-chip ${foodShort?'bad':'good'}">🍞 晚餐 ${supply}/${demand}</span>`);
     if (injuredN) chips.push(`<span class="hs-chip bad" onclick="UI.openChars()">🩸 重伤 ${injuredN}</span>`);
     if (lowSt) chips.push(`<span class="hs-chip warn" onclick="UI.openChars()">⚡ 体力不足 ${lowSt}</span>`);

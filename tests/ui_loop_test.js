@@ -22,7 +22,7 @@ function mkB(units, opt) {
   g.visitors = { day:1, merchant:{}, wanderer:null };
   UI.renderHome();
   const hs = elems['home-status'].innerHTML;
-  assert(hs.includes('🌊 尸潮 D-'), 'T1a 状态条含尸潮倒计时');
+  assert(!hs.includes('🌊 尸潮 D-') && !hs.includes('今晚尸潮'), 'T1a 状态条不再显示尸潮倒计时（V398 移除）');
   assert(/🍞 晚餐 \d+\/\d+/.test(hs), 'T1b 状态条含晚餐供需');
   assert(hs.includes('🧍 可出战'), 'T1c 状态条含可出战人数');
   assert(hs.includes('💬 访客 1'), 'T1d 有访客时显示访客 chip');

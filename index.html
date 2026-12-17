@@ -1181,8 +1181,8 @@ DATA.ZONES = [
   { id:'forest',  name:'林场', icon:'🌲', danger:2, brief:'原木与木托盘取之不尽的木材场，能翻出木棍。', desc:'伐木场堆满原木与木托盘，木材取之不尽；翻一翻木料堆，没准能翻出一根趁手的木棍或棍棒。林间游荡着成群的丧尸。',
     main:{wood:[8,14]}, sub:{food:[2,4],metal:[1,2]}, count:[6,7], starMix:{1:[2,2], 2:[3,4], 3:[1,1]}, boss:false, pool:{walker:18, runner:17, brute:18, licker:15, bomber:10, acid:8, pouncer:8, rat:6}, searchDrop:{ids:['stick','club'], rate:0.10}, crateSpecial:{ids:['stick','club'], rate:0.10}, spawnRows:7,
     terrain:{ water:5, rubble:4, ruin:5, crate:4, iceN:7, forest:19 } },
-  { id:'camp',    name:'野外营地', icon:'⛺', danger:2, brief:'劫掠者营地，金币丰厚，胜利必掉装备（三成警棍）。', desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——金币丰厚，守卫的全是穷凶极恶的人类匪徒。胜利后必定能搜出一件装备（约三成为珍藏的电击警棍）。',
-    main:{gold:[25,38]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,8], starMix:{2:[6,7], 3:[1,1]}, pool:{raider_mug:18, raider_snatcher:16, raider_thug:14, raider_drunk:16, raider_gunner:10, raider_medic:8, raider_shield:10, raider_pickpocket:8}, boss:false, gearDrop:true, gearRate:0.4, exclusiveEquip:['stunbaton',0.3],
+  { id:'camp',    name:'野外营地', icon:'⛺', danger:2, brief:'劫掠者营地，金币丰厚，60% 掉非消耗品装备（三成警棍）。', desc:'盘踞在山道旁的劫掠者营地，帐篷与篝火间堆满了劫来的物资——金币丰厚，守卫的全是穷凶极恶的人类匪徒。胜利后有六成概率搜出一件装备（不会掉消耗品，约三成为珍藏的电击警棍）。',
+    main:{gold:[25,38]}, sub:{food:[1,3],metal:[1,2],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,8], starMix:{2:[6,7], 3:[1,1]}, pool:{raider_mug:18, raider_snatcher:16, raider_thug:14, raider_drunk:16, raider_gunner:10, raider_medic:8, raider_shield:10, raider_pickpocket:8}, boss:false, gearDrop:true, gearRate:0.6, noConsumable:true, exclusiveEquip:['stunbaton',0.3],
     terrain:{ water:5, rubble:6, ruin:5, crate:4, barrel:10, forest:6 } },
   { id:'vault',   name:'废弃金库', icon:'🏦', danger:2, brief:'劫掠者搬运金条，金币极丰厚，废墟可作掩体。', desc:'金库大门被炸开，劫掠者正忙着搬运最后一批金条；坍塌的承重墙与堆叠的碎石构成了天然掩体。这里金币极其丰厚——但整片街区都已被一个劫掠者团伙占据。',
     main:{gold:[30,45]}, sub:{food:[1,2],metal:[1,2],fabric:[1,2]}, count:[7,9], starMix:{2:[7,9]}, pool:{raider_mug:30, raider_snatcher:25, raider_thug:25, raider_pickpocket:20}, boss:false, dropRate:0.2, spawnRows:6,
@@ -1203,7 +1203,7 @@ DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
 
 /* 顶级装备分层：危险度 ≤2 的区域探险不掉落（需深入 d3+ 区域获取或工坊打造）；运动鞋（V237）首件移速+1；
    V241 区域专属掉落（DROP_ONLY）：不进任何通用掉落池，仅由 exclusiveEquip 区域产出——
-   水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（必掉装备中约三成） */
+   水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（60% 掉装备中约三成） */
 DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun'];
 DATA.DROP_ONLY = ['stunbaton','crystalshoes'];
 
@@ -4762,7 +4762,7 @@ const UI = {
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
-        · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
+        · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 60% 掉非消耗品装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
         · <b>材料来源</b>：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化<br>
         · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>
@@ -4779,7 +4779,7 @@ const UI = {
         const top = hasTop ? '<span style="color:var(--yellow)">含顶级装备</span>' : '<span style="color:var(--txt2)">不含顶级装备</span>';
         if (Z.gearDrop) {
           const gr = Math.round((Z.gearRate!=null ? Z.gearRate : 1)*100);
-          return `<b style="color:var(--yellow)">${gr}%</b> 掉全池装备<br>${top}`;
+          return `<b style="color:var(--yellow)">${gr}%</b> 掉${Z.noConsumable?'非消耗品装备':'全池装备'}<br>${top}`;
         }
         const rate = Math.round((Z.dropRate||0.2)*100);
         return `${rate}% · ${Z.dropSlot==='weapon'?'仅武器':'全类型'}<br>${top}`;
@@ -4805,7 +4805,7 @@ const UI = {
       <div class="wiki-sec panel"><h4>🗺️ 探险地图与敌情（${DATA.ZONES.length} 张）</h4>
         <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:28%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:24%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}</table></div>
         <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从<b>全局</b>该星级的同类敌人中等概率抽取，每只独立掷骰<b>可重复</b>），各星数量相加即该区域总敌人数<br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
-        <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：商业街掉装备时约半数为水晶鞋、军事基地掉装备时约半数为电击警棍、野外营地必掉装备中约三成为电击警棍；特殊饰品（熊熊/兔兔）<b>任何区域</b>都有概率掉落（「仅武器」区域除外）<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
+        <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：商业街掉装备时约半数为水晶鞋、军事基地掉装备时约半数为电击警棍、野外营地 60% 掉装备时约三成为电击警棍；特殊饰品（熊熊/兔兔）<b>任何区域</b>都有概率掉落（「仅武器」区域除外）<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
       </div>
       <div class="wiki-sec panel"><h4>🌊 尸潮来袭 · 营地防线</h4>
         <div class="wiki-p">每 <b>10 天</b>（第 10/20/30… 天）过夜时触发的<b>专属守城地图</b>（不在上方探险区域列表中）：<br>· <b>地形</b>：积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2，雨天（小雨/中雨/大雨）照常按雨势随机产生河水<br>· <b>工事部署</b>：防御工事（箭塔/弩塔）位于<b>阵地中间一行</b>，由任命的操作员操控<br>· <b>规则</b>：全员自动出战（每人消耗 15⚡），战斗<b>不可撤离</b>，没有精品物资箱<br>· <b>敌人</b>：数量 = 基地总人数 + ${DATA.HORDE.extra}，每只按星级概率掷点（⭐${Math.round(DATA.HORDE.starRate[1]*100)}% / ⭐⭐${Math.round(DATA.HORDE.starRate[2]*100)}% / ⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}% / ⭐⭐⭐⭐+${Math.round(DATA.HORDE.starRate[4]*100)}%，详细编成见「🧟 敌人」页）<br>· <b>奖惩</b>：守住得金币 20-40 与食物/医疗/金属/木材/布料（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活者全员重伤（不死亡）<br>· <b>流程</b>：守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
@@ -5284,12 +5284,13 @@ const Battle = {
      V241 DROP_ONLY 装备（水晶鞋/电击警棍）不进通用池，仅由 exclusiveEquip 区域产出；zone 可传区域对象或 id 字符串 */
   rollDropEquip(zone) {
     const Z = Battle.zoneDef(typeof zone==='string' ? {id:zone} : zone);
-    if (Z && Z.gearDrop) {   // V271 gearDrop 区域：按 gearRate 概率掉落（营地 40%），未配置 gearRate 保持必掉
+    if (Z && Z.gearDrop) {   // V271 gearDrop 区域：按 gearRate 概率掉落（营地 60%），未配置 gearRate 保持必掉
       if (Math.random() >= (Z.gearRate!=null ? Z.gearRate : 1)) return null;
     } else if (Math.random() >= (Z && Z.dropRate!=null ? Z.dropRate : 0.2)) return null;
     const top = DATA.TOP_EQUIPS || [], only = DATA.DROP_ONLY || [];
     let pool = Object.keys(DATA.EQUIPS);
     if (Z && Z.dropSlot) pool = pool.filter(id=>DATA.EQUIPS[id].slot===Z.dropSlot);
+    if (Z && Z.noConsumable) pool = pool.filter(id=>{ const E = DATA.EQUIPS[id]; return E && !E.consumable && E.slot!=='item'; });   // V409 野外营地：只掉装备，不掉消耗品
     if (Z && Z.danger <= 2) pool = pool.filter(id=>!top.includes(id));
     pool = pool.filter(id=>!only.includes(id));
     /* V240/V241 区域专属掉落：exclusiveEquip 支持 'id'（默认 50% 加权）或 ['id',权重]（掉装备时按权重产出专属装备） */
@@ -7947,7 +7948,7 @@ const Battle = {
     Object.entries(rewards).forEach(([k,v])=>{ if(v>0) g.res[k]+=v; });
     if (killGoldTotal>0) g.res.gold += killGoldTotal;
 
-    // 装备掉落：普通区域默认 20% 概率（加油站 15% 只掉武器）、「野外营地」必掉一件（判定在 rollDropEquip 统一处理；d≤2 区域排除顶级武器）
+    // 装备掉落：普通区域默认 20% 概率（加油站 15% 只掉武器）、「野外营地」60% 掉非消耗品装备（判定在 rollDropEquip 统一处理；d≤2 区域排除顶级武器）
     let dropEq = null;
     if (!b.horde && result==='win') {
       dropEq = Battle.rollDropEquip(b.zone);

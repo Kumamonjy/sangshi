@@ -29,8 +29,8 @@ Game.g = Game.newGame(); Game.currentSlot = 1;
   assert(Battle.rollDropEquip({id:'__test_gear', gearDrop:true, dropSlot:'weapon', danger:1}), 'T3c gearDrop 区域无视概率必掉（dropSlot 仍生效）');
 
   // ===== T4 百科同步更新 =====
-  assert(html.includes('<th>装备掉落</th>') && html.includes("?'仅武器':'全类型'") && html.includes('掉全池装备<br>') && html.includes('Z.gearRate!=null ? Z.gearRate : 1') && html.includes('不含顶级装备') && html.includes('table-scroll'), 'T4a 百科掉落列含 gearRate 模板（营地 40% 数据驱动显示）');
-  assert(html.includes('普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 40% 掉全池装备'), 'T4b 玩法页掉落说明保留');
+  assert(html.includes('<th>装备掉落</th>') && html.includes("?'仅武器':'全类型'") && html.includes('掉${Z.noConsumable?\'非消耗品装备\':\'全池装备\'}<br>') && html.includes('Z.gearRate!=null ? Z.gearRate : 1') && html.includes('不含顶级装备') && html.includes('table-scroll'), 'T4a 百科掉落列含 gearRate / 非消耗品模板（营地 60% 数据驱动显示）');
+  assert(html.includes('普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 60% 掉非消耗品装备'), 'T4b 玩法页掉落说明保留');
   assert(!html.includes('装备掉落分层'), 'T4c 底部探险规则不再重复掉落介绍');
 
   // ===== T5 高难度概率阶梯：工厂/商业街 25%，军事基地 30% =====

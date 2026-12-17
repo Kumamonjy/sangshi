@@ -1,4 +1,4 @@
-/* V187 新探险地图「野外营地」（⛺ d2）：敌人全为劫掠者、金币比同级图丰厚/其他资源偏少、40% 概率掉一件装备（d≤2 分层自动排除高阶武器） */
+/* V187 新探险地图「野外营地」（⛺ d2）：敌人全为劫掠者、金币同级最丰、V409 起 60% 掉非消耗品装备（d≤2 分层自动排除高阶武器） */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html, store } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -8,7 +8,7 @@ const g = Game.g;
   // ===== T1 地图定义 =====
   const camp = DATA.ZONES.find(z=>z.id==='camp');
   assert(camp && camp.name==='野外营地' && camp.danger===2 && camp.boss===false && !camp.bossType, 'T1a 野外营地：2 星难度 / 无 Boss（V319 取消匪首）');
-  assert(camp.gearDrop===true && camp.gearRate===0.4, 'T1b gearDrop+gearRate：40% 概率掉全池装备（V271）');
+  assert(camp.gearDrop===true && camp.gearRate===0.6 && camp.noConsumable===true, 'T1b gearDrop+gearRate：60% 概率掉非消耗品装备（V409）');
 
   // ===== T2 敌人池：全劫掠者 =====
   const RAIDER_TYPES = ['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_pickpocket','raider_boss','raider_bigbro','raider_grunt'];
@@ -29,15 +29,17 @@ const g = Game.g;
   assert(subs.every(r=>r[1]<=3), 'T3c 副产出区间均 ≤3（其他资源偏少）');
   assert(camp.sub.med && camp.sub.med[0]===1, 'T3d 含少量药品');
 
-  // ===== T4 40% 掉装备（V271：营地从必掉改为 40% 概率；专属加权 30% 出电击警棍，其余仍无高阶） =====
+  // ===== T4 60% 掉装备（V409：40%→60%，且排除消耗品；专属加权 30% 出电击警棍） =====
   const TOP = DATA.TOP_EQUIPS;
   const drops = Array.from({length:400}, ()=>Battle.rollDropEquip(camp)).filter(Boolean);
   const hitCnt = Array.from({length:400}, ()=>Battle.rollDropEquip(camp) ? 1 : 0).reduce((a,b)=>a+b,0);
-  assert(hitCnt>=130 && hitCnt<=230, `T4a 营地掉落概率 40%（400 次命中 ${hitCnt}，期望≈160）`);
+  assert(hitCnt>=195 && hitCnt<=285, `T4a 营地掉落概率 60%（400 次命中 ${hitCnt}，期望≈240）`);
   const baton = drops.filter(d=>d.id==='stunbaton').length;
   const otherTOP = drops.filter(d=>TOP.includes(d.id) && d.id!=='stunbaton').length;
   assert(otherTOP===0, 'T4b 除警棍外不掉其他高阶装备（手枪/消防斧/长矛/木弓/铁锹/复合弓）');
-  assert(baton>=15 && baton<=65, `T4c 营地专属加权：掉装备时约 30% 为电击警棍（命中 ${baton}，期望≈${Math.round(hitCnt*0.3)}）`);
+  assert(baton>=40 && baton<=115, `T4c 营地专属加权：掉装备时约 30% 为电击警棍（命中 ${baton}，期望≈${Math.round(hitCnt*0.3)}）`);
+  const cons = drops.filter(d=>d.consumable || d.slot==='item');
+  assert(cons.length===0, `T4d 只会掉装备，不掉消耗品（异常：${cons.map(d=>d.name).join('、')||'无'}）`);
 
   // ===== T5 胜利结算实际掉一件入包（stub Math.random 强制命中 40% 检定） =====
   const bagCnt0 = (g.bagInst||[]).length;
@@ -58,7 +60,7 @@ const g = Game.g;
   UI.wikiTab='map'; UI.openWiki();
   const wh = elems['wiki-content'].innerHTML;
   assert(wh.includes('野外营地') && wh.includes('⛺'), 'T7a 百科地图页收录野外营地');
-  assert(wh.includes('40%</b> 掉全池装备'), 'T7b 地图说明含 40% 掉落提示（V271）');
+  assert(wh.includes('60%</b> 掉非消耗品装备'), 'T7b 地图说明含 60% 非消耗品掉落提示（V409）');
 
   console.log('--- done ---');
   process.exit(0);

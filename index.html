@@ -3728,13 +3728,12 @@ const UI = {
     const CATS = [{ id:'item', name:'消耗品', icon:'🧪' }, { id:'weapon', name:'武器', icon:'🗡️' }, { id:'armor', name:'防具', icon:'🛡️' }];
     const groups = CATS.map(c=>({ ...c, items: all.filter(id=>catOf(DATA.EQUIPS[id])===c.id) })).filter(c=>c.items.length);
     const tab = groups.some(c=>c.id===UI.bmCat) ? UI.bmCat : (groups[0]||{id:'item'}).id;
-    const showTabs = groups.length > 1;
     const list = ((groups.find(c=>c.id===tab)||{items:[]}).items).slice();
     const priceOf = id => { const P = DATA.PRODUCE[id] || Game.produceConfig(id); return P.craft ? Game.craftCost(id) : Game.produceMats(id, C.lvKey); };
     const dir = UI.bmSort==='desc' ? -1 : 1;
     list.sort((a,b)=>((priceOf(a).gold||0)-(priceOf(b).gold||0)) * dir);
-    UI.modal(`<h3>${C.icon} ${C.name} Lv.${lv}</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">${C.icon} ${C.name} Lv.${lv}${disc?`（材料 -${disc}%）`:''} · 需${C.dutyLabel}当值并消耗体力。${craftItems.length?'消耗品 / 装备':'消耗品'}成品直接入背包。</div>
+    UI.modal(`<h3>${C.icon} ${craftItems.length?'生产 / 打造':'生产'}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">${C.name} Lv.${lv}${disc?`（材料 -${disc}%）`:''} · 需${C.dutyLabel}当值并消耗体力。消耗品不提供属性、不可升级，战斗中使用后 -1，每人最多携带 3 个。${craftItems.length?'装备可在本页强化。':''}</div>
       <div class="wiki-p" style="margin-top:4px;font-size:12px">
         ${UI.dutyNowRow({ icon: C.name==='医院'?'⚕️':'🔬', label: C.dutyLabel, current: duty, toggle:'UI.toggleBuildingAssign()', empty:`未指派${C.dutyLabel}——点右侧按钮直接安排当值` })}
         ${UI.bmAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && C.cls.includes(c.cls) && c.id!==g[C.dutyKey]).map(c=>UI.dutyPickRow(c, `UI.quickAssignBuilding('${c.id}')`)).join('') || `<div class="wiki-p" style="font-size:12px">没有可指派的${C.recruit}——去广播站招募（${C.cls.map(cl=>`${DATA.CLASSES[cl].name} ${DATA.CLASSES[cl].price}💰`).join(' / ')}）</div>`}</div>` : ''}
@@ -3743,22 +3742,27 @@ const UI = {
       <div class="row" style="margin-top:8px;justify-content:flex-start">
         <button class="btn small" onclick="UI.toggleBmSort()">💰 金币${UI.bmSort==='desc'?'↓':'↑'}</button>
       </div>
-      ${showTabs?`<div class="wiki-subtabs" style="margin-top:8px">${groups.map(c=>
-        `<span class="wiki-subtab${c.id===tab?' active':''}" onclick="UI.openBmCat('${c.id}')">${c.icon} ${c.name} ${c.items.length}</span>`).join('')}</div>`:''}
+      <div class="wiki-subtabs" style="margin-top:8px">${groups.map(c=>
+        `<span class="wiki-subtab${c.id===tab?' active':''}" onclick="UI.openBmCat('${c.id}')">${c.icon} ${c.name} ${c.items.length}</span>`).join('')}</div>
       ${list.map(id=>{
         const P = DATA.PRODUCE[id] || Game.produceConfig(id), e = DATA.EQUIPS[id];
         const chk = Game.canProduce(id);
         const st = Game.produceStamina(P);
         const mats = priceOf(id);
         const isCraft = !!P.craft;
-        return `<div class="craft-row" style="${chk.ok?'':'opacity:.55'}">
+        const costStr = UI.fmtMatsColored(mats) + (st?`　⚡×${st}`:'');
+        const brief = e.consumable
+          ? UI.skillBrief(e.skill)
+          : `${UI.eqStatsStr(e, 0)}${e.range?`　射程${e.range}`:''}${e.skill?`｜${UI.skillBrief(e.skill)}`:''}`;
+        return `<div class="craft-row">
           <div class="craft-ic">${e.icon}</div>
           <div class="craft-info">
-            <div class="craft-nm"><b>${e.name}</b> <span class="tag ${e.consumable?'yellow':'blue'}">${e.consumable?'消耗品':UI.slotCn(e.slot)}</span>${chk.ok?'':` <span style="color:var(--red2);font-size:11px">${chk.why||''}</span>`}</div>
-            <div class="craft-sub">${st}⚡ + ${UI.fmtMats(mats)}${e.skill?`　${UI.skillBrief(e.skill)}`:''}${isCraft?'　<span class="tag blue">专属打造</span>':''}</div>
+            <div class="craft-nm"><b>${e.name}</b> <span class="tag ${e.consumable?'yellow':'blue'}">${e.consumable?'消耗品':UI.slotCn(e.slot)}</span>${isCraft?' <span class="tag blue">专属打造</span>':''}${chk.ok?'':` <span style="color:var(--red2);font-size:11px">${chk.why||''}</span>`}</div>
+            <div class="craft-sub">${brief}</div>
+            <div class="craft-cost"${chk.why?` title="${chk.why}"`:''}>${costStr}</div>
           </div>
           <div class="craft-act">
-            <button class="btn primary small" ${chk.ok?'':'disabled'} title="${chk.why||''}" onclick="Game.produce('${id}');UI.renderBuildingModal()">${isCraft?'打造':'生产'}</button>
+            <button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produce('${id}');UI.renderBuildingModal()">${isCraft?'制造':'生产'}</button>
           </div>
         </div>`;
       }).join('')}

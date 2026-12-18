@@ -53,7 +53,7 @@ const g = Game.g;
   assert(mm.includes('实验室 Lv.5（材料 -40%）'), 'T5a 实验室弹窗标题行显示当前折扣');
   assert(mm.includes('💰 金币') && mm.includes('UI.toggleBmSort()'), 'T5b 金币排序按钮（与工坊一致）');
   assert(mm.includes('🧪 消耗品 2') && mm.includes('🗡️ 武器 1'), 'T5c 分类页签：消耗品 2 / 武器 1');
-  assert(mm.includes(UI.fmtMats(Game.produceMats('antidote', 'labLv'))), 'T5d 列表显示折后解毒针材料');
+  assert(mm.includes(UI.fmtMatsColored(Game.produceMats('antidote', 'labLv'))), 'T5d 列表显示折后解毒针材料（工坊同款彩色成本行）');
   UI.openBmCat('weapon');
   mm = elems['modal-body'].innerHTML;
   assert(mm.includes('麻醉猎枪') && !mm.includes('解毒针'), 'T5e 切到武器页签只显示麻醉猎枪');

@@ -1210,6 +1210,8 @@ DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
    水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（60% 掉装备中约三成） */
 DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun'];
 DATA.DROP_ONLY = ['stunbaton','crystalshoes'];
+/* V411 打造限定：不进任何通用掉落池、也不由区域专属产出，只能按配方在指定建筑打造（麻醉猎枪=实验室） */
+DATA.CRAFT_ONLY = ['tranqrifle'];
 
 /* 天赋：招募角色随机获得1~3个（最多3个，互不重复；1个60%/2个30%/3个10%；生命/攻击/防御/体力作用于基础值并随升级成长，射程/移速/暴击为固定加成）
    一览排序：正面在前、负面在后，组内按属性数值降序 */
@@ -1278,6 +1280,10 @@ DATA.EQUIPS = {
   netgun: { id:'netgun', name:'捕猎网枪', slot:'weapon', icon:'🕸️', stats:{atk:5}, range:2,
             skill:{ name:'撒网', desc:'消耗15体力，对 2 格内的一名敌人造成 20% 攻击力的伤害，并使其陷入禁锢状态 1 回合（无法移动，仍可攻击 / 技能 / 休息）。', cost:15, cd:3, type:'attack', shape:'target', mult:0.2, range:2, root:{turns:1} },
             desc:'攻击力 +5，射程 2（远程）；自带技能「撒网」：2 格内单体 20% 伤害并禁锢 1 回合（冷却 3 回合，消耗 15 体力）' },
+  /* V411 麻醉猎枪：实验室专属打造（不可掉落），远程强控——低面板换来 3 格眩晕 */
+  tranqrifle: { id:'tranqrifle', name:'麻醉猎枪', slot:'weapon', icon:'💉', stats:{atk:10}, range:3,
+            skill:{ name:'远程麻醉', desc:'消耗25体力，对 3 格内的一名敌人造成 120% 攻击力的伤害，并使其眩晕 1 回合。', cost:25, cd:4, type:'attack', shape:'target', mult:1.2, range:3, stun:{turns:1} },
+            desc:'攻击力 +10，射程 3（远程）；自带技能「远程麻醉」：3 格内单体 120% 伤害并眩晕 1 回合（冷却 4 回合，消耗 25 体力）；实验室专属打造，不可掉落' },
   bow:    { id:'bow',    name:'木弓', slot:'weapon', icon:'🏹', stats:{atk:5}, range:3,
             skill:{ name:'精准射箭', desc:'消耗20体力，对 3 格内的一名敌人造成 150% 攻击力的伤害。', cost:20, cd:3, type:'attack', shape:'target', mult:1.5, range:3 },
             desc:'攻击力 +5，射程 3（远程）；自带技能「精准射箭」：3 格内单体 150% 伤害（冷却 3 回合，消耗 20 体力）' },
@@ -1408,6 +1414,8 @@ DATA.RECIPES = [
   { id:'slingshot', cost:{ gold:13, wood:7, fabric:3 }, stamina:12 },
   { id:'whip',   cost:{ gold:19, fabric:5, metal:2 }, stamina:10 },
   { id:'netgun', cost:{ gold:38, fabric:8, wood:4 }, stamina:12 },   // V350 网枪：弹弓档（atk5/r2≈13💰）+ 强控技能溢价 25；网体偏🧵布
+  /* V411 麻醉猎枪：实验室专属配方（building/duty 覆盖默认工坊），不可掉落；20⚡ 随实验室等级再 -2⚡/级 */
+  { id:'tranqrifle', cost:{ gold:130, metal:20, fabric:14, med:6 }, stamina:20, building:'labLv', duty:'labChef' },
   { id:'bow',    cost:{ gold:43, wood:15, fabric:10 }, stamina:20 },
   /* V234 复合弓射程 3→4（全场唯一射程 4），成本再上调：100💰+24🪵+15🧵+19⚙️（材料全场最高，金币仍低于手枪 104） */
   { id:'compoundbow', cost:{ gold:100, wood:24, fabric:15, metal:19 }, stamina:26 },
@@ -1634,7 +1642,7 @@ DATA.VISITOR = {
 DATA.LAB = {
   name:'实验室', icon:'🧪',
   buildCost:110, upgradeCost:180, maxLv:5,   // 每级生产体力 -2（最低 5）
-  desc:'科学家当值可生产解毒针、强力针等战斗消耗品。每升 1 级，生产消耗体力 -2⚡（最低 5⚡）。',
+  desc:'科学家当值可生产解毒针、强力针等战斗消耗品，并可打造专属武器「麻醉猎枪」。每升 1 级，生产/打造消耗体力 -2⚡（最低 5⚡）。',
 };
 DATA.HOSPITAL = {
   name:'医院', icon:'🏥',
@@ -2091,7 +2099,8 @@ const Game = {
     const cstr = UI.fmtMats(cost);
     UI.toast(`⬆️ ${e.icon} ${e.name} 升级到 +${lv+1}（花费 ${cstr}）`);
     Game.renderHome();
-    UI.openUpgradeModal();
+    const rc = DATA.RECIPES.find(x=>x.id===inst.id);
+    if (rc && rc.building==='labLv') UI.openBuildingModal('lab'); else UI.openUpgradeModal();
   },
   /* 道具（消耗品）：c.item={id,count≤3} 占用背包；战斗中使用技能消耗 1 个；不可升级 */
   carryItem(cid, itemId) {
@@ -2531,19 +2540,22 @@ const Game = {
   craftCost(id, lv=0) {
     const r = DATA.RECIPES.find(x=>x.id===id);
     if (!r) return null;
-    const disc = 1 - 0.1*(((this.g&&this.g.workshopLv)||1) - 1);
+    /* V411 非工坊配方（实验室专属）不吃工坊折扣 */
+    const disc = (r.building && r.building!=='workshopLv') ? 1 : 1 - 0.1*(((this.g&&this.g.workshopLv)||1) - 1);
     const upMul = lv>0 ? 0.35*lv : 1;   // V374 升级消耗 = 基价 ×（当前级+1）× 0.35（lv 为升级后的等级；打造 lv=0 不变；工坊折扣照常叠加）
     const out = {};
     Object.entries(r.cost).forEach(([k,v])=>{ out[k] = Math.ceil(v*disc*upMul); });
     return out;
   },
-  /* 统一生产配置：PRODUCE 直配 或 RECIPES 动态工坊打造（唯一出口，UI 与执行层共用） */
+  /* 统一生产配置：PRODUCE 直配 或 RECIPES 动态打造（唯一出口，UI 与执行层共用）；
+     V411 配方可用 building/duty 覆盖默认工坊（麻醉猎枪=实验室 + 科学家当值） */
   produceConfig(id) {
     let P = DATA.PRODUCE[id];
     if (!P) { const r = DATA.RECIPES.find(x=>x.id===id); if (!r || !DATA.EQUIPS[r.id]) return null;
-      P = { building:'workshopLv', buildToast:'需要先建造工坊', craft:true, mats:r.cost,
-        duty:'workshopChef', stamina:r.stamina||0, action:'打造', action2:'打造',
-        noDuty:'⚒️ 需要先在「职务指派」中安排工匠当值（不限职业）',
+      const lab = r.building==='labLv';
+      P = { building:r.building||'workshopLv', buildToast:lab?'🧪 需要先建造实验室':'需要先建造工坊', craft:true, mats:r.cost,
+        duty:r.duty||'workshopChef', stamina:r.stamina||0, action:'打造', action2:'打造',
+        noDuty:lab?'🧪 需要先在「职务指派」中安排科学家当值':'⚒️ 需要先在「职务指派」中安排工匠当值（不限职业）',
         okMsg:c=>{ const E = DATA.EQUIPS[r.id]; return `🔨 ${c.name} 打造成功：${E.icon} ${E.name} 已放入背包（物资仓库可穿戴）`; } };
     }
     return P;
@@ -2593,7 +2605,7 @@ const Game = {
     Game.addEquip(id, 1);
     Game.saveToSlot(Game.currentSlot, true);
     UI.toast(P.okMsg(chk.worker));
-    if (P.craft) UI.openCraftModal(); else UI.renderBuild();
+    if (P.craft) { if (P.building==='labLv') UI.openBuildingModal('lab'); else UI.openCraftModal(); } else UI.renderBuild();
     Game.renderHome();
   },
   /* ---- 防御工事：多资源建造，最多 1 座，可升级（每级属性 +10%） ---- */
@@ -3304,13 +3316,13 @@ const UI = {
           /* V275 生产入口统一走「💊 生产」弹窗（与医院同构）；体力按具体物品而定（弹窗内展示），卡片不再显示统一值 */
           labBody = `<div class="row" style="margin-top:10px">
           <button class="btn" style="flex:1" onclick="UI.openBuildingModal('lab', true)">👤 指派</button>
-          <button class="btn primary" style="flex:1" onclick="UI.openBuildingModal('lab')">💊 生产</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openBuildingModal('lab')">🧪 生产 / 打造</button>
         </div>`
             + upRow(g.labLv, L, "Game.upgradeBuilding('lab')", '')
             + (sci ? `<div class="wiki-p" style="margin-top:8px">🔬 实验员：<b>${sci.name}</b>（⚡ ${sci.stamina}/${Game.effSt(sci)}${sci.injured?'，重伤停产':''}）</div>` : '');
         }
         return cardShell('🧪', '实验室', g.labLv, true,
-          `指派科学家当值，生产解毒针 / 强力针，成品入背包。` + (g.labLv>0?`<br>升级：每级生产体力 -2⚡（当前 -${(g.labLv-1)*2}⚡，最低 5⚡）。`:''),
+          `指派科学家当值，生产解毒针 / 强力针，并可打造专属武器「💉 麻醉猎枪」，成品入背包。` + (g.labLv>0?`<br>升级：每级生产/打造体力 -2⚡（当前 -${(g.labLv-1)*2}⚡，最低 5⚡）。`:''),
           labBody);
       };
 
@@ -3616,7 +3628,7 @@ const UI = {
       { id:'acc',    name:'饰品',   icon:'📿' },
     ];
     const catOf = e => e.consumable ? 'item' : (['head','armor','shoes'].includes(e.slot) ? 'armor' : e.slot);
-    const groups = CATS.map(c=>({ ...c, items: DATA.RECIPES.filter(r=>DATA.EQUIPS[r.id] && catOf(DATA.EQUIPS[r.id])===c.id) })).filter(c=>c.items.length);
+    const groups = CATS.map(c=>({ ...c, items: DATA.RECIPES.filter(r=>DATA.EQUIPS[r.id] && (!r.building || r.building==='workshopLv') && catOf(DATA.EQUIPS[r.id])===c.id) })).filter(c=>c.items.length);
     const tab = groups.some(c=>c.id===UI.craftTab) ? UI.craftTab : (groups[0] || {id:'item'}).id;
     const cur = groups.find(c=>c.id===tab);
     UI.modal(`<h3>🔨 打造装备</h3>
@@ -3697,30 +3709,54 @@ const UI = {
     const duty = g[C.dutyKey] ? g.chars.find(c=>c.id===g[C.dutyKey] && !c.dead) : null;
     const first = C.produce[0];
     const st0 = Game.produceStamina(DATA.PRODUCE[first], C.lvKey);
-    const items = C.produce.filter(id=>{ const P = DATA.PRODUCE[id]; return P && (Array.isArray(P.building)?P.building:[P.building]).includes(C.lvKey); });
+    /* V411 实验室专属配方（麻醉猎枪）与消耗品并列展示 */
+    const craftItems = DATA.RECIPES.filter(r=>r.building===C.lvKey && DATA.EQUIPS[r.id]).map(r=>r.id);
+    const items = C.produce.filter(id=>{ const P = DATA.PRODUCE[id]; return P && (Array.isArray(P.building)?P.building:[P.building]).includes(C.lvKey); }).concat(craftItems);
     UI.modal(`<h3>${C.icon} ${C.name} Lv.${g[C.lvKey]}</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派${C.recruit}当值，生产消耗品直接入背包；${C.lvHint}（当前 ${st0}⚡ 起步）。</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派${C.recruit}当值，${craftItems.length?'生产消耗品 / 打造专属装备':'生产消耗品'}直接入背包；${C.lvHint}（当前 ${st0}⚡ 起步）。</div>
       <div class="wiki-p" style="margin-top:4px;font-size:12px">
         ${UI.dutyNowRow({ icon: C.name==='医院'?'⚕️':'🔬', label: C.dutyLabel, current: duty, toggle:'UI.toggleBuildingAssign()', empty:`未指派${C.dutyLabel}——点右侧按钮直接安排当值` })}
         ${UI.bmAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && C.cls.includes(c.cls) && c.id!==g[C.dutyKey]).map(c=>UI.dutyPickRow(c, `UI.quickAssignBuilding('${c.id}')`)).join('') || `<div class="wiki-p" style="font-size:12px">没有可指派的${C.recruit}——去广播站招募（${C.cls.map(cl=>`${DATA.CLASSES[cl].name} ${DATA.CLASSES[cl].price}💰`).join(' / ')}）</div>`}</div>` : ''}
         ${duty?UI.dutyRemoveRow(`Game.${C.unassignCall}();UI.renderBuildingModal()`):''}
       </div>
       ${items.map(id=>{
-        const P = DATA.PRODUCE[id], e = DATA.EQUIPS[id];
+        const P = DATA.PRODUCE[id] || Game.produceConfig(id), e = DATA.EQUIPS[id];
         const chk = Game.canProduce(id);
         const st = Game.produceStamina(P, C.lvKey);
         const mats = Game.produceMats(id, C.lvKey);
+        const isCraft = !!P.craft;
         return `<div class="craft-row" style="${chk.ok?'':'opacity:.55'}">
           <div class="craft-ic">${e.icon}</div>
           <div class="craft-info">
-            <div class="craft-nm"><b>${e.name}</b> <span class="tag yellow">消耗品</span>${chk.ok?'':` <span style="color:var(--red2);font-size:11px">${chk.why||''}</span>`}</div>
-            <div class="craft-sub">${st}⚡ + ${UI.fmtMats(mats)}${e.skill?`　${UI.skillBrief(e.skill)}`:''}</div>
+            <div class="craft-nm"><b>${e.name}</b> <span class="tag ${e.consumable?'yellow':'blue'}">${e.consumable?'消耗品':UI.slotCn(e.slot)}</span>${chk.ok?'':` <span style="color:var(--red2);font-size:11px">${chk.why||''}</span>`}</div>
+            <div class="craft-sub">${st}⚡ + ${UI.fmtMats(mats)}${e.skill?`　${UI.skillBrief(e.skill)}`:''}${isCraft?'　<span class="tag blue">专属打造</span>':''}</div>
           </div>
           <div class="craft-act">
-            <button class="btn primary small" ${chk.ok?'':'disabled'} title="${chk.why||''}" onclick="Game.produce('${id}');UI.renderBuildingModal()">生产</button>
+            <button class="btn primary small" ${chk.ok?'':'disabled'} title="${chk.why||''}" onclick="Game.produce('${id}');UI.renderBuildingModal()">${isCraft?'打造':'生产'}</button>
           </div>
         </div>`;
       }).join('')}
+      ${(()=>{
+        if (!craftItems.length) return '';
+        const own = [];
+        (g.bagInst||[]).forEach(i=>{ if (craftItems.includes(i.id)) own.push({ uid:i.uid, id:i.id, lv:i.lv||0, where:'🎒 背包' }); });
+        g.chars.forEach(c=>{ if (!c.dead && c.equip) Object.values(c.equip).forEach(eq=>{ if (eq && typeof eq==='object' && craftItems.includes(eq.id)) own.push({ uid:eq.uid, id:eq.id, lv:eq.lv||0, where:'👕 '+c.name }); }); });
+        if (!own.length) return '';
+        return `<div class="wiki-p" style="margin-top:10px;font-size:12px">⬆️ <b>实验室装备强化</b>：最高 +5，费用 = 打造材料 ×（当前级+1）× 35%（向上取整，不吃工坊折扣）</div>` + own.map(o=>{
+          const e = DATA.EQUIPS[o.id], full = o.lv>=5;
+          const cost = full ? null : Game.craftCost(o.id, o.lv+1);
+          const ok = cost && !Game.costLackText(cost);
+          return `<div class="craft-row" style="${ok||full?'':'opacity:.55'}">
+            <div class="craft-ic">${e.icon}</div>
+            <div class="craft-info">
+              <div class="craft-nm"><b>${e.name}</b>${o.lv?` <span class="tag yellow">+${o.lv}</span>`:''} <span class="tag">${o.where}</span></div>
+              <div class="craft-sub">${UI.eqStatsStr(e, o.lv)}${full?'　已满级 +5':` → ${UI.eqStatsStr(e, o.lv+1)}`}</div>
+              <div class="craft-cost">${full?'':`费用：${UI.fmtMats(cost)}`}</div>
+            </div>
+            <div class="craft-act"><button class="btn small" ${full||!ok?'disabled':''} onclick="Game.upgradeEquip('${o.uid}')">升级</button></div>
+          </div>`;
+        }).join('');
+      })()}
       ${UI.closeRow()}`);
   },
   /* 医院弹窗旧入口（兼容保留） */
@@ -3994,8 +4030,10 @@ const UI = {
   },
   openUpgradeModal() {
     const g = Game.g;
-    const insts = (g.bagInst||[]).filter(e=>DATA.EQUIPS[e.id] && !DATA.EQUIPS[e.id].consumable).map(e=>({...e, where:'🎒 背包'}));   // 消耗品不可升级
-    g.chars.forEach(c=>{ if (!c.dead && c.equip) Object.values(c.equip).forEach(eq=>{ if (eq && typeof eq==='object' && eq.id) insts.push({ uid:eq.uid, id:eq.id, lv:eq.lv||0, where:'👕 '+c.name }); }); });
+    /* V411 实验室专属装备不进工坊升级列表，只能在实验室弹窗内强化 */
+    const labOnly = id => { const r = DATA.RECIPES.find(x=>x.id===id); return !!(r && r.building==='labLv'); };
+    const insts = (g.bagInst||[]).filter(e=>DATA.EQUIPS[e.id] && !DATA.EQUIPS[e.id].consumable && !labOnly(e.id)).map(e=>({...e, where:'🎒 背包'}));   // 消耗品不可升级
+    g.chars.forEach(c=>{ if (!c.dead && c.equip) Object.values(c.equip).forEach(eq=>{ if (eq && typeof eq==='object' && eq.id && !labOnly(eq.id)) insts.push({ uid:eq.uid, id:eq.id, lv:eq.lv||0, where:'👕 '+c.name }); }); });
     insts.sort((a,b)=>a.id===b.id?(a.lv||0)-(b.lv||0):a.id.localeCompare(b.id));
     UI.modal(`<h3>⬆️ 升级装备</h3>
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每升一级：属性加成 +20%（基于初始值），最高 +5。费用 = 打造材料 ×（当前级+1）× 35%（向上取整）${(g.workshopLv||1)>1?`，已含工坊折扣 -${((g.workshopLv||1)-1)*10}%`:''}。</div>
@@ -4761,7 +4799,8 @@ const UI = {
         return UI.equipSort==='asc' ? ga-gb : gb-ga;
       });
     }
-    const eqRows = eqList.map(e=>`<tr><td>${e.icon} ${e.name}</td><td>${slotName(e.slot)}${e.consumable?'<br><span style="color:var(--txt2);font-size:11px">消耗品</span>':''}</td><td>${e.desc}</td><td>${craftMap[e.id]?('工坊制造 '+craftMap[e.id]):(prodMap[e.id]||(e.special?'精品物资箱 10%':'探险掉落'))}</td></tr>`).join('');
+    const recipeOf = {}; DATA.RECIPES.forEach(r=>{ recipeOf[r.id] = r; });
+    const eqRows = eqList.map(e=>`<tr><td>${e.icon} ${e.name}</td><td>${slotName(e.slot)}${e.consumable?'<br><span style="color:var(--txt2);font-size:11px">消耗品</span>':''}</td><td>${e.desc}</td><td>${craftMap[e.id]?((recipeOf[e.id]&&recipeOf[e.id].building==='labLv'?'实验室打造 ':'工坊制造 ')+craftMap[e.id]):(prodMap[e.id]||(e.special?'精品物资箱 10%':'探险掉落'))}</td></tr>`).join('');
     // 装备子标签：全部 + 各部位（数据来自 DATA.SLOTS，新增部位自动出现）
     const eqSubTabs = [{ id:'all', name:'全部', icon:'📦' }, ...DATA.SLOTS]
       .map(s=>`<button class="wiki-subtab${s.id===eqSlot?' active':''}" onclick="UI.wikiEquipSlot='${s.id}';UI.openWiki()">${s.icon||''} ${s.name}</button>`).join('');
@@ -4775,7 +4814,7 @@ const UI = {
         · 每人有 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
         · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 60% 掉非消耗品装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
         · <b>材料来源</b>：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
-        · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化<br>
+        · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化。实验室专属装备（麻醉猎枪）在<b>实验室</b>弹窗内升级，不吃工坊折扣<br>
         · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
         · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>
@@ -5303,7 +5342,7 @@ const Battle = {
     if (Z && Z.dropSlot) pool = pool.filter(id=>DATA.EQUIPS[id].slot===Z.dropSlot);
     if (Z && Z.noConsumable) pool = pool.filter(id=>{ const E = DATA.EQUIPS[id]; return E && !E.consumable && E.slot!=='item'; });   // V409 野外营地：只掉装备，不掉消耗品
     if (Z && Z.danger <= 2) pool = pool.filter(id=>!top.includes(id));
-    pool = pool.filter(id=>!only.includes(id));
+    pool = pool.filter(id=>!only.includes(id) && !(DATA.CRAFT_ONLY||[]).includes(id));
     /* V240/V241 区域专属掉落：exclusiveEquip 支持 'id'（默认 50% 加权）或 ['id',权重]（掉装备时按权重产出专属装备） */
     if (Z && Z.exclusiveEquip) {
       const ex = Array.isArray(Z.exclusiveEquip) ? Z.exclusiveEquip : [Z.exclusiveEquip, 0.5];

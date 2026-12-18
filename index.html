@@ -705,6 +705,10 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .wiki-table td b { color:var(--txt); }
 .wiki-table.zom-table { table-layout:fixed; word-break:break-all; min-width:760px; }
 .wiki-table.zone-table { table-layout:fixed; min-width:640px; }
+/* V410 营地页表格：定宽列 + 任意断行，长文案不再把表格撑出屏幕（边框错位） */
+.wiki-table.build-table, .wiki-table.tower-table { table-layout:fixed; }
+.wiki-table.build-table td, .wiki-table.tower-table td { word-break:break-word; overflow-wrap:anywhere; }
+.wiki-table.build-table .cost-cell { font-size:11px; line-height:1.5; }
 .wiki-table.zom-table td:nth-child(9), .wiki-table.zom-table td:nth-child(10) { font-size:11px; }
 .table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
 .table-scroll .wiki-table th, .table-scroll .wiki-table td { padding:5px 8px; }
@@ -4622,22 +4626,29 @@ const UI = {
       </div>`;
     const secBuild = `
       <div class="wiki-sec panel"><h4>🏠 营地建筑</h4>
-        <table class="wiki-table"><tr><th>建筑</th><th>建造 / 升级（💰）</th><th>产出</th><th>当值与要点</th></tr>${[
-          { icon:'🍳', d:DATA.KITCHEN, out:`每日 +${[1,2,3,4,5].map(l=>DATA.KITCHEN.out(l)).join('/')} 份食物`, note:'厨师当值（-50⚡/天），体力不足停产；可烤面包（1🍞+10⚡）' },
-          { icon:'🛏️', d:DATA.DORM, out:`入住者每日额外 +${DATA.DORM.regenAmt}⚡+${DATA.DORM.regenAmt}❤️（与晚饭叠加，重伤睡满自愈）`, note:'不影响出战；床位免费换人' },
-          { icon:'⛺', d:DATA.TENT, out:`入住者每日额外 +${DATA.TENT.regenAmt}⚡+${DATA.TENT.regenAmt}❤️（与晚饭叠加，重伤睡满自愈）`, note:'寝室的低价替代，恢复略少；不影响出战；升级另需少量材料（随等级递增）' },
-          { icon:'🏋️', d:DATA.GYM, out:`训练者每日 -${DATA.GYM.staminaCost}⚡、+${DATA.GYM.expAmt} 经验`, note:`需体力≥${DATA.GYM.staminaCost} 且未重伤；不影响出战` },
-          { icon:'🌾', d:DATA.FARM, out:`每日 +${[1,2,3,4,5].map(l=>DATA.FARM.out(l)).join('/')} 份食物`, note:'任意职业当值（-50⚡/天）；不影响出战' },
-          { icon:'🏥', d:DATA.HOSPITAL, out:'生产绷带/止痛药/急救丸', note:'医生或护士当值；每级生产体力 -2⚡（最低 5⚡）' },
-          { icon:'🧪', d:DATA.LAB, out:'生产解毒针/强力针', note:'科学家当值；每级生产体力 -2⚡（最低 5⚡）' },
-          { icon:'🏭', d:DATA.WORKSHOP, out:'打造装备与消耗品', note:`工匠当值（不限职业）；每级材料 -10%；打造耗体力 ${Math.min(...DATA.RECIPES.map(r=>r.stamina))}⚡~${Math.max(...DATA.RECIPES.map(r=>r.stamina))}⚡` },
-          { icon:'🗄️', d:DATA.HALL, out:'收藏技能书/图腾；研读书籍习得后天天赋（每本限 3 次）', note:`单级建筑；研读耗 ${DATA.HALL_LEARN_STAMINA}⚡（体力上限需≥${DATA.HALL_LEARN_STAMINA}）；每本书限研读 3 次，用尽消失；3★/4★ 探险带回藏品` },
-        ].map(({icon,d,out,note})=>`<tr><td><b>${icon} ${d.name}</b><br><span style="font-size:11px;color:var(--txt2)">${d.desc||'（暂无介绍）'}</span></td><td>建造 ${d.buildMats?Game.matsStr({gold:d.buildCost, ...d.buildMats}):d.buildCost}｜${d.maxLv>1?`升级 ${Array.from({length:d.maxLv-1},(_,i)=>Game.upCost(d,i+1)).join('/')}｜上限 Lv.${d.maxLv}`:'无需升级'}</td><td>${out}</td><td>${note}</td></tr>`).join('')}</table>
+        <table class="wiki-table build-table"><colgroup><col style="width:23%"><col style="width:29%"><col style="width:24%"><col style="width:24%"></colgroup>
+          <tr><th>建筑</th><th>建造 / 升级（💰）</th><th>产出</th><th>要点</th></tr>${[
+          { icon:'🍳', name:'厨房', d:DATA.KITCHEN, out:`${[1,2,3,4,5].map(l=>DATA.KITCHEN.out(l)).join('/')} 份/日`, note:'厨师当值 -50⚡/日；可烤面包' },
+          { icon:'🛏️', name:'寝室', d:DATA.DORM, out:`+${DATA.DORM.regenAmt}⚡ +${DATA.DORM.regenAmt}❤️/日`, note:'与晚饭叠加；重伤睡满自愈' },
+          { icon:'⛺', name:'帐篷', d:DATA.TENT, out:`+${DATA.TENT.regenAmt}⚡ +${DATA.TENT.regenAmt}❤️/日`, note:'寝室低价替代；不影响出战' },
+          { icon:'🏋️', name:'健身房', d:DATA.GYM, out:`-${DATA.GYM.staminaCost}⚡ +${DATA.GYM.expAmt} 经验/日`, note:`体力需≥${DATA.GYM.staminaCost}；不影响出战` },
+          { icon:'🌾', name:'农田', d:DATA.FARM, out:`${[1,2,3,4,5].map(l=>DATA.FARM.out(l)).join('/')} 份/日`, note:'任意职业当值 -50⚡/日' },
+          { icon:'🏥', name:'医院', d:DATA.HOSPITAL, out:'绷带 / 止痛药 / 急救丸', note:'医生或护士当值' },
+          { icon:'🧪', name:'实验室', d:DATA.LAB, out:'解毒针 / 强力针', note:'科学家当值' },
+          { icon:'🏭', name:'工坊', d:DATA.WORKSHOP, out:'打造装备与道具', note:'工匠当值；每级材料 -10%' },
+          { icon:'🗄️', name:'大厅', d:DATA.HALL, out:'收藏技能书 / 图腾', note:'研读习得天赋；每本限 3 次' },
+        ].map(({icon,name,d,out,note})=>{
+          const cost = d.buildMats ? Game.matsStr({gold:d.buildCost, ...d.buildMats}) : d.buildCost;
+          const up = d.maxLv>1 ? Array.from({length:d.maxLv-1},(_,i)=>Game.upCost(d,i+1)).join('/') : '';
+          return `<tr><td><b>${icon} ${name}</b></td>
+            <td class="cost-cell">建造 ${cost}${up?`<br>升级 ${up}<br>上限 Lv.${d.maxLv}`:'<br>单级'}</td>
+            <td>${out}</td><td>${note}</td></tr>`;
+        }).join('')}</table>
         <div class="wiki-p" style="margin-top:6px">建筑产出于每日过夜结算；换人/撤职随时免费。升级费用随当前等级递增：基准价 ×(0.8+0.3×当前等级)（帐篷升级材料同比例递增）。装备与工坊详情见「🧰 装备」页。</div>
       </div>`;
     const secTower = `
       <div class="wiki-sec panel"><h4>🏰 防御工事</h4>
-        <table class="wiki-table"><tr><th>工事</th><th>建造 / 升级（💰）</th><th>生命 / 攻击 / 防御 / 射程 / 暴击</th><th>要点</th></tr>
+        <table class="wiki-table tower-table"><colgroup><col style="width:20%"><col style="width:26%"><col style="width:28%"><col style="width:26%"></colgroup><tr><th>工事</th><th>建造 / 升级（💰）</th><th>生命 / 攻击 / 防御 / 射程 / 暴击</th><th>要点</th></tr>
         ${['arrow','ballista'].map(k=>{
           const T = DATA.TOWERS[k];
           return `<tr><td><b>${terrainIcon(T)} ${T.name}</b><br><span style="font-size:11px;color:var(--txt2)">${T.desc||''}</span></td>

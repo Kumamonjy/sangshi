@@ -108,7 +108,7 @@ const [s1, s2] = g.chars;
   UI.wikiTab='camp'; UI.openWiki();
   const wh = elems['wiki-content'].innerHTML;
   assert(wh.includes('⛺ 帐篷') && wh.includes('建造 40💰 + 6🧵 + 10🪵 + 4⚙️') && wh.includes('上限 Lv.6'), 'T8h 百科帐篷行（建造价/上限 Lv.6）');
-  assert(wh.includes('搭建帐篷分配铺位'), 'T8i 百科帐篷详情=desc 直读');
+  assert(wh.includes('寝室低价替代') && DATA.TENT.desc.includes('搭建帐篷分配铺位'), 'T8i 百科帐篷行改为简短要点（V410 不再整段堆 desc）');
 
   console.log('--- done ---');
   process.exit(0);

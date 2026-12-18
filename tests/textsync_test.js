@@ -17,9 +17,9 @@ assert(!dh.includes('长矛'), 'T1b 不再写死具体装备名');
 UI.wikiTab = 'camp'; UI.openWiki();
 const wh = elems['wiki-content'].innerHTML;
 const up = d => [1,2,3,4].map(l=>Game.upCost(d,l)).join('/');
-assert(wh.includes(`建造 ${DATA.KITCHEN.buildCost}｜升级 ${up(DATA.KITCHEN)}`), 'T2a 厨房费用与 DATA 一致');
-assert(wh.includes(`建造 ${DATA.WORKSHOP.buildCost}｜升级 ${up(DATA.WORKSHOP)}`), 'T2b 工坊费用与 DATA 一致');
-assert(wh.includes(`建造 ${DATA.HOSPITAL.buildCost}｜升级 ${up(DATA.HOSPITAL)}`), 'T2c 医院费用与 DATA 一致');
+assert(wh.includes(`建造 ${DATA.KITCHEN.buildCost}<br>升级 ${up(DATA.KITCHEN)}`), 'T2a 厨房费用与 DATA 一致');
+assert(wh.includes(`建造 ${DATA.WORKSHOP.buildCost}<br>升级 ${up(DATA.WORKSHOP)}`), 'T2b 工坊费用与 DATA 一致');
+assert(wh.includes(`建造 ${DATA.HOSPITAL.buildCost}<br>升级 ${up(DATA.HOSPITAL)}`), 'T2c 医院费用与 DATA 一致');
 assert(!wh.includes('200 建造') && !wh.includes('每 200 升级'), 'T2d 移除旧版静态费用');
 
 // T3 产出区间同样由 DATA 计算

@@ -25,8 +25,9 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   g.workshopLv = 5;
   assert(Game.craftCost('tranqrifle').gold===130, 'T3c 工坊满级也不打折（实验室专属配方）');
   g.labLv = 5;
-  assert(Game.produceStamina(Game.produceConfig('tranqrifle'), 'labLv')===12, 'T3d 实验室 Lv.5 打造体力 20→12⚡');
-  assert(Game.craftCost('tranqrifle', 1).gold===46, 'T3e 强化 +1 费用 = 130×0.35≈46💰');
+  assert(Game.produceStamina(Game.produceConfig('tranqrifle'))===20, 'T3d 升级不再降体力（固定 20⚡，V412）');
+  assert(Game.craftCost('tranqrifle').gold===78, 'T3e 实验室 Lv.5 打造材料 -40%（130→78💰）');
+  assert(Game.craftCost('tranqrifle', 1).gold===28, 'T3f 强化 +1 = 78×0.35≈28💰');
 
   // ===== T4 只能实验室打造：工坊列表不含，实验室弹窗含 =====
   UI.craftTab = 'weapon'; UI.openCraftModal();

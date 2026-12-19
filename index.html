@@ -1752,6 +1752,7 @@ DATA.STATUSES = {
   stun:   { name:'眩晕', icon:'💫', color:'#e8d06a', bad:true, desc:'无法行动' },
   frozen: { name:'冰冻', icon:'❄️', color:'#a8d8f0', bad:true, desc:'无法行动（与眩晕一致）' },
   root:   { name:'禁锢', icon:'⛓️', color:'#e0a060', bad:true, desc:'无法移动，但仍可攻击 / 使用技能 / 休息' },
+  sunder: { name:'破甲', icon:'🪓', color:'#e07a55', defMod:-0.80, bad:true, perm:true, desc:'防御力下降 80%，持续整场战斗（无回合限制，可被解负面效果解除）' },
 };
 
 /* V353 变异词条：每场战斗每名敌人生成时各有 15%（AFFIX_RATE）概率随机获得 1 个词条。
@@ -4781,7 +4782,7 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">🌲 <b>树林翻找</b>：与废墟相同（消耗 1 次攻击，每处限 1 次），随机获得金币 2-5 或木材 1-2（二选一）；树林同样阻挡通行、不可破坏，且会挡住蛮牛丧尸的冲锋。</div>
       </div>`;
     /* 状态页与 DATA.STATUSES 全量对应；持续时间由施加的技能决定 */
-    const STATUS_WHEN = { poison:'每回合结束', bleed:'每次行动后（移动/攻击/技能，休息除外）', burn:'每回合结束', weak:'持续生效', heal:'每回合结束', regen:'每回合结束', strong:'持续生效', power:'持续生效', lame:'持续生效', stun:'被眩晕的回合（无法行动）', root:'持续生效（无法移动，可攻击/技能/休息）', frozen:'被冰冻的回合（无法行动）' };
+    const STATUS_WHEN = { poison:'每回合结束', bleed:'每次行动后（移动/攻击/技能，休息除外）', burn:'每回合结束', weak:'持续生效', heal:'每回合结束', regen:'每回合结束', strong:'持续生效', power:'持续生效', lame:'持续生效', stun:'被眩晕的回合（无法行动）', root:'持续生效（无法移动，可攻击/技能/休息）', frozen:'被冰冻的回合（无法行动）', sunder:'持续生效（整场战斗，防御 -80%）' };
     const statusRows = Object.entries(DATA.STATUSES).map(([k,S])=>
       `<tr><td><span style="color:${S.color}">${S.icon} ${S.name}</span></td><td>${S.desc}</td><td>${STATUS_WHEN[k]||'持续生效'}</td></tr>`
     ).join('');
@@ -4789,8 +4790,9 @@ const UI = {
       <div class="wiki-sec panel"><h4>🧪 战斗状态</h4>
         <table class="wiki-table"><tr><th>状态</th><th>效果</th><th>触发时机</th></tr>${statusRows}</table>
         <div class="wiki-p" style="margin-top:6px">· 状态持续时间由施加方（技能 / 丧尸攻击 / 爆炸）决定；同名状态再次命中只<b>刷新</b>持续时间，不同状态可以共存<br>
+        · <b>破甲</b>没有回合限制，一旦沾上就<b>持续整场战斗</b>（防御 -80%），只能靠急救 / 特种医疗等解负面效果解除<br>
         · 状态伤害<b>无视防御</b>，中毒/燃烧/流血造成的击杀与伤害归属施加者<br>
-        · 单位头顶显示状态图标，点选单位可在信息栏查看剩余回合数</div>
+        · 单位头顶显示状态图标，点选单位可在信息栏查看剩余回合数（破甲显示「持续生效」）</div>
       </div>`;
     const secZombie = `
       <div class="wiki-sec panel"><h4>⚔️ 敌人图鉴</h4>
@@ -5939,7 +5941,7 @@ const Battle = {
       ? (u.hasAttacked ? (u.hasMoved ? '✅ 行动完毕（已攻击 + 已移动）' : '🗡️ 已攻击 · 还可移动') : '⏳ 尚未行动（可移动 + 攻击 / 技能 / 休息）')
       : '—— 由 AI 行动';
     const stsHtml = (u.sts && Object.keys(u.sts).length)
-      ? Object.entries(u.sts).map(([k,v])=>`<span style="color:${DATA.STATUSES[k].color};margin-right:8px">${DATA.STATUSES[k].icon} ${DATA.STATUSES[k].name} ${v.t}回合</span>`).join('')
+      ? Object.entries(u.sts).map(([k,v])=>`<span style="color:${DATA.STATUSES[k].color};margin-right:8px">${DATA.STATUSES[k].icon} ${DATA.STATUSES[k].name} ${DATA.STATUSES[k].perm?'持续生效':v.t+'回合'}</span>`).join('')
       : '✅ 无异常状态';
     /* V395 伤害预览：已选中我方单位时，点敌人直接给出「预计伤害 + 是否会被反击」，不用自己算
        紧凑值放属性行（不占高度），完整说明放进展开层，避免撑破 58px 信息栏 */
@@ -5950,7 +5952,7 @@ const Battle = {
       const dist = Battle.manhattan(sel, u), rng = Battle.effRange(sel), inR = dist <= rng;
       const dmg = inR ? Battle.expectedDamage(sel, u) : 0;
       const crit = sel.critRate || 0;
-      const counter = (inR && u.hp > dmg) ? Math.max(1, Math.round(Battle.effAtk(u) - sel.def)) : 0;
+      const counter = (inR && u.hp > dmg) ? Math.max(1, Math.round(Battle.effAtk(u) - Battle.effDef(sel))) : 0;
       previewMini = inR
         ? `<span style="color:var(--yellow)">⚔️<b>${dmg}</b></span>`
         : '<span style="color:var(--red2)">⚔️ 超程</span>';
@@ -5962,7 +5964,7 @@ const Battle = {
       <div class="u-stats">
         <span>❤️<b>${u.hp}/${u.maxHp}</b></span>
         ${u.side==='ally'?`<span>⚡<b>${u.stamina}/${u.maxStamina}</b></span>`:''}
-        <span>🗡️<b>${Battle.effAtk(u)}</b>${u.sts&&u.sts.strong?'<i style="color:var(--green2);font-style:normal;font-size:11px">▲</i>':(u.sts&&u.sts.weak?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':'')}</span><span>🛡️<b>${u.def}</b></span>
+        <span>🗡️<b>${Battle.effAtk(u)}</b>${u.sts&&u.sts.strong?'<i style="color:var(--green2);font-style:normal;font-size:11px">▲</i>':(u.sts&&u.sts.weak?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':'')}</span><span>🛡️<b>${Battle.effDef(u)}</b>${u.sts&&u.sts.sunder?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}</span>
         <span>👟<b>${Battle.effMove(u)}</b>${u.sts&&u.sts.lame?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}${Battle.b&&Battle.b.ice&&Battle.iceAt(u.row,u.col)?'<i style="color:#a8d8f0;font-style:normal;font-size:11px"> ❄️</i>':''}</span><span>🎯<b>${Battle.effRange(u)}</b></span>${previewMini}
       </div>
       <div class="u-extra"><div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}${Battle.skillInfoHtml(u)}</div>${preview}</div>`;
@@ -6550,8 +6552,15 @@ const Battle = {
     Battle.renderInfo(u);
   },
 
+  /* V414 有效防御：叠加状态修正（破甲 -80% 防御）；伤害结算/预览/爆炸统一走这里 */
+  effDef(u) {
+    if (!u) return 0;
+    let d = u.def || 0;
+    if (u.sts) Object.keys(u.sts).forEach(k=>{ const S = DATA.STATUSES[k]; if (S && S.defMod) d *= (1 + S.defMod); });
+    return Math.max(0, Math.round(d));
+  },
   calcDamage(att, def, mult=1, pierce=0) {
-    const effDef = Math.round(def.def * (1 - Math.min(0.8, Math.max(0, pierce||0))));
+    const effDef = Math.round(Battle.effDef(def) * (1 - Math.min(0.8, Math.max(0, pierce||0))));
     let dmg = Math.max(1, Math.round((Battle.effAtk(att)*(mult||1)) - effDef));
     let crit = false;
     if (att.critRate>0 && Math.random()*100 < att.critRate) { crit=true; dmg = Math.round(dmg * att.critDmg/100); }
@@ -6561,7 +6570,7 @@ const Battle = {
   /* 期望伤害（AI 专用 V249）：与 calcDamage 同构（防御/休息减半一致），但暴击不掷骰、按期望系数折算
      期望系数 = 1 + 暴击率×(暴伤/100 − 1)。AI 选行动必须用确定性数值比较，否则一次坏骰会让 AI 放弃更优技能 */
   expectedDamage(att, def, mult=1) {
-    const effDef = Math.round(def.def || 0);
+    const effDef = Battle.effDef(def);
     let base = Math.max(1, Math.round((Battle.effAtk(att)*(mult||1)) - effDef));
     if (def.isDefending) base = Math.max(1, Math.round(base*0.5));
     const critMul = att.critRate>0 ? 1 + att.critRate/100*(att.critDmg/100 - 1) : 1;
@@ -6576,8 +6585,10 @@ const Battle = {
     if (!u.sts) u.sts = {};
     const S = DATA.STATUSES[key]; if (!S) return;
     const refresh = !!u.sts[key];
-    u.sts[key] = { t: dur||1, from: fromUid||null };
-    Battle.log(`${S.icon} ${u.name} ${refresh?'的「'+S.name+'」被刷新':'陷入「'+S.name+'」'}（持续 ${u.sts[key].t} 回合）`, 'bad');
+    /* V414 破甲等 perm 状态：无回合计时，持续到战斗结束（或被解负面技能解除） */
+    if (S.perm) u.sts[key] = { t: 0, perm: true, from: fromUid||null };
+    else u.sts[key] = { t: dur||1, from: fromUid||null };
+    Battle.log(`${S.icon} ${u.name} ${refresh?'的「'+S.name+'」被刷新':'陷入「'+S.name+'」'}（${S.perm?'持续生效':`持续 ${u.sts[key].t} 回合`}）`, 'bad');
     if (!refresh) Battle.fxAt(u.row, u.col, 'status-pop', 250);   // 新状态图标弹入
     Battle.renderMap(); Battle.renderPanels();
   },
@@ -6795,7 +6806,7 @@ const Battle = {
         if (!Battle.inMap(rr,cc)) continue;
         const v = Battle.unitAt(rr,cc);
         if (v && v.hp>0) {
-          const dmg = Math.max(1, 60 - (v.def||0));
+          const dmg = Math.max(1, 60 - Battle.effDef(v));
           await Battle.applyDamage(src, v, dmg, false, 1, '液氮炸裂');
           if (v.hp>0 && !(v.sts && v.sts.frozen)) Battle.applyStatus(v, 'frozen', 1, srcUid);
         } else if (Battle.isBarrelLike(b.terrain[rr][cc])) {
@@ -6822,7 +6833,7 @@ const Battle = {
         if (!Battle.inMap(rr,cc)) continue;
         const v = Battle.unitAt(rr,cc);
         if (v && v.hp>0) {
-          const dmg = Math.max(1, 20 - (v.def||0));
+          const dmg = Math.max(1, 20 - Battle.effDef(v));
           await Battle.applyDamage(src, v, dmg, false, 1, '毒气炸裂');
           if (v.hp>0 && !(v.sts && v.sts.poison && v.sts.poison.t > 3)) Battle.applyStatus(v, 'poison', 3, srcUid);
         } else if (Battle.isBarrelLike(b.terrain[rr][cc])) {
@@ -6848,7 +6859,7 @@ const Battle = {
       if (!Battle.inMap(rr,cc)) continue;
       const v = Battle.unitAt(rr,cc);
       if (v && v.hp>0) {
-        const dmg = Math.max(1, 100 - (v.def||0));
+        const dmg = Math.max(1, 100 - Battle.effDef(v));
         await Battle.applyDamage(src, v, dmg, false, 1, '油桶爆炸');
         if (v.hp>0) Battle.applyStatus(v, 'burn', 5, srcUid);
       } else if (Battle.isBarrelLike(b.terrain[rr][cc])) {
@@ -6924,6 +6935,7 @@ const Battle = {
       if (u.side==='enemy' && u.hp<=0 && (DATA.ZOMBIES[u.zombieType]?.explodeRate || DATA.ZOMBIES[u.zombieType]?.explodeDmg)) { Battle.explode(u); dirty = true; }
       // 全部状态计时递减（含强/眩晕等纯修正状态）
       Object.keys(u.sts).forEach(k=>{
+        if (DATA.STATUSES[k] && DATA.STATUSES[k].perm) return;   // V414 破甲：持续生效，不递减
         u.sts[k].t--;
         if (u.sts[k].t <= 0) { delete u.sts[k]; Battle.log(`💨 ${u.name} 的「${DATA.STATUSES[k].name}」状态消退了`, ''); }
       });

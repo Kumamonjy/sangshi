@@ -15,8 +15,8 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
 
   // T2 技能：火力压制为手枪独立技能对象（V173 军人一技能已换为擒拿，互不影响）
   const sk = P.skill, grap = DATA.CLASSES.soldier.skills[0];
-  assert(sk && sk.name==='火力压制' && sk.mult===1.6 && sk.cost===25 && sk.cd===3
-    && sk.range===3 && sk.shape==='target' && sk.type==='attack', 'T2a 手枪自带火力压制 160%/25⚡/CD3/3格');
+  assert(sk && sk.name==='火力压制' && sk.mult===0.55 && sk.cost===25 && sk.cd===3
+    && sk.range===3 && sk.shape==='target2' && sk.type==='attack', 'T2a 手枪自带火力压制 双目标各55%/25⚡/CD3/3格');
   assert(grap && grap.name==='擒拿' && sk !== grap, 'T2b 军人一技能为擒拿，与手枪技能为不同对象');
   assert(sk.equipSkill===undefined && !sk.eqName, 'T2c 手枪技能对象无消耗品标记');
 
@@ -46,16 +46,27 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
   assert(u.skills.some(s=>s.name==='火力压制'), 'T5a 战斗技能表含火力压制');
   assert(u.atk===Game.effAtk(c1) && u.range===3, 'T5b 单位属性含武器加成');
 
-  // T6 实战：3 格内敌人受 160% 攻击伤害、扣 25⚡、进 CD 3
+  // T6 实战：3 格内敌人受 55% 攻击伤害、扣 25⚡、进 CD 3
   const foe = Battle.mkZombie('walker', 5, 8, 1); foe.hp = foe.maxHp;
   Battle.b.units.push(foe);
   u.stamina = 100;
   const hp0 = foe.hp;
   await Battle.execSkill(u, { sk, target: foe });
-  const dmg = Math.max(1, Math.round(u.atk*1.6) - foe.def);
-  assert(foe.hp===hp0-dmg, `T6a 伤害 = round(atk×1.6)-防（-${dmg}）`);
+  const dmg = Math.max(1, Math.round(u.atk*0.55) - foe.def);
+  assert(foe.hp===hp0-dmg, `T6a 伤害 = round(atk×0.55)-防（-${dmg}）`);
   assert(u.stamina===75 && u.cds['火力压制']===3, 'T6b 消耗 25⚡ / 进 CD 3 回合');
   assert(c1.equip.weapon && c1.equip.weapon.id==='pistol' && c1.equip.weapon.lv===0, 'T6c 手枪不被消耗（仍在穿戴槽）');
+
+  // T6d 双目标：3 格内两个敌人各受 55% 伤害，一次只扣 25⚡ / 进 CD 3
+  const foe2 = Battle.mkZombie('walker', 5, 7, 1); foe2.hp = foe2.maxHp;
+  const foe3 = Battle.mkZombie('walker', 6, 7, 1); foe3.hp = foe3.maxHp;
+  Battle.b.units.push(foe2, foe3);
+  u.cds = {}; u.stamina = 100; u.hasAttacked = false;
+  const h2 = foe2.hp, h3 = foe3.hp;
+  await Battle.castTargeted(u, sk, [foe2, foe3]);
+  const d2 = Math.max(1, Math.round(u.atk*0.55) - foe2.def), d3 = Math.max(1, Math.round(u.atk*0.55) - foe3.def);
+  assert(h2-foe2.hp===d2 && h3-foe3.hp===d3, `T6d 双目标各 55% 伤害（-${d2} / -${d3}）`);
+  assert(u.stamina===75 && u.cds['火力压制']===3, 'T6e 双目标只扣一次体力与 CD');
 
   // T7 射程外（4 格）：统一施放入口 castTargeted 拒绝目标，无伤害、不扣体力、不进 CD
   const far = Battle.mkZombie('walker', 5, 9, 1); far.hp = far.maxHp;

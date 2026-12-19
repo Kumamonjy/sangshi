@@ -7063,16 +7063,23 @@ const Battle = {
 
   async doAttack(att, def) {
     const b = Battle.b;
+    if (att._attacking) return;   // V420 连点防护：攻击动画/结算期间重复点击直接忽略
     if (att.side==='ally' && att.hasAttacked) { UI.toast('本回合已攻击过'); return; }
-    await Battle.fxAttack(att, def);   // V391 攻击特效按武器 / 敌种区分（枪击·箭矢·劈砍·撕咬…）
-    const r1 = Battle.calcDamage(att, def);
-    await Battle.applyDamage(att, def, r1.dmg, r1.crit, 1);
-    if (att.side==='ally') { att.hasAttacked = true; Battle.checkExp(att); }
-    b.mode=null; b.targetSet=null; b.moveSet=null;
-    Battle.renderMap(); Battle.renderPanels(); Battle.renderInfo(att.side==='ally'?att:b.selected);
-    if (att.sts && att.sts.bleed) await Battle.bleedTick(att);
-    if (att.side==='ally') Battle.checkAllActed();
-    Battle.checkBattleEnd();
+    att._attacking = true;
+    /* V420 立即锁定行动：hasAttacked 原本要等攻击动画结束才置真，玩家连点两下目标会在 await 期间再次进入，
+       导致同一回合攻击两次（并重复流血结算）。改为入口即锁定，动画结束后只做收尾。 */
+    if (att.side==='ally') att.hasAttacked = true;
+    try {
+      await Battle.fxAttack(att, def);   // V391 攻击特效按武器 / 敌种区分（枪击·箭矢·劈砍·撕咬…）
+      const r1 = Battle.calcDamage(att, def);
+      await Battle.applyDamage(att, def, r1.dmg, r1.crit, 1);
+      if (att.side==='ally') Battle.checkExp(att);
+      b.mode=null; b.targetSet=null; b.moveSet=null;
+      Battle.renderMap(); Battle.renderPanels(); Battle.renderInfo(att.side==='ally'?att:b.selected);
+      if (att.sts && att.sts.bleed) await Battle.bleedTick(att);
+      if (att.side==='ally') Battle.checkAllActed();
+      Battle.checkBattleEnd();
+    } finally { att._attacking = false; }
   },
 
   /* 翻找废墟/树林（V307 树林共用）：相邻点击（消耗本回合攻击），每处限 1 次，随机获得 1-2 种物资（树林=金币或木材二选一） */
@@ -7164,8 +7171,9 @@ const Battle = {
       if (!cells.some(([r,c])=>r===t.row && c===t.col)) return false;   // 越出可选格（射程/环形外）→ 无效
       seen.add(t.uid); return true;
     }).slice(0, maxN);
-    if (!targets.length) { UI.toast('目标无效或不在技能范围内'); return; }
-    return Battle.execSkill(u, { sk, targets });
+    if (!targets.length) { UI.toast('目标无效或不在技能范围内'); return false; }
+    await Battle.execSkill(u, { sk, targets });
+    return true;
   },
 
   async execSkill(u, p) {
@@ -7744,7 +7752,7 @@ const Battle = {
       const r1 = Battle.calcDamage(u, act.target);
       await Battle.applyDamage(u, act.target, r1.dmg, r1.crit, 1);
       Battle.applyBasicPoison(u, act.target);   // V407 毒气丧尸普攻中毒
-      return;
+      return true;
     }
     const sk = act.sk;
     if (act.type==='summon') {
@@ -7768,7 +7776,7 @@ const Battle = {
       }
       Battle.renderMap(); Battle.renderPanels();
       await Battle.sleep(320);
-      return;
+      return true;
     }
     if (act.type==='heal') {
       Battle.paySkillCost(u, sk);
@@ -7782,12 +7790,14 @@ const Battle = {
       Battle.subtitle(`${sk.icon||'🧪'} ${u.name}：${sk.name}！`);
       Battle.renderMap(); Battle.renderPanels();
       await Battle.sleep(320);
-      return;
+      return true;
     }
     // 攻击技能：与玩家共用 execSkill 结算（暴击/状态/击杀/字幕/特效全通道一致；弹道前冲由 execSkill 统一表现）
     const cast = act.cast;
     if (cast.shape==='target' || cast.shape==='ring1') {
-      await Battle.castTargeted(u, sk, cast.target);   // 指定类型技能统一入口（与玩家同一管线）
+      /* V420 返回是否真正施放成功：规划阶段已校验过目标，若结算入口仍判定无效（如目标已阵亡/被抢位），
+         交由 _aiActCore 兜底用普攻，避免敌人"站着不动"地白白浪费一回合 */
+      return await Battle.castTargeted(u, sk, cast.target);   // 指定类型技能统一入口（与玩家同一管线）
     } else if (cast.shape==='sweep') {
       const victims = Battle.cellsAround(u.row, u.col, sk.area||1)
         .map(([r,c])=>Battle.unitAt(r,c))
@@ -7802,9 +7812,11 @@ const Battle = {
     } else if (cast.shape==='sweep2') {
       await Battle.execSkill(u, { sk, dir:cast.dir });   // 横扫（sangshi）：与玩家同一 execSkill 结算通道
     }
+    return true;
   },
   /* 追击：按距离场（实际地形距离）朝最近目标移动，绕障碍沿真实最短路；平手用曼哈顿距离；原地更近则不动。返回是否发生移动 */
   async aiChase(u, foes) {
+    if (u.sts && u.sts.root) return false;   // V420 禁锢：本回合无法移动（原先追击会无视禁锢把丧尸挪走）
     let target = null, bestD = 1e9;
     foes.forEach(a=>{
       const d = Battle.flowField(a.row, a.col)[u.row+','+u.col];
@@ -7895,12 +7907,14 @@ const Battle = {
           if (Battle.gasAt(u.row,u.col)) Battle.gasHit(u);      // 走入毒气 → 中毒（V242）
           Battle.renderMap(); await Battle.sleep(220);
         }
-        await Battle.aiExecuteZombie(u, plan.act);
-        if (u.sts && u.sts.bleed) await Battle.bleedTick(u);
-        Battle.checkBattleEnd();
-        return;
+        const acted = await Battle.aiExecuteZombie(u, plan.act);
+        if (acted !== false) {
+          if (u.sts && u.sts.bleed) await Battle.bleedTick(u);
+          Battle.checkBattleEnd();
+          return;
+        }
       }
-      // 追击/复检后仍无计划 → 落到下方通用普攻兜底（本回合已追击过则不再移动）
+      // 计划动作未真正落地（技能目标失效等）→ 落到下方通用普攻兜底，避免整回合空过
     }
     const pickMax = () => {
       let t = null, best = -1;
@@ -7933,6 +7947,9 @@ const Battle = {
       if (await Battle.enemyBreakObstacle(u, foes)) {
         if (u.sts && u.sts.bleed) await Battle.bleedTick(u);
         Battle.checkBattleEnd();
+      } else {
+        /* V420 无目标且无路可走：写一条记录，方便排查「丧尸站着不动」是射程不够还是被障碍封死 */
+        Battle.log(`💨 ${u.name} 射程内没有目标，且被地形挡住无法接近`, '');
       }
     } else if (u.side==='ally') {
       // 我方自动行动：不移动（原地攻击或休息）；无普攻目标 → 与手动休息按钮一致：恢复 4 体力 + 减伤（isDefending）+ 流血结算

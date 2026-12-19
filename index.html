@@ -1208,7 +1208,7 @@ DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
 /* 顶级装备分层：危险度 ≤2 的区域探险不掉落（需深入 d3+ 区域获取或工坊打造）；运动鞋（V237）首件移速+1；
    V241 区域专属掉落（DROP_ONLY）：不进任何通用掉落池，仅由 exclusiveEquip 区域产出——
    水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（60% 掉装备中约三成） */
-DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun'];
+DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg'];
 DATA.DROP_ONLY = ['stunbaton','crystalshoes'];
 /* V411 打造限定：不进任何通用掉落池、也不由区域专属产出，只能按配方在指定建筑打造（麻醉猎枪=实验室） */
 DATA.CRAFT_ONLY = ['tranqrifle'];
@@ -1299,6 +1299,10 @@ DATA.EQUIPS = {
   pistol: { id:'pistol', name:'手枪', slot:'weapon', icon:'🔫', stats:{atk:25, critRate:3}, range:3,
             skill:{ name:'火力压制', desc:'消耗25体力，选择3格范围内的 2 个敌人，各造成 55% 攻击力的伤害（可跨地形远程打击；只点同一目标两次则单独施放）。', cost:25, cd:3, type:'attack', shape:'target2', mult:0.55, range:3 },
             desc:'攻击力 +25，暴击率 +3%，射程 3（远程）；自带技能「火力压制」：3 格内双目标各 55% 伤害（冷却 3 回合，消耗 25 体力）' },
+  /* V418 冲锋枪：工坊打造，手枪的进阶版——同款双目标「火力压制」，射程与面板更高，价格介于手枪与双管猎枪之间 */
+  smg:    { id:'smg',    name:'冲锋枪', slot:'weapon', icon:'🔫', stats:{atk:30, critRate:3}, range:4,
+            skill:{ name:'火力压制', desc:'消耗25体力，选择4格范围内的 2 个敌人，各造成 55% 攻击力的伤害（可跨地形远程打击；只点同一目标两次则单独施放）。', cost:25, cd:3, type:'attack', shape:'target2', mult:0.55, range:4 },
+            desc:'攻击力 +30，暴击率 +3%，射程 4（远程）；自带技能「火力压制」：4 格内双目标各 55% 伤害（冷却 3 回合，消耗 25 体力）' },
   shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'💥', stats:{atk:70, critRate:15, critDmg:30}, range:3,
             desc:'攻击力 +70，暴击率 +15%，暴击伤害 +30%，射程 3（远程）；双管齐发的猎枪，全场面板攻击最高的武器（无自带技能）；造价全场最高，不可从低星地图掉落' },
   dagger: { id:'dagger', name:'匕首', slot:'weapon', icon:'🗡️', stats:{atk:10}, range:1,
@@ -1426,6 +1430,8 @@ DATA.RECIPES = [
   { id:'nunchaku', cost:{ gold:25, wood:7, metal:8 }, stamina:18 },
   { id:'spear',  cost:{ gold:58, wood:14, metal:14 }, stamina:25 },
   { id:'pistol', cost:{ gold:104, metal:24, fabric:11 }, stamina:30 },
+  /* V418 冲锋枪：atk30/射程4/暴击3% + 双目标火力压制，定价高于手枪（104）低于双管猎枪（240） */
+  { id:'smg',    cost:{ gold:150, metal:20, fabric:9 }, stamina:30 },
   /* V351 双管猎枪：全场面板攻击最高（atk70/射程3）+ 无技能，金币与材料全校最高档；V396 攻击 50→70，造价 138→186；
      V405 暴击率 5→15%、新增暴伤 +30%，造价 186→240 同步上调 */
   { id:'shotgun', cost:{ gold:240, wood:27, metal:44, fabric:16 }, stamina:40 },
@@ -1770,7 +1776,7 @@ DATA.ATK_FX = {
     hammer:'heavy', stunbaton:'zap', whip:'whip',
     slingshot:'throw', netgun:'throw',
     bow:'arrow', compoundbow:'arrow',
-    pistol:'gun', shotgun:'gun', tranqrifle:'gun',
+    pistol:'gun', smg:'gun', shotgun:'gun', tranqrifle:'gun',
   },
   zombies: {
     walker:'bite', rat:'bite', runner:'bite', savage:'bite', pouncer:'bite', bomber:'bite',

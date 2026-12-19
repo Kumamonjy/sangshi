@@ -24,7 +24,7 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
   const rc = REC('pistol');
   assert(rc && rc.stamina===30 && CC('pistol').gold===rc.cost.gold && CC('pistol').metal===rc.cost.metal && CC('pistol').fabric===rc.cost.fabric, 'T3a 配方与 craftCost 派生一致 / 30⚡');
   const DEF_SLOTS = ['head','armor','shoes'];
-  assert(DATA.RECIPES.filter(r=>!DEF_SLOTS.includes((DATA.EQUIPS[r.id]||{}).slot||'weapon') && r.id!=='shotgun' && (DATA.CRAFT_ONLY||[]).indexOf(r.id)<0).every(r=>r.cost.gold<=REC('pistol').cost.gold), 'T3b 手枪为工坊可造非防具类最贵（104💰，高于复合弓 100💰；双管猎枪 240 / 麻醉猎枪 130 属专属打造不参与比较）');
+  assert(DATA.RECIPES.filter(r=>!DEF_SLOTS.includes((DATA.EQUIPS[r.id]||{}).slot||'weapon') && !['shotgun','smg'].includes(r.id) && (DATA.CRAFT_ONLY||[]).indexOf(r.id)<0).every(r=>r.cost.gold<=REC('pistol').cost.gold), 'T3b 手枪为工坊可造非防具类中除冲锋枪/双管猎枪外最贵（104💰，高于复合弓 100💰）');
 
   // T4 打造 + 装备：effAtk +40 / 射程 3 / 暴击 +3
   Game.craft('pistol');

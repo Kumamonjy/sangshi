@@ -24,7 +24,7 @@ assert(d.includes('攻击+20') && d.includes('暴击+3%') && d.includes('射程+
 d = UI.equipDiff({id:'stick', lv:0}, {id:'pistol', lv:0});
 assert(d.includes('攻击-20') && d.includes('暴击-3%') && d.includes('射程-2'), 'T3b 反向对比显示负数');
 d = UI.equipDiff({id:'shotgun', lv:0}, {id:'pistol', lv:0});
-assert(d.includes('－技能「火力压制」'), 'T3c 换成无技能武器时提示失去技能');
+assert(d.includes('－技能「精准点射」'), 'T3c 换成无技能武器时提示失去技能');
 d = UI.equipDiff({id:'stick', lv:0}, null);
 assert(d.includes('攻击+5') && d.includes('＋技能「棍棒打击」'), 'T3d 空槽显示新增属性与附带技能');
 d = UI.equipDiff({id:'cloth', lv:0}, {id:'cloth', lv:0});

@@ -54,7 +54,7 @@ const g = Game.g;
   // ===== T4 实验室：与医院同构 [指派][生产]，旧三按钮删除 =====
   UI.campSel='lab';
   p = panel();
-  assert(p.includes("UI.openBuildingModal('lab', true)") && p.includes('💊 生产'), 'T4a 实验室首屏 [指派][生产]');
+  assert(p.includes("UI.openBuildingModal('lab', true)") && p.includes('🧪 生产 / 打造'), 'T4a 实验室首屏 [指派][生产]');
   assert(!p.includes('Game.makeAntidote()') && !p.includes('Game.makePainkiller()'), 'T4b 旧三生产按钮已删除');
   assert(p.includes('科学怪人'), 'T4c 首屏一行状态显示实验员');
   UI.openBuildingModal('lab');

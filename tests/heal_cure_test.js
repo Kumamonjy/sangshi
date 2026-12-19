@@ -13,7 +13,7 @@ const mkB = () => ({ units:[], selected:null, pendingSkill:null, terrain:Array.f
 
   // 负面状态清单 = DATA.STATUSES 中 bad:true 的全部 key
   const bads = Object.keys(DATA.STATUSES).filter(k=>DATA.STATUSES[k].bad);
-  assert(bads.length===8 && ['poison','bleed','burn','weak','lame','stun','frozen','root'].every(k=>bads.includes(k)), `T2 负面状态共 ${bads.length} 项（中毒/流血/燃烧/虚弱/瘸腿/眩晕/冰冻/禁锢）`);
+  assert(bads.length===9 && ['poison','bleed','burn','weak','lame','stun','frozen','root','sunder'].every(k=>bads.includes(k)), `T2 负面状态共 ${bads.length} 项（中毒/流血/燃烧/虚弱/瘸腿/眩晕/冰冻/禁锢/破甲）`);
 
   const b = mkB(); Battle.b = b;
   const doc = Game.createChar('doctor','医',false); Game.g.chars.push(doc);

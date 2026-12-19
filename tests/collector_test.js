@@ -143,7 +143,7 @@ const g = Game.g;
   assert(html.includes('无先天天赋') || html.includes('先天天赋'), 'T8a 先天天赋文案');
   assert(html.includes('后天天赋（收藏室研读）') && html.includes('图腾'), 'T8b 百科后天段+图腾说明');
   assert(html.includes('藏品掉落') && html.includes('8%'), 'T8c 百科掉落规则');
-  assert(html.includes('🗄️ 收藏室') && html.includes('无需升级'), 'T8d 百科建筑表收录收藏室');
+  assert(html.includes('🗄️ 收藏室') && html.includes('每本限 3 次'), 'T8d 百科建筑表收录收藏室');
   assert(html.includes("if (!Array.isArray(c.learnTalents)) c.learnTalents = [];"), 'T8e 老档角色字段兜底');
 
   console.log('--- done ---');

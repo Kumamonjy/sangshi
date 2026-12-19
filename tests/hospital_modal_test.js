@@ -23,7 +23,7 @@ const g = Game.g;
   // ===== T2 生产弹窗（默认收起指派列表） =====
   UI.openHospitalModal();
   let body = elems['modal-body'].innerHTML;
-  assert(body.includes('🏥 医院 Lv.1'), 'T2a 弹窗标题含医院等级');
+  assert(body.includes('医院 Lv.1'), 'T2a 弹窗标题含医院等级');
   assert(body.includes('未指派医务员'), 'T2b 未指派时弹窗显示警告引导');
   ['bandage','painkiller','firstaid'].forEach(id=>assert(body.includes(DATA.EQUIPS[id].name), `T2c 产物清单含 ${DATA.EQUIPS[id].name}`));
   assert(!body.includes('pick-row'), 'T2d 默认不展开指派候选列表');

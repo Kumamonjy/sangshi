@@ -20,7 +20,7 @@ assert(!play.includes('🏠 营地建筑') && !play.includes('🏰 防御工事'
 // ===== T3 营地页：建筑表内嵌介绍，删除重复「建筑详情 / 工事详情」 =====
 const camp = body('camp');
 assert(camp.includes('🏠 营地建筑') && camp.includes('🏰 防御工事'), 'T3a 营地页含建筑与工事');
-assert(camp.includes('通常第一个建') && camp.includes('寝室性价比极高'), 'T3b 建筑介绍内嵌表格（desc 直读）');
+assert(camp.includes('<th>产出</th>') && camp.includes('<th>要点</th>') && camp.includes('厨师当值 -50⚡/日'), 'T3b 建筑介绍内嵌表格（要点列，V410 精简）');
 assert(camp.includes('固定自动射击') && camp.includes('固定弩机'), 'T3c 工事介绍内嵌表格（desc 直读）');
 assert(!camp.includes('建筑详情') && !camp.includes('工事详情'), 'T3d 重复的详情段已删除');
 

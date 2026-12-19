@@ -18,7 +18,7 @@ const { UI, DATA, elems, Game, html } = setup();
   UI.wikiTab='camp'; UI.openWiki();
   const body = elems['wiki-content'].innerHTML;
   // 建造价直读
-  assert(body.includes('建造 100｜') && body.includes('建造 130｜'), 'T2a 厨房 100 / 工坊 130 建造价直读');
+  assert(body.includes('建造 100') && body.includes('建造 130'), 'T2a 厨房 100 / 工坊 130 建造价直读');
   // 升级价 = Game.upCost 同函数（厨房 160 → ×1.1/×1.4/×1.7/×2.0，V255 公式 0.8+0.3×lv）
   const kitchenUp = [1,2,3,4].map(l=>Game.upCost(DATA.KITCHEN,l)).join('/');
   assert(kitchenUp==='176/224/272/320' && body.includes(`升级 ${kitchenUp}`), `T2b 厨房升级价与 upCost 一致（${kitchenUp}）`);
@@ -30,14 +30,14 @@ const { UI, DATA, elems, Game, html } = setup();
   assert(body.includes(`建造 ${Game.matsStr({gold:DATA.TENT.buildCost, ...DATA.TENT.buildMats})}`), 'T2e 帐篷建造价=金币+matsStr');
   assert(body.includes('上限 Lv.6'), 'T2f 帐篷上限 Lv.6 直读');
 
-  // ===== T3 建筑详情段 = desc 数据直读（改配置 → 百科同步） =====
-  assert(body.includes('通常第一个建') && body.includes('寝室性价比极高'), 'T3a 厨房/寝室详情已展示');
-  assert(body.includes(DATA.WORKSHOP.desc.slice(0,20)), 'T3b 工坊详情=WORKSHOP.desc');
-  const probe = '【探针'+Date.now()+'】';
-  DATA.KITCHEN.desc += probe;
+  // ===== T3 建筑表要点列（V410 精简为「建筑｜建造/升级｜产出｜要点」四列） =====
+  assert(body.includes('厨师当值 -50⚡/日') && body.includes('与晚饭叠加'), 'T3a 厨房/寝室要点已展示');
+  assert(body.includes(DATA.WORKSHOP.desc.slice(0,20)) || body.includes('工匠当值；每级材料 -10%'), 'T3b 工坊要点=工坊配置');
+  const oldCost = DATA.KITCHEN.buildCost;
+  DATA.KITCHEN.buildCost = oldCost + 7;
   UI.openWiki();
-  assert(elems['wiki-content'].innerHTML.includes(probe), 'T3c 改 DATA.KITCHEN.desc 后百科即时同步（数据驱动）');
-  DATA.KITCHEN.desc = DATA.KITCHEN.desc.replace(probe,'');
+  assert(elems['wiki-content'].innerHTML.includes(`建造 ${oldCost+7}`), 'T3c 改 DATA.KITCHEN.buildCost 后百科即时同步（数据驱动）');
+  DATA.KITCHEN.buildCost = oldCost;
 
   // ===== T4 防御工事：建造/升级/详情动态 =====
   assert(body.includes('建造 💰50🪵24⚙️10') || body.includes(Game.towerCostStr(DATA.TOWERS.arrow.buildCost)), 'T4a 箭塔建造价=towerCostStr');

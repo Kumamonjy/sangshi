@@ -10,7 +10,7 @@ const TYPES = ['gun','arrow','throw','spit','stab','slash','blunt','heavy','zap'
 assert(DATA.ATK_FX && DATA.ATK_FX.weapons && DATA.ATK_FX.zombies && DATA.ATK_FX.towers, 'T1a DATA.ATK_FX 存在（weapons / zombies / towers）');
 const weapons = Object.values(DATA.EQUIPS).filter(e=>e.slot==='weapon').map(e=>e.id);
 const missW = weapons.filter(id=>!DATA.ATK_FX.weapons[id]);
-assert(missW.length===0, `T1b 18 件武器全部登记特效（缺失：${missW.join(',')||'无'}）`);
+assert(missW.length===0, `T1b ${weapons.length} 件武器全部登记特效（缺失：${missW.join(',')||'无'}）`);
 const missZ = Object.keys(DATA.ZOMBIES).filter(id=>!DATA.ATK_FX.zombies[id]);
 assert(missZ.length===0, `T1c 全部敌种登记特效（缺失：${missZ.join(',')||'无'}）`);
 const badVals = [...Object.values(DATA.ATK_FX.weapons), ...Object.values(DATA.ATK_FX.zombies), ...Object.values(DATA.ATK_FX.towers)]

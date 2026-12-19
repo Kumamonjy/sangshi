@@ -10,7 +10,7 @@ const mkB = () => ({ units:[], selected:null, pendingSkill:null, terrain:Array.f
 (async () => {
   const cfg = DATA.ZOMBIES.bomber;
   assert(cfg.explodeRate===4 && !cfg.explodeDmg, 'T1 配置 explodeRate:4（400% 攻击力，移除固定 80）');
-  assert(cfg.desc.includes('400% 攻击力') && cfg.desc.includes('周围一圈') && cfg.desc.includes('8 格'), 'T2 图鉴描述含 400% 攻击力与周围一圈 8 格');
+  assert(cfg.desc.includes('400%伤害') && cfg.desc.includes('周围8格') && cfg.desc.includes('中毒'), 'T2 图鉴描述含 400% 伤害与周围 8 格');
 
   const b = mkB(); Battle.b = b;
   const civ = Game.createChar('civilian','民1',false); Game.g.chars.push(civ);

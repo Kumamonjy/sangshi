@@ -44,9 +44,11 @@ assert(DATA.ZONES.every(z=>body.includes(z.brief)), 'T5h2 合并表第一列使�
 // T6 地形配方
 assert(body.includes('🛢️</span>20') && body.includes('🌊4'), 'T6 地形配方（加油站油桶红化 20 只/医院积水 4，V334）');
 
-// T6b 装备掉落列（概率阶梯 10/15/20/25/30/100 + 类型 + 顶级武器标注；表格可左右滚动）
-assert(body.includes('<th>装备掉落</th>') && body.includes('10% · 仅武器') && body.includes('40%</b> 掉全池装备')
-  && body.includes('15% · 全类型') && body.includes('30% · 全类型') && body.includes('35% · 全类型') && body.includes('20% · 全类型'), 'T6b 探险地图表含装备掉落列（V271 阶梯：10/15/20/30/30/35 + 营地 40%）');
+// T6b 装备掉落列（区域掉率直读 + 类型 + 顶级武器标注；表格可左右滚动）
+const gearZone = DATA.ZONES.map(z=>Battle.zoneDef(z)).find(Z=>Z.gearDrop && Z.noConsumable);
+const gearStr = `<b style="color:var(--yellow)">${Math.round(gearZone.gearRate*100)}%</b> 掉非消耗品装备`;
+assert(body.includes('<th>装备掉落</th>') && body.includes('10% · 仅武器') && body.includes(gearStr)
+  && body.includes('15% · 全类型') && body.includes('30% · 全类型') && body.includes('35% · 全类型') && body.includes('20% · 全类型'), `T6b 探险地图表含装备掉落列（直读各区域掉率，营地 ${Math.round(gearZone.gearRate*100)}% 仅非消耗品）`);
 assert(body.includes('<span style="color:var(--yellow)">含顶级装备</span>') && body.includes('不含顶级装备') && body.includes('table-scroll'), 'T6c 掉落列标注顶级装备获取，表格可左右滑动');
 assert(!body.includes('装备掉落分层'), 'T6d 探险规则不再重复掉落介绍');
 

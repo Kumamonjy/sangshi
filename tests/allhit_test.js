@@ -76,7 +76,7 @@ const g = Game.g;
 
   // ===== T6 构造层源码断言：玩家端/AI 端 sweep、结算层三分支均无 side 过滤 =====
   assert(html.includes(".filter(t=>t&&t.hp>0&&t!==u);   // V262 无差别：友军同范围内也会被扫到（横扫不扫自己）"), 'T6a 玩家端 sweep 构造无差别（不含自己）');
-  assert(html.includes('.filter(t=>t&&t.hp>0&&t!==u);   // V262 无差别（不扫自己）'), 'T6b AI 端 sweep 构造无差别（不含自己）');
+  assert(html.includes('.filter(t=>t&&t.hp>0&&t!==u&&(!sk.hostileOnly||t.side!==u.side));   // V262 无差别（不扫自己）；V407 hostileOnly 只伤幸存者'), 'T6b AI 端 sweep 构造无差别（不含自己）');
   assert(html.includes('filter(t=>t&&t.hp>0);   // V262 无差别：直线贯穿所有单位'), 'T6c line 结算无差别');
   assert(html.includes('if (t && t.hp>0) victims.push(t);   // V262 无差别：范围内所有单位'), 'T6d sweep2 结算无差别');
 

@@ -20,9 +20,9 @@ assert(rBow && CC('bow').gold===rBow.cost.gold && CC('bow').wood===rBow.cost.woo
 // T2 effRange：max(自身, 武器)
 const soldier = Game.createChar('soldier', '老兵', false);    // 自身射程 1
 const scout = Game.createChar('scout', '运动员', false);      // 自身射程 1（V168 改版）
-const hunter = Game.createChar('hunter', '猎手', false);      // 自身射程 3
+const hunter = Game.createChar('hunter', '猎手', false);      // 自身射程 2（V422 由 3 下调）
 g.chars.push(soldier, scout, hunter);
-assert(Game.effRange(soldier)===1 && Game.effRange(scout)===1 && Game.effRange(hunter)===3, 'T2a 无武器 = 自身射程（1/1/3）');
+assert(Game.effRange(soldier)===1 && Game.effRange(scout)===1 && Game.effRange(hunter)===2, 'T2a 无武器 = 自身射程（1/1/2，V422 猎人 3→2）');
 g.workshopLv = 1; g.res.gold = 500; g.res.wood = 50; g.res.fabric = 50;
 const smith = Game.createChar('civilian','工匠甲'); smith.stamina = 999; g.chars.push(smith); Game.assignWorkshop(smith.id);
 Game.craft('slingshot'); const sl1 = g.bagInst.find(e=>e.id==='slingshot');
@@ -32,7 +32,7 @@ Game.craft('bow'); const bow1 = g.bagInst.find(e=>e.id==='bow');
 Game.equipChar(soldier.id, 'weapon', bow1.uid);
 assert(Game.effRange(soldier)===3, 'T2c 换木弓：射程 3');
 Game.equipChar(hunter.id, 'weapon', sl1.uid);
-assert(Game.effRange(hunter)===3, 'T2d max 语义：猎人(射程3)穿弹弓不降为 2');
+assert(Game.effRange(hunter)===2, 'T2d max 语义：猎人(射程2)穿弹弓(2) 保持 2，不被降低');
 
 // T3 升级只涨攻不涨射程
 g.res.gold = 500; g.res.wood = 50;

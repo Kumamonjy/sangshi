@@ -964,14 +964,14 @@ DATA.CLASSES = {
     price:150
   },
   hunter: {
-    name:'猎人', icon:'🏹', color:'hnt', desc:'百步穿杨的老猎人，射程全队最远；既能贯穿直线上的成排丧尸，也能精准狙杀单个目标。拥有两个职业技能。',
+    name:'猎人', icon:'🏹', color:'hnt', desc:'百步穿杨的老猎人，基础射程 2 格、技能可达 4 格；既能贯穿直线上的成排丧尸，也能精准狙杀单个目标。拥有两个职业技能。',
     avatars:['🏹','🤠','🎯','🪃','🐕','🏕️'],
     food:2,
     skills:[
       { name:'百步穿杨', desc:'消耗30体力，选择一个方向，贯穿直线上 4 格内的所有单位（敌我双方，队友挡道也会被击中），各造成 80% 攻击力的伤害（弹道无视障碍物）。', cost:30, cd:3, type:'attack', shape:'line', lineLen:4, mult:0.8 },
       { name:'精准射击', desc:'消耗25体力，对4格内一名敌人造成 150% 攻击力的伤害（可越障远程狙击）。', cost:25, cd:3, type:'attack', shape:'target', mult:1.5, range:4 },
     ],
-    base:{ maxHp:250, maxStamina:110, atk:50, def:5, range:3, move:3, critRate:5, critDmg:150 },
+    base:{ maxHp:250, maxStamina:110, atk:50, def:5, range:2, move:3, critRate:5, critDmg:150 },
     price:180
   },
   chef: {

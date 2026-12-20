@@ -81,11 +81,18 @@ assert(fightBody.includes('攻击范围 -1') && fightBody.includes('移动力 -1
 assert(DATA.WEATHERS.find(w=>w.id==='sunny').prob==='50%' && DATA.WEATHERS.find(w=>w.id==='lightRain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='rain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='heavyRain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='fog').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='snow').prob==='10%', 'T10c 天气概率数据（晴50 / 小雨10 / 中雨10 / 大雨10 / 雾10 / 雪10）');
 assert(fightBody.includes('出现概率') && fightBody.includes('<td>50%</td>') && fightBody.includes('<td>10%</td>'), 'T10d 天气表显示概率列');
 
-// T11 尸潮来袭：地图页与敌人页收录（V349）
+// T11 基地防御（尸潮专属地图）：地图页收录完整介绍（V423）
 UI.wikiTab='map'; UI.openWiki();
 const mapBody = elems['wiki-content'].innerHTML;
-assert(mapBody.includes('🌊 尸潮来袭 · 营地防线') && mapBody.includes('阵地中间一行') && mapBody.includes('不可撤离'), 'T11a 地图页收录尸潮专属地图（营地防线/工事/不可撤离）');
-assert(mapBody.includes('积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2'), 'T11b 尸潮地图地形配比展示（V359）');
+assert(mapBody.includes('🛡️ 基地防御（尸潮来袭专用地图）') && mapBody.includes('中间一行') && mapBody.includes('不可撤离'), 'T11a 地图页收录基地防御（尸潮专属/工事/不可撤离）');
+assert(mapBody.includes('积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2'), 'T11b 基地防御地形配比展示（V359 数据直读 DATA.HORDE）');
+assert(mapBody.includes('尸潮专属') && mapBody.includes('不在探险列表') && mapBody.includes('无法主动前往'), 'T11g 明确标注尸潮专属、不在探险列表、无法主动前往');
+assert(mapBody.includes('<h4>🛡️ 基地防御'), 'T11h 基地防御以独立地图卡片呈现（不再与尸潮规则分栏重复）');
+assert(!mapBody.includes('🌊 尸潮来袭 · 营地防线'), 'T11i 旧「营地防线」重复面板已合并进基地防御卡片');
+UI.openZones();
+const zoneList = elems['zone-list'].innerHTML;
+assert(zoneList.includes('基地防御') && zoneList.includes('不在下方探险列表'), 'T11j 探险选图页提示基地防御为尸潮专属、不在此列表');
+assert(!zoneList.includes('openTeam(\'basedef\')'), 'T11k 基地防御不可被当作探险区域点击进入');
 UI.wikiTab='enemy'; UI.openWiki();
 const enemyBody2 = elems['wiki-content'].innerHTML;
 assert(enemyBody2.includes('尸潮来袭编成') && enemyBody2.includes('游荡丧尸') && enemyBody2.includes('丧尸犬') && enemyBody2.includes('肥胖丧尸') && enemyBody2.includes('长舌丧尸') && enemyBody2.includes('自爆丧尸'), 'T11c 敌人页收录尸潮编成（按星级概率抽取）');

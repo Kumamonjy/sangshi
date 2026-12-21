@@ -7920,6 +7920,25 @@ const Battle = {
     const field = Battle.flowField(target.row, target.col);
     const dist = Battle.reachable(u);
     const curKey = u.row+','+u.col;
+    /* V438 无通路（被废墟/积水/树林等完全隔断）：距离场在自身格上没有值，
+       不再原地不动，改为按曼哈顿距离贪心朝目标贴靠——走得再近一点也是逼近 */
+    if (field[curKey]===undefined) {
+      let cell = null, bestM = Battle.manhattan(u, target);
+      Object.keys(dist).forEach(k=>{
+        const [r,c] = k.split(',').map(Number);
+        if (Battle.unitAt(r,c)) return;
+        const m = Math.abs(r-target.row) + Math.abs(c-target.col);
+        if (m < bestM) { bestM=m; cell={r,c}; }
+      });
+      if (!cell) return false;
+      u.row = cell.r; u.col = cell.c;
+      if (u.side==='ally') u.hasMoved = true;
+      if (Battle.fireAt(u.row,u.col)) Battle.fireBurn(u);
+      if (Battle.gasAt(u.row,u.col)) Battle.gasHit(u);
+      Battle.renderMap();
+      await Battle.sleep(220);
+      return true;
+    }
     let bestCell = null;
     let bestF = field[curKey] !== undefined ? field[curKey] : 100000;   // 原地为基准
     let bestM = Battle.manhattan(u, target);

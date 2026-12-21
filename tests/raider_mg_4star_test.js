@@ -17,7 +17,8 @@ const Z = id => Battle.zoneDef(DATA.ZONES.find(z=>z.id===id));
   assert(M.base.maxHp===240 && M.base.atk===100 && M.base.def===10, 'T1b 生命 240 / 攻击 100 / 防御 10');
   assert(M.base.range===4 && M.base.move===2 && M.base.critRate===10 && M.base.critDmg===180, 'T1c 射程 4（其余不变：移速2 / 暴击10%·180%）');
   const sk = M.skills[0];
-  assert(sk.name==='机枪扫射' && sk.shape==='line' && sk.lineLen===3 && sk.mult===0.7 && sk.bleed && sk.bleed.turns===2, 'T1d 技能「机枪扫射」保持直线 3 格 + 流血 2 回合');
+  assert(sk.name==='机枪扫射' && sk.shape==='line' && sk.lineLen===4 && sk.mult===0.7 && sk.bleed && sk.bleed.turns===2, 'T1d 技能「机枪扫射」V433 加长到直线 4 格 + 流血 2 回合');
+  assert(sk.desc.includes('直线 4 格'), 'T1f 技能描述同步 4 格');
   assert(M.desc.includes('射程4'), 'T1e 图鉴描述同步射程 4');
 
   // ===== T2 mkZombie 生成与成长 =====
@@ -64,11 +65,21 @@ const Z = id => Battle.zoneDef(DATA.ZONES.find(z=>z.id===id));
   assert(campStar4===0, 'T6d 野外营地 120 场不刷 4★（机枪手已在营地绝迹）');
   assert(baseMg>0, `T6e 军事基地 120 场可刷出机枪手（${baseMg} 场）`);
 
-  // ===== T7 图鉴：机枪手移入 ⭐⭐⭐⭐ 分组 =====
+  // ===== T7 机枪扫射 4 格实测：第 4 格目标也会被打到 =====
+  Battle.b = mkB();
+  const zG = Battle.mkZombie('raider_mg', 5, 5, 1); zG.critRate = 0;
+  const line = [4,3,2,1].map((r,i)=>Battle.mkAlly({ uid:'l'+i, name:'靶'+i, cls:'civilian', level:1, exp:0, av:'🧍',
+    hp:300, maxHp:300, stamina:100, maxStamina:100, atk:20, def:0, range:1, move:3, critRate:0, critDmg:150 }, r, 5));
+  Battle.b.units.push(zG, ...line);
+  await Battle.execSkill(zG, { sk: DATA.ZOMBIES.raider_mg.skills[0], dir: [1,5] });
+  assert(line.every(a=>a.hp===300-70), `T7a 直线 4 格全部命中（各 -70，${line.map(a=>300-a.hp).join('/')}）`);
+  assert(line.every(a=>a.sts.bleed && a.sts.bleed.t===2), 'T7b 4 个目标全部附加流血 2 回合');
+
+  // ===== T8 图鉴：机枪手移入 ⭐⭐⭐⭐ 分组 =====
   UI.wikiTab='enemy'; UI.openWiki();
   const wh = elems['wiki-content'].innerHTML;
   const i = wh.indexOf('劫掠机枪手');
-  assert(i>-1 && wh.slice(i, i+320).includes('★★★★'), 'T7a 敌人图鉴机枪手显示 ⭐⭐⭐⭐');
+  assert(i>-1 && wh.slice(i, i+320).includes('★★★★'), 'T8a 敌人图鉴机枪手显示 ⭐⭐⭐⭐');
 
   console.log('--- done ---');
   process.exit(0);

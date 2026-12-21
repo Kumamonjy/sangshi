@@ -10,7 +10,7 @@ const g = Game.g;
     gas:{water:4,rubble:6,ruin:5,crate:7,barrel:20},
     hospital:{water:4,rubble:8,ruin:10,crate:7,barrel:2,iceN:8,toxic:5},
     forest:{water:5,rubble:4,ruin:5,crate:4,iceN:7,forest:19},
-    camp:{water:5,rubble:6,ruin:5,crate:4,barrel:10,forest:6},
+    camp:{water:5,rubble:6,ruin:6,crate:4,barrel:11,forest:8},
     factory:{water:2,rubble:15,ruin:8,crate:4,barrel:10,iceN:12,toxic:5}, street:{water:6,rubble:10,ruin:14,crate:6,barrel:3,iceN:2},
     base:{water:3,rubble:14,ruin:12,crate:5,barrel:6,iceN:9,toxic:3},
     vault:{rubble:18,ruin:14,crate:11,barrel:7,iceN:4} };

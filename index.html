@@ -4893,27 +4893,19 @@ const UI = {
           <td style="white-space:nowrap"><b style="color:var(--txt)">${quota}</b>${boss}${bonus?`<br><span style="font-size:11px;color:var(--txt2)">彩蛋：${bonus}</span>`:''}</td>
         </tr>`;
       }).join('');
-      /* V423 基地防御（尸潮专属地图）介绍：与探险区域区分，数据直读 DATA.HORDE */
-      const hordeTerr = Object.entries(DATA.HORDE.terrain).map(([k,n])=>`${(DATA.TERRAIN[k]||{}).name||k} ${n}`).join(' / ');
+      /* V424 基地防御（尸潮专属地图）作为一行并入探险地图表格，格式与其他区域一致 */
+      const hordeRow = `<tr style="background:rgba(192,91,64,.10)">
+          <td><b>🛡️ 基地防御</b><br><span style="font-size:11px;color:var(--red2)">尸潮专属 · 每 10 天自动进入</span><div style="font-size:11px;color:var(--txt2);margin-top:2px">营地最后防线，无法主动前往、不可撤离；工事部署在阵地中间一行（箭塔/弩塔）。</div></td>
+          <td>💰${DATA.HORDE.gold[0]}-${DATA.HORDE.gold[1]}<br>＋ 资源约 2★×1.5</td>
+          <td style="white-space:nowrap">—<br><span style="font-size:11px;color:var(--txt2)">守城不掉装备</span></td>
+          <td>${UI.terrainStr(DATA.HORDE.terrain)}<br><span style="font-size:11px;color:var(--txt2)">雨天按雨势生成河水</span></td>
+          <td style="white-space:nowrap"><b style="color:var(--txt)">数量 = 人数 + ${DATA.HORDE.extra}</b><br><span style="font-size:11px;color:var(--txt2)">⭐${Math.round(DATA.HORDE.starRate[1]*100)}% / ⭐⭐${Math.round(DATA.HORDE.starRate[2]*100)}% / ⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}% / ⭐⭐⭐⭐+${Math.round(DATA.HORDE.starRate[4]*100)}%</span></td>
+        </tr>`;
       return `
       <div class="wiki-sec panel"><h4>🗺️ 探险地图与敌情（${DATA.ZONES.length} 张）</h4>
-        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:28%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:24%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}</table></div>
-        <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从<b>全局</b>该星级的同类敌人中等概率抽取，每只独立掷骰<b>可重复</b>），各星数量相加即该区域总敌人数<br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
+        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:28%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:24%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}${hordeRow}</table></div>
+        <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从<b>全局</b>该星级的同类敌人中等概率抽取，每只独立掷骰<b>可重复</b>），各星数量相加即该区域总敌人数<br>· <b style="color:var(--red2)">基地防御</b>为尸潮来袭专用地图（不在探险可选列表、无法主动前往）：敌人数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只按上表星级概率<b>独立掷点</b>，等级与星级不做区域修正，详细编成见「🧟 敌人」页；守城结束（胜/负）后回营地、<b>不会自动进入下一天</b><br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
         <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：商业街掉装备时约半数为水晶鞋、军事基地掉装备时约半数为电击警棍、野外营地 60% 掉装备时约三成为电击警棍；特殊饰品（熊熊/兔兔）<b>任何区域</b>都有概率掉落（「仅武器」区域除外）<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
-      </div>
-      <div class="wiki-sec panel"><h4>🛡️ 基地防御（尸潮来袭专用地图）</h4>
-        <div class="zone-card" style="cursor:default">
-          <div class="zic">🛡️</div>
-          <div style="flex:1">
-            <div class="zt">基地防御 <span class="tag red">尸潮专属</span> <span class="tag blue">不在探险列表</span></div>
-            <div class="zd">营地最后一道防线，也就是守城战里的「${DATA.HORDE.name}」：每 <b>10 天</b>（第 10/20/30… 天）尸潮来袭时自动进入，<b>无法主动前往</b>，也不能撤离。</div>
-            <div class="zd" style="margin-top:4px"><b style="color:var(--txt)">战场地形：</b>${hordeTerr}（雨天按雨势随机产生河水）</div>
-            <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">敌人编成：</b>数量 = 基地总人数 + ${DATA.HORDE.extra}；等级与星级规则见「🧟 敌人」页（尸潮不做星级修正），每只独立掷星级：⭐${Math.round(DATA.HORDE.starRate[1]*100)}% / ⭐⭐${Math.round(DATA.HORDE.starRate[2]*100)}% / ⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}% / ⭐⭐⭐⭐+${Math.round(DATA.HORDE.starRate[4]*100)}%，详细编成见「🧟 敌人」页</div>
-            <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">工事部署：</b>箭塔 / 弩塔固定在<b>阵地中间一行</b>（守城专属），由操作员操控，不占出战位、不消耗体力</div>
-            <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">规则与奖惩：</b>全员自动出战（每人 15⚡）、无精品物资箱、<b>不可撤离</b>；守住得金币 ${DATA.HORDE.gold[0]}-${DATA.HORDE.gold[1]} 与大量资源（约 2 星产出 ×1.5）＋经验与击杀赏金；失守则金币与全部资源 <b>−${Math.round(DATA.HORDE.lossPct*100)}%</b>、存活者全员重伤（不死亡）</div>
-            <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">流程：</b>守城结束（胜/负）后回到营地，<b>不会自动进入下一天</b>，由玩家自行点「进入下一天」结算过夜</div>
-          </div>
-        </div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">

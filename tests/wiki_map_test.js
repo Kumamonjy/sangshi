@@ -81,18 +81,21 @@ assert(fightBody.includes('攻击范围 -1') && fightBody.includes('移动力 -1
 assert(DATA.WEATHERS.find(w=>w.id==='sunny').prob==='50%' && DATA.WEATHERS.find(w=>w.id==='lightRain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='rain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='heavyRain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='fog').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='snow').prob==='10%', 'T10c 天气概率数据（晴50 / 小雨10 / 中雨10 / 大雨10 / 雾10 / 雪10）');
 assert(fightBody.includes('出现概率') && fightBody.includes('<td>50%</td>') && fightBody.includes('<td>10%</td>'), 'T10d 天气表显示概率列');
 
-// T11 基地防御（尸潮专属地图）：地图页收录完整介绍（V423）
+// T11 基地防御（尸潮专属地图）：按相同格式并入探险地图表格（V424）
 UI.wikiTab='map'; UI.openWiki();
 const mapBody = elems['wiki-content'].innerHTML;
-assert(mapBody.includes('🛡️ 基地防御（尸潮来袭专用地图）') && mapBody.includes('中间一行') && mapBody.includes('不可撤离'), 'T11a 地图页收录基地防御（尸潮专属/工事/不可撤离）');
-assert(mapBody.includes('积水 6 / 石头 8 / 废墟 10 / 物资箱 6 / 油桶 4 / 树林 4 / 液氮桶 2'), 'T11b 基地防御地形配比展示（V359 数据直读 DATA.HORDE）');
-assert(mapBody.includes('尸潮专属') && mapBody.includes('不在探险列表') && mapBody.includes('无法主动前往'), 'T11g 明确标注尸潮专属、不在探险列表、无法主动前往');
-assert(mapBody.includes('<h4>🛡️ 基地防御'), 'T11h 基地防御以独立地图卡片呈现（不再与尸潮规则分栏重复）');
-assert(!mapBody.includes('🌊 尸潮来袭 · 营地防线'), 'T11i 旧「营地防线」重复面板已合并进基地防御卡片');
+assert(mapBody.includes('尸潮专属 · 每 10 天自动进入'), 'T11a 表格内标注基地防御为尸潮专属（每 10 天自动进入）');
+assert(mapBody.indexOf('🛡️ 基地防御') > 0 && mapBody.indexOf('🛡️ 基地防御') < mapBody.indexOf('</table>'), 'T11b 基地防御已作为一行并入地图表格（不再是独立卡片）');
+assert(mapBody.includes('无法主动前往') && mapBody.includes('中间一行') && mapBody.includes('不可撤离'), 'T11c 首列写明无法前往/工事部署/不可撤离');
+assert(mapBody.includes(UI.terrainStr(DATA.HORDE.terrain)) && mapBody.includes('雨天按雨势生成河水'), 'T11d 地形列沿用统一地形图标格式（数据直读 DATA.HORDE）');
+assert(mapBody.includes(`数量 = 人数 + ${DATA.HORDE.extra}`) && mapBody.includes('⭐⭐⭐⭐+'), 'T11e 星级列写明数量规则与各星级概率');
+assert(mapBody.includes('守城不掉装备') && mapBody.includes(`💰${DATA.HORDE.gold[0]}-${DATA.HORDE.gold[1]}`), 'T11f 产出/装备列按同一列格式给出');
+assert(mapBody.includes(`⭐${Math.round(DATA.HORDE.starRate[1]*100)}%`) && mapBody.includes(`⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}%`), 'T11g 星级列用百分比掷点（与探险的×只数配额区分）');
+assert(!mapBody.includes('🛡️ 基地防御（尸潮来袭专用地图）'), 'T11h 旧独立卡片已移除');
 UI.openZones();
 const zoneList = elems['zone-list'].innerHTML;
-assert(zoneList.includes('基地防御') && zoneList.includes('不在下方探险列表'), 'T11j 探险选图页提示基地防御为尸潮专属、不在此列表');
-assert(!zoneList.includes('openTeam(\'basedef\')'), 'T11k 基地防御不可被当作探险区域点击进入');
+assert(zoneList.includes('基地防御') && zoneList.includes('不在下方探险列表'), 'T11i 探险选图页提示基地防御为尸潮专属、不在此列表');
+assert(!zoneList.includes('openTeam(\'basedef\')'), 'T11j 基地防御不可被当作探险区域点击进入');
 UI.wikiTab='enemy'; UI.openWiki();
 const enemyBody2 = elems['wiki-content'].innerHTML;
 assert(enemyBody2.includes('尸潮来袭编成') && enemyBody2.includes('游荡丧尸') && enemyBody2.includes('丧尸犬') && enemyBody2.includes('肥胖丧尸') && enemyBody2.includes('长舌丧尸') && enemyBody2.includes('自爆丧尸'), 'T11c 敌人页收录尸潮编成（按星级概率抽取）');

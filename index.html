@@ -1260,12 +1260,19 @@ DATA.SLOTS = [
   { id:'weapon', name:'武器', icon:'🗡️' },
   { id:'head',   name:'头盔', icon:'🪖' },
   { id:'armor',  name:'衣服', icon:'👕' },
+  { id:'gloves', name:'手套', icon:'🧤' },
   { id:'shoes',  name:'鞋子', icon:'👟' },
   { id:'acc',    name:'饰品', icon:'📿' },
-  { id:'item',   name:'道具', icon:'🎒' },
+  { id:'backpack', name:'背包', icon:'🎒' },
+  { id:'item',   name:'道具', icon:'🧳' },
 ];
 DATA.EQUIPS = {
   cloth:  { id:'cloth',  name:'布衣', slot:'armor',  icon:'👕', stats:{hp:40, def:10},                desc:'生命值 +40，防御力 +10' },
+  /* V436 新增两个部位：🧤 手套（防护）与 🎒 背包（续航），工坊打造，均为入门~中档 */
+  clothgloves: { id:'clothgloves', name:'麻布手套', slot:'gloves', icon:'🧤', stats:{def:5},        desc:'防御力 +5；最廉价的护手，挡住撕咬与抓挠' },
+  schoolbag:   { id:'schoolbag',   name:'书包',     slot:'backpack', icon:'🎒', stats:{stamina:10}, desc:'体力值上限 +10；把干粮和水塞进旧书包，走得更远一点' },
+  canvasbag:   { id:'canvasbag',   name:'帆布背包', slot:'backpack', icon:'🧳', stats:{stamina:15}, battleEndStamina:5,
+                 desc:'体力值上限 +15，每局战斗结束额外恢复 5 体力；结实的帆布与背带，收队时最能扛' },
   bikini: { id:'bikini', name:'比基尼', slot:'armor', icon:'🩱', stats:{critRate:5, critDmg:10},       desc:'暴击率 +5%，暴击伤害 +10%；零防御的极限输出流护甲，赌一把暴击的 daring 之选' },
   sportvest: { id:'sportvest', name:'运动背心', slot:'armor', icon:'🦺', stats:{hp:30, def:10, stamina:20}, desc:'生命值 +30，防御力 +10，体力值 +20；轻量透气，体力特长的拉扯型护甲' },
   paddedcoat: { id:'paddedcoat', name:'棉袄', slot:'armor', icon:'🧥', stats:{hp:90, def:25, stamina:-15}, desc:'生命值 +90，防御力 +25，体力值 -15；末日寒冬的重装之选，臃肿但保命' },
@@ -1430,6 +1437,10 @@ DATA.RECIPES = [
   /* V226 打造经济重平衡：装备金币约 -30%（消耗品不动），材料按类型补足——
      武器偏 🪵木+⚙️金属、护甲/鞋偏 🧵布、头部偏 ⚙️金属；金币留给招募与商店，材料靠探险采集；体力不变 */
   { id:'bracer', cost:{ gold:10, fabric:8 }, stamina:8 },
+  /* V436 新手套/背包：手套=纯防御（对齐护腕 10💰+8🧵 的血防混合，纯防略便宜）；背包=纯体力续航 */
+  { id:'clothgloves', cost:{ gold:10, fabric:6 }, stamina:6 },
+  { id:'schoolbag',   cost:{ gold:16, fabric:9 }, stamina:8 },
+  { id:'canvasbag',   cost:{ gold:36, fabric:15, metal:4 }, stamina:14 },
   { id:'stick',  cost:{ gold:13, wood:11 }, stamina:10 },
   { id:'slingshot', cost:{ gold:13, wood:7, fabric:3 }, stamina:12 },
   { id:'whip',   cost:{ gold:19, fabric:5, metal:2 }, stamina:10 },
@@ -2074,6 +2085,16 @@ const Game = {
   /* 暴击率/暴伤 = 角色值 + 装备加成（熊熊等特殊饰品） */
   effCrit(c){ return c.critRate + (c.equip ? (Game.equipStats(c).critRate||0) : 0); },
   effCritDmg(c){ return c.critDmg + (c.equip ? (Game.equipStats(c).critDmg||0) : 0); },
+  /* V436 装备的「战后额外恢复体力」累加（帆布背包 +5/局）；只对存活成员生效，见 Battle.finish */
+  equipEndStamina(c) {
+    if (!c.equip) return 0;
+    let n = 0;
+    Object.values(c.equip).forEach(eq=>{
+      const E = eq && DATA.EQUIPS[typeof eq==='object' ? eq.id : eq];
+      if (E && E.battleEndStamina) n += E.battleEndStamina;
+    });
+    return n;
+  },
   /* 战斗射程 = max(自身射程, 武器射程||1)（射程不随装备升级缩放） */
   effRange(c) {
     let rg = c.range || 1;
@@ -2087,7 +2108,7 @@ const Game = {
   equipChar(cid, slot, equipRef) {
     const g = Game.g, c = g.chars.find(x=>x.id===cid);
     if (!c || !c.equip) return;
-    if (slot==='item') { UI.toast('道具请在道具栏管理（装备格点击 🎒）'); return; }
+    if (slot==='item') { UI.toast('道具请在道具栏管理（装备格点击 🧳）'); return; }
     let inst = null;
     if (equipRef) {
       inst = (g.bagInst||[]).find(e=>e.uid===equipRef) || (g.bagInst||[]).filter(e=>e.id===equipRef).sort((a,b)=>(a.lv||0)-(b.lv||0))[0];
@@ -3545,7 +3566,7 @@ const UI = {
   },
 
   /* ---- 工坊三功能弹窗：打造 / 升级 / 分解 ---- */
-  slotCn(slot) { return { weapon:'武器', head:'头盔', armor:'衣服', shoes:'鞋子', acc:'饰品', item:'道具' }[slot]||slot; },
+  slotCn(slot) { return { weapon:'武器', head:'头盔', armor:'衣服', gloves:'手套', shoes:'鞋子', acc:'饰品', backpack:'背包', item:'道具' }[slot]||slot; },
   eqLvTag(inst) { return inst.lv ? ` <span style="color:var(--yellow)">+${inst.lv}</span>` : ''; },
   eqStatsStr(e, lv) {
     const m = 1 + 0.2*(lv||0);
@@ -3662,6 +3683,8 @@ const UI = {
       { id:'item',   name:'消耗品', icon:'🧪' },
       { id:'weapon', name:'武器',   icon:'🗡️' },
       { id:'armor',  name:'防具',   icon:'🛡️' },
+      { id:'gloves', name:'手套',   icon:'🧤' },
+      { id:'backpack', name:'背包', icon:'🎒' },
       { id:'acc',    name:'饰品',   icon:'📿' },
     ];
     const catOf = e => e.consumable ? 'item' : (['head','armor','shoes'].includes(e.slot) ? 'armor' : e.slot);
@@ -4249,7 +4272,7 @@ const UI = {
         if (s.id==='item') {   // 道具槽（消耗品）：显示携带数量，点击进入道具管理
           const it = c.item;
           const IE = it && DATA.EQUIPS[it.id];
-          const label = IE ? `${IE.icon} ${IE.name} ×${it.count}` : '🎒 道具';
+          const label = IE ? `${IE.icon} ${IE.name} ×${it.count}` : `${s.icon} 道具`;
           return `<div class="equip-cell${IE?'':' empty'}" onclick="UI.openItemSlot('${c.id}')">
             <span class="ic">${IE?IE.icon:s.icon}</span><span>${label}</span></div>`;
         }
@@ -4871,7 +4894,7 @@ const UI = {
         <div class="wiki-subtabs">${sortBtn('asc')}${sortBtn('desc')}</div>
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
-        · 每人有 <b>5 个装备位</b>（武器/头盔/衣服/鞋子/饰品）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
+        · 每人有 <b>7 个装备位</b>（武器/头盔/衣服/手套/鞋子/饰品/背包）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
         · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 60% 掉非消耗品装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
         · <b>材料来源</b>：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化。实验室专属装备（麻醉猎枪）在<b>实验室</b>弹窗内升级，不吃工坊折扣<br>
@@ -8065,12 +8088,15 @@ const Battle = {
 
     // 我方状态回写（防御工事不是角色，不参与回写与结算）
     const downed = [];
+    let bagBonus = 0;   // V436 背包续航：存活成员每局战斗结束额外恢复的体力（帆布背包 +5）
     b.units.filter(u=>u.side==='ally' && !u.isTower).forEach(u=>{
       const c = u.ref;
       if (u.hp<=0) { c.injured = true; c.hp = 1; downed.push(c.name); }
       else c.hp = u.hp;
-      /* V403 战败退场（重伤）的角色体力归 0，不再参与战后回合扣费 */
-      c.stamina = u.hp<=0 ? 0 : Math.max(0, u.stamina - turnCost);
+      /* V403 战败退场（重伤）的角色体力归 0，不再参与战后回合扣费；V436 装备的战后恢复只给存活者 */
+      const rec = u.hp<=0 ? 0 : Game.equipEndStamina(c);
+      bagBonus = Math.max(bagBonus, rec);
+      c.stamina = u.hp<=0 ? 0 : Math.min(Game.effSt(c), Math.max(0, u.stamina - turnCost) + rec);
       c.item = (u.item && u.item.count>0) ? { id:u.item.id, count:u.item.count } : null;   // 道具消耗回写（用尽规整为空）
     });
 
@@ -8213,6 +8239,7 @@ const Battle = {
       ${lvNotes.length?`<div class="wiki-p" style="color:var(--green2)">📈 升级：${lvNotes.join('，')}</div>`:''}
       <div class="wiki-p" style="color:var(--txt2)">按击败丧尸结算经验：每人 +${expEach}${result==='lose'?'（失败减半）':''}${result==='flee'?'（撤离，按击败数计）':''}${downed.length?`；重伤成员减半 +${expHalf}`:''}</div>
       ${turnCost>0?`<div class="loot-line"><span>⚡ 战后续航（${b.turn} 回合 ×2）</span><b style="color:var(--red2)">出战全员 -${turnCost} 体力</b></div>`:''}
+      ${bagBonus>0?`<div class="loot-line"><span>🎒 背包续航</span><b style="color:var(--green2)">存活成员 +${bagBonus} 体力</b></div>`:''}
       <div class="hr"></div>
       ${lootHtml||'<div class="loot-line"><span>🧰 战斗拾取</span><b>无</b></div>'}
       ${killGoldHtml}

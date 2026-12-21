@@ -12,7 +12,7 @@ const [s1, s2] = g.chars;
   assert(DATA.EQUIPS.chood.stats.hp===30 && DATA.EQUIPS.chood.stats.def===10, 'T1c 布帽：HP+30 防+10（V337）');
   assert(DATA.EQUIPS.stick.slot==='weapon' && DATA.EQUIPS.stick.stats.atk===5, 'T1d 木棍：武器槽 攻+5');
   assert(DATA.EQUIPS.stone.slot==='item' && !DATA.EQUIPS.stone.stats && DATA.EQUIPS.stone.consumable && DATA.EQUIPS.stone.skill.mult===0.5 && DATA.EQUIPS.stone.skill.range===3, 'T1e 石块：道具槽消耗品 无属性+投掷石头(3格50%)');
-  assert(DATA.SLOTS.length===6 && DATA.SLOTS.map(s=>s.id).join()=='weapon,head,armor,shoes,acc,item', 'T1f 六槽位定义');
+  assert(DATA.SLOTS.length===8 && DATA.SLOTS.map(s=>s.id).join()=='weapon,head,armor,gloves,shoes,acc,backpack,item', 'T1f 八槽位定义（V436 新增手套/背包）');
 
   // ===== T2 初始无装备 =====
   const e0 = s1.equip;

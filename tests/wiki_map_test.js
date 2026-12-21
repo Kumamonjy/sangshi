@@ -100,7 +100,7 @@ UI.wikiTab='enemy'; UI.openWiki();
 const enemyBody2 = elems['wiki-content'].innerHTML;
 assert(enemyBody2.includes('尸潮来袭编成') && enemyBody2.includes('游荡丧尸') && enemyBody2.includes('丧尸犬') && enemyBody2.includes('肥胖丧尸') && enemyBody2.includes('长舌丧尸') && enemyBody2.includes('自爆丧尸'), 'T11c 敌人页收录尸潮编成（按星级概率抽取）');
 assert(enemyBody2.includes(`基地总人数 + ${DATA.HORDE.extra}`) && enemyBody2.includes('无星级修正') && enemyBody2.includes('27%') && enemyBody2.includes('60%'), 'T11d 编成数量、等级规则与星级概率');
-assert(DATA.HORDE.terrain.water===6 && DATA.HORDE.terrain.rubble===8 && DATA.HORDE.terrain.ruin===10 && DATA.HORDE.terrain.forest===4 && DATA.HORDE.terrain.iceN===2 && DATA.HORDE.extra===3, 'T11e HORDE 配置锚定（地形/数量加成）');
+assert(DATA.HORDE.terrain.water===6 && DATA.HORDE.terrain.rubble===8 && DATA.HORDE.terrain.ruin===11 && DATA.HORDE.terrain.forest===5 && DATA.HORDE.terrain.barrel===5 && DATA.HORDE.terrain.iceN===2 && DATA.HORDE.extra===3, 'T11e HORDE 配置锚定（V425 树林/废墟/油桶各 +1）');
 assert(DATA.HORDE.starRate[1]===0.27 && DATA.HORDE.starRate[2]===0.60 && DATA.HORDE.starRate[3]===0.10 && DATA.HORDE.starRate[4]===0.03, 'T11f HORDE 星级概率 27/60/10/3');
 
 console.log('--- done ---');

@@ -1164,7 +1164,7 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
 /* 尸潮来袭：每 10 天（第 10/20/30 天）点「进入下一天」时强制守城一场；地图与探险一致，工事部署在中间一行 */
 DATA.HORDE = {
   name:'营地防线', icon:'🌊', interval:10, midRow:6, extra:3,
-  terrain:{ water:6, rubble:8, ruin:10, crate:6, barrel:4, forest:4, iceN:2 },   // V359：积水-2 / 石头-6 / 废墟+2 / 树林+4 / 液氮桶+2
+  terrain:{ water:6, rubble:8, ruin:11, crate:6, barrel:5, forest:5, iceN:2 },   // V425：树林+1 / 废墟+1 / 油桶+1（V359 基线）
   starRate:{ 1:0.27, 2:0.60, 3:0.10, 4:0.03 },   // V359 每只敌人星级概率（4 = 4★及以上）
   gold:[20,40],                                                    // 守城额外金币
   loot:{ food:[6,10], med:[2,4], metal:[3,5], wood:[2,5], fabric:[1,3] },   // 约 2 星产出的 1.5 倍

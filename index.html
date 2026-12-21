@@ -1436,8 +1436,9 @@ DATA.RECIPES = [
   { id:'pistol', cost:{ gold:104, metal:24, fabric:11 }, stamina:30 },
   /* V418 冲锋枪：atk30/射程4/暴击3% + 双目标火力压制，定价高于手枪（104）低于双管猎枪（240） */
   { id:'smg',    cost:{ gold:150, metal:20, fabric:9 }, stamina:30 },
-  /* V426 鸟狙：atk35 / 射程5（全场最远）/ 暴击 -3%（精度差）/ 无技能；定价 190 介于冲锋枪 150 与双管猎枪 240 之间，材料偏金属（枪管） */
-  { id:'birdsniper', cost:{ gold:190, wood:18, metal:32, fabric:10 }, stamina:32 },
+  /* V426 鸟狙：atk35 / 射程5（全场最远）/ 暴击 -3%（精度差）/ 无技能；定价 190 介于冲锋枪 150 与双管猎枪 240 之间
+     V427 配方调整：木头 +10（18→28）、金属 -12（32→20），总价不变 */
+  { id:'birdsniper', cost:{ gold:190, wood:28, metal:20, fabric:10 }, stamina:32 },
   /* V351 双管猎枪：全场面板攻击最高（atk70/射程3）+ 无技能，金币与材料全校最高档；V396 攻击 50→70，造价 138→186；
      V405 暴击率 5→15%、新增暴伤 +30%，造价 186→240 同步上调 */
   { id:'shotgun', cost:{ gold:240, wood:27, metal:44, fabric:16 }, stamina:40 },

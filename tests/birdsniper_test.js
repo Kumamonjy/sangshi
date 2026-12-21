@@ -19,9 +19,9 @@ g.res.gold = 2000; g.res.wood = 60; g.res.metal = 60; g.res.fabric = 60;
   // ===== T2 配方：工坊 190💰+18🪵+32⚙️+10🧵 / 32⚡ =====
   const rc = REC('birdsniper');
   assert(rc && rc.stamina===32 && !rc.building && !(DATA.CRAFT_ONLY||[]).includes('birdsniper'), 'T2a 工坊配方（非限定建筑）');
-  assert(rc.cost.gold===190 && rc.cost.wood===18 && rc.cost.metal===32 && rc.cost.fabric===10 && CC('birdsniper').gold===190, 'T2b 造价 190💰+18🪵+32⚙️+10🧵 与 craftCost 一致');
+  assert(rc.cost.gold===190 && rc.cost.wood===28 && rc.cost.metal===20 && rc.cost.fabric===10 && CC('birdsniper').gold===190, 'T2b 造价 190💰+28🪵+20⚙️+10🧵 与 craftCost 一致（V427 木+10/金属-12）');
   assert(rc.cost.gold > REC('smg').cost.gold && rc.cost.gold < REC('shotgun').cost.gold, `T2c 定价介于冲锋枪与双管猎枪之间（${rc.cost.gold}💰）`);
-  assert(rc.cost.metal > rc.cost.wood, 'T2d 材料偏金属（枪管为主）');
+  assert(rc.cost.wood > rc.cost.metal, 'T2d 材料以木料为主（枪托），金属降至 20');
 
   // ===== T3 掉落分层：顶级装备（危险度 ≤2 的地图不掉） =====
   assert(DATA.TOP_EQUIPS.includes('birdsniper'), 'T3a 纳入 TOP_EQUIPS 顶级分层');

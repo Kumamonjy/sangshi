@@ -22,7 +22,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(ZM.pouncer && ZM.pouncer.base.move===5 && ZM.pouncer.base.maxHp<=160 && ZM.pouncer.skills[0].bleed && ZM.pouncer.skills[0].mult>=1.4, 'T1b 扑袭尸：move5 皮薄攻高+流血扑击');
   assert(ZM.chiller && ZM.chiller.skills[0].freeze && ZM.chiller.skills[0].freeze.turns===1, 'T1c 寒颤尸：命中冰冻 1 回合');
   assert(ZM.raider_medic && ZM.raider_medic.skills[0].type==='heal' && ZM.raider_medic.skills[0].mult===1.5 && ZM.raider_medic.skills[0].range===2 && ZM.raider_medic.skills[0].includeSelf, 'T1d 劫掠医师：战地急救（heal 1.5x range2 含自己）');
-  assert(ZM.raider_mg && ZM.raider_mg.skills[0].shape==='line' && ZM.raider_mg.skills[0].lineLen===3 && ZM.raider_mg.skills[0].bleed && ZM.raider_mg.base.range===3, 'T1e 机枪手：直线扫射 3 格+流血');
+  assert(ZM.raider_mg && ZM.raider_mg.skills[0].shape==='line' && ZM.raider_mg.skills[0].lineLen===3 && ZM.raider_mg.skills[0].bleed && ZM.raider_mg.base.range===4, 'T1e 机枪手：直线扫射 3 格+流血（V432 普攻射程 4）');
   assert(ZM.raider_boss && ZM.raider_boss.boss===true && ZM.raider_boss.species==='raider' && ZM.raider_boss.skills.length===2
     && ZM.raider_boss.skills.find(s=>s.type==='attack'&&s.mult>=1.6) && ZM.raider_boss.skills.find(s=>s.type==='summon'&&s.summonType==='raider_mug'&&s.requireHpLost), 'T1f 匪首：Boss 双技能（重斩+哨援召唤劫匪）');
   assert(ZM.armored.species==='zombie' && ZM.pouncer.species==='zombie' && ZM.chiller.species==='zombie', 'T1g 新丧尸默认 species=zombie（图鉴自动分组）');

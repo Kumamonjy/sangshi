@@ -15,10 +15,10 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
     && Z.raider_pickpocket.star===2, 'T1b ⭐⭐ 主力 10 种（V327 暴徒降 2 星 / V347 腐化医者降 2 星 / V353 扒手新增）');
   assert(Z.savage.star===3 && Z.pouncer.star===3 && Z.chiller.star===3 && Z.sting.star===3 && Z.shrieker.star===3
     && Z.raider_drunk.star===3
-    && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_mg.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 10 种（V347 腐化医者移出）');
+    && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 9 种（V347 腐化医者移出 / V432 机枪手升 4★）');
   assert(Z.armored.star===3 && Z.bull.star===3 && Z.raider_bomber.star===4, 'T1c2 装甲丧尸 3★（V288 补录，修复百科缺星）/ 蛮牛 3★ / 炸弹狂人 4★');
   assert(Object.entries(DATA.ZOMBIES).every(([k,z])=>z.boss||z.star), 'T1c3 防漏星：全部非 Boss 敌人必有星级（STAR_MAP 写回完整性）');
-  assert(Z.raider_axe.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王');
+  assert(Z.raider_axe.star===4 && Z.raider_mg.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王 / 劫掠机枪手（V432 升 4★）');
   assert(!Z.behemoth.star && !Z.raider_boss.star && Object.values(Z).every(z=>!z.boss || !z.star), 'T1e Boss 不分星');
 
   // ===== T2 starMix 配置：9 图齐备、区间合法、每星有对应类型、总数不超 count =====

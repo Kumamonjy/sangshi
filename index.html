@@ -1122,10 +1122,11 @@ DATA.ZOMBIES = {
   raider_gunner:{ name:'劫掠枪手', icon:'🎯', species:'raider', desc:'神枪手，射程3格，专挑后排脆皮点杀；别在开阔地落单。',
              base:{ maxHp:220, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:25, gold:[5,8], weight:0 },
   raider_medic:{ name:'劫掠医师', icon:'💉', species:'raider', desc:'匪帮军医，「战地急救」治疗2格内同伴（含自己）150%攻击力。',
-             base:{ maxHp:180, atk:30, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:22, gold:[5,8], weight:0,
+             base:{ maxHp:180, atk:40, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:22, gold:[5,8], weight:0,
              skills:[{ name:'战地急救', desc:'治疗 2 格内一名生命值不满的同伴（含自己），回复 150% 攻击力的生命。', cost:0, cd:3, type:'heal', shape:'target', flatHeal:0, mult:1.5, range:2, includeSelf:true }] },
-  raider_mg:  { name:'劫掠机枪手', icon:'🔫', species:'raider', desc:'火力手，机枪扫射直线3格：70%穿刺伤害+流血2回合；别排成直线。',
-             base:{ maxHp:200, atk:60, def:10, range:3, move:2, critRate:10, critDmg:180 }, exp:26, gold:[6,9], weight:0,
+  /* V432 升 4★：生命 200→240、攻击 60→100、射程 3→4（技能「机枪扫射」仍为直线 3 格） */
+  raider_mg:  { name:'劫掠机枪手', icon:'🔫', species:'raider', desc:'4★火力手，射程4远程压制，机枪扫射直线3格：70%穿刺伤害+流血2回合；别排成直线。',
+             base:{ maxHp:240, atk:100, def:10, range:4, move:2, critRate:10, critDmg:180 }, exp:26, gold:[6,9], weight:0,
              skills:[{ name:'机枪扫射', desc:'选择一个方向，对直线 3 格内的所有单位（敌我双方）造成 70% 攻击力的穿刺伤害，并使其陷入流血（2 回合）。', cost:0, cd:4, type:'attack', shape:'line', lineLen:3, mult:0.7, bleed:{turns:2} }] },
   raider_shield:{ name:'劫掠装甲兵', icon:'🪖', species:'raider', desc:'重装步兵，血厚甲硬、行动迟缓；「破盾猛击」130%近身伤害，用爆炸桶破防。',
              base:{ maxHp:320, atk:55, def:25, range:1, move:2, critRate:5, critDmg:150 }, exp:24, gold:[5,8], weight:0,
@@ -1161,10 +1162,10 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
   brute:2, licker:2, bomber:2, gasbag:2, acid:2,
   raider_mug:2, raider_snatcher:2, raider_thug:2, witch:2,
   savage:3, armored:3, pouncer:3, chiller:3, sting:3, shrieker:3, bull:3,
-  raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
+  raider_drunk:3, raider_gunner:3, raider_medic:3, raider_shield:3,
   raider_bigbro:3,   // V393 大哥入 3★ 劫掠者池；小弟（raider_grunt）仅召唤，不入池
   raider_pickpocket:2,
-  raider_axe:4, raider_bomber:4, raider_rifleman:4, acidspitter:4,
+  raider_axe:4, raider_bomber:4, raider_rifleman:4, raider_mg:4, acidspitter:4,
 };
   Object.entries(STAR_MAP).forEach(([k,st])=>{ if (DATA.ZOMBIES[k]) DATA.ZOMBIES[k].star = st; }); }
 

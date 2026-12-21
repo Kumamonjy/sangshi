@@ -1305,14 +1305,13 @@ DATA.EQUIPS = {
             skill:{ name:'精准点射', desc:'消耗25体力，选择 4 格范围内的一个敌人，造成 120% 攻击力的伤害（可跨地形远程打击）。', cost:25, cd:3, type:'attack', shape:'target', mult:1.2, range:4 },
             desc:'攻击力 +25，暴击率 +3%，射程 3（远程）；自带技能「精准点射」：4 格内单体 120% 伤害（冷却 3 回合，消耗 25 体力）' },
   /* V418 冲锋枪：工坊打造，手枪的进阶版——同款双目标「火力压制」，射程与面板更高，价格介于手枪与双管猎枪之间 */
-  /* V429 图标区分：手枪 🔫 / 冲锋枪 🌪️（连发弹幕）/ 鸟狙 🔭（瞄准镜）/ 双管猎枪 🎆（双管散射） */
-  smg:    { id:'smg',    name:'冲锋枪', slot:'weapon', icon:'🌪️', stats:{atk:30, critRate:3}, range:4,
+  smg:    { id:'smg',    name:'冲锋枪', slot:'weapon', icon:'🔫', stats:{atk:30, critRate:3}, range:4,
             skill:{ name:'火力压制', desc:'消耗25体力，选择4格范围内的 2 个敌人，各造成 55% 攻击力的伤害（可跨地形远程打击；只点同一目标两次则单独施放）。', cost:25, cd:3, type:'attack', shape:'target2', mult:0.55, range:4 },
             desc:'攻击力 +30，暴击率 +3%，射程 4（远程）；自带技能「火力压制」：4 格内双目标各 55% 伤害（冷却 3 回合，消耗 25 体力）' },
   /* V426 鸟狙：全场最远射程 5，攻击 +35，但精度差用暴击率 -3% 体现；无自带技能，工坊打造 */
-  birdsniper:{ id:'birdsniper', name:'鸟狙', slot:'weapon', icon:'🔭', stats:{atk:35, critRate:-3}, range:5,
+  birdsniper:{ id:'birdsniper', name:'鸟狙', slot:'weapon', icon:'🐦', stats:{atk:35, critRate:-3}, range:5,
             desc:'攻击力 +35，暴击率 -3%，射程 5（全场最远）；无自带技能——射程换精度，能隔着大半个战场点名，但很难打出暴击' },
-  shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'🎆', stats:{atk:70, critRate:15, critDmg:30}, range:3,
+  shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'💥', stats:{atk:70, critRate:15, critDmg:30}, range:3,
             desc:'攻击力 +70，暴击率 +15%，暴击伤害 +30%，射程 3（远程）；双管齐发的猎枪，全场面板攻击最高的武器（无自带技能）；造价全场最高，不可从低星地图掉落' },
   dagger: { id:'dagger', name:'匕首', slot:'weapon', icon:'🗡️', stats:{atk:10}, range:1,
             desc:'攻击力 +10，射程 1' },

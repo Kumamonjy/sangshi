@@ -10,7 +10,7 @@ g.res.gold = 1000; g.res.wood = 50; g.res.metal = 50; g.res.fabric = 50;
 (async () => {
   // ===== T1 定义：攻+30 / 暴击+3% / 射程 4 =====
   const S = DATA.EQUIPS.smg;
-  assert(S && S.name==='冲锋枪' && S.slot==='weapon' && S.icon==='🌪️', 'T1a 冲锋枪定义（武器槽，V429 图标 🌪️）');
+  assert(S && S.name==='冲锋枪' && S.slot==='weapon' && S.icon==='🔫', 'T1a 冲锋枪定义（武器槽）');
   assert(S.stats.atk===30 && S.stats.critRate===3 && S.range===4, 'T1b 攻+30 / 暴击率+3% / 射程4');
   assert(S.desc.includes('攻击力 +30') && S.desc.includes('射程 4'), 'T1c 描述文案与面板一致');
 

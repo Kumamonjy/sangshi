@@ -1078,6 +1078,10 @@ DATA.ZOMBIES = {
   acid:    { name:'强酸丧尸', icon:'☣️', desc:'远程喷吐强酸：落点十字5格200%伤害并中毒，敌我不分，残留毒雾3回合。',
              base:{ maxHp:180, atk:20, def:5, range:3, move:3, critRate:5, critDmg:150 }, exp:18, gold:[4,6], weight:10,
              skills:[{ name:'喷吐强酸', desc:'选择 3 格内任意一格，对以落点为中心的十字范围（含中心共 5 格）内所有单位（敌我双方）造成 200% 攻击力的伤害，并使其陷入中毒状态 1 回合；命中区域残留毒气 3 回合，踩上或停留会中毒 1 回合。', cost:0, cd:3, type:'attack', shape:'aoe', range:3, area:1, mult:2.0, poison:{turns:1}, gas:{turns:3, poisonTurns:1} }] },
+  /* V428 4★ 远程精英：直线 4 格腐蚀喷流；沿途石头溶解、爆炸桶全部引爆，命中格留毒气 */
+  acidspitter:{ name:'腐蚀喷吐者', icon:'🦠', desc:'4★远程精英，直线4格腐蚀喷流，沿途石头溶解、爆炸桶全部引爆。',
+             base:{ maxHp:200, atk:45, def:50, range:4, move:2, critRate:5, critDmg:150 }, exp:32, gold:[7,10], weight:0,
+             skills:[{ name:'腐蚀喷流', desc:'选择一个方向，对直线 4 格内所有单位（敌我双方）造成 110% 攻击力的伤害，并使其中毒 2 回合；路径上的石头会被腐蚀清除，油桶/毒气桶/液氮桶全部引爆；命中格残留毒气 2 回合。', cost:0, cd:4, type:'attack', shape:'line', lineLen:4, mult:1.1, poison:{turns:2}, gas:{turns:2, poisonTurns:1}, clearRock:true }] },
   sting:   { name:'毒刺丧尸', icon:'🦂', desc:'远程精英，毒刺贯穿直线3格，命中者中毒2回合；别让后排排成一条线。',
              base:{ maxHp:200, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:26, gold:[6,9], weight:12,
              skills:[{ name:'毒刺飞射', desc:'选择一个方向，对直线 3 格内的所有单位（敌我双方）造成 80% 攻击力的穿刺伤害，并使其陷入中毒（2 回合）。', cost:0, cd:4, type:'attack', shape:'line', lineLen:3, mult:0.8, poison:{turns:2} }] },
@@ -1157,7 +1161,7 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
   raider_drunk:3, raider_gunner:3, raider_medic:3, raider_mg:3, raider_shield:3,
   raider_bigbro:3,   // V393 大哥入 3★ 劫掠者池；小弟（raider_grunt）仅召唤，不入池
   raider_pickpocket:2,
-  raider_axe:4, raider_bomber:4,
+  raider_axe:4, raider_bomber:4, acidspitter:4,
 };
   Object.entries(STAR_MAP).forEach(([k,st])=>{ if (DATA.ZOMBIES[k]) DATA.ZOMBIES[k].star = st; }); }
 
@@ -1788,7 +1792,7 @@ DATA.ATK_FX = {
   zombies: {
     walker:'bite', rat:'bite', runner:'bite', savage:'bite', pouncer:'bite', bomber:'bite',
     brute:'heavy', armored:'heavy', bull:'heavy', behemoth:'heavy', raider_shield:'heavy', raider_boss:'heavy',
-    licker:'whip', acid:'spit', gasbag:'spit', sting:'stab', chiller:'chill',
+    licker:'whip', acid:'spit', gasbag:'spit', acidspitter:'spit', sting:'stab', chiller:'chill',
     shrieker:'claw', witch:'claw',
     raider_mug:'claw', raider_thug:'claw', raider_snatcher:'claw', raider_pickpocket:'claw',
     raider_drunk:'claw', raider_medic:'claw',
@@ -5305,7 +5309,7 @@ const Battle = {
   },
   /* V359 尸潮各星级候选：1~3★ 仅丧尸（同星等概率），4★+ 含斧王/炸弹狂人与 Boss 暴君变异体 */
   hordeStarPool(st) {
-    if (st >= 4) return ['raider_axe','raider_bomber','behemoth'];
+    if (st >= 4) return ['raider_axe','raider_bomber','behemoth','acidspitter'];
     return Object.keys(DATA.ZOMBIES).filter(k=>DATA.ZOMBIES[k].star===st && DATA.ZOMBIES[k].species==='zombie' && !DATA.ZOMBIES[k].boss);
   },
   /* 敌方从顶部生成：V280 星级配额制——按 starMix 各星数量区间掷骰，V327 该星类型等概率抽取；
@@ -7382,6 +7386,13 @@ const Battle = {
       }
     }
     if (hitCells.length) await Battle.hitBarrels(hitCells, u);   // 技能波及油桶 → 引爆
+    if (hitCells.length && sk.clearRock) {   // V428 腐蚀喷流：路径上的石头被腐蚀溶解（不留石头物资箱），让毒气能落到原石格
+      let dissolved = 0;
+      hitCells.forEach(([r,c])=>{
+        if (b.terrain[r][c]==='rubble'){ b.terrain[r][c]='plain'; dissolved++; Battle.fxAt(r, c, 'hit-white', 300); }
+      });
+      if (dissolved) Battle.log(`🦠 ${u.name} 的「${sk.name}」腐蚀掉了 ${dissolved} 块石头`, u.side==='ally'?'good':'bad');
+    }
     if (hitCells.length && sk.type==='attack') {   // 攻击类技能波及瓦砾 → 清除开路（与普攻一致，留下石头物资箱）
       let cleared = 0;
       hitCells.forEach(([r,c])=>{

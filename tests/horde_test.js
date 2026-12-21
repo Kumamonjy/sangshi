@@ -111,7 +111,7 @@ const g = Game.g;
   assert(Battle.hordeStarPool(2).length && Battle.hordeStarPool(2).every(t=>DATA.ZOMBIES[t].star===2 && DATA.ZOMBIES[t].species==='zombie'), 'T8d 2★ 只抽丧尸');
   assert(Battle.hordeStarPool(3).length && Battle.hordeStarPool(3).every(t=>DATA.ZOMBIES[t].star===3 && DATA.ZOMBIES[t].species==='zombie'), 'T8e 3★ 只抽丧尸');
   const p4 = Battle.hordeStarPool(4);
-  assert(p4.includes('raider_axe') && p4.includes('raider_bomber') && p4.includes('behemoth') && p4.length===3, 'T8f 4★+ 含斧王/炸弹狂人/Boss 暴君');
+  assert(p4.includes('raider_axe') && p4.includes('raider_bomber') && p4.includes('behemoth') && p4.includes('acidspitter') && p4.length===4, 'T8f 4★+ 含斧王/炸弹狂人/Boss 暴君/腐蚀喷吐者');
   const HR = DATA.HORDE.terrain;
   assert(HR.water===6 && HR.rubble===8 && HR.ruin===11 && HR.crate===6 && HR.barrel===5 && HR.forest===5 && HR.iceN===2, 'T8g 尸潮地形：积水-2/石头-6/废墟+3/树林+5/油桶+5/液氮+2');
   assert(DATA.HORDE.extra===3, 'T8h 总敌人数仍为基地人数+3');

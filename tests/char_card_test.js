@@ -8,7 +8,7 @@ Game.g = Game.newGame(); Game.currentSlot = 1;
   const h = elems['char-list'].innerHTML;
   assert(h.includes('flex-direction:column'), 'T1a 信息卡改纵向布局（取消左头像列）');
   assert(h.includes('width:44px;height:44px'), 'T1b 头像缩小为 44px 与名字/职业/天赋同行');
-  assert(h.includes('style="margin-top:12px;min-width:0"'), 'T1c 后天天赋/血条/经验等内容区全宽');
+  assert(h.includes('style="margin-top:12px;min-width:0"'), 'T1c 后天能力/血条/经验等内容区全宽');
   assert(h.includes('align-items:flex-start'), 'T1d 头部行顶部对齐');
   assert(h.includes('class="hpbar') && h.includes('class="attr-grid"'), 'T1e 血条与属性网格正常渲染');
 

@@ -1568,19 +1568,19 @@ DATA.FIRE = { turns:2, burnTurns:2 };   // 火焰残留 2 回合；踩火固定�
 /* 资源显示名：拾取/交易/产出提示统一调用 UI.resName */
 DATA.RES_NAMES = { gold:'金币', med:'药物', metal:'金属', food:'食物', fabric:'布料', wood:'木材' };
 
-/* V276 收藏室：单级建筑，收藏特殊物品（技能书/图腾）。技能书可被角色研读（消耗 150⚡）获得后天天赋；V314 每本限 3 次，用尽消失；图腾纯收藏 */
+/* V276 收藏室：单级建筑，收藏特殊物品（技能书/图腾）。技能书可被角色研读（消耗 150⚡）获得后天能力；V314 每本限 3 次，用尽消失；图腾纯收藏 */
 DATA.HALL = {
   name:'收藏室', icon:'🗄️',
   buildCost:50, maxLv:1,   // 单级建筑：纯收藏功能无升级
-  desc:'收藏特殊物品的建筑。技能书可让角色研读（消耗 150⚡ 体力值）永久掌握后天天赋，每本书限研读 3 次（教导 3 名成员），用尽后消失；图腾为纯收藏品。3★/4★ 区域探险有概率带回藏品。',
+  desc:'收藏特殊物品的建筑。技能书可让角色研读（消耗 150⚡ 体力值）永久掌握后天能力，每本书限研读 3 次（教导 3 名成员），用尽后消失；图腾为纯收藏品。3★/4★ 区域探险有概率带回藏品。',
 };
-/* 后天天赋：通过研读技能书掌握（先天天赋见 DATA.TALENTS，创建角色随机获得） */
+/* 后天能力：通过研读技能书掌握（先天天赋见 DATA.TALENTS，创建角色随机获得） */
 DATA.TALENTS_ACQ = [
   { id:'arm_training', name:'上肢训练', desc:'攻击力 +10%', apply:c=>{ c.baseAtk = Math.round(c.baseAtk*1.10); } },
   { id:'run_training', name:'长跑训练', desc:'体力上限 +15%', apply:c=>{ c.baseMaxStamina = Math.round(c.baseMaxStamina*1.15); } },
   { id:'sprint',       name:'短跑冲刺', desc:'移动力 +1',  apply:c=>{ c.move += 1; } },
 ];
-/* 收藏品总表：type book=技能书（talent 指向后天天赋）/ totem=图腾（纯收藏） */
+/* 收藏品总表：type book=技能书（talent 指向后天能力）/ totem=图腾（纯收藏） */
 DATA.COLLECTIBLES = [
   { id:'book_arm',    name:'上肢训练书', icon:'📕', type:'book',  talent:'arm_training' },
   { id:'book_run',    name:'长跑训练书', icon:'📗', type:'book',  talent:'run_training' },
@@ -1902,8 +1902,8 @@ const Game = {
       stamina: 0,
       injured: false, dead: false,
       talents: [],          // 先天天赋id数组（最多3个）
-      learnTalents: [],     // V276 已学后天天赋（研读技能书掌握，无上限）
-      acqOn: [],            // V276 启用中的后天天赋（最多3个，随时更换）
+      learnTalents: [],     // V276 已学后天能力（研读技能书掌握，无上限）
+      acqOn: [],            // V276 启用中的后天能力（最多3个，随时更换）
       gluttonTalent: false, frugalTalent: false, luckyTalent: false,
       equip: { ...DATA.EMPTY_EQUIP },    // 五格装备：武器/头盔/衣服/鞋子/饰品（初始全空，工坊制造）
       item: null,                        // 道具（消耗品）：{id,count≤3}，占用背包，战斗用技能消耗
@@ -1948,7 +1948,7 @@ const Game = {
       const t = DATA.TALENTS.find(t=>t.id===id);
       if (t) t.apply(c);
     });
-    /* V276 后天天赋：研读技能书掌握，acqOn 启用中的生效（≤3 槽） */
+    /* V276 后天能力：研读技能书掌握，acqOn 启用中的生效（≤3 槽） */
     (c.acqOn||[]).forEach(id=>{
       const t = DATA.TALENTS_ACQ.find(t=>t.id===id);
       if (t && (c.learnTalents||[]).includes(id)) t.apply(c);
@@ -2780,8 +2780,8 @@ const Game = {
   },
   assignTowerOp(key, cid){ Game.assignDuty(key==='arrow' ? 'towerArrow' : 'towerBallista', cid); },
   unassignTowerOp(key){ Game.unassignDuty(key==='arrow' ? 'towerArrow' : 'towerBallista'); },
-  /* ---- V276 收藏室：藏品研读与后天天赋槽位 ---- */
-  /* 研读技能书：角色消耗 150⚡ 永久掌握对应后天天赋；V314 每本书限研读 3 次（教导 3 名角色），用尽后书消失 */
+  /* ---- V276 收藏室：藏品研读与后天能力槽位 ---- */
+  /* 研读技能书：角色消耗 150⚡ 永久掌握对应后天能力；V314 每本书限研读 3 次（教导 3 名角色），用尽后书消失 */
   learnTalent(bookId, cid) {
     const g = Game.g, item = DATA.COLLECTIBLES.find(i=>i.id===bookId), T = item && DATA.TALENTS_ACQ.find(t=>t.id===item.talent);
     if (!item || !T) { UI.toast('没有这本书'); return; }
@@ -2804,22 +2804,22 @@ const Game = {
       g.collectibles = g.collectibles.filter(id=>id!==bookId);   // 用尽：书从收藏室消失（后续探险可重新带回）
       goneTip = `　「${item.name}」3 次研读额度用尽，已从收藏室消失`;
     }
-    UI.toast(`📖 ${c.name} 研读「${item.name}」，永久掌握后天天赋「${T.name}」（${T.desc}）！${goneTip}`);
+    UI.toast(`📖 ${c.name} 研读「${item.name}」，永久掌握后天能力「${T.name}」（${T.desc}）！${goneTip}`);
     Game.saveToSlot(Game.currentSlot, true); UI.renderChars(); UI.renderHome();
   },
-  /* 后天天赋槽位：勾选/取消启用（最多 3 个生效，随时免费更换） */
+  /* 后天能力槽位：勾选/取消启用（最多 3 个生效，随时免费更换） */
   toggleAcqTalent(cid, tid) {
     const c = Game.g.chars.find(x=>x.id===cid && !x.dead);
     if (!c) return;
     if (!c.learnTalents.includes(tid)) { UI.toast('尚未掌握该天赋'); return; }
     if (c.acqOn.includes(tid)) c.acqOn = c.acqOn.filter(t=>t!==tid);
     else {
-      if (c.acqOn.length >= 3) { UI.toast('后天天赋最多启用 3 个——先取消一个再勾选'); return; }
+      if (c.acqOn.length >= 3) { UI.toast('后天能力最多启用 3 个——先取消一个再勾选'); return; }
       c.acqOn.push(tid);
     }
     Game.applyTalents(c); Game.recalc(c);
     const T = DATA.TALENTS_ACQ.find(t=>t.id===tid);
-    UI.toast(c.acqOn.includes(tid) ? `${c.name} 启用后天天赋「${T.name}」` : `${c.name} 停用后天天赋「${T.name}」`);
+    UI.toast(c.acqOn.includes(tid) ? `${c.name} 启用后天能力「${T.name}」` : `${c.name} 停用后天能力「${T.name}」`);
     Game.saveToSlot(Game.currentSlot, true); UI.renderChars();
   },
   /* 探险带回藏品：3★/4★ 胜利后有概率带回一件未收藏的技能书/图腾 */
@@ -2975,8 +2975,8 @@ const Game = {
     if (!Game.g.bookUses || typeof Game.g.bookUses !== 'object') Game.g.bookUses = {};   // V314 老档迁移：书次数兜底（研读时对未记录的书惰性补 3）
     Game.g.chars.filter(c=>!c.dead).forEach(c=>{
       if (!c.equip || typeof c.equip !== 'object') c.equip = { ...DATA.EMPTY_EQUIP };
-      if (!Array.isArray(c.learnTalents)) c.learnTalents = [];           // 已学后天天赋
-      if (!Array.isArray(c.acqOn)) c.acqOn = [];                         // 启用中的后天天赋（≤3）
+      if (!Array.isArray(c.learnTalents)) c.learnTalents = [];           // 已学后天能力
+      if (!Array.isArray(c.acqOn)) c.acqOn = [];                         // 启用中的后天能力（≤3）
     });
     Game.renderHome();
   },
@@ -2989,7 +2989,7 @@ const Game = {
     if (!c.av || !C.avatars.includes(c.av)) c.av = C.avatars[Math.floor(Math.random()*C.avatars.length)];
     if (c.talent && (!c.talents || !c.talents.length)) c.talents = [c.talent];
     if (!c.talents) c.talents = [];
-    if (!Array.isArray(c.learnTalents)) c.learnTalents = [];   // V276 后天天赋
+    if (!Array.isArray(c.learnTalents)) c.learnTalents = [];   // V276 后天能力
     if (!Array.isArray(c.acqOn)) c.acqOn = [];
     delete c.talent;
     Game.applyTalents(c);
@@ -4036,7 +4036,7 @@ const UI = {
         <span class="wiki-subtab${tab==='totem'?' on':''}" onclick="UI.hallTabTo('totem')">🗿 图腾</span>
       </div>
       <div class="wiki-p" style="font-size:12px;color:var(--txt2);margin-top:6px">${tab==='book'
-        ? '点击已收藏的技能书，选择一名体力上限≥150 的角色研读（消耗 150⚡），永久掌握对应后天天赋；每本书限研读 3 次（教导 3 名成员），用尽后消失——3★/4★ 探险可重新带回。'
+        ? '点击已收藏的技能书，选择一名体力上限≥150 的角色研读（消耗 150⚡），永久掌握对应后天能力；每本书限研读 3 次（教导 3 名成员），用尽后消失——3★/4★ 探险可重新带回。'
         : '神秘部族的遗物，纯收藏品（暂无效果）。3★/4★ 区域探险有概率带回。'}</div>
       ${items.map(it=>{
         const has = g.collectibles.includes(it.id);
@@ -4047,7 +4047,7 @@ const UI = {
           <div class="craft-ic">${it.icon}</div>
           <div class="craft-info">
             <div class="craft-nm"><b>${it.name}</b> ${has?'<span class="tag green">已收藏</span>':'<span class="tag">未收藏</span>'}${has&&T?` <span class="tag ${uses<=1?'red':'blue'}" style="font-size:11px">剩余研读 ${uses}/3</span>`:''}${T&&learnedCnt?` <span style="font-size:11px;color:var(--txt2)">已研读 ${learnedCnt} 人</span>`:''}</div>
-            <div class="craft-sub">${T?`研读后掌握后天天赋「${T.name}」：${T.desc}　·　消耗 ${DATA.HALL_LEARN_STAMINA}⚡　·　每本限 3 次`:'纯收藏品，暂无效果'}</div>
+            <div class="craft-sub">${T?`研读后掌握后天能力「${T.name}」：${T.desc}　·　消耗 ${DATA.HALL_LEARN_STAMINA}⚡　·　每本限 3 次`:'纯收藏品，暂无效果'}</div>
           </div>
           <div class="craft-act">
             ${has && T ? `<button class="btn primary small" onclick="UI.openLearnModal('${it.id}')">研读</button>`
@@ -4067,7 +4067,7 @@ const UI = {
     const uses = Game.g.bookUses[item.id]===undefined ? 3 : Game.g.bookUses[item.id];   // V314
     const alive = g.chars.filter(c=>!c.dead);
     UI.modal(`<h3>📖 研读「${item.name}」（剩余 ${uses}/3 次）</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">消耗 ${DATA.HALL_LEARN_STAMINA}⚡ 体力值，永久掌握后天天赋「${T.name}」（${T.desc}）。每本书限研读 3 次（教导 3 名成员），用尽后消失。</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">消耗 ${DATA.HALL_LEARN_STAMINA}⚡ 体力值，永久掌握后天能力「${T.name}」（${T.desc}）。每本书限研读 3 次（教导 3 名成员），用尽后消失。</div>
       ${alive.map(c=>{
         const cap = Game.effSt(c), learned = (c.learnTalents||[]).includes(T.id);
         const okCap = cap>=DATA.HALL_LEARN_STAMINA, okSt = c.stamina>=DATA.HALL_LEARN_STAMINA;
@@ -4281,9 +4281,9 @@ const UI = {
             const t = DATA.TALENTS_ACQ.find(t=>t.id===tid);
             if (!t) return '';
             const on = (c.acqOn||[]).includes(tid);
-            return `<span class="tag ${on?'green':''}" style="cursor:pointer" onclick="Game.toggleAcqTalent('${c.id}','${tid}')" title="后天天赋 · 点击${on?'停用':'启用'}（最多同时启用 3 个）">${on?'✔ ':''}${t.name}：${t.desc}</span>`;
+            return `<span class="tag ${on?'green':''}" style="cursor:pointer" onclick="Game.toggleAcqTalent('${c.id}','${tid}')" title="后天能力 · 点击${on?'停用':'启用'}（最多同时启用 3 个）">${on?'✔ ':''}${t.name}：${t.desc}</span>`;
           }).join('')}</div>`
-            : (g.hallLv>0?'<div class="wiki-p" style="margin-top:3px;font-size:12px;color:var(--txt2)">后天天赋：无</div>':'')}
+            : (g.hallLv>0?'<div class="wiki-p" style="margin-top:3px;font-size:12px;color:var(--txt2)">后天能力：无</div>':'')}
           <div class="hpbar ${hpPct<35?'low':''}"><div style="width:${hpPct}%"></div></div>
           <div class="stbar"><div style="width:${stPct}%"></div></div>
           <div class="wiki-p" style="margin-top:4px">${UI.statLine(c)}</div>
@@ -4775,12 +4775,12 @@ const UI = {
         <table class="wiki-table"><tr><th>天赋</th><th>效果</th></tr>${talentRows}</table>
         <div class="wiki-p" style="margin-top:6px">先天天赋：招募时每人随机获得 1~3 个（1 个 60% / 2 个 30% / 3 个 10%，互不重复、最多 3 个，可能为负面）。生命/攻击/防御/体力类天赋作用于基础值并随升级成长；射程/移速/暴击类为固定加成。</div>
       </div>
-      <div class="wiki-sec panel"><h4>📚 后天天赋（收藏室研读）</h4>
-        <table class="wiki-table"><tr><th>技能书</th><th>后天天赋</th><th>效果</th></tr>${DATA.COLLECTIBLES.filter(i=>i.type==='book').map(i=>{
+      <div class="wiki-sec panel"><h4>📚 后天能力（收藏室研读）</h4>
+        <table class="wiki-table"><tr><th>技能书</th><th>后天能力</th><th>效果</th></tr>${DATA.COLLECTIBLES.filter(i=>i.type==='book').map(i=>{
           const t = DATA.TALENTS_ACQ.find(t=>t.id===i.talent);
           return `<tr><td>${i.icon} ${i.name}</td><td>${t.name}</td><td>${t.desc}</td></tr>`;
         }).join('')}</table>
-        <div class="wiki-p" style="margin-top:6px">角色在收藏室研读技能书，消耗 <b>${DATA.HALL_LEARN_STAMINA}⚡ 体力值</b>（要求体力上限≥${DATA.HALL_LEARN_STAMINA}，可靠升级与「活力」天赋提升）永久掌握后天天赋；<b>每本书限研读 3 次</b>（教导 3 名成员），用尽后从收藏室消失——3★/4★ 探险可重新带回。每人可启用 <b>3</b> 个后天天赋，随时免费更换；总天赋槽（先天+后天）不冲突，均计入最终属性。</div>
+        <div class="wiki-p" style="margin-top:6px">角色在收藏室研读技能书，消耗 <b>${DATA.HALL_LEARN_STAMINA}⚡ 体力值</b>（要求体力上限≥${DATA.HALL_LEARN_STAMINA}，可靠升级与「活力」天赋提升）永久掌握后天能力；<b>每本书限研读 3 次</b>（教导 3 名成员），用尽后从收藏室消失——3★/4★ 探险可重新带回。每人可启用 <b>3</b> 个后天能力，随时免费更换；总天赋槽（先天+后天）不冲突，均计入最终属性。</div>
         <div class="wiki-p" style="margin-top:4px">🗿 <b>图腾</b>：神秘部族的遗物，纯收藏品（暂无效果）。3★/4★ 区域探险胜利后有 ${Math.round(DATA.HALL_DROP_RATE*100)}% 概率带回未收藏的技能书/图腾。</div>
       </div>`;
     const secFight = `

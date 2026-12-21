@@ -1,7 +1,7 @@
-/* V276 收藏室 + 后天天赋系统：
+/* V276 收藏室 + 后天能力系统：
    收藏室（单级建筑 100💰）收藏技能书/图腾；3★/4★ 探险胜利 8% 带回未收藏藏品；
-   研读技能书消耗 150⚡（体力上限≥150）永久掌握后天天赋；V314 每本书限研读 3 次（教导 3 名角色），用尽后消失、可被探险重新带回；
-   后天天赋 3 个启用槽随时免费更换；先天天赋文案更名 */
+   研读技能书消耗 150⚡（体力上限≥150）永久掌握后天能力；V314 每本书限研读 3 次（教导 3 名角色），用尽后消失、可被探险重新带回；
+   后天能力 3 个启用槽随时免费更换；先天天赋文案更名 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -10,10 +10,10 @@ const g = Game.g;
 (async () => {
   // ===== T1 数据定义 =====
   const ACQ = DATA.TALENTS_ACQ;
-  assert(ACQ.length===3 && ACQ.find(t=>t.id==='arm_training'&&t.desc.includes('攻击力 +10%')) && ACQ.find(t=>t.id==='run_training'&&t.desc.includes('体力')) && ACQ.find(t=>t.id==='sprint'&&t.desc.includes('移动力 +1')), 'T1a 后天天赋 3 条（上肢/长跑/短跑）');
+  assert(ACQ.length===3 && ACQ.find(t=>t.id==='arm_training'&&t.desc.includes('攻击力 +10%')) && ACQ.find(t=>t.id==='run_training'&&t.desc.includes('体力')) && ACQ.find(t=>t.id==='sprint'&&t.desc.includes('移动力 +1')), 'T1a 后天能力 3 条（上肢/长跑/短跑）');
   const COLS = DATA.COLLECTIBLES;
   assert(COLS.length===5 && COLS.filter(i=>i.type==='book').length===3 && COLS.filter(i=>i.type==='totem').length===2, 'T1b 藏品 5 条（3 书 + 2 图腾）');
-  assert(COLS.every(b=>b.type!=='book' || DATA.TALENTS_ACQ.some(t=>t.id===b.talent)), 'T1c 每本书指向有效后天天赋');
+  assert(COLS.every(b=>b.type!=='book' || DATA.TALENTS_ACQ.some(t=>t.id===b.talent)), 'T1c 每本书指向有效后天能力');
   assert(DATA.HALL.name==='收藏室' && DATA.HALL.buildCost===50 && DATA.HALL.maxLv===1, 'T1d 收藏室配置（50💰 单级）');
   assert(DATA.HALL_LEARN_STAMINA===150 && DATA.HALL_DROP_RATE===0.08, 'T1e 研读 150⚡ / 掉落 8%');
   assert(g.hallLv===0 && Array.isArray(g.collectibles) && g.collectibles.length===0, 'T1f newGame 初始化收藏室字段');
@@ -137,11 +137,11 @@ const g = Game.g;
   UI.closeModal();
   UI.openChars && UI.openChars();
   const cl = elems['char-list'] ? elems['char-list'].innerHTML : '';
-  assert(cl.includes('后天天赋：无') || cl.includes('后天'), 'T7g 人物页无后天显示「后天天赋：无」（V305）/有则显示槽位');
+  assert(cl.includes('后天能力：无') || cl.includes('后天'), 'T7g 人物页无后天显示「后天能力：无」（V305）/有则显示槽位');
 
   // ===== T8 文案与存档 =====
   assert(html.includes('无先天天赋') || html.includes('先天天赋'), 'T8a 先天天赋文案');
-  assert(html.includes('后天天赋（收藏室研读）') && html.includes('图腾'), 'T8b 百科后天段+图腾说明');
+  assert(html.includes('后天能力（收藏室研读）') && html.includes('图腾'), 'T8b 百科后天段+图腾说明');
   assert(html.includes('藏品掉落') && html.includes('8%'), 'T8c 百科掉落规则');
   assert(html.includes('🗄️ 收藏室') && html.includes('每本限 3 次'), 'T8d 百科建筑表收录收藏室');
   assert(html.includes("if (!Array.isArray(c.learnTalents)) c.learnTalents = [];"), 'T8e 老档角色字段兜底');

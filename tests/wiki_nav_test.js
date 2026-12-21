@@ -24,9 +24,9 @@ assert(camp.includes('<th>产出</th>') && camp.includes('<th>要点</th>') && c
 assert(camp.includes('固定自动射击') && camp.includes('固定弩机'), 'T3c 工事介绍内嵌表格（desc 直读）');
 assert(!camp.includes('建筑详情') && !camp.includes('工事详情'), 'T3d 重复的详情段已删除');
 
-// ===== T4 角色页：职业 + 技能 + 先天/后天天赋；技能冷却不再写死 3 回合 =====
+// ===== T4 角色页：职业 + 技能 + 先天/后天能力；技能冷却不再写死 3 回合 =====
 const cls = body('cls');
-assert(cls.includes('🧍 职业基础属性') && cls.includes('先天天赋一览') && cls.includes('后天天赋（收藏室研读）'), 'T4a 角色页含职业/先天/后天天赋');
+assert(cls.includes('🧍 职业基础属性') && cls.includes('先天天赋一览') && cls.includes('后天能力（收藏室研读）'), 'T4a 角色页含职业/先天/后天能力');
 assert(!cls.includes('冷却3回合') && !cls.includes('冷却 3 回合'), 'T4b 不再硬编码「冷却3回合」');
 assert(cls.includes('CD 3') || cls.includes('CD 2'), 'T4c 技能标注各自 CD');
 assert(cls.includes('（见下方「先天天赋一览」）'), 'T4d 天赋指引指向本页');

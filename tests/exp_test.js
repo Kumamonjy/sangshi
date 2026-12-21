@@ -42,7 +42,7 @@ Game.g = Game.newGame(); Game.currentSlot = 1;
   // ===== T5 丧尸经验表 =====
   const Z = DATA.ZOMBIES;
   assert(Z.walker.exp===10 && Z.runner.exp===10 && Z.brute.exp===14 && Z.licker.exp===14, 'T5a 基础经验 10/10/14/14（V213 低阶敌人经验下调）');
-  assert(Z.gasbag.exp===16 && Z.savage.exp===22 && Z.witch.exp===22, 'T5b V215 分层：毒气16（移1低威胁）/ 凶猛22（攻55移4高威胁，V287 拉开⭐2档）/ 腐医22（优先击杀目标）');
+  assert(Z.gasbag.exp===16 && Z.savage.exp===22 && Z.witch.exp===22, 'T5b V215 分层：毒气16（移2低攻）/ 凶猛22（攻55移4高威胁，V287 拉开⭐2档）/ 腐医22（优先击杀目标）');
   assert(Z.behemoth.exp===90, 'T5c Boss 经验 90（V215 里程碑感）');
 
   // ===== T6 胜利结算：全员全额 + 重伤减半 =====

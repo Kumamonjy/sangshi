@@ -20,9 +20,9 @@ function mkB(units){
   // ===== T2 技能：复刻玩家燃烧瓶（CD4 / 无消耗）=====
   const bs = DATA.EQUIPS.molotov.skill, ds = DK.skills[0];
   assert(ds.name==='投掷燃烧瓶' && ds.shape==='aoe' && ds.range===2 && ds.area===1, 'T2a 投掷燃烧瓶：十字 5 格（2 格射程）');
-  assert(ds.fixedDmg===40 && ds.burn && ds.burn.turns===2 && ds.fire && ds.fire.turns===2 && !ds.hitsAll, 'T2b 40 点伤害 + 燃烧 2 + 火焰 2（敌我不分由 V262 结算层统一）');
+  assert(ds.mult===0.8 && !ds.fixedDmg && ds.burn && ds.burn.turns===2 && ds.fire && ds.fire.turns===2 && !ds.hitsAll, 'T2b 80% 攻击力伤害（V434 不再固定40，随等级成长）+ 燃烧2 + 火焰2');
   assert(ds.cost===0 && ds.cd===4, 'T2c 敌方版无消耗 / CD 4');
-  assert(bs && bs.fixedDmg===ds.fixedDmg && bs.burn.turns===ds.burn.turns && bs.fire.turns===ds.fire.turns, 'T2d 与玩家燃烧瓶参数对齐');
+  assert(bs && bs.burn.turns===ds.burn.turns && bs.fire.turns===ds.fire.turns, 'T2d 燃烧/火焰残留与玩家燃烧瓶一致（伤害改按攻击力结算）');
 
   // ===== T3 AI 施放：AOE 伤害 + 燃烧 + 火焰残留 =====
   Battle.b = mkB([]);
@@ -37,7 +37,7 @@ function mkB(units){
   const hp0 = p1.hp;
   await Battle.aiExecuteZombie(dk, { type:'skill', sk:ds, cast });
   const dmg = hp0 - p1.hp;
-  assert(dmg===40 || dmg===35, `T3b 十字中心格伤害 = 40 点固定（含减防则 35，实际 ${dmg}）`);
+  assert(dmg===Math.max(1, Math.round(dk.atk*0.8)-p1.def), `T3b 十字中心格伤害 = 80% 攻击力 − 防御（实际 ${dmg}）`);
   assert(p1.sts && p1.sts.burn && p1.sts.burn.t===2, 'T3c 玩家陷入燃烧 2 回合');
   assert(Object.keys(Battle.b.fire||{}).length>0, 'T3d 落点残留火焰');
   assert(dk.cds['投掷燃烧瓶']===4, 'T3e 进入 CD 4');

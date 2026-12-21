@@ -18,12 +18,12 @@ const SK = () => DATA.ZOMBIES.acidspitter.skills[0];
   // ===== T1 面板与星级 =====
   const Z = DATA.ZOMBIES.acidspitter;
   assert(Z && Z.name==='腐蚀喷吐者' && Z.icon==='🦠' && Z.species==='zombie', 'T1a 定义（丧尸）');
-  assert(Z.base.maxHp===200 && Z.base.atk===45 && Z.base.def===50 && Z.base.range===4 && Z.base.move===2, 'T1b HP200/攻45/防50/射程4/移速2');
+  assert(Z.base.maxHp===200 && Z.base.atk===70 && Z.base.def===10 && Z.base.range===4 && Z.base.move===2, 'T1b HP200/攻70/防10/射程4/移速2（V434 防50→10、攻45→70）');
   assert(Z.star===4, 'T1c 归入 4★ 敌种');
 
   // ===== T2 技能参数 =====
   const sk = SK();
-  assert(sk.name==='腐蚀喷流' && sk.shape==='line' && sk.lineLen===4 && sk.mult===1.1 && sk.cd===4 && sk.type==='attack', 'T2a 直线4格/110%/CD4');
+  assert(sk.name==='腐蚀喷流' && sk.shape==='line' && sk.lineLen===4 && sk.mult===0.7 && sk.cd===4 && sk.type==='attack', 'T2a 直线4格/70%（V434 随攻提升下调倍率）/CD4');
   assert(sk.poison && sk.poison.turns===2 && sk.gas && sk.gas.turns===2 && sk.clearRock===true, 'T2b 中毒2回合/残毒气2回合/清除石头');
   assert(Z.desc.length<=50, `T2c 图鉴特性 ≤50 字（${Z.desc.length}）`);
 
@@ -50,8 +50,8 @@ const SK = () => DATA.ZOMBIES.acidspitter.skills[0];
   const hpA = A.hp, hpB = B.hp;
   await Battle.execSkill(sp, { sk, dir:[5,9] });
   Math.random = realRandom;
-  const dmg = Math.max(1, Math.round(sp.atk*1.1) - Battle.effDef(A));
-  assert(hpA - A.hp === dmg, `T4a 直线内目标吃 110% 伤害（-${hpA-A.hp}，期望 -${dmg}）`);
+  const dmg = Math.max(1, Math.round(sp.atk*0.7) - Battle.effDef(A));
+  assert(hpA - A.hp === dmg, `T4a 直线内目标吃 70% 伤害（-${hpA-A.hp}，期望 -${dmg}）`);
   assert(A.sts.poison && A.sts.poison.t===2 && B.sts.poison, 'T4b 命中单位中毒 2 回合');
   assert(B.hp < hpB, 'T4c 后排同样被贯穿');
   assert(Battle.b.terrain[5][7]==='plain', 'T4d 路径上的石头被腐蚀清除');

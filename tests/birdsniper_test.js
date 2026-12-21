@@ -10,7 +10,7 @@ g.res.gold = 2000; g.res.wood = 60; g.res.metal = 60; g.res.fabric = 60;
 (async () => {
   // ===== T1 定义：攻+35 / 暴击-3% / 射程5 / 无技能 =====
   const B = DATA.EQUIPS.birdsniper;
-  assert(B && B.name==='鸟狙' && B.slot==='weapon' && B.icon==='🐦', 'T1a 鸟狙定义（武器槽）');
+  assert(B && B.name==='鸟狙' && B.slot==='weapon' && B.icon==='🔭', 'T1a 鸟狙定义（武器槽，V429 图标 🔭 瞄准镜）');
   assert(B.stats.atk===35 && B.stats.critRate===-3 && B.range===5, 'T1b 攻+35 / 暴击率-3% / 射程5');
   assert(!B.skill, 'T1c 无自带技能');
   assert(B.desc.includes('攻击力 +35') && B.desc.includes('暴击率 -3%') && B.desc.includes('射程 5'), 'T1d 描述文案与面板一致');

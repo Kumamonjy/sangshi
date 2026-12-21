@@ -18,8 +18,8 @@ const seqStub = (seq, fallback=0.99) => { let i=0; return () => (i<seq.length ? 
   assert(fact.searchDrop && fact.searchDrop.ids==='shovel' && fact.searchDrop.rate===0.05, 'T1c 工厂：铁锹 5%');
   assert(!hosp.dropRate && !forest.dropRate, 'T1d 医院/林场保持默认装备掉落率（20%）');
   assert(JSON.stringify(forest.main.wood)==='[8,14]', 'T1e 林场木材 8~14');
-  assert(JSON.stringify(fact.main.metal)==='[7,12]', 'T1f 工厂金属 7~12');
-  assert(JSON.stringify(base.main.metal)==='[9,14]' && JSON.stringify(base.sub.med)==='[3,6]', 'T1g 基地金属 9~14 / 药物 3~6');
+  assert(JSON.stringify(fact.main.metal)==='[9,15]', 'T1f 工厂金属 9~15（V439 上调）');
+  assert(JSON.stringify(base.main.metal)==='[12,18]' && JSON.stringify(base.sub.med)==='[4,7]', 'T1g 基地金属 12~18 / 药物 4~7（V439 上调）');
   assert(['market','gas','camp','street'].every(id=>!Z(id).searchDrop), 'T1h 其余地图无搜索掉落');
 
   // ===== T2 结算实战：命中/未命中/入库 =====

@@ -9,7 +9,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   // ===== T1 金币曲线重排：加油站下调、军事基地上调 =====
   const gas = zone('gas'), base = zone('base');
   assert(gas.main.gold[0]===12 && gas.main.gold[1]===20, 'T1a 加油站主金币 12-20（原 16-28）');
-  assert(base.sub.gold[0]===28 && base.sub.gold[1]===45, 'T1b 军事基地副金币 28-45（原 15-25，经 25-40 微调以反超商业街）');
+  assert(base.sub.gold[0]===42 && base.sub.gold[1]===62, 'T1b 军事基地副金币 42-62（V439 上调 4★ 收益，反超商业街）');
   // 场均金等值（主/副金币 + 击杀赏金估算：敌数中值 × 敌型赏金中值均值 + boss 固定 10）：金币图单调递增
   const avgGold = id => {
     const z = zone(id);
@@ -38,7 +38,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   const mb = Battle.starMult(base.danger), mh = Battle.starMult(hospital.danger);
   for (let i=0;i<50;i++){
     const rb = Battle.zoneRewards(Battle.zoneDef({id:'base'}));
-    assert(rb.gold>=Math.round(28*mb) && rb.gold<=Math.round(45*mb), `T2d 基地实发金币在 4★ 折算区间（${Math.round(28*mb)}-${Math.round(45*mb)}）`);
+    assert(rb.gold>=Math.round(42*mb) && rb.gold<=Math.round(62*mb), `T2d 基地实发金币在 4★ 折算区间（${Math.round(42*mb)}-${Math.round(62*mb)}）`);
     const rh = Battle.zoneRewards(Battle.zoneDef({id:'hospital'}));
     assert(rh.med>=Math.round(5*mh) && rh.med<=Math.round(9*mh), `T2e 医院实发药在 2★ 折算区间（${Math.round(5*mh)}-${Math.round(9*mh)}）`);
   }

@@ -1204,13 +1204,13 @@ DATA.ZONES = [
     main:{gold:[30,45]}, sub:{food:[1,2],metal:[1,2],fabric:[1,2]}, count:[7,9], starMix:{2:[7,9]}, pool:{raider_mug:30, raider_snatcher:25, raider_thug:25, raider_pickpocket:20}, boss:false, dropRate:0.2, spawnRows:6,
     terrain:{ rubble:18, ruin:14, crate:11, barrel:7, iceN:4 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, brief:'大量金属与木材，可翻出铁锹，深处偶有重物脚步声。', desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。翻遍工具箱或许能找到一把铁锹。深处偶尔能听到沉重的脚步声……',
-    main:{metal:[7,12]}, sub:{gold:[8,15],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, boss:false, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
+    main:{metal:[9,15]}, sub:{gold:[12,20],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, boss:false, bonusPool:{behemoth:0.2}, pool:{walker:10, runner:15, brute:22, licker:12, bomber:8, behemoth:5, shrieker:5, sting:5, acid:5, armored:6, chiller:4, bull:3}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
     terrain:{ water:2, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, brief:'布料与木材多，劫掠者盘踞，掉装备约半为水晶鞋。', desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[35,60]}, sub:{metal:[3,6],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, pool:{runner:3, brute:8, licker:4, savage:5, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, raider_pickpocket:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
+    main:{gold:[45,70]}, sub:{metal:[4,8],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, pool:{runner:3, brute:8, licker:4, savage:5, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, raider_pickpocket:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, brief:'劫掠者与变异体重兵驻守，有暴君坐镇，掉警棍。', desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
-    main:{metal:[9,14]}, sub:{med:[3,6],gold:[28,45],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:4, raider_mg:1, raider_medic:2, bull:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
+    main:{metal:[12,18]}, sub:{med:[4,7],gold:[42,62],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:4, raider_mg:1, raider_medic:2, bull:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:3, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
 ];
 
@@ -5431,8 +5431,9 @@ const Battle = {
     } else if (Math.random() >= (Z && Z.dropRate!=null ? Z.dropRate : 0.2)) return null;
     const top = DATA.TOP_EQUIPS || [], only = DATA.DROP_ONLY || [];
     let pool = Object.keys(DATA.EQUIPS);
+    /* V439 消耗品全面移出装备掉落池：标称「掉装备率」= 真实装备率（此前池里 26% 是消耗品，实际装备率被摊薄） */
+    pool = pool.filter(id=>{ const E = DATA.EQUIPS[id]; return E && !E.consumable && E.slot!=='item'; });
     if (Z && Z.dropSlot) pool = pool.filter(id=>DATA.EQUIPS[id].slot===Z.dropSlot);
-    if (Z && Z.noConsumable) pool = pool.filter(id=>{ const E = DATA.EQUIPS[id]; return E && !E.consumable && E.slot!=='item'; });   // V409 野外营地：只掉装备，不掉消耗品
     if (Z && Z.danger <= 2) pool = pool.filter(id=>!top.includes(id));
     pool = pool.filter(id=>!only.includes(id) && !(DATA.CRAFT_ONLY||[]).includes(id));
     /* V240/V241 区域专属掉落：exclusiveEquip 支持 'id'（默认 50% 加权）或 ['id',权重]（掉装备时按权重产出专属装备） */

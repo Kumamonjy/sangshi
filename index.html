@@ -3572,10 +3572,12 @@ const UI = {
     const m = 1 + 0.2*(lv||0);
     const cn = { atk:'攻', hp:'血', stamina:'体', def:'防', move:'移', critRate:'暴击', critDmg:'暴伤' };
     const pct = { critRate:1, critDmg:1 };
-    return Object.entries(e.stats).map(([k,v])=>{
+    const base = Object.entries(e.stats).map(([k,v])=>{
       const val = Math.round(v*m);
       return cn[k] + (val>=0 ? '+'+val : val) + (pct[k]?'%':'');
-    }).join('　');
+    });
+    if (e.battleEndStamina) base.push('回体+' + e.battleEndStamina);   // V437 战后额外恢复体力也写进属性行
+    return base.join('　');
   },
   /* ---- 道具管理（消耗品）：携带 ≤3、占用背包，用技能消耗 ---- */
   openItemSlot(cid) {
@@ -4601,6 +4603,8 @@ const UI = {
     });
     const nR = E.range||1, oR = (oldE && oldE.range)||1;
     if (nR!==oR) parts.push(`<span style="color:${nR>oR?up:down}">射程${nR>oR?'+':''}${nR-oR}</span>`);
+    const nB = E.battleEndStamina||0, oB = (oldE && oldE.battleEndStamina)||0;   // V437 战后回体也参与对比
+    if (nB!==oB) parts.push(`<span style="color:${nB>oB?up:down}">回体${nB>oB?'+':''}${nB-oB}</span>`);
     if (E.skill && !(oldE && oldE.skill)) parts.push(`<span style="color:${up}">＋技能「${E.skill.name}」</span>`);
     if (!E.skill && oldE && oldE.skill) parts.push(`<span style="color:${down}">－技能「${oldE.skill.name}」</span>`);
     return parts.length ? parts.join(' · ') : '<span style="color:var(--txt2)">属性与当前相同</span>';

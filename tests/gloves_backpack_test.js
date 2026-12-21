@@ -49,7 +49,12 @@ const g = Game.newGame(); Game.g = g; Game.currentSlot = 1;
   UI.craftTab = 'backpack'; UI.renderCraftModal();
   txt = Object.values(elems).map(e=>e.innerHTML).join('|');
   assert(txt.includes('书包') && txt.includes('帆布背包'), 'T5b 工坊「背包」分类出现书包/帆布背包');
+  assert(txt.includes('体+15') && txt.includes('回体+5'), 'T5c 帆布背包属性行体现「回体+5」');
   UI.closeModal();
+
+  // ===== T5d 装备对比体现回体差异 =====
+  const diff = UI.equipDiff({ id:'canvasbag', lv:0 }, { id:'schoolbag', lv:0 });
+  assert(diff.includes('回体+5') && diff.includes('体力+5'), `T5d 对比书包→帆布背包显示回体+5（${diff.replace(/<[^>]+>/g,'')}）`);
 
   // ===== T6 战斗结束额外恢复体力 =====
   const s = Game.createChar('soldier','背包客',false); s.level = 30; Game.recalc(s);

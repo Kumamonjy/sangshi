@@ -16,15 +16,15 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   assert(JSON.stringify(T.guaranteedEquip)==='["jade","jadeStam"]', 'T1e 通关必掉两枚玉佩之一');
 
   // ===== T2 双资源（药物 + 木材）=====
-  assert(JSON.stringify(T.main.med)==='[4,7]' && JSON.stringify(T.sub.wood)==='[8,12]', 'T2a 主要产出药物 4-7 / 次要产出木材 8-12');
+  assert(JSON.stringify(T.main.med)==='[4,7]' && JSON.stringify(T.sub.wood)==='[10,14]', 'T2a 主要产出药物 4-7 / 次要产出木材 10-14');
   let medOk = 0, woodOk = 0, both = 0;
   for (let i=0;i<300;i++){
     const r = Battle.zoneRewards(T);
     if (r.med>=6 && r.med<=11) medOk++;
-    if (r.wood>=12 && r.wood<=18) woodOk++;
-    if (r.med>=6 && r.wood>=12) both++;
+    if (r.wood>=15 && r.wood<=21) woodOk++;
+    if (r.med>=6 && r.wood>=15) both++;
   }
-  assert(medOk===300 && woodOk===300 && both===300, `T2b ×1.5 实发药物 6-11、木材 12-18 且每局同时产出（${medOk}/${woodOk}/${both}）`);
+  assert(medOk===300 && woodOk===300 && both===300, `T2b ×1.5 实发药物 6-11、木材 15-21 且每局同时产出（${medOk}/${woodOk}/${both}）`);
 
   // ===== T3 敌人全为丧尸，4★ 只能是腐蚀喷吐者 =====
   [2,3,4].forEach(st=>{
@@ -34,8 +34,8 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   assert(Battle.zoneStarPool(T, 4).join()==='acidspitter', `T3b 4★ 只有腐蚀喷吐者（${Battle.zoneStarPool(T,4).join(',')}）`);
 
   // ===== T4 地形配方：毒气桶 8 / 油桶 2 / 其余自定 =====
-  assert(JSON.stringify(T.terrain)==='{"ruin":12,"rubble":6,"water":4,"crate":5,"barrel":2,"toxic":8}',
-    'T4a 地形配方 ruin12/rubble6/water4/crate5/barrel2/toxic8');
+  assert(JSON.stringify(T.terrain)==='{"ruin":14,"rubble":10,"water":4,"crate":5,"barrel":2,"toxic":8}',
+    'T4a 地形配方 ruin14/rubble10/water4/crate5/barrel2/toxic8');
   assert(T.terrain.toxic===8 && T.terrain.barrel===2, 'T4b 毒气桶 8 个 / 油桶 2 个');
 
   // ===== T5 实战生成：数量、星级、物种、地形 =====
@@ -54,8 +54,8 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
     assert(!foes.some(u=>DATA.ZOMBIES[u.zombieType].boss), 'T5e 不出现首领级敌人');
     if (n===0){
       const cnt = t => Battle.b.terrain.flat().filter(x=>x===t).length;
-      assert(cnt('toxic')===8 && cnt('barrel')===2 && cnt('ruin')===12 && cnt('rubble')===6 && cnt('water')===4 && cnt('crate')===5,
-        `T5f 地形 toxic8/barrel2/ruin12/rubble6/water4/crate5（${cnt('toxic')}/${cnt('barrel')}/${cnt('ruin')}/${cnt('rubble')}/${cnt('water')}/${cnt('crate')}）`);
+      assert(cnt('toxic')===8 && cnt('barrel')===2 && cnt('ruin')===14 && cnt('rubble')===10 && cnt('water')===4 && cnt('crate')===5,
+        `T5f 地形 toxic8/barrel2/ruin14/rubble10/water4/crate5（${cnt('toxic')}/${cnt('barrel')}/${cnt('ruin')}/${cnt('rubble')}/${cnt('water')}/${cnt('crate')}）`);
       assert(cnt('pcrate')===1, `T5g 精品物资箱仍为全图 1 处（${cnt('pcrate')}）`);
     }
     total += foes.length;
@@ -91,7 +91,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   elems['zone-list'] = mkEl();
   UI.openZones();
   const zl = elems['zone-list'].innerHTML;
-  assert(zl.includes('神庙') && zl.includes('💊 6-11') && zl.includes('🪵 12-18'), 'T8a 探索页神庙卡片：药物 6-11 / 木材 12-18');
+  assert(zl.includes('神庙') && zl.includes('💊 6-11') && zl.includes('🪵 15-21'), 'T8a 探索页神庙卡片：药物 6-11 / 木材 15-21');
   assert(zl.includes('⭐⭐×3~5') && zl.includes('⭐⭐⭐×3') && zl.includes('⭐⭐⭐⭐×1'), 'T8b 探索页星级配额 2★3~5 / 3★3 / 4★1');
   UI.wikiTab = 'map'; UI.openWiki();
   const wm = elems['wiki-content'].innerHTML;

@@ -72,7 +72,8 @@ const g = Game.newGame(); Game.g = g; Game.currentSlot = 1;
   // turn 2 → 战后续航扣 4；背包再 +5 → 50-4+5 = 51
   assert(s.stamina===51, `T6a 帆布背包参与结算：50 -4 +5 = 51（实际 ${s.stamina}）`);
   const modal = Object.values(elems).map(e=>e.innerHTML).join('|');
-  assert(modal.includes('背包续航') && modal.includes('+5'), 'T6b 结算弹窗显示「背包续航 +5」');
+  assert(modal.includes('背包续航') && modal.includes(`${s.name} +5⚡`), `T6b 结算弹窗按角色写明「${s.name} +5⚡」`);
+  assert(!modal.includes('存活成员'), 'T6c 不再只写笼统的「存活成员」，逐个角色列出');
 
   // 未装备背包的对照：只扣不补
   const s2 = Game.createChar('soldier','对照',false); s2.level = 30; Game.recalc(s2);
@@ -85,6 +86,22 @@ const g = Game.newGame(); Game.g = g; Game.currentSlot = 1;
   s2.stamina = 50; Battle.b.units[0].stamina = 50;
   await Battle.finish('win');
   assert(s2.stamina===46, `T6c 无背包：50 -4 = 46（实际 ${s2.stamina}）`);
+
+  // ===== T6d 多人装备时逐人列出，未装备者不出现 =====
+  const s3 = Game.createChar('soldier','背包客二号',false); s3.level = 30; Game.recalc(s3);
+  s3.equip = s3.equip || {}; s3.equip.backpack = { id:'canvasbag', lv:0 };
+  g.chars.push(s3);
+  Battle.b = { units:[Battle.mkAlly(s,5,5), Battle.mkAlly(s2,5,4), Battle.mkAlly(s3,5,6), Battle.mkZombie('walker',0,5,1)], selected:null,
+    terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')),
+    mode:null, turn:2, phase:'ally', weather:'sunny', stats:{}, log:[], logEl:null, loot:{gold:2}, ruins:{},
+    over:false, subtitleT:null, zLevel:1, speed:1, zone:DATA.ZONES[0], doubledReward:false, horde:false };
+  Battle.b.units[3].hp = 0;
+  [s,s2,s3].forEach(c=>{ c.stamina = 50; });
+  Battle.b.units.slice(0,3).forEach(u=>{ u.stamina = 50; });
+  await Battle.finish('win');
+  const m2 = Object.values(elems).map(e=>e.innerHTML).join('|');
+  assert(s.stamina===51 && s3.stamina===51 && s2.stamina===46, `T6d 三人分别结算 51/46/51（实际 ${s.stamina}/${s2.stamina}/${s3.stamina}）`);
+  assert(m2.includes(`${s.name} +5⚡`) && m2.includes(`${s3.name} +5⚡`) && !m2.includes(`${s2.name} +5⚡`), 'T6e 只列出实际恢复的角色，每人一条');
 
   console.log('--- done ---');
   process.exit(0);

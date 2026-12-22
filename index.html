@@ -8111,14 +8111,14 @@ const Battle = {
 
     // 我方状态回写（防御工事不是角色，不参与回写与结算）
     const downed = [];
-    let bagBonus = 0;   // V436 背包续航：存活成员每局战斗结束额外恢复的体力（帆布背包 +5）
+    const bagRecovered = [];   // V436/V444 背包续航：逐人记录本次战斗结束额外恢复的体力（帆布背包 +5）
     b.units.filter(u=>u.side==='ally' && !u.isTower).forEach(u=>{
       const c = u.ref;
       if (u.hp<=0) { c.injured = true; c.hp = 1; downed.push(c.name); }
       else c.hp = u.hp;
       /* V403 战败退场（重伤）的角色体力归 0，不再参与战后回合扣费；V436 装备的战后恢复只给存活者 */
       const rec = u.hp<=0 ? 0 : Game.equipEndStamina(c);
-      bagBonus = Math.max(bagBonus, rec);
+      if (u.hp>0 && rec>0) bagRecovered.push({ name:c.name, n:rec });   // V444 结算按角色逐条展示
       c.stamina = u.hp<=0 ? 0 : Math.min(Game.effSt(c), Math.max(0, u.stamina - turnCost) + rec);
       c.item = (u.item && u.item.count>0) ? { id:u.item.id, count:u.item.count } : null;   // 道具消耗回写（用尽规整为空）
     });
@@ -8262,7 +8262,7 @@ const Battle = {
       ${lvNotes.length?`<div class="wiki-p" style="color:var(--green2)">📈 升级：${lvNotes.join('，')}</div>`:''}
       <div class="wiki-p" style="color:var(--txt2)">按击败丧尸结算经验：每人 +${expEach}${result==='lose'?'（失败减半）':''}${result==='flee'?'（撤离，按击败数计）':''}${downed.length?`；重伤成员减半 +${expHalf}`:''}</div>
       ${turnCost>0?`<div class="loot-line"><span>⚡ 战后续航（${b.turn} 回合 ×2）</span><b style="color:var(--red2)">出战全员 -${turnCost} 体力</b></div>`:''}
-      ${bagBonus>0?`<div class="loot-line"><span>🎒 背包续航</span><b style="color:var(--green2)">存活成员 +${bagBonus} 体力</b></div>`:''}
+      ${bagRecovered.length?`<div class="loot-line"><span>🎒 背包续航</span><b style="color:var(--green2)">${bagRecovered.map(o=>`${o.name} +${o.n}⚡`).join('　')}</b></div>`:''}
       <div class="hr"></div>
       ${lootHtml||'<div class="loot-line"><span>🧰 战斗拾取</span><b>无</b></div>'}
       ${killGoldHtml}

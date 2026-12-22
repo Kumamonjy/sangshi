@@ -1213,6 +1213,10 @@ DATA.ZONES = [
   { id:'casino',  name:'赌场', icon:'🎰', danger:3, brief:'全是劫掠者，70% 掉装备，专属左轮手枪。', desc:'霓虹还没完全熄灭，最后一夜仍在洗牌。荷官与赌场保镖接管了赌厅——他们不缺钱，只缺乐子。满地筹码和断裂的牌桌之间，有人把左轮手枪当作最后的赌注押了上去。',
     main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[6,8], starMix:{2:[2,3], 3:[3,4], 4:[0,1]}, pool:{raider_mug:6, raider_thug:6, raider_snatcher:6, raider_pickpocket:5, raider_drunk:6, raider_gunner:5, raider_medic:3, raider_shield:5, raider_bigbro:3, raider_axe:2, raider_bomber:3, raider_mg:2, raider_rifleman:2}, boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3],
     terrain:{ water:3, rubble:6, ruin:10, crate:5, barrel:3 } },
+  /* V446 神庙：3★ 纯丧尸图（2★×3-5 / 3★×3 / 4★×1 腐蚀喷吐者），通关必掉生命玉佩或体力玉佩之一 */
+  { id:'temple',  name:'神庙', icon:'🛕', danger:3, brief:'腐化祭司盘踞的神庙，通关必掉玉佩。', desc:'香灰落满神像的肩，祭池里的水早已发黑。跪拜的人没有离开，他们只是换了一种方式继续供奉——如今神像脚下堆着的，是啃剩的骨头。',
+    main:{med:[4,7]}, sub:{wood:[8,12]}, count:[7,9], starMix:{2:[3,5], 3:[3,3], 4:[1,1]}, pool:{brute:6, licker:5, bomber:4, gasbag:4, acid:4, witch:3, savage:5, sting:4, shrieker:3, armored:4, pouncer:4, chiller:4, bull:4, acidspitter:2}, boss:false, dropRate:1.0, guaranteedEquip:['jade','jadeStam'],
+    terrain:{ ruin:12, rubble:6, water:4, crate:5, barrel:2, toxic:8 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, brief:'劫掠者与变异体重兵驻守，有暴君坐镇，掉警棍。', desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
     main:{metal:[12,18]}, sub:{med:[4,7],gold:[42,62],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:4, raider_mg:1, raider_medic:2, bull:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:3, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
@@ -1224,8 +1228,8 @@ DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
 /* 顶级装备分层：危险度 ≤2 的区域探险不掉落（需深入 d3+ 区域获取或工坊打造）；运动鞋（V237）首件移速+1；
    V241 区域专属掉落（DROP_ONLY）：不进任何通用掉落池，仅由 exclusiveEquip 区域产出——
    水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（60% 掉装备中约三成） */
-DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper','revolver','jade'];
-DATA.DROP_ONLY = ['stunbaton','crystalshoes','revolver'];
+DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper','revolver','jade','jadeStam'];
+DATA.DROP_ONLY = ['stunbaton','crystalshoes','revolver','jade','jadeStam'];
 /* V411 打造限定：不进任何通用掉落池、也不由区域专属产出，只能按配方在指定建筑打造（麻醉猎枪=实验室） */
 DATA.CRAFT_ONLY = ['tranqrifle'];
 
@@ -1366,9 +1370,13 @@ DATA.EQUIPS = {
   bracer: { id:'bracer', name:'护腕', slot:'acc',    icon:'💪', stats:{hp:5, def:5},                 desc:'生命值 +5 / 防御力 +5' },
   bear:   { id:'bear',   name:'熊熊', slot:'acc',    icon:'🧸', special:true, stats:{critRate:5, critDmg:10}, desc:'暴击率 +5% / 暴伤 +10%（特殊饰品）' },
   bunny:  { id:'bunny',  name:'兔兔', slot:'acc',    icon:'🐰', special:true, stats:{stamina:20, def:10},  desc:'体力值 +20 / 防御力 +10（特殊饰品）' },
-  /* V445 生命玉佩：饰品，堆生命 + 战后回血（结算时按角色逐条显示） */
+  /* V445 生命玉佩：饰品，堆生命 + 战后回血（结算时按角色逐条显示）
+     V446 改为神庙专属掉落（不可打造），与体力玉佩一起组成「100% 必掉、随机二选一」 */
   jade:   { id:'jade',   name:'生命玉佩', slot:'acc', icon:'🧿', stats:{hp:100}, battleEndHp:10,
-            desc:'生命值上限 +100；每局战斗结束额外恢复 10 生命（回血+10，仅存活成员）' },
+            desc:'生命值上限 +100；每局战斗结束额外恢复 10 生命（回血+10，仅存活成员）；神庙专属掉落，不可打造' },
+  /* V446 体力玉佩：生命玉佩的体力版，同为神庙专属掉落 */
+  jadeStam:{ id:'jadeStam', name:'体力玉佩', slot:'acc', icon:'🪬', stats:{stamina:50}, battleEndStamina:5,
+            desc:'体力值上限 +50；每局战斗结束额外恢复 5 体力（回体+5，仅存活成员）；神庙专属掉落，不可打造' },
   stone:  { id:'stone',  name:'石块', slot:'item',   icon:'🪨', consumable:true,
             skill:{ name:'投掷石头', desc:'消耗5体力，选择 3 格内的一名敌人，奋力掷出石块，造成 50% 攻击力的伤害。使用后消耗 1 个石块。', cost:5, cd:1, type:'attack', shape:'target', mult:0.5, range:3, equipSkill:true, eqName:'石块' },
             desc:'消耗品 · 不提供属性；自带技能「投掷石头」（消耗5体力）：对 3 格内一名敌人造成 50% 攻击力的伤害，使用后消耗 1 个' },
@@ -1507,7 +1515,6 @@ DATA.RECIPES = [
   { id:'paddedcoat', cost:{ gold:115, fabric:26, metal:11 }, stamina:15 },   // V336
   { id:'bottle', cost:{ gold:10, metal:3, fabric:3 }, stamina:8 },
   { id:'thermos', cost:{ gold:18, metal:5, fabric:4 }, stamina:12 },
-  { id:'jade', cost:{ gold:65, fabric:18, metal:6 }, stamina:15 },   // V445 生命玉佩：饰品位顶级血量件
 ];
 
 /* 分解回收统一配置（V363）：不写死单件返还，全部由 Game.salvageBack() 按基准材料动态计算——
@@ -4913,9 +4920,12 @@ const UI = {
     const secMap = (() => {
       const dropStr = z=>{
         const Z = Battle.zoneDef(z);
-        const exIds = Array.isArray(Z.exclusiveEquip) ? [Z.exclusiveEquip[0]] : (Z.exclusiveEquip ? [Z.exclusiveEquip] : []);
+        const exIds = (Array.isArray(Z.exclusiveEquip) ? [Z.exclusiveEquip[0]] : (Z.exclusiveEquip ? [Z.exclusiveEquip] : [])).concat(Z.guaranteedEquip||[]);
         const hasTop = Z.danger > 2 || exIds.some(id => (DATA.TOP_EQUIPS||[]).includes(id));
         const top = hasTop ? '<span style="color:var(--yellow)">含顶级装备</span>' : '<span style="color:var(--txt2)">不含顶级装备</span>';
+        if (Z.guaranteedEquip && Z.guaranteedEquip.length) {
+          return `<b style="color:var(--yellow)">100%</b> 掉${Z.guaranteedEquip.map(id=>DATA.EQUIPS[id].name).join(' / ')}（随机一件）<br>${top}`;
+        }
         if (Z.gearDrop) {
           const gr = Math.round((Z.gearRate!=null ? Z.gearRate : 1)*100);
           return `<b style="color:var(--yellow)">${gr}%</b> 掉${Z.noConsumable?'非消耗品装备':'全池装备'}<br>${top}`;
@@ -5428,6 +5438,8 @@ const Battle = {
      V241 DROP_ONLY 装备（水晶鞋/电击警棍）不进通用池，仅由 exclusiveEquip 区域产出；zone 可传区域对象或 id 字符串 */
   rollDropEquip(zone) {
     const Z = Battle.zoneDef(typeof zone==='string' ? {id:zone} : zone);
+    /* V446 必掉专属（神庙）：通关必定产出一件，与掉落率判定无关，候选等概率随机 */
+    if (Z && Z.guaranteedEquip && Z.guaranteedEquip.length) return DATA.EQUIPS[pick(Z.guaranteedEquip)] || null;
     if (Z && Z.gearDrop) {   // V271 gearDrop 区域：按 gearRate 概率掉落（营地 60%），未配置 gearRate 保持必掉
       if (Math.random() >= (Z.gearRate!=null ? Z.gearRate : 1)) return null;
     } else if (Math.random() >= (Z && Z.dropRate!=null ? Z.dropRate : 0.2)) return null;
@@ -8128,7 +8140,7 @@ const Battle = {
 
     // 我方状态回写（防御工事不是角色，不参与回写与结算）
     const downed = [];
-    const bagRecovered = [];   // V436/V444 背包续航：逐人记录本次战斗结束额外恢复的体力（帆布背包 +5）
+    const bagRecovered = [];   // V436/V444/V446 战后回体：逐人记录本次战斗结束额外恢复的体力（帆布背包 +5 / 体力玉佩 +5）
     const hpRecovered = [];    // V445 玉佩回血：逐人记录实际恢复的生命（生命玉佩 +10，按上限截断后记实际值）
     b.units.filter(u=>u.side==='ally' && !u.isTower).forEach(u=>{
       const c = u.ref;
@@ -8286,7 +8298,7 @@ const Battle = {
       ${lvNotes.length?`<div class="wiki-p" style="color:var(--green2)">📈 升级：${lvNotes.join('，')}</div>`:''}
       <div class="wiki-p" style="color:var(--txt2)">按击败丧尸结算经验：每人 +${expEach}${result==='lose'?'（失败减半）':''}${result==='flee'?'（撤离，按击败数计）':''}${downed.length?`；重伤成员减半 +${expHalf}`:''}</div>
       ${turnCost>0?`<div class="loot-line"><span>⚡ 战后续航（${b.turn} 回合 ×2）</span><b style="color:var(--red2)">出战全员 -${turnCost} 体力</b></div>`:''}
-      ${bagRecovered.length?`<div class="loot-line"><span>🎒 背包续航</span><b style="color:var(--green2)">${bagRecovered.map(o=>`${o.name} +${o.n}⚡`).join('　')}</b></div>`:''}
+      ${bagRecovered.length?`<div class="loot-line"><span>⚡ 战后回体</span><b style="color:var(--green2)">${bagRecovered.map(o=>`${o.name} +${o.n}⚡`).join('　')}</b></div>`:''}
       ${hpRecovered.length?`<div class="loot-line"><span>❤️ 战后回血</span><b style="color:var(--green2)">${hpRecovered.map(o=>`${o.name} +${o.n}❤️`).join('　')}</b></div>`:''}
       <div class="hr"></div>
       ${lootHtml||'<div class="loot-line"><span>🧰 战斗拾取</span><b>无</b></div>'}

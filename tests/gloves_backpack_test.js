@@ -72,7 +72,7 @@ const g = Game.newGame(); Game.g = g; Game.currentSlot = 1;
   // turn 2 → 战后续航扣 4；背包再 +5 → 50-4+5 = 51
   assert(s.stamina===51, `T6a 帆布背包参与结算：50 -4 +5 = 51（实际 ${s.stamina}）`);
   const modal = Object.values(elems).map(e=>e.innerHTML).join('|');
-  assert(modal.includes('背包续航') && modal.includes(`${s.name} +5⚡`), `T6b 结算弹窗按角色写明「${s.name} +5⚡」`);
+  assert(modal.includes('战后回体') && modal.includes(`${s.name} +5⚡`), `T6b 结算弹窗按角色写明「${s.name} +5⚡」`);
   assert(!modal.includes('存活成员'), 'T6c 不再只写笼统的「存活成员」，逐个角色列出');
 
   // 未装备背包的对照：只扣不补

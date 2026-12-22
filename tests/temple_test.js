@@ -97,6 +97,13 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   const wm = elems['wiki-content'].innerHTML;
   assert(wm.includes('（11 张）') && wm.includes('🛕 神庙'), 'T8c 百科地图页收录神庙且总数为 11 张');
   assert(wm.includes('100%') && wm.includes('生命玉佩') && wm.includes('体力玉佩'), 'T8d 百科标注 100% 必掉两枚玉佩之一');
+  assert(wm.includes('神庙 通关 <b>100%</b> 必掉生命玉佩 / 体力玉佩（随机一件）'), 'T8e 地图页专属掉落说明由 DATA 生成（含神庙）');
+  assert(wm.includes('赌场 掉装备时 <b>30%</b> 为左轮手枪'), 'T8f 地图页专属掉落说明含赌场左轮 30%');
+  assert(wm.includes('搜索发现 / 开箱专属') && wm.includes('搜索 <b>15%</b> 得绷带') && wm.includes('搜索 <b>5%</b> 得铁锹'),
+    'T8g 地图页按 DATA 列出各图搜索发现 / 开箱专属');
+  UI.wikiTab = 'equip'; UI.openWiki();
+  const we = elems['wiki-content'].innerHTML;
+  assert(we.includes('🛕 神庙 100% 必掉'), 'T8h 装备图鉴获取途径写明「神庙 100% 必掉」');
 
   console.log('--- done ---');
   process.exit(0);

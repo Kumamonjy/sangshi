@@ -97,7 +97,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
 
   // ===== T9 图鉴/文案 =====
   assert(['装甲丧尸','扑袭尸','寒颤尸','劫掠医师','劫掠机枪手','匪首'].every(n=>html.includes(n)), 'T9a 百科图鉴自动收录 6 新敌');
-  assert(html.includes('野外营地与危险度 3+ 区域'), 'T9b 劫掠者出没文案（含野外营地）');
+  assert(html.includes('野外营地、废弃金库与危险度 3+ 区域'), 'T9b 劫掠者出没文案（含野外营地与金库）');
   assert(html.includes("Z.bossType||'behemoth'"), 'T9c 探索界面 Boss 名称按 bossType 显示');
   assert(html.includes('使其冰冻 1 回合'), 'T9d 寒颤尸技能文案');
   assert(html.includes('Boss 10~12💰'), 'T9e 击杀赏金文案覆盖 Boss');

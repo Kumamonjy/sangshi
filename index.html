@@ -3859,6 +3859,14 @@ const UI = {
   toggleHospAssign() { UI.toggleBuildingAssign(); },
   quickAssignHospital(cid) { UI.bmKey = 'hospital'; UI.quickAssignBuilding(cid); },
   renderHospitalModal() { UI.renderBuildingModal(); },
+  /* V442 当值面板（厨房/农场共用）：当前当值 + 候选指派列表 + 撤下，两个弹窗不再各写一遍 */
+  dutyPanel({ icon, label, current, toggle, assignFlag, candidates, quickFn, emptyText, removeJs }) {
+    return `<div class="wiki-p" style="margin-top:4px;font-size:12px">
+        ${UI.dutyNowRow({ icon, label, current, toggle, empty:`未指派${label}——点右侧按钮直接安排当值` })}
+        ${assignFlag ? `<div class="craft-pick">${candidates.map(c=>UI.dutyPickRow(c, `${quickFn}('${c.id}')`)).join('') || `<div class="wiki-p" style="font-size:12px">${emptyText}</div>`}</div>` : ''}
+        ${current?UI.dutyRemoveRow(removeJs):''}
+      </div>`;
+  },
   /* V275 厨房快捷弹窗：指派厨师 + 烤面包 */
   openKitchenModal(assign) { UI.kmAssign = !!assign; UI.renderKitchenModal(); },
   toggleKitchenAssign() { UI.kmAssign = !UI.kmAssign; UI.renderKitchenModal(); },
@@ -3871,11 +3879,9 @@ const UI = {
     const canCook = chef && !chef.injured && chef.stamina>=10 && g.res.food>=1;
     UI.modal(`<h3>🍳 厨房 Lv.${g.kitchenLv}</h3>
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派厨师当值每日产出食物（当前 Lv.${g.kitchenLv} → 每日 ${K.out(g.kitchenLv)} 🍞）；可消耗食物烤面包入背包。</div>
-      <div class="wiki-p" style="margin-top:4px;font-size:12px">
-        ${UI.dutyNowRow({ icon:'👨‍🍳', label:'厨师', current:chef, toggle:'UI.toggleKitchenAssign()', empty:'未指派厨师——点右侧按钮直接安排当值' })}
-        ${UI.kmAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && c.cls==='chef' && c.id!==g.kitchenChef).map(c=>UI.dutyPickRow(c, `UI.quickAssignKitchen('${c.id}')`)).join('') || `<div class="wiki-p" style="font-size:12px">没有可指派的厨师——去广播站招募（厨师 ${DATA.CLASSES.chef.price}💰）</div>`}</div>` : ''}
-        ${chef?UI.dutyRemoveRow('Game.unassignKitchen();UI.renderKitchenModal()'):''}
-      </div>
+      ${UI.dutyPanel({ icon:'👨‍🍳', label:'厨师', current:chef, toggle:'UI.toggleKitchenAssign()', assignFlag:UI.kmAssign,
+        candidates:g.chars.filter(c=>!c.dead && c.cls==='chef' && c.id!==g.kitchenChef), quickFn:'UI.quickAssignKitchen',
+        emptyText:`没有可指派的厨师——去广播站招募（厨师 ${DATA.CLASSES.chef.price}💰）`, removeJs:'Game.unassignKitchen();UI.renderKitchenModal()' })}
       <div class="craft-row" style="${canCook?'':'opacity:.55'}">
         <div class="craft-ic">🥖</div>
         <div class="craft-info">
@@ -3899,100 +3905,66 @@ const UI = {
     const fw = g.farmWorker ? g.chars.find(c=>c.id===g.farmWorker && !c.dead) : null;
     UI.modal(`<h3>🌾 农场 Lv.${g.farmLv}</h3>
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派任意职业耕作（每日 -${F.workCost}⚡），Lv.${g.farmLv} 每日自动产出 ${F.out(g.farmLv)} 🍞食物。</div>
-      <div class="wiki-p" style="margin-top:4px;font-size:12px">
-        ${UI.dutyNowRow({ icon:'🌾', label:'耕作者', current:fw, toggle:'UI.toggleFarmAssign()', empty:'无人耕作——点右侧按钮直接安排当值' })}
-        ${UI.fmAssign ? `<div class="craft-pick">${g.chars.filter(c=>!c.dead && c.id!==g.farmWorker).map(c=>UI.dutyPickRow(c, `UI.quickAssignFarm('${c.id}')`)).join('') || '<div class="wiki-p" style="font-size:12px">没有可指派的成员</div>'}</div>` : ''}
-        ${fw?UI.dutyRemoveRow('Game.unassignFarm();UI.renderFarmModal()'):''}
-      </div>
+      ${UI.dutyPanel({ icon:'🌾', label:'耕作者', current:fw, toggle:'UI.toggleFarmAssign()', assignFlag:UI.fmAssign,
+        candidates:g.chars.filter(c=>!c.dead && c.id!==g.farmWorker), quickFn:'UI.quickAssignFarm',
+        emptyText:'没有可指派的成员', removeJs:'Game.unassignFarm();UI.renderFarmModal()' })}
       ${UI.closeRow()}`);
   },
-  /* V275 寝室/健身房管理弹窗：入住/退房、指派训练位 */
-  openDormModal() { UI.renderDormModal(); },
-  openTentModal() { UI.renderTentModal(); },
-  openGymModal() { UI.renderGymModal(); },
-  renderDormModal() {
-    const g = Game.g, Dm = DATA.DORM;
-    if (!(g.dormLv > 0)) { UI.modal(`<h3>🛏️ 寝室</h3><div class="wiki-p">寝室尚未建造——先在营地面板建造寝室。</div>` + UI.closeRow()); return; }
-    const beds = (g.dormBeds||[]).filter(id=>g.chars.some(c=>c.id===id&&!c.dead));
-    UI.modal(`<h3>🛏️ 寝室 Lv.${g.dormLv}</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每级 1 个床位，入住者每日额外 +${Dm.regenAmt}⚡+${Dm.regenAmt}❤️（重伤睡满自愈），不影响出战。</div>
-      <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">床位 ${beds.length}/${g.dormLv}</span></div>
-      ${beds.map(id=>{
-        const c = g.chars.find(x=>x.id===id&&!x.dead); if (!c) return '';
-        return `<div class="pick-row">
-          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+  /* V442 入住/训练管理：寝室/帐篷/健身房三者结构逐行相同（容量+入住列表+候选+退房），统一由配置 + 一个渲染器驱动 */
+  BOARD_MODAL: {
+    dorm: { icon:'🛏️', name:'寝室', buildHint:'先在营地面板建造寝室', lvKey:'dormLv', listKey:'dormBeds', unitLabel:'床位',
+      emptyAll:'床位全部空置。', btn:'退房', assignCall:'assignBed', unassignCall:'unassignBed',
+      desc:()=>`每级 1 个床位，入住者每日额外 +${DATA.DORM.regenAmt}⚡+${DATA.DORM.regenAmt}❤️（重伤睡满自愈），不影响出战。`,
+      line:c=>`❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}`,
+      tag:c=>c.injured?'<span class="tag red">重伤（睡满自愈）</span>':'',
+      pickTag:c=>c.injured?'<span class="tag red">重伤</span>':'' },
+    tent: { icon:'⛺', name:'帐篷', buildHint:'先在营地面板搭建帐篷', lvKey:'tentLv', listKey:'tentBeds', unitLabel:'铺位',
+      emptyAll:'铺位全部空置。', btn:'退房', assignCall:'assignTent', unassignCall:'unassignTent',
+      desc:()=>`每级 1 个铺位（最高 Lv.6），入住者每日额外 +${DATA.TENT.regenAmt}⚡+${DATA.TENT.regenAmt}❤️（重伤睡满自愈），不影响出战。`,
+      line:c=>`❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}`,
+      tag:c=>c.injured?'<span class="tag red">重伤（睡满自愈）</span>':'',
+      pickTag:c=>c.injured?'<span class="tag red">重伤</span>':'' },
+    gym: { icon:'🏋️', name:'健身房', buildHint:'先在营地面板建造健身房', lvKey:'gymLv', listKey:'gymSlots', unitLabel:'训练位',
+      emptyAll:'训练位全部空置。', btn:'撤下', assignCall:'assignGym', unassignCall:'unassignGym',
+      desc:()=>`每级 1 个训练位，训练者每日 -${DATA.GYM.staminaCost}⚡ 换 +${DATA.GYM.expAmt} 经验，不影响出战（重伤或体力不足自动停训）。`,
+      line:c=>`Lv.${c.level}　⚡${c.stamina}`,
+      tag:c=>(c.injured||c.stamina<DATA.GYM.staminaCost)?'<span class="tag red">停训</span>':'<span class="tag blue">训练中</span>',
+      pickTag:c=>(c.injured||c.stamina<DATA.GYM.staminaCost)?'<span class="tag red">⚡不足/重伤</span>':'' },
+  },
+  renderBoardModal(key) {
+    const g = Game.g, C = UI.BOARD_MODAL[key];
+    if (!C) return;
+    if (!(g[C.lvKey] > 0)) { UI.modal(`<h3>${C.icon} ${C.name}</h3><div class="wiki-p">${C.name}尚未建造——${C.buildHint}。</div>` + UI.closeRow()); return; }
+    const list = (g[C.listKey]||[]).filter(id=>g.chars.some(c=>c.id===id && !c.dead));
+    const av = c => c.av || DATA.CLASSES[c.cls].icon;
+    const row = (c, onclick) => `<div class="pick-row"${onclick?` onclick="${onclick}"`:''}>
+          <span>${av(c)}</span>
           <b>${c.name}</b>
-          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
-          ${c.injured?'<span class="tag red">重伤（睡满自愈）</span>':''}
-          <button class="btn small" style="margin-left:auto" onclick="Game.unassignBed('${c.id}');UI.renderDormModal()">退房</button>
-        </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px;color:var(--txt2)">床位全部空置。</div>'}
-      ${beds.length < g.dormLv ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g.dormBeds||[]).includes(c.id)).map(c=>{
-        const d2 = Game.dutyOf(c.id);
-        return `<div class="pick-row" onclick="Game.assignBed('${c.id}');UI.renderDormModal()">
-          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
+          <span style="color:var(--txt2)">${C.line(c)}</span>
+          ${onclick ? C.pickTag(c) : C.tag(c)}
+          ${onclick ? '' : `<button class="btn small" style="margin-left:auto" onclick="Game.${C.unassignCall}('${c.id}');UI.renderBoardModal('${key}')">${C.btn}</button>`}
+        </div>`;
+    UI.modal(`<h3>${C.icon} ${C.name} Lv.${g[C.lvKey]}</h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">${C.desc(g)}</div>
+      <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">${C.unitLabel} ${list.length}/${g[C.lvKey]}</span></div>
+      ${list.map(id=>{ const c = g.chars.find(x=>x.id===id && !x.dead); return c ? row(c) : ''; }).join('') || `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">${C.emptyAll}</div>`}
+      ${list.length < g[C.lvKey] ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g[C.listKey]||[]).includes(c.id)).map(c=>{
+        const d2 = Game.dutyOf(c.id), tag = C.pickTag(c);
+        return `<div class="pick-row" onclick="Game.${C.assignCall}('${c.id}');UI.renderBoardModal('${key}')">
+          <span>${av(c)}</span>
           <b>${c.name}</b>
-          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
-          ${c.injured?'<span class="tag red">重伤</span>':''}
+          <span style="color:var(--txt2)">${C.line(c)}</span>
+          ${tag}
           ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
         </div>`; }).join('')}</div>` : ''}
       ${UI.closeRow()}`);
   },
-  /* V301 帐篷管理弹窗：入住/退房（与寝室弹窗同构） */
-  renderTentModal() {
-    const g = Game.g, Tn = DATA.TENT;
-    if (!(g.tentLv > 0)) { UI.modal(`<h3>⛺ 帐篷</h3><div class="wiki-p">帐篷尚未搭建——先在营地面板搭建帐篷。</div>` + UI.closeRow()); return; }
-    const beds = (g.tentBeds||[]).filter(id=>g.chars.some(c=>c.id===id&&!c.dead));
-    UI.modal(`<h3>⛺ 帐篷 Lv.${g.tentLv}</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每级 1 个铺位（最高 Lv.6），入住者每日额外 +${Tn.regenAmt}⚡+${Tn.regenAmt}❤️（重伤睡满自愈），不影响出战。</div>
-      <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">铺位 ${beds.length}/${g.tentLv}</span></div>
-      ${beds.map(id=>{
-        const c = g.chars.find(x=>x.id===id&&!x.dead); if (!c) return '';
-        return `<div class="pick-row">
-          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
-          <b>${c.name}</b>
-          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
-          ${c.injured?'<span class="tag red">重伤（睡满自愈）</span>':''}
-          <button class="btn small" style="margin-left:auto" onclick="Game.unassignTent('${c.id}');UI.renderTentModal()">退房</button>
-        </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px;color:var(--txt2)">铺位全部空置。</div>'}
-      ${beds.length < g.tentLv ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g.tentBeds||[]).includes(c.id)).map(c=>{
-        const d2 = Game.dutyOf(c.id);
-        return `<div class="pick-row" onclick="Game.assignTent('${c.id}');UI.renderTentModal()">
-          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
-          <b>${c.name}</b>
-          <span style="color:var(--txt2)">❤️${c.hp}/${Game.effHp(c)}　⚡${c.stamina}</span>
-          ${c.injured?'<span class="tag red">重伤</span>':''}
-          ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
-        </div>`; }).join('')}</div>` : ''}
-      ${UI.closeRow()}`);
-  },
-  renderGymModal() {
-    const g = Game.g, Dg = DATA.GYM;
-    if (!(g.gymLv > 0)) { UI.modal(`<h3>🏋️ 健身房</h3><div class="wiki-p">健身房尚未建造——先在营地面板建造健身房。</div>` + UI.closeRow()); return; }
-    const slots = (g.gymSlots||[]).filter(id=>g.chars.some(c=>c.id===id&&!c.dead));
-    UI.modal(`<h3>🏋️ 健身房 Lv.${g.gymLv}</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">每级 1 个训练位，训练者每日 -${Dg.staminaCost}⚡ 换 +${Dg.expAmt} 经验，不影响出战（重伤或体力不足自动停训）。</div>
-      <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">训练位 ${slots.length}/${g.gymLv}</span></div>
-      ${slots.map(id=>{
-        const c = g.chars.find(x=>x.id===id&&!x.dead); if (!c) return '';
-        const stop = c.injured||c.stamina<Dg.staminaCost;
-        return `<div class="pick-row">
-          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
-          <b>${c.name}</b>
-          <span style="color:var(--txt2)">Lv.${c.level}　⚡${c.stamina}</span>
-          ${stop?'<span class="tag red">停训</span>':'<span class="tag blue">训练中</span>'}
-          <button class="btn small" style="margin-left:auto" onclick="Game.unassignGym('${c.id}');UI.renderGymModal()">撤下</button>
-        </div>`; }).join('') || '<div class="wiki-p" style="font-size:12px;color:var(--txt2)">训练位全部空置。</div>'}
-      ${slots.length < g.gymLv ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g.gymSlots||[]).includes(c.id)).map(c=>{
-        const d2 = Game.dutyOf(c.id); const bad = c.injured||c.stamina<Dg.staminaCost;
-        return `<div class="pick-row" onclick="Game.assignGym('${c.id}');UI.renderGymModal()">
-          <span>${c.av||DATA.CLASSES[c.cls].icon}</span>
-          <b>${c.name}</b>
-          <span style="color:var(--txt2)">Lv.${c.level}　⚡${c.stamina}</span>
-          ${bad?'<span class="tag red">⚡不足/重伤</span>':''}
-          ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
-        </div>`; }).join('')}</div>` : ''}
-      ${UI.closeRow()}`);
-  },
+  openDormModal() { UI.renderBoardModal('dorm'); },
+  openTentModal() { UI.renderBoardModal('tent'); },
+  openGymModal() { UI.renderBoardModal('gym'); },
+  renderDormModal() { UI.renderBoardModal('dorm'); },   // 兼容旧调用
+  renderTentModal() { UI.renderBoardModal('tent'); },
+  renderGymModal() { UI.renderBoardModal('gym'); },
   /* V275 防御工事操作员弹窗：指派/撤职（任意职业，V333 参战耗弹药资源，操作员不可出战） */
   /* V367 防御工事人员合并弹窗：一个入口管理箭塔/弩塔操作员（同一人指派到另一座会自动换岗） */
   openTowerOpsModal() { UI.twPick = null; UI.renderTowerOpsModal(); },

@@ -704,7 +704,10 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .wiki-table tbody tr:nth-child(even) td { background:rgba(255,255,255,.025); }   /* V266 斑马纹 */
 .wiki-table td b { color:var(--txt); }
 .wiki-table.zom-table { table-layout:fixed; word-break:break-all; min-width:760px; }
-.wiki-table.zone-table { table-layout:fixed; min-width:640px; }
+.wiki-table.zone-table { table-layout:fixed; min-width:700px; }
+.wiki-table.zone-table td { line-height:1.6; vertical-align:top; }
+/* V449 地形配方统一为不可拆分的小标签，窄屏换行时不会把图标与数量拆开 */
+.tchip { display:inline-block; margin:0 6px 2px 0; white-space:nowrap; }
 /* V410 营地页表格：定宽列 + 任意断行，长文案不再把表格撑出屏幕（边框错位） */
 .wiki-table.build-table, .wiki-table.tower-table { table-layout:fixed; }
 .wiki-table.build-table td, .wiki-table.tower-table td { word-break:break-word; overflow-wrap:anywhere; }
@@ -1211,7 +1214,7 @@ DATA.ZONES = [
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   /* V440 赌场：3★ 劫掠者据点，70% 掉装备（全图最高），专属左轮手枪；4★ 名额只出劫掠四天王 */
   { id:'casino',  name:'赌场', icon:'🎰', danger:3, brief:'全是劫掠者，70% 掉装备，专属左轮手枪。', desc:'霓虹还没完全熄灭，最后一夜仍在洗牌。荷官与赌场保镖接管了赌厅——他们不缺钱，只缺乐子。满地筹码和断裂的牌桌之间，有人把左轮手枪当作最后的赌注押了上去。',
-    main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[6,8], starMix:{2:[2,3], 3:[3,4], 4:[0,1]}, pool:{raider_mug:6, raider_thug:6, raider_snatcher:6, raider_pickpocket:5, raider_drunk:6, raider_gunner:5, raider_medic:3, raider_shield:5, raider_bigbro:3, raider_axe:2, raider_bomber:3, raider_mg:2, raider_rifleman:2}, boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3],
+    main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[6,8], starMix:{2:[3,3], 3:[3,4], 4:[0,1]}, pool:{raider_mug:6, raider_thug:6, raider_snatcher:6, raider_pickpocket:5, raider_drunk:6, raider_gunner:5, raider_medic:3, raider_shield:5, raider_bigbro:3, raider_axe:2, raider_bomber:3, raider_mg:2, raider_rifleman:2}, boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3],
     terrain:{ water:3, rubble:6, ruin:10, crate:5, barrel:3 } },
   /* V446 神庙：3★ 纯丧尸图（2★×3-5 / 3★×3 / 4★×1 腐蚀喷吐者），通关必掉生命玉佩或体力玉佩之一 */
   { id:'temple',  name:'神庙', icon:'🛕', danger:3, brief:'香火断绝的祭坛，通关必掉玉佩。', desc:'香灰落满神像的肩，祭池里的水早已发黑。跪拜的人没有离开，他们只是换了一种方式继续供奉——如今神像脚下堆着的，是啃剩的骨头。',
@@ -4451,8 +4454,22 @@ const UI = {
   /* 产出区间串：{gold:[4,8]} → 「💰 4-8」；传 danger 时按星级系数折算显示（V270） */
   lootRangeStr(tbl, danger){ const m = Battle.starMult(danger);
     return Object.entries(tbl||{}).map(([k,v])=>`${UI.resIcon(k)} ${Math.max(1,Math.round(v[0]*m))}-${Math.max(1,Math.round(v[1]*m))}`).join('　'); },
-  /* 地形配方串：{water:10} → 「🌊10」 */
-  terrainStr(tbl){ return Object.entries(tbl||{}).map(([k,v])=>`${terrainIcon(DATA.TERRAIN[k]||{})}${v}`).join(' '); },
+  /* 地形配方串：{water:10} → 「🌊10」；每个地形包一层 .tchip，窄屏换行不拆图标与数量（V449） */
+  terrainStr(tbl){ return Object.entries(tbl||{}).map(([k,v])=>`<span class="tchip">${terrainIcon(DATA.TERRAIN[k]||{})}${v}</span>`).join(''); },
+  /* V449 区域掉落口径统一入口：掉率 / 掉落范围 / 是否含顶级，地图表、装备页说明、探索页共用同一份计算，杜绝各处手写 */
+  zoneDropInfo(z){
+    const Z = Battle.zoneDef(z);
+    const exIds = (Array.isArray(Z.exclusiveEquip) ? [Z.exclusiveEquip[0]] : (Z.exclusiveEquip ? [Z.exclusiveEquip] : [])).concat(Z.guaranteedEquip||[]);
+    const guaranteed = (Z.guaranteedEquip||[]).length > 0;
+    const pct = guaranteed ? 100
+      : Z.gearDrop ? Math.round((Z.gearRate!=null ? Z.gearRate : 1)*100)
+      : Math.round((Z.dropRate!=null ? Z.dropRate : 0.2)*100);
+    const scope = guaranteed ? '玉佩（随机一件）'
+      : Z.dropSlot==='weapon' ? '仅武器'
+      : Z.noConsumable ? '非消耗品装备' : '全类型装备';
+    const hasTop = Z.danger > 2 || exIds.some(id=>(DATA.TOP_EQUIPS||[]).includes(id));
+    return { Z, pct, scope, hasTop };
+  },
   /* 共享渲染片段：材料清单 / 弹窗关闭行 / 角色属性行（全属性 full=true 含攻击防御射程移速暴击） */
   fmtMats(mats, sep){ return Object.entries(mats||{}).map(([k,v])=>`${UI.resIcon(k)}×${v}`).join(sep||'　'); },
   /* V343 打造材料逐项着色：不足的项标红，足够的项保持默认（成本行绿色） */
@@ -4902,6 +4919,22 @@ const UI = {
       return gz ? `${gz.icon} ${gz.name} 100% 必掉` : (e.special ? '精品物资箱 10%' : '探险掉落');
     };
     const eqRows = eqList.map(e=>`<tr><td>${e.icon} ${e.name}</td><td>${slotName(e.slot)}${e.consumable?'<br><span style="color:var(--txt2);font-size:11px">消耗品</span>':''}</td><td>${e.desc}</td><td>${craftMap[e.id]?((recipeOf[e.id]&&recipeOf[e.id].building==='labLv'?'实验室打造 ':'工坊制造 ')+craftMap[e.id]):(prodMap[e.id]||dropSrcOf(e))}</td></tr>`).join('');
+    /* V449 掉落率与材料来源不再手写：按 DATA.ZONES 归并生成，调地图/加地图自动同步 */
+    const dropGroups = (() => {
+      const m = new Map();
+      DATA.ZONES.forEach(z=>{
+        const I = UI.zoneDropInfo(z);
+        const k = I.pct+'|'+I.scope;
+        if (!m.has(k)) m.set(k, { pct:I.pct, scope:I.scope, names:[] });
+        m.get(k).names.push(z.name);
+      });
+      return [...m.values()].sort((a,b)=>b.pct-a.pct).map(g=>`${g.names.join('/')} <b>${g.pct}%</b>·${g.scope}`).join('、');
+    })();
+    const matsFrom = (k, floor) => DATA.ZONES.filter(z=>{
+      const t = (z.main||{})[k] || (z.sub||{})[k];
+      return t && (t[0]+t[1])/2*Battle.starMult(z.danger) >= floor;
+    }).map(z=>z.name).join('/') || '物资箱';
+    const matsNote = `金属——${matsFrom('metal',5)}；木材——${matsFrom('wood',5)}；药物——${matsFrom('med',5)}；布料——${matsFrom('fabric',3)}（另有物资箱与建筑生产）`;
     // 装备子标签：全部 + 各部位（数据来自 DATA.SLOTS，新增部位自动出现）
     const eqSubTabs = [{ id:'all', name:'全部', icon:'📦' }, ...DATA.SLOTS]
       .map(s=>`<button class="wiki-subtab${s.id===eqSlot?' active':''}" onclick="UI.wikiEquipSlot='${s.id}';UI.openWiki()">${s.icon||''} ${s.name}</button>`).join('');
@@ -4913,8 +4946,8 @@ const UI = {
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>7 个装备位</b>（武器/头盔/衣服/手套/鞋子/饰品/背包）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
-        · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、赌场 70%（其中 30% 为左轮手枪）、军事基地 35%、加油站 10% 只掉武器、野外营地 60% 掉非消耗品装备、神庙 100% 必掉玉佩（随机一件）；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
-        · <b>材料来源</b>：金属——工厂/基地/商业街；木材——林场/神庙；布料——超市/商业街与物资箱；药物——医院/神庙/商业街<br>
+        · <b>掉落</b>（胜利后判定）：${dropGroups}；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
+        · <b>材料来源</b>：${matsNote}<br>
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化。实验室专属装备（麻醉猎枪）在<b>实验室</b>弹窗内升级，不吃工坊折扣<br>
         · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
@@ -4923,20 +4956,12 @@ const UI = {
       </div>`;
     /* 地图页：区域门槛/产出 + 敌情/地形 + 通用规则（数据全部来自 DATA.ZONES，新增地图自动出现在此处） */
     const secMap = (() => {
+      /* V449 掉落列格式统一为两行：①「XX% + 掉落范围」②「含顶级/无顶级」，全部由 UI.zoneDropInfo 派生 */
       const dropStr = z=>{
-        const Z = Battle.zoneDef(z);
-        const exIds = (Array.isArray(Z.exclusiveEquip) ? [Z.exclusiveEquip[0]] : (Z.exclusiveEquip ? [Z.exclusiveEquip] : [])).concat(Z.guaranteedEquip||[]);
-        const hasTop = Z.danger > 2 || exIds.some(id => (DATA.TOP_EQUIPS||[]).includes(id));
-        const top = hasTop ? '<span style="color:var(--yellow)">含顶级装备</span>' : '<span style="color:var(--txt2)">不含顶级装备</span>';
-        if (Z.guaranteedEquip && Z.guaranteedEquip.length) {
-          return `<b style="color:var(--yellow)">100%</b> 掉${Z.guaranteedEquip.map(id=>DATA.EQUIPS[id].name).join(' / ')}（随机一件）<br>${top}`;
-        }
-        if (Z.gearDrop) {
-          const gr = Math.round((Z.gearRate!=null ? Z.gearRate : 1)*100);
-          return `<b style="color:var(--yellow)">${gr}%</b> 掉${Z.noConsumable?'非消耗品装备':'全池装备'}<br>${top}`;
-        }
-        const rate = Math.round((Z.dropRate||0.2)*100);
-        return `${rate}% · ${Z.dropSlot==='weapon'?'仅武器':'全类型'}<br>${top}`;
+        const I = UI.zoneDropInfo(z);
+        const top = I.hasTop ? '<span style="color:var(--yellow)">含顶级</span>' : '<span style="color:var(--txt2)">无顶级</span>';
+        const pct = I.pct===100 ? `<b style="color:var(--yellow)">100%</b>` : `<b style="color:var(--txt)">${I.pct}%</b>`;
+        return `${pct} ${I.scope}<br>${top}`;
       };
       /* V389：区域（危险度/深度/简介≤40字）｜产出｜装备掉落｜地形｜星级配额（逐星级换行） */
       const zRows = DATA.ZONES.map(z=>{
@@ -4950,7 +4975,7 @@ const UI = {
         return `<tr>
           <td><b>${z.icon} ${z.name}</b><br><span style="font-size:11px;color:var(--yellow)">${'★'.repeat(Z.danger)}</span>${Z.spawnRows>3?`<span style="font-size:11px;color:var(--txt2)"> · 上方 ${Z.spawnRows} 行出现</span>`:''}<div style="font-size:11px;color:var(--txt2);margin-top:2px">${brief}</div></td>
           <td>${UI.lootRangeStr(Z.main, Z.danger)}<br>＋ ${UI.lootRangeStr(Z.sub, Z.danger)}</td>
-          <td style="white-space:nowrap">${dropStr(z)}</td>
+          <td>${dropStr(z)}</td>
           <td>${UI.terrainStr(Z.terrain)}</td>
           <td style="white-space:nowrap"><b style="color:var(--txt)">${quota}</b>${boss}${bonus?`<br><span style="font-size:11px;color:var(--txt2)">彩蛋：${bonus}</span>`:''}</td>
         </tr>`;
@@ -4978,7 +5003,7 @@ const UI = {
       }).join('；');
       return `
       <div class="wiki-sec panel"><h4>🗺️ 探险地图与敌情（${DATA.ZONES.length} 张）</h4>
-        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:28%"><col style="width:20%"><col style="width:14%"><col style="width:14%"><col style="width:24%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}${hordeRow}</table></div>
+        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:26%"><col style="width:20%"><col style="width:16%"><col style="width:15%"><col style="width:23%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}${hordeRow}</table></div>
         <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>⭐×2~3</b> 表示 1★ 每局 2~3 只、⭐⭐×3 表示固定 3 只；区间内掷骰后从<b>全局</b>该星级的同类敌人中等概率抽取，每只独立掷骰<b>可重复</b>），各星数量相加即该区域总敌人数<br>· <b style="color:var(--red2)">基地防御</b>为尸潮来袭专用地图（不在探险可选列表、无法主动前往）：敌人数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只按上表星级概率<b>独立掷点</b>，等级与星级不做区域修正，详细编成见「🧟 敌人」页；守城结束（胜/负）后回营地、<b>不会自动进入下一天</b><br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
         <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：${exNote}；特殊饰品（熊熊/兔兔）除「仅武器」与「必掉专属」区域外，<b>任何区域</b>都有概率掉落<br>· <b>搜索发现 / 开箱专属</b>（与装备掉落<b>并行判定</b>，可同时获得）：${searchNote}<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
       </div>

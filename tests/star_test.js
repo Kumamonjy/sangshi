@@ -23,7 +23,7 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
 
   // ===== T2 starMix 配置：9 图齐备、区间合法、每星有对应类型、总数不超 count =====
   const zones = DATA.ZONES;
-  assert(zones.length===9 && zones.every(z=>z.starMix && Object.keys(z.starMix).length>=1), 'T2a 9 图均配置 starMix');
+  assert(zones.length>=11 && zones.every(z=>z.starMix && Object.keys(z.starMix).length>=1), `T2a ${zones.length} 图均配置 starMix`);
   let mixOK = true;
   zones.forEach(z=>{
     let tMin=0, tMax=0;

@@ -28,9 +28,13 @@ Game.g = Game.newGame(); Game.currentSlot = 1;
   assert(hasNonWeapon, 'T3b 超市仍可掉落非武器装备（全池随机）');
   assert(Battle.rollDropEquip({id:'__test_gear', gearDrop:true, dropSlot:'weapon', danger:1}), 'T3c gearDrop 区域无视概率必掉（dropSlot 仍生效）');
 
-  // ===== T4 百科同步更新 =====
-  assert(html.includes('<th>装备掉落</th>') && html.includes("?'仅武器':'全类型'") && html.includes('掉${Z.noConsumable?\'非消耗品装备\':\'全池装备\'}<br>') && html.includes('Z.gearRate!=null ? Z.gearRate : 1') && html.includes('不含顶级装备') && html.includes('table-scroll'), 'T4a 百科掉落列含 gearRate / 非消耗品模板（营地 60% 数据驱动显示）');
-  assert(html.includes('普通区域 20%、超市 15%、工厂/商业街 30%、赌场 70%') && html.includes('神庙 100% 必掉玉佩（随机一件）') && html.includes('野外营地 60% 掉非消耗品装备'), 'T4b 玩法页掉落说明保留（含神庙必掉）');
+  // ===== T4 百科同步更新（掉率文案统一由 UI.zoneDropInfo 派生，不再手写） =====
+  UI.wikiTab = 'map'; UI.openWiki();
+  const wm = elems['wiki-content'].innerHTML;
+  assert(wm.includes('<th>装备掉落</th>') && wm.includes('<b style="color:var(--txt)">60%</b> 非消耗品装备') && wm.includes('<b style="color:var(--txt)">10%</b> 仅武器') && wm.includes('table-scroll'), 'T4a 地图表掉落列统一格式（营地 60% 非消耗品 / 加油站 10% 仅武器）');
+  UI.wikiTab = 'equip'; UI.openWiki();
+  const we = elems['wiki-content'].innerHTML;
+  assert(we.includes('废弃加油站 <b>10%</b>·仅武器') && we.includes('神庙 <b>100%</b>·玉佩（随机一件）') && we.includes('野外营地 <b>60%</b>·非消耗品装备'), 'T4b 装备页掉落说明按 DATA.ZONES 归并生成（含神庙必掉）');
   assert(!html.includes('装备掉落分层'), 'T4c 底部探险规则不再重复掉落介绍');
 
   // ===== T5 高难度概率阶梯：工厂/商业街 25%，军事基地 30% =====

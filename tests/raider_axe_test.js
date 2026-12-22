@@ -52,16 +52,15 @@ const g = Game.g;
   const exp3 = Math.max(1, Math.round(100 - t3.def));
   assert(t3.hp===t3.maxHp-exp3 && axe.cds['横扫千军']===2, 'T5 CD 期间照常普攻（100攻-防；回合开始 CD 3→2）');
 
-  // ===== T6 无差别：同伴在扇形内同样受击（摆第二幸存者确保 AI 评估横扫 > 普攻） =====
+  // ===== T6 无差别：范围内所有单位（含丧尸同伴）同样受击（V262）=====
   const mate = Battle.mkZombie('walker', 6, 6, 1);
   const bait = Battle.mkAlly({ uid:'p9', name:'诱饵', cls:'civilian', level:1, exp:0, av:'🧍',
     hp:300, maxHp:300, stamina:100, maxStamina:100, atk:20, def:0, range:1, move:3, critRate:0, critDmg:150 }, 6, 7);
-  b.units.push(mate, bait);
-  const mh0 = mate.hp;
-  axe.cds = {};
-  b.selected = axe;
-  await Battle.zombieAct(axe);
-  assert(mate.hp<mh0, 'T6 横扫无差别：丧尸同伴在范围内同样受击（V262）');
+  b.units = [axe, mate, bait];
+  axe.row = 5; axe.col = 5; axe.critRate = 0; axe.cds = {}; axe.stamina = 100;
+  const mh0 = mate.hp, bh0 = bait.hp;
+  await Battle.execSkill(axe, { sk, dir:[5,6] });   // 直接按方向施放，避免依赖 AI 选技
+  assert(mate.hp<mh0 && bait.hp<bh0, `T6 横扫无差别：丧尸同伴与幸存者同时受击（丧尸 ${mh0}→${mate.hp} / 诱饵 ${bh0}→${bait.hp}）`);
 
   // ===== T7 百科敌图鉴收录 =====
   UI.wikiTab = 'enemy'; UI.openWiki();

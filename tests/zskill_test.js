@@ -27,7 +27,8 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(SK.type==='summon' && SK.summonType==='walker' && SK.summonCount===2 && SK.summonCap===undefined && SK.requireHpLost && SK.cd===5, 'T1f 尖啸通用化字段（summon/walker/2只/无上限/需受伤）');
   const P = id => DATA.ZONES.find(z=>z.id===id).pool;
   assert(P('hospital').witch===5 && P('street').witch===3 && P('base').witch===3 && !P('market').witch && !P('factory').witch, 'T1g 区域池：医5/街3/基3，超市/工厂无');
-  assert(DATA.ZONES.every(z=>Object.values(z.pool).reduce((s,w)=>s+w,0)===100), 'T1h 各区域池权重总和恒 100');
+  /* V390 起 pool 权重不再决定抽取（只声明物种），故不再要求权重合计 100；改为校验权重均为正数且物种存在 */
+  assert(DATA.ZONES.every(z=>Object.entries(z.pool).every(([k,w])=>DATA.ZOMBIES[k] && w>0)), 'T1h 各区域池均为已知物种且权重为正');
 
   // ---- T2 mkZombie 聚合 ----
   const zs = Battle.mkZombie('savage', 0, 0, 1);

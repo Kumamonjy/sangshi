@@ -46,7 +46,7 @@ const Z = id => Battle.zoneDef(DATA.ZONES.find(z=>z.id===id));
 
   // ===== T4 投放：仅军事基地 4★ 名额，营地/商业街不出现 =====
   const pool4 = Battle.zoneStarPool(Z('base'), 4).slice().sort();
-  assert(pool4.join(',')==='acidspitter,raider_axe,raider_bomber,raider_rifleman', `T4a 军事基地 4★ 池收录（${pool4.join(',')}）`);
+  assert(pool4.join(',')==='acidspitter,raider_axe,raider_bomber,raider_mg,raider_rifleman', `T4a 军事基地 4★ 池收录（${pool4.join(',')}）`);
   assert(!Z('camp').starMix[4] && !Z('street').starMix[4], 'T4b 野外营地/商业街无 4★ 名额');
   let campStar4 = 0, baseRifle = 0, baseStar4 = 0;
   for (let i=0;i<120;i++) {

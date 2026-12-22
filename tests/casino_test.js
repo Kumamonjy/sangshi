@@ -10,7 +10,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   const R = DATA.EQUIPS.revolver;
   assert(R && R.name==='左轮手枪' && R.slot==='weapon' && R.icon==='🤠', 'T1a 左轮手枪定义（武器槽 / 🤠）');
   assert(R.stats.atk===50 && R.stats.critRate===10 && R.range===3, 'T1b 攻击 +50 / 暴击 +10% / 射程 3');
-  assert(!R.skill, 'T1c 无自带技能');
+  assert(R.skill && R.skill.name==='赌命一击' && R.skill.cd===3 && R.skill.cost===15, 'T1c 自带技能「赌命一击」（V441，CD3 / 15⚡）');
   assert(DATA.TOP_EQUIPS.includes('revolver') && DATA.DROP_ONLY.includes('revolver'), 'T1d 顶级装备清单 + 专属掉落（不进通用池）');
   assert(!DATA.RECIPES.some(r=>r.id==='revolver'), 'T1e 无打造配方（不可打造）');
 

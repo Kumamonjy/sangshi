@@ -48,12 +48,14 @@ const g = Game.g;
   assert(body.includes('丧尸强度 +1 级') && body.includes('丧尸强度 -1 级'), 'T5a 4★ 显示「+1 级」/ 1★/2★ 显示「-1 级」（V332）');
   assert((body.match(/丧尸强度/g)||[]).length === DATA.ZONES.filter(z=>z.danger!==3).length, 'T5b 3★ 基准图不显示强度徽章（V332）');
   assert(body.includes('星级产出 ×1.8') && body.includes('星级产出 ×1.5') && body.includes('星级产出 ×1.2'), 'T5c 产出系数标注（4★/3★/2★）');
-  assert(body.includes('💰 50-81'), 'T5d 基地金币显示折算后区间');
+  const baseZone = DATA.ZONES.find(z=>z.id==='base');
+  const baseGoldStr = UI.lootRangeStr(baseZone.main, baseZone.danger);
+  assert(body.includes(baseGoldStr), `T5d 基地金币显示折算后区间（${baseGoldStr}）`);
 
   // ===== T6 百科地图表同步折算 =====
   UI.wikiTab = 'map'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
-  assert(wiki.includes('💰 50-81'), 'T6 百科产出列同样显示折算区间');
+  assert(wiki.includes(baseGoldStr), `T6 百科产出列同样显示折算区间（${baseGoldStr}）`);
 
   // ===== T7 尸潮守城公式不受星级影响（无 zone 星级语境） =====
   const hordeIdx = html.indexOf('startHorde() {');

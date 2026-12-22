@@ -60,7 +60,7 @@ const g = Game.g;
   UI.wikiTab='map'; UI.openWiki();
   const wh = elems['wiki-content'].innerHTML;
   assert(wh.includes('野外营地') && wh.includes('⛺'), 'T7a 百科地图页收录野外营地');
-  assert(wh.includes('60%</b> 掉非消耗品装备'), 'T7b 地图说明含 60% 非消耗品掉落提示（V409）');
+  assert(wh.includes('60%</b> 非消耗品装备'), 'T7b 地图说明含 60% 非消耗品掉落提示（V409/V449 统一格式）');
 
   console.log('--- done ---');
   process.exit(0);

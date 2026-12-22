@@ -45,7 +45,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
 
   // ===== T3 掉落池分层：rollDropEquip 统一入口 =====
   const TOP = DATA.TOP_EQUIPS;
-  assert(TOP.length===12 && ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper'].every(id=>TOP.includes(id)), 'T3a 顶级装备集合 = 手枪/消防斧/长矛/木弓/铁锹/复合弓/电击警棍/运动鞋/水晶鞋/双管猎枪/冲锋枪/鸟狙（V426 +1）');
+  assert(TOP.length===15 && ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper','revolver','jade','jadeStam'].every(id=>TOP.includes(id)), 'T3a 顶级装备集合（15 件：含左轮手枪与两枚玉佩）');
   // 低危区（d1 超市 / d2 医院）：大量采样不掉顶级武器、但特殊饰品任何区域均可掉落
   let lowIds = new Set();
   for (let i=0;i<600;i++){ const d = Battle.rollDropEquip('market'); if (d) lowIds.add(d.id); }

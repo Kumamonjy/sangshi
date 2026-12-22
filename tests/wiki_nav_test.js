@@ -51,7 +51,7 @@ assert(fight.includes('拾取物资与击杀赏金减半') && map.includes('拾�
 assert(!fight.includes('保留已拾取物资但无通关奖励') && !map.includes('保留已拾取物资但无通关奖励'), 'T7b 旧「保留物资」表述已删除');
 assert(play.includes('撤离时赏金减半'), 'T7c 击杀赏金：撤离减半、失败照常');
 const equip = body('equip');
-assert(equip.includes('5 个装备位') && equip.includes('1 个道具位') && !equip.includes('6 个装备槽位'), 'T7d 装备位 = 5 + 1 道具位');
+assert(equip.includes('7 个装备位') && equip.includes('1 个道具位') && !equip.includes('6 个装备槽位'), 'T7d 装备位 = 7 + 1 道具位');
 assert(map.includes('工事部署') && map.includes('阵地中间一行'), 'T7e 尸潮工事部署位置明确');
 
 // ===== T8 玩家可见文本无版本号 =====

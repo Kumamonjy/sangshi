@@ -28,7 +28,7 @@ assert(!DATA.ZONES.some(z=>body.includes(`${z.count[0]}-${z.count[1]} 只`)), 'T
 
 // T5e 合并表布局：列顺序 区域→产出→装备掉落→地形→星级配额（V389 删除敌人构成列）
 assert(body.includes('<th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th>'), 'T5e 合并表列顺序 区域/产出/掉落/地形/配额');
-assert(body.includes('width:28%') && body.includes('width:20%') && body.includes('width:14%') && body.includes('width:24%'), 'T5f 合并表列宽 28/20/14/14/24');
+assert(body.includes('width:26%') && body.includes('width:20%') && body.includes('width:16%') && body.includes('width:15%') && body.includes('width:23%'), 'T5f 合并表列宽 26/20/16/15/23');
 // T5g 星级配额：每个地图每个星级出现几只（V387），且逐星级换行（V389）
 assert(body.includes('⭐×2~3'), 'T5g1 医院 1★ 配额 2~3 只');
 assert(body.includes('⭐⭐×7~9'), 'T5g2 废弃金库 2★ 配额 7~9 只');
@@ -42,14 +42,14 @@ assert(DATA.ZONES.every(z=>z.brief && z.brief.length<=40), 'T5h1 每个区域都
 assert(DATA.ZONES.every(z=>body.includes(z.brief)), 'T5h2 合并表第一列使用 brief 简介');
 
 // T6 地形配方
-assert(body.includes('🛢️</span>20') && body.includes('🌊4'), 'T6 地形配方（加油站油桶红化 20 只/医院积水 4，V334）');
+assert(body.includes('🛢️</span>20</span>') && body.includes('🌊4'), 'T6 地形配方（加油站油桶红化 20 只/医院积水 4，V334）');
 
 // T6b 装备掉落列（区域掉率直读 + 类型 + 顶级武器标注；表格可左右滚动）
 const gearZone = DATA.ZONES.map(z=>Battle.zoneDef(z)).find(Z=>Z.gearDrop && Z.noConsumable);
-const gearStr = `<b style="color:var(--yellow)">${Math.round(gearZone.gearRate*100)}%</b> 掉非消耗品装备`;
-assert(body.includes('<th>装备掉落</th>') && body.includes('10% · 仅武器') && body.includes(gearStr)
-  && body.includes('15% · 全类型') && body.includes('30% · 全类型') && body.includes('35% · 全类型') && body.includes('20% · 全类型'), `T6b 探险地图表含装备掉落列（直读各区域掉率，营地 ${Math.round(gearZone.gearRate*100)}% 仅非消耗品）`);
-assert(body.includes('<span style="color:var(--yellow)">含顶级装备</span>') && body.includes('不含顶级装备') && body.includes('table-scroll'), 'T6c 掉落列标注顶级装备获取，表格可左右滑动');
+const gearStr = `<b style="color:var(--txt)">${Math.round(gearZone.gearRate*100)}%</b> 非消耗品装备`;
+assert(body.includes('<th>装备掉落</th>') && body.includes('10%</b> 仅武器') && body.includes(gearStr)
+  && body.includes('15%</b> 全类型装备') && body.includes('30%</b> 全类型装备') && body.includes('35%</b> 全类型装备') && body.includes('20%</b> 全类型装备'), `T6b 探险地图表含装备掉落列（统一「掉率% + 范围」格式，营地 ${Math.round(gearZone.gearRate*100)}% 非消耗品）`);
+assert(body.includes('<span style="color:var(--yellow)">含顶级</span>') && body.includes('<span style="color:var(--txt2)">无顶级</span>') && body.includes('table-scroll'), 'T6c 掉落列统一标注含顶级/无顶级，表格可左右滑动');
 assert(!body.includes('装备掉落分层'), 'T6d 探险规则不再重复掉落介绍');
 
 // T7 规则说明（等级/成长规则统一收在敌人页，地图页不再重复）
@@ -64,7 +64,7 @@ DATA.ZONES.push({ id:'__tmp__', name:'临时测试区', icon:'🧪', danger:5,
   terrain:{ water:1 } });
 UI.openWiki();
 const body2 = elems['wiki-content'].innerHTML;
-assert(body2.includes('临时测试区') && body2.includes('（11 张）'), 'T8 新增地图自动出现在百科');
+assert(body2.includes('临时测试区') && body2.includes(`（${DATA.ZONES.length} 张）`), 'T8 新增地图自动出现在百科');
 DATA.ZONES.pop();
 
 // T9 敌人页不再重复罗列地图解锁（改为指向地图页）

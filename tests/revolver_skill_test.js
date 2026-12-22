@@ -43,7 +43,7 @@ const mkBattle = () => { Battle.b = { units:[], selected:null,
   const dmg = Math.max(1, Math.round(u.atk*3) - Battle.effDef(foe));
   Math.random = realRandom;
   assert(ok===true, 'T3a 技能施放成功');
-  assert(foe.hp===hp0-dmg, `T3b 命中 = round(atk×3)-防（-${dmg}，实际 ${hp0-foe.hp}）`);
+  assert(foe.hp===Math.max(0, hp0-dmg), `T3b 命中 = round(atk×3)-防（-${Math.min(hp0,dmg)}，实际 ${hp0-foe.hp}）`);
   assert(u.stamina===85 && u.cds['赌命一击']===3, 'T3c 消耗 15⚡ / 进 CD 3 回合');
   assert(u.hasAttacked===true, 'T3d 消耗本回合行动');
 

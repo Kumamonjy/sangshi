@@ -1224,7 +1224,7 @@ DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
 /* 顶级装备分层：危险度 ≤2 的区域探险不掉落（需深入 d3+ 区域获取或工坊打造）；运动鞋（V237）首件移速+1；
    V241 区域专属掉落（DROP_ONLY）：不进任何通用掉落池，仅由 exclusiveEquip 区域产出——
    水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（60% 掉装备中约三成） */
-DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper','revolver'];
+DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper','revolver','jade'];
 DATA.DROP_ONLY = ['stunbaton','crystalshoes','revolver'];
 /* V411 打造限定：不进任何通用掉落池、也不由区域专属产出，只能按配方在指定建筑打造（麻醉猎枪=实验室） */
 DATA.CRAFT_ONLY = ['tranqrifle'];
@@ -1366,6 +1366,9 @@ DATA.EQUIPS = {
   bracer: { id:'bracer', name:'护腕', slot:'acc',    icon:'💪', stats:{hp:5, def:5},                 desc:'生命值 +5 / 防御力 +5' },
   bear:   { id:'bear',   name:'熊熊', slot:'acc',    icon:'🧸', special:true, stats:{critRate:5, critDmg:10}, desc:'暴击率 +5% / 暴伤 +10%（特殊饰品）' },
   bunny:  { id:'bunny',  name:'兔兔', slot:'acc',    icon:'🐰', special:true, stats:{stamina:20, def:10},  desc:'体力值 +20 / 防御力 +10（特殊饰品）' },
+  /* V445 生命玉佩：饰品，堆生命 + 战后回血（结算时按角色逐条显示） */
+  jade:   { id:'jade',   name:'生命玉佩', slot:'acc', icon:'🧿', stats:{hp:100}, battleEndHp:10,
+            desc:'生命值上限 +100；每局战斗结束额外恢复 10 生命（回血+10，仅存活成员）' },
   stone:  { id:'stone',  name:'石块', slot:'item',   icon:'🪨', consumable:true,
             skill:{ name:'投掷石头', desc:'消耗5体力，选择 3 格内的一名敌人，奋力掷出石块，造成 50% 攻击力的伤害。使用后消耗 1 个石块。', cost:5, cd:1, type:'attack', shape:'target', mult:0.5, range:3, equipSkill:true, eqName:'石块' },
             desc:'消耗品 · 不提供属性；自带技能「投掷石头」（消耗5体力）：对 3 格内一名敌人造成 50% 攻击力的伤害，使用后消耗 1 个' },
@@ -1504,6 +1507,7 @@ DATA.RECIPES = [
   { id:'paddedcoat', cost:{ gold:115, fabric:26, metal:11 }, stamina:15 },   // V336
   { id:'bottle', cost:{ gold:10, metal:3, fabric:3 }, stamina:8 },
   { id:'thermos', cost:{ gold:18, metal:5, fabric:4 }, stamina:12 },
+  { id:'jade', cost:{ gold:65, fabric:18, metal:6 }, stamina:15 },   // V445 生命玉佩：饰品位顶级血量件
 ];
 
 /* 分解回收统一配置（V363）：不写死单件返还，全部由 Game.salvageBack() 按基准材料动态计算——
@@ -2106,6 +2110,16 @@ const Game = {
     Object.values(c.equip).forEach(eq=>{
       const E = eq && DATA.EQUIPS[typeof eq==='object' ? eq.id : eq];
       if (E && E.battleEndStamina) n += E.battleEndStamina;
+    });
+    return n;
+  },
+  /* V445 装备的「战后额外恢复生命」累加（生命玉佩 +10/局）；同样只对存活成员生效 */
+  equipEndHp(c) {
+    if (!c.equip) return 0;
+    let n = 0;
+    Object.values(c.equip).forEach(eq=>{
+      const E = eq && DATA.EQUIPS[typeof eq==='object' ? eq.id : eq];
+      if (E && E.battleEndHp) n += E.battleEndHp;
     });
     return n;
   },
@@ -3590,6 +3604,7 @@ const UI = {
       return nm + (val>=0 ? '+'+val : val) + (DATA.STAT_PCT[k]?'%':'');
     });
     if (e.battleEndStamina) base.push('回体+' + e.battleEndStamina);   // V437 战后额外恢复体力也写进属性行
+    if (e.battleEndHp) base.push('回血+' + e.battleEndHp);             // V445 战后额外恢复生命同理
     return base.join('　');
   },
   /* ---- 道具管理（消耗品）：携带 ≤3、占用背包，用技能消耗 ---- */
@@ -4590,6 +4605,8 @@ const UI = {
     if (nR!==oR) parts.push(`<span style="color:${nR>oR?up:down}">射程${nR>oR?'+':''}${nR-oR}</span>`);
     const nB = E.battleEndStamina||0, oB = (oldE && oldE.battleEndStamina)||0;   // V437 战后回体也参与对比
     if (nB!==oB) parts.push(`<span style="color:${nB>oB?up:down}">回体${nB>oB?'+':''}${nB-oB}</span>`);
+    const nH = E.battleEndHp||0, oH = (oldE && oldE.battleEndHp)||0;   // V445 战后回血同样参与对比
+    if (nH!==oH) parts.push(`<span style="color:${nH>oH?up:down}">回血${nH>oH?'+':''}${nH-oH}</span>`);
     if (E.skill && !(oldE && oldE.skill)) parts.push(`<span style="color:${up}">＋技能「${E.skill.name}」</span>`);
     if (!E.skill && oldE && oldE.skill) parts.push(`<span style="color:${down}">－技能「${oldE.skill.name}」</span>`);
     return parts.length ? parts.join(' · ') : '<span style="color:var(--txt2)">属性与当前相同</span>';
@@ -8112,10 +8129,17 @@ const Battle = {
     // 我方状态回写（防御工事不是角色，不参与回写与结算）
     const downed = [];
     const bagRecovered = [];   // V436/V444 背包续航：逐人记录本次战斗结束额外恢复的体力（帆布背包 +5）
+    const hpRecovered = [];    // V445 玉佩回血：逐人记录实际恢复的生命（生命玉佩 +10，按上限截断后记实际值）
     b.units.filter(u=>u.side==='ally' && !u.isTower).forEach(u=>{
       const c = u.ref;
       if (u.hp<=0) { c.injured = true; c.hp = 1; downed.push(c.name); }
       else c.hp = u.hp;
+      /* V445 战后回血：只给存活成员，且不超过生命上限；展示按实际恢复量 */
+      if (u.hp>0) {
+        const recHp = Game.equipEndHp(c), before = c.hp;
+        c.hp = Math.min(Game.effHp(c), c.hp + recHp);
+        if (recHp>0 && c.hp>before) hpRecovered.push({ name:c.name, n:c.hp-before });
+      }
       /* V403 战败退场（重伤）的角色体力归 0，不再参与战后回合扣费；V436 装备的战后恢复只给存活者 */
       const rec = u.hp<=0 ? 0 : Game.equipEndStamina(c);
       if (u.hp>0 && rec>0) bagRecovered.push({ name:c.name, n:rec });   // V444 结算按角色逐条展示
@@ -8263,6 +8287,7 @@ const Battle = {
       <div class="wiki-p" style="color:var(--txt2)">按击败丧尸结算经验：每人 +${expEach}${result==='lose'?'（失败减半）':''}${result==='flee'?'（撤离，按击败数计）':''}${downed.length?`；重伤成员减半 +${expHalf}`:''}</div>
       ${turnCost>0?`<div class="loot-line"><span>⚡ 战后续航（${b.turn} 回合 ×2）</span><b style="color:var(--red2)">出战全员 -${turnCost} 体力</b></div>`:''}
       ${bagRecovered.length?`<div class="loot-line"><span>🎒 背包续航</span><b style="color:var(--green2)">${bagRecovered.map(o=>`${o.name} +${o.n}⚡`).join('　')}</b></div>`:''}
+      ${hpRecovered.length?`<div class="loot-line"><span>❤️ 战后回血</span><b style="color:var(--green2)">${hpRecovered.map(o=>`${o.name} +${o.n}❤️`).join('　')}</b></div>`:''}
       <div class="hr"></div>
       ${lootHtml||'<div class="loot-line"><span>🧰 战斗拾取</span><b>无</b></div>'}
       ${killGoldHtml}

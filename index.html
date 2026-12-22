@@ -1332,9 +1332,11 @@ DATA.EQUIPS = {
             desc:'攻击力 +35，暴击率 -3%，射程 5（全场最远）；无自带技能——射程换精度，能隔着大半个战场点名，但很难打出暴击' },
   shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'💥', stats:{atk:70, critRate:15, critDmg:30}, range:3,
             desc:'攻击力 +70，暴击率 +15%，暴击伤害 +30%，射程 3（远程）；双管齐发的猎枪，全场面板攻击最高的武器（无自带技能）；造价全场最高，不可从低星地图掉落' },
-  /* V440 左轮手枪：赌场专属掉落（不可打造、不进通用池），高面板 + 高暴击率的 3 格点射武器，无自带技能 */
+  /* V440 左轮手枪：赌场专属掉落（不可打造、不进通用池），高面板 + 高暴击率的 3 格点射武器；
+     V441 自带「赌命一击」——50% 造成 300%，50% 完全落空（hitChance 在 execSkill 统一判定） */
   revolver:{ id:'revolver', name:'左轮手枪', slot:'weapon', icon:'🤠', stats:{atk:50, critRate:10}, range:3,
-            desc:'攻击力 +50，暴击率 +10%，射程 3（远程）；无自带技能——老派六发点射，面板介于冲锋枪与双管猎枪之间；不可打造，仅赌场掉落' },
+            skill:{ name:'赌命一击', desc:'消耗15体力，选择 3 格范围内的一个敌人：50% 概率造成 300% 攻击力的伤害，50% 概率完全落空（不造成伤害）。', cost:15, cd:3, type:'attack', shape:'target', mult:3, range:3, hitChance:0.5 },
+            desc:'攻击力 +50，暴击率 +10%，射程 3（远程）；自带技能「赌命一击」：3 格内单体 50% 造成 300% 伤害 / 50% 落空（冷却 3 回合，消耗 15 体力）；不可打造，仅赌场掉落' },
   dagger: { id:'dagger', name:'匕首', slot:'weapon', icon:'🗡️', stats:{atk:10}, range:1,
             desc:'攻击力 +10，射程 1' },
   shovel: { id:'shovel', name:'铁锹', slot:'weapon', icon:'⛏️', stats:{atk:20}, range:2,
@@ -7383,6 +7385,15 @@ const Battle = {
           Battle.renderMap(); Battle.renderPanels();
           await Battle.sleep(320);
         } else {
+          /* V441 赌命一击（左轮手枪）：hitChance < 1 的技能按概率判定是否命中，落空则 0 伤害 */
+          if (sk.hitChance != null && Math.random() >= sk.hitChance) {
+            Battle.floatDmg(t.row, t.col, 'MISS', '#9aa387');
+            Battle.log(`💨 ${u.name} 的「${sk.name}」落空了，未造成伤害`, 'warn');
+            Battle.subtitle(`💨 ${sk.name}落空！`);
+            Battle.renderMap(); Battle.renderPanels();
+            await Battle.sleep(300);
+            continue;
+          }
           const mult = sk.randMult ? sk.randMult[0] + Math.random()*(sk.randMult[1]-sk.randMult[0]) : (sk.mult||1);   // 赌徒：50%~200% 随机倍率（每个目标独立掷骰）
           const r1 = Battle.calcDamage(u, t, mult, sk.pierce||0);
           await Battle.applyDamage(u, t, r1.dmg, r1.crit, mult, sk.name);

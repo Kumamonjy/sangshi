@@ -1270,6 +1270,11 @@ DATA.SLOTS = [
   { id:'backpack', name:'背包', icon:'🎒' },
   { id:'item',   name:'道具', icon:'🧳' },
 ];
+/* V442 属性中文名/百分号/强度权重统一表：属性行、装备对比、背包强度分共用，避免多处各写一份映射 */
+DATA.STAT_NAMES = { atk:['攻','攻击'], hp:['血','生命'], def:['防','防御'], stamina:['体','体力'],
+  move:['移','移速'], critRate:['暴击','暴击'], critDmg:['暴伤','暴伤'] };
+DATA.STAT_PCT = { critRate:1, critDmg:1 };                    // 以百分比展示的属性
+DATA.EQ_POWER_W = { atk:3, def:4, hp:0.5, stamina:0.4, move:30, critRate:4, critDmg:2, range:12 };   // 强度分权重
 DATA.EQUIPS = {
   cloth:  { id:'cloth',  name:'布衣', slot:'armor',  icon:'👕', stats:{hp:40, def:10},                desc:'生命值 +40，防御力 +10' },
   /* V436 新增两个部位：🧤 手套（防护）与 🎒 背包（续航），工坊打造，均为入门~中档 */
@@ -3575,15 +3580,14 @@ const UI = {
   },
 
   /* ---- 工坊三功能弹窗：打造 / 升级 / 分解 ---- */
-  slotCn(slot) { return { weapon:'武器', head:'头盔', armor:'衣服', gloves:'手套', shoes:'鞋子', acc:'饰品', backpack:'背包', item:'道具' }[slot]||slot; },
+  slotCn(slot) { return ((DATA.SLOTS||[]).find(s=>s.id===slot)||{}).name || slot; },   // V442 槽位名统一取自 DATA.SLOTS（新增部位自动生效）
   eqLvTag(inst) { return inst.lv ? ` <span style="color:var(--yellow)">+${inst.lv}</span>` : ''; },
   eqStatsStr(e, lv) {
     const m = 1 + 0.2*(lv||0);
-    const cn = { atk:'攻', hp:'血', stamina:'体', def:'防', move:'移', critRate:'暴击', critDmg:'暴伤' };
-    const pct = { critRate:1, critDmg:1 };
     const base = Object.entries(e.stats).map(([k,v])=>{
       const val = Math.round(v*m);
-      return cn[k] + (val>=0 ? '+'+val : val) + (pct[k]?'%':'');
+      const nm = (DATA.STAT_NAMES[k]||[k])[0];
+      return nm + (val>=0 ? '+'+val : val) + (DATA.STAT_PCT[k]?'%':'');
     });
     if (e.battleEndStamina) base.push('回体+' + e.battleEndStamina);   // V437 战后额外恢复体力也写进属性行
     return base.join('　');
@@ -4591,8 +4595,9 @@ const UI = {
   /* 装备强度分（V385，仅用于背包排序与对比展示）：按属性权重折算的粗略战力，同一部位内横向比较更有意义 */
   equipPower(inst) {
     const s = Game.itemStats(inst.id, inst.lv||0), e = DATA.EQUIPS[inst.id] || {};
-    return Math.round((s.atk||0)*3 + (s.def||0)*4 + (s.hp||0)*0.5 + (s.stamina||0)*0.4
-      + (s.move||0)*30 + (s.critRate||0)*4 + (s.critDmg||0)*2 + (e.range>1 ? (e.range-1)*12 : 0));
+    const W = DATA.EQ_POWER_W;   // V442 权重统一配置
+    const sum = ['atk','def','hp','stamina','move','critRate','critDmg'].reduce((n,k)=>n + (s[k]||0)*W[k], 0);
+    return Math.round(sum + (e.range>1 ? (e.range-1)*W.range : 0));
   },
   /* 装备对比（V385）：新装备相对当前装备的属性增减，穿戴弹窗与更换装备弹窗共用 */
   equipDiff(newInst, oldEq) {
@@ -4602,13 +4607,12 @@ const UI = {
     const oldE = oldId && DATA.EQUIPS[oldId];
     const neu = Game.itemStats(newInst.id, newInst.lv||0);
     const old = oldE ? Game.itemStats(oldE.id, (oldEq && oldEq.lv)||0) : {};
-    const LBL = { atk:'攻击', def:'防御', hp:'生命', stamina:'体力', critRate:'暴击', critDmg:'暴伤', move:'移速' };
-    const PCT = { critRate:1, critDmg:1 };
+    const LBL = DATA.STAT_NAMES, PCT = DATA.STAT_PCT;   // V442 与属性行共用同一映射（取全名下标 1）
     const up = '#94bd55', down = '#e07a55', parts = [];
     Object.keys(LBL).forEach(k=>{
       const d = (neu[k]||0) - (old[k]||0);
       if (!d) return;
-      parts.push(`<span style="color:${d>0?up:down}">${LBL[k]}${d>0?'+':''}${d}${PCT[k]?'%':''}</span>`);
+      parts.push(`<span style="color:${d>0?up:down}">${LBL[k][1]}${d>0?'+':''}${d}${PCT[k]?'%':''}</span>`);
     });
     const nR = E.range||1, oR = (oldE && oldE.range)||1;
     if (nR!==oR) parts.push(`<span style="color:${nR>oR?up:down}">射程${nR>oR?'+':''}${nR-oR}</span>`);
@@ -6790,11 +6794,7 @@ const Battle = {
     const got = Battle.rawDamage(u, d, src);
     Battle.floatDmg(u.row, u.col, '-'+got, S.color);
     if (u.hp <= 0) {
-      u.hp = 0;
-      if (src && !u.isTower) Battle.stat(src, 'kill', 1);   // 击毁工事不计击杀
-      if (u.side==='enemy') { Battle.log(`☠️ ${u.name} ${label}身亡`, 'kill'); Battle.subtitle(`☠️ ${u.name} 倒地`); }
-      else if (u.isTower) { Battle.towerDown(u); }
-      else { Battle.downAlly(u, '因'+label+'倒下了', `🩸 ${u.name} 倒下！`); }
+      Battle.handleDeath(u, { src, label, cause:'因'+label+'倒下了', sub:`🩸 ${u.name} 倒下！` });   // V442 统一死亡结算（含自爆/工事/重伤）
     } else {
       const verb = { '毒发':'中毒发作', '燃烧':'被烈焰灼烧', '流血':'流血不止' }[label] || `受到${label}侵蚀`;
       const sent = `${u.side==='ally'?'我方':'敌方'}【${u.name}】${verb}，损失 ${got} 点生命`;
@@ -6830,10 +6830,8 @@ const Battle = {
     }
     Battle.b.units.filter(x=>x.hp>0 && x.side==='ally' && Math.max(Math.abs(x.row-u.row), Math.abs(x.col-u.col))<=1).forEach(v=>{
       Battle.rawDamage(v, DMG, u);
-      if (v.hp <= 0) {
-        if (v.isTower) { Battle.towerDown(v); return; }   // 工事被炸毁：本场消失，不计击杀
-        Battle.stat(u, 'kill', 1);
-        Battle.downAlly(v, '被爆炸波及，倒下了', null);
+      if (v.hp <= 0) {   // V442 统一死亡结算（工事摧毁 / 重伤撤离，不额外弹字幕以免盖住爆炸字幕）
+        Battle.handleDeath(v, { src: u, sub: null });
       } else {
         Battle.applyStatus(v, 'poison', 3, u.uid);
         Battle.log(`☠️ ${v.name} 被爆炸波及，损失 ${DMG} 点生命并陷入中毒`, 'bad');
@@ -7001,8 +6999,8 @@ const Battle = {
         if (u.side==='ally' && !u.isTower) Battle.log(`🔥 ${u.name} 燃烧烧灼，体力 -${s}`, 'bad');
         dirty = true;
       }
-      // 自爆丧尸状态身亡（毒发/燃烧等）时引爆（V357：补上燃烧身亡路径，与受击致死一致）
-      if (u.side==='enemy' && u.hp<=0 && (DATA.ZOMBIES[u.zombieType]?.explodeRate || DATA.ZOMBIES[u.zombieType]?.explodeDmg)) { Battle.explode(u); dirty = true; }
+      // V442 自爆丧尸状态身亡的引爆已并入 handleDeath（statusDamage 内统一处理），此处只标记重绘
+      if (u.hp<=0) dirty = true;
       // 全部状态计时递减（含强/眩晕等纯修正状态）
       Object.keys(u.sts).forEach(k=>{
         if (DATA.STATUSES[k] && DATA.STATUSES[k].perm) return;   // V414 破甲：持续生效，不递减
@@ -7073,6 +7071,32 @@ const Battle = {
     Battle.log(`🩸 ${victim.name} ${cause}，将被抬回营地（重伤，体力清零）`, 'bad');
     if (sub) Battle.subtitle(sub);
   },
+  /* V442 统一死亡结算：任何伤害把 hp 打到 0 后，只在这里判一次死因后果——
+     击杀统计、击杀战报、自爆丧尸引爆、防御工事摧毁、我方重伤撤离。
+     普攻/技能（applyDamage）、状态伤害（statusDamage）、固定伤害技能（execSkill）全部调用本函数，
+     避免「某条路径忘了同步自爆/统计」的重复分叉（历史上 V340、V357 各漏过一次）。
+     opt: { src 施加者, label 状态名（如「燃烧」，用于「燃烧身亡」战报）, cause/sub 我方倒下文案 } */
+  handleDeath(v, opt={}) {
+    if (!v || v.hp > 0 || v._deathDone) return false;   // 只结算一次（重复调用/被后续伤害再次触发时直接返回）
+    v._deathDone = true;
+    v.hp = 0;
+    const src = opt.src || null;
+    if (v.isTower) { Battle.towerDown(v); return true; }   // 防御工事：本场消失，不计击杀
+    if (src) Battle.stat(src, 'kill', 1);
+    if (v.side === 'enemy') {
+      if (opt.label) {
+        Battle.log(`☠️ ${v.name} ${opt.label}身亡`, 'kill');
+        Battle.subtitle(`☠️ ${v.name} 倒地`);
+      } else {
+        Battle.killEnemy(v);
+      }
+      const Z = DATA.ZOMBIES[v.zombieType];
+      if (Z && (Z.explodeRate || Z.explodeDmg)) Battle.explode(v);   // 自爆丧尸：任何死因都引爆
+      return true;
+    }
+    Battle.downAlly(v, opt.cause || '倒下了', opt.sub===undefined ? `🩸 ${v.name} 重伤倒地！` : opt.sub);
+    return true;
+  },
   /* V407 普攻固有毒性：毒气丧尸的普通攻击命中后附加中毒（data.basicPoison = 中毒回合数） */
   applyBasicPoison(att, def) {
     if (!att || !def || def.hp<=0) return;
@@ -7092,8 +7116,7 @@ const Battle = {
 
   async applyDamage(att, def, dmg, crit, mult, skillName) {
     const b = Battle.b;
-    const got = Battle.rawDamage(def, dmg, att);   // 实际生效的伤害（不超量计算）
-    if (def.hp <= 0 && !def.isTower) Battle.stat(att, 'kill', 1);   // 击毁工事不计击杀
+    const got = Battle.rawDamage(def, dmg, att);   // 实际生效的伤害（不超量计算）；击杀统计统一由 handleDeath 处理
     /* sangshi 风格完整句子字幕：我方【张三】使用技能【奋力一击】，对敌方【丧尸】造成 35 点伤害 */
     const sideOf = u => u.side==='ally' ? '我方' : '敌方';
     const act = skillName ? `使用技能【${skillName}】` : '攻击';
@@ -7101,16 +7124,8 @@ const Battle = {
     Battle.log(`${att.icon} ${sent}${crit?' 💥':''}`, crit?'crit':'');
     Battle.subtitle(crit ? `💥 ${sent}` : sent);
     Battle.renderMap(); Battle.renderPanels();   // 血条/伤情更新
-    // 丧尸死亡
-    if (def.side==='enemy' && def.hp<=0) {
-      Battle.killEnemy(def);
-      if (DATA.ZOMBIES[def.zombieType]?.explodeRate || DATA.ZOMBIES[def.zombieType]?.explodeDmg) Battle.explode(def);   // 自爆丧尸濒死引爆（V340 修复：V320 改 explodeRate 后触发条件漏同步）
-    }
-    // 我方倒下 → 重伤撤离战场；防御工事被摧毁 → 本场消失（不重伤、不回写）
-    if (def.side==='ally' && def.hp<=0) {
-      if (def.isTower) Battle.towerDown(def);
-      else Battle.downAlly(def, '倒下了', `🩸 ${def.name} 重伤倒地！`);
-    }
+    // 丧尸死亡 / 我方重伤 / 工事摧毁：统一走 handleDeath（V442）
+    if (def.hp <= 0) Battle.handleDeath(def, { src: att });
     /* V353 变异词条「剧毒」：敌方攻击（普攻 / 攻击技能）命中存活的我方目标 → 额外附加中毒 */
     if (att && att.side==='enemy' && att.affix==='venom' && def.side==='ally' && def.hp>0) {
       Battle.applyStatus(def, 'poison', DATA.AFFIXES.venom.poisonTurns, att.uid);
@@ -7373,14 +7388,8 @@ const Battle = {
             Battle.applyStatus(t, 'burn', sk.burn.turns, u.uid);
           }
           if (t.hp <= 0) {
-            t.hp = 0;
-            if (t.side === 'enemy') {   // 敌方：计入击杀
-              Battle.stat(u, 'kill', 1);
-              Battle.killEnemy(t);
-              if (DATA.ZOMBIES[t.zombieType]?.explodeRate || DATA.ZOMBIES[t.zombieType]?.explodeDmg) Battle.explode(t);   // V357 固定伤害击杀同样触发自爆
-            } else {                    // 被友方范围技波及倒下 → 重伤撤离
-              Battle.downAlly(t, '被「'+sk.name+'」波及，倒下了', `🩸 ${t.name} 重伤倒地！`);
-            }
+            // V442 统一死亡结算：敌方计入击杀并触发自爆；被友方范围技波及则重伤撤离
+            Battle.handleDeath(t, { src: u, cause: '被「'+sk.name+'」波及，倒下了', sub: `🩸 ${t.name} 重伤倒地！` });
           }
           Battle.renderMap(); Battle.renderPanels();
           await Battle.sleep(320);

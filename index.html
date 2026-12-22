@@ -4986,7 +4986,7 @@ const UI = {
           <td>💰${DATA.HORDE.gold[0]}-${DATA.HORDE.gold[1]}<br>＋ 资源约 2★×1.5</td>
           <td style="white-space:nowrap">—<br><span style="font-size:11px;color:var(--txt2)">守城不掉装备</span></td>
           <td>${UI.terrainStr(DATA.HORDE.terrain)}<br><span style="font-size:11px;color:var(--txt2)">雨天按雨势生成河水</span></td>
-          <td style="white-space:nowrap"><b style="color:var(--txt)">数量 = 人数 + ${DATA.HORDE.extra}</b><br><span style="font-size:11px;color:var(--txt2)">⭐${Math.round(DATA.HORDE.starRate[1]*100)}% / ⭐⭐${Math.round(DATA.HORDE.starRate[2]*100)}% / ⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}% / ⭐⭐⭐⭐+${Math.round(DATA.HORDE.starRate[4]*100)}%</span></td>
+          <td><b style="color:var(--txt)">数量 = 人数 + ${DATA.HORDE.extra}</b><br><span style="font-size:11px;color:var(--txt2)">${Object.entries(DATA.HORDE.starRate).map(([st,r])=>`<span class="tchip">${'⭐'.repeat(Number(st))}${Number(st)===4?'+':''}${Math.round(r*100)}%</span>`).join('')}</span></td>
         </tr>`;
       /* V448 专属掉落 / 搜索发现说明改为直接读 DATA.ZONES，新增地图不必再手改文案 */
       const exNote = DATA.ZONES.filter(z=>z.exclusiveEquip||z.guaranteedEquip).map(z=>{

@@ -1209,6 +1209,10 @@ DATA.ZONES = [
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, brief:'布料与木材多，劫掠者盘踞，掉装备约半为水晶鞋。', desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
     main:{gold:[45,70]}, sub:{metal:[4,8],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, pool:{runner:3, brute:8, licker:4, savage:5, bomber:6, gasbag:5, shrieker:5, witch:3, sting:4, acid:3, raider_mug:6, raider_thug:6, raider_snatcher:6, raider_drunk:6, raider_gunner:4, raider_axe:2, raider_bomber:4, raider_shield:4, raider_pickpocket:4, armored:4, pouncer:3, bull:3, raider_mg:2}, boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
+  /* V440 赌场：3★ 劫掠者据点，70% 掉装备（全图最高），专属左轮手枪；4★ 名额只出劫掠四天王 */
+  { id:'casino',  name:'赌场', icon:'🎰', danger:3, brief:'全是劫掠者，70% 掉装备，专属左轮手枪。', desc:'霓虹还没完全熄灭，最后一夜仍在洗牌。荷官与赌场保镖接管了赌厅——他们不缺钱，只缺乐子。满地筹码和断裂的牌桌之间，有人把左轮手枪当作最后的赌注押了上去。',
+    main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[6,8], starMix:{2:[2,3], 3:[3,4], 4:[0,1]}, pool:{raider_mug:6, raider_thug:6, raider_snatcher:6, raider_pickpocket:5, raider_drunk:6, raider_gunner:5, raider_medic:3, raider_shield:5, raider_bigbro:3, raider_axe:2, raider_bomber:3, raider_mg:2, raider_rifleman:2}, boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3],
+    terrain:{ water:3, rubble:6, ruin:10, crate:5, barrel:3 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, brief:'劫掠者与变异体重兵驻守，有暴君坐镇，掉警棍。', desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
     main:{metal:[12,18]}, sub:{med:[4,7],gold:[42,62],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, pool:{brute:6, licker:5, runner:8, savage:8, bomber:5, gasbag:4, shrieker:5, witch:3, sting:4, acid:4, raider_mug:5, raider_thug:6, raider_snatcher:6, raider_drunk:5, raider_gunner:5, raider_axe:2, raider_bomber:4, raider_shield:5, armored:4, raider_mg:1, raider_medic:2, bull:3}, boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:3, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
@@ -1220,8 +1224,8 @@ DATA.STAR_REWARD = { 1:1, 2:1.2, 3:1.5, 4:1.8 };
 /* 顶级装备分层：危险度 ≤2 的区域探险不掉落（需深入 d3+ 区域获取或工坊打造）；运动鞋（V237）首件移速+1；
    V241 区域专属掉落（DROP_ONLY）：不进任何通用掉落池，仅由 exclusiveEquip 区域产出——
    水晶鞋（V240）仅商业街（掉装备时约半数）；电击警棍（V234）仅军事基地（掉装备时约半数）与野外营地（60% 掉装备中约三成） */
-DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper'];
-DATA.DROP_ONLY = ['stunbaton','crystalshoes'];
+DATA.TOP_EQUIPS = ['pistol','fireaxe','spear','bow','shovel','compoundbow','stunbaton','sneakers','crystalshoes','shotgun','smg','birdsniper','revolver'];
+DATA.DROP_ONLY = ['stunbaton','crystalshoes','revolver'];
 /* V411 打造限定：不进任何通用掉落池、也不由区域专属产出，只能按配方在指定建筑打造（麻醉猎枪=实验室） */
 DATA.CRAFT_ONLY = ['tranqrifle'];
 
@@ -1328,6 +1332,9 @@ DATA.EQUIPS = {
             desc:'攻击力 +35，暴击率 -3%，射程 5（全场最远）；无自带技能——射程换精度，能隔着大半个战场点名，但很难打出暴击' },
   shotgun:{ id:'shotgun',name:'双管猎枪', slot:'weapon', icon:'💥', stats:{atk:70, critRate:15, critDmg:30}, range:3,
             desc:'攻击力 +70，暴击率 +15%，暴击伤害 +30%，射程 3（远程）；双管齐发的猎枪，全场面板攻击最高的武器（无自带技能）；造价全场最高，不可从低星地图掉落' },
+  /* V440 左轮手枪：赌场专属掉落（不可打造、不进通用池），高面板 + 高暴击率的 3 格点射武器，无自带技能 */
+  revolver:{ id:'revolver', name:'左轮手枪', slot:'weapon', icon:'🤠', stats:{atk:50, critRate:10}, range:3,
+            desc:'攻击力 +50，暴击率 +10%，射程 3（远程）；无自带技能——老派六发点射，面板介于冲锋枪与双管猎枪之间；不可打造，仅赌场掉落' },
   dagger: { id:'dagger', name:'匕首', slot:'weapon', icon:'🗡️', stats:{atk:10}, range:1,
             desc:'攻击力 +10，射程 1' },
   shovel: { id:'shovel', name:'铁锹', slot:'weapon', icon:'⛏️', stats:{atk:20}, range:2,
@@ -1806,7 +1813,7 @@ DATA.ATK_FX = {
     hammer:'heavy', stunbaton:'zap', whip:'whip',
     slingshot:'throw', netgun:'throw',
     bow:'arrow', compoundbow:'arrow',
-    pistol:'gun', smg:'gun', shotgun:'gun', tranqrifle:'gun', birdsniper:'gun',
+    pistol:'gun', smg:'gun', shotgun:'gun', tranqrifle:'gun', birdsniper:'gun', revolver:'gun',
   },
   zombies: {
     walker:'bite', rat:'bite', runner:'bite', savage:'bite', pouncer:'bite', bomber:'bite',
@@ -4899,7 +4906,7 @@ const UI = {
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>7 个装备位</b>（武器/头盔/衣服/手套/鞋子/饰品/背包）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
-        · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、军事基地 35%、加油站 10% 只掉武器、野外营地 60% 掉非消耗品装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
+        · <b>掉落</b>：普通区域 20%、超市 15%、工厂/商业街 30%、赌场 70%（其中 30% 为左轮手枪）、军事基地 35%、加油站 10% 只掉武器、野外营地 60% 掉非消耗品装备；区域专属装备加权掉落与顶级分层见「🗺️ 地图」页<br>
         · <b>材料来源</b>：金属——工厂/基地/商业街；木材——林场类区域；布料——超市/商业街与物资箱；药物——医院/商业街<br>
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化。实验室专属装备（麻醉猎枪）在<b>实验室</b>弹窗内升级，不吃工坊折扣<br>
         · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>

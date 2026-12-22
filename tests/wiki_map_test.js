@@ -8,7 +8,7 @@ const body = elems['wiki-content'].innerHTML;
 
 // T1 分页标签
 assert(body.includes("UI.wikiTab='map'") && body.includes('🗺️ 地图'), 'T1 百科新增地图分页标签');
-assert(body.includes('🗺️ 探险地图与敌情（9 张）'), 'T2 地图页标题显示总数（V388 合并为一张表）');
+assert(body.includes('🗺️ 探险地图与敌情（10 张）'), 'T2 地图页标题显示总数（V440 新增赌场，共 10 张）');
 
 // T3 七个区域全部列出（含新图）
 assert(DATA.ZONES.every(z=>body.includes(z.name)) && body.includes('废弃加油站') && body.includes('林场'),

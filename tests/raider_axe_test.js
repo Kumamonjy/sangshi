@@ -1,4 +1,4 @@
-/* V230 劫掠者·斧王：HP300/攻100/防15/移2/射程2/暴击15%/暴伤200%，技能「横扫千军」sweep2 3×2 / 70% 攻 / CD4 */
+/* V457 劫掠者·斧王：HP300/攻100/防15/移2/射程2/暴击15%/暴伤200%，技能「横扫千军」sweep2 3×2 / 70% 攻 / CD2 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -15,7 +15,7 @@ const g = Game.g;
 
   // ===== T2 技能参数 =====
   const sk = A.skills[0];
-  assert(sk && sk.name==='横扫千军' && sk.shape==='sweep2' && sk.sweepLen===3 && sk.sweepWid===2 && sk.mult===0.7 && sk.cd===4 && sk.cost===0, 'T2 横扫千军：sweep2 3×2 / 70% 攻 / CD4 / 敌方无体力消耗');
+  assert(sk && sk.name==='横扫千军' && sk.shape==='sweep2' && sk.sweepLen===3 && sk.sweepWid===2 && sk.mult===0.7 && sk.cd===2 && sk.cost===0, 'T2 横扫千军：sweep2 3×2 / 70% 攻 / CD2 / 敌方无体力消耗');
 
   // ===== T3 sweepCells 覆盖：向右 3×2 = 6 格 =====
   const axe = Battle.mkZombie('raider_axe', 5, 5, 1);
@@ -40,17 +40,17 @@ const g = Game.g;
   const exp2 = Math.max(1, Math.round(100*0.7 - t2.def));
   assert(t1.hp===t1.maxHp-exp1, `T4a 目标1 受 ${exp1}（70%×100-防${t1.def}）`);
   assert(t2.hp===t2.maxHp-exp2, `T4b 目标2 受 ${exp2}（横扫 3×2 同时命中两格）`);
-  assert(axe.cds['横扫千军']===4, 'T4c 技能进 CD4');
+  assert(axe.cds['横扫千军']===2, 'T4c 技能进 CD2');
 
   // ===== T5 CD 中普攻：射程 2 内单目标 =====
   const t3 = Battle.mkAlly(g.chars[2], 5, 7);
   b.units = [axe, t3];   // 清场：T4 目标移除，普攻目标唯一
-  axe.row = 5; axe.col = 5; axe.critRate = 0; axe.cds = { '横扫千军': 3 };
+  axe.row = 5; axe.col = 5; axe.critRate = 0; axe.cds = { '横扫千军': 2 };
   t3.hp = t3.maxHp;
   b.selected = axe;
   await Battle.zombieAct(axe);
   const exp3 = Math.max(1, Math.round(100 - t3.def));
-  assert(t3.hp===t3.maxHp-exp3 && axe.cds['横扫千军']===2, 'T5 CD 期间照常普攻（100攻-防；回合开始 CD 3→2）');
+  assert(t3.hp===t3.maxHp-exp3 && axe.cds['横扫千军']===1, 'T5 CD 期间照常普攻（100攻-防；回合开始 CD 2→1）');
 
   // ===== T6 无差别：范围内所有单位（含丧尸同伴）同样受击（V262）=====
   const mate = Battle.mkZombie('walker', 6, 6, 1);

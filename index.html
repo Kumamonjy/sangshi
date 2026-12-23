@@ -1153,18 +1153,19 @@ DATA.ZOMBIES = {
              base:{ maxHp:320, atk:100, def:15, range:2, move:2, critRate:15, critDmg:200 }, exp:30, gold:[7,10], weight:0,
              skills:[{ name:'横扫千军', desc:'选择一个方向，对身前 3×2 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:2, mult:0.7 }] },
   raider_boss:{ name:'匪首', icon:'👑', species:'raider', desc:'匪帮头目，「重斩」160%近身；受伤后吹哨召唤2名劫匪（CD5）。',
-             base:{ maxHp:380, atk:65, def:15, range:1, move:3, critRate:15, critDmg:180 }, exp:40, gold:[10,12], weight:0, boss:true,
+             base:{ maxHp:380, atk:65, def:15, range:3, move:3, critRate:15, critDmg:180 }, exp:40, gold:[10,12], weight:0,
              skills:[{ name:'重斩', desc:'对 1 格内一名敌人造成 160% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'target', mult:1.6, range:1 },
                      { name:'吹哨增援', icon:'📢', desc:'在周围 2 格的随机空格召唤 2 名劫匪增援（仅生命值不满时可用）。', cost:0, cd:5, type:'summon', range:2, summonType:'raider_mug', summonCount:2, requireHpLost:true }] },
   behemoth:{ name:'暴君变异体', icon:'😈', desc:'区域霸主级变异体，见识过它的人类寥寥无几。毁灭重击能一下撕碎防线。',
-             base:{ maxHp:510, atk:43, def:19, range:2, move:3, critRate:5, critDmg:150 }, exp:90, gold:[10,10], weight:0, boss:true,
+             base:{ maxHp:510, atk:100, def:20, range:2, move:3, critRate:5, critDmg:150 }, exp:90, gold:[10,10], weight:0,
              skills:[{ name:'毁灭重击', desc:'对 2 格内一名敌人造成 180% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'target', mult:1.8, range:2 }] }
 };
 
 /* 敌人种类标签：默认「zombie 丧尸」；劫掠者（raider）为人类敌人，用于图鉴分组与后续扩展 */
 Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIES[k].species='zombie'; });
 
-/* V280 敌人个体星级：纯标签（⭐1 炮灰 ~ ⭐4 王牌），不影响属性/收益；Boss 不分星。
+/* V280 敌人个体星级：纯标签（⭐1 炮灰 ~ ⭐5 霸主），不影响属性/收益。
+   V455：暴君变异体 / 匪首 由「Boss」改为普通 5★ 敌人（不再有 Boss 专属描述）。
    地图敌人构成按 starMix 配额分层生成（每星数量区间内掷骰、该星类型等概率抽取，见 spawnEnemies） */
 { const STAR_MAP = {
   walker:1, runner:1, rat:1,
@@ -1175,6 +1176,7 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
   raider_bigbro:3,   // V393 大哥入 3★ 劫掠者池；小弟（raider_grunt）仅召唤，不入池
   raider_pickpocket:2,
   raider_axe:4, raider_bomber:4, raider_rifleman:4, raider_mg:4, acidspitter:4,
+  raider_boss:5, behemoth:5,   // V455 两个霸主级敌人改为 ⭐5
 };
   Object.entries(STAR_MAP).forEach(([k,st])=>{ if (DATA.ZOMBIES[k]) DATA.ZOMBIES[k].star = st; }); }
 
@@ -4429,7 +4431,7 @@ const UI = {
       const dz = [0,-1,-1,0,1][z.danger||2];   // V332 星级强度修正：1★/2★-1、3★±0、4★+1（0 级为基准不显示）
       const strTag = dz===0 ? '' : `　<b style="color:${dz>0?'var(--red2)':'var(--green2)'}">丧尸强度 ${dz>0?'+':''}${dz} 级</b>`;
       const multTag = m>1 ? `<span class="tag yellow">星级产出 ×${m}</span>` : '';
-      const bossTag = (Z.boss || Z.bonusPool) ? '<span class="tag red">💀 首领出没</span>' : '';   // V292 有首领/暴君的图显性警示
+      const bossTag = (Z.boss || Z.bonusPool) ? '<span class="tag red">💀 强敌出没</span>' : '';   // V455 5★ 强敌警示（原「首领」）
       const clearN = (Game.g.zoneClears||{})[z.id]||0;   // V395 通关记录
       const clearTag = clearN ? `<span class="tag green">✅ 已通关 ×${clearN}</span>` : '<span class="tag">🆕 未通关</span>';
       return `<div class="zone-card" onclick="UI.openTeam('${z.id}')">
@@ -4439,7 +4441,7 @@ const UI = {
           <div class="zd">${z.desc}</div>
           <div class="zd" style="margin-top:4px"><b style="color:var(--txt)">主要产出：</b>${mainStr}<br><b style="color:var(--txt)">次要产出：</b>${subStr}　＋ 战斗中拾取物资箱</div>
           <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">战场地形：</b>${terrStr}</div>
-          <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">敌人构成：</b>${UI.starMixStr(Z)}${Z.boss?' ＋ 👑 首领×1':''}${strTag}${Z.spawnRows>3?`　<b style="color:var(--yellow)">上方 ${Z.spawnRows} 行出现</b>`:''}</div>
+          <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">敌人构成：</b>${UI.starMixStr(Z)}${Z.boss?` ＋ ⭐×5 ×1（${(DATA.ZOMBIES[Z.bossType||'behemoth']||{}).name||''}）`:''}${strTag}${Z.spawnRows>3?`　<b style="color:var(--yellow)">上方 ${Z.spawnRows} 行出现</b>`:''}</div>
         </div>
         <div style="color:var(--green2)">›</div>
       </div>`;
@@ -4777,14 +4779,14 @@ const UI = {
       const zsk = Z.skills || (Z.skill ? [Z.skill] : []);
       const skTxt = zsk.map(sk=>`<b>${sk.name}</b>：${sk.desc}`).join('<br>') || '—';
       const P = UI.enemyPower(Z);
-      return `<tr><td><b>${Z.icon} ${Z.name}</b></td><td>${Z.star?`<span style="color:var(--yellow)">${'★'.repeat(Z.star)}</span>`:(Z.boss?'<span class="tag yellow">BOSS</span>':'—')}</td><td><b style="color:var(--green2)" title="面板 ${P.base} + 技能 ${P.bonus}">${P.total}</b></td><td>${b.maxHp}</td><td>${b.atk}</td><td>${b.def}</td><td>${b.move}</td><td>${b.range}</td><td>✨${b.critRate}% / 💥${b.critDmg}%</td><td><b style="color:var(--yellow)">${Z.exp||15}</b></td><td><b style="color:var(--yellow)">${Z.gold?Z.gold[0]+'~'+Z.gold[1]:'1'}💰</b></td><td>${skTxt}</td></tr>`;
+      return `<tr><td><b>${Z.icon} ${Z.name}</b></td><td style="white-space:nowrap;font-size:11px">${Z.star?`<span style="color:var(--yellow)">${'★'.repeat(Z.star)}</span>`:'—'}</td><td><b style="color:var(--green2)" title="面板 ${P.base} + 技能 ${P.bonus}">${P.total}</b></td><td>${b.maxHp}</td><td>${b.atk}</td><td>${b.def}</td><td>${b.move}</td><td>${b.range}</td><td>✨${b.critRate}% / 💥${b.critDmg}%</td><td><b style="color:var(--yellow)">${Z.exp||15}</b></td><td><b style="color:var(--yellow)">${Z.gold?Z.gold[0]+'~'+Z.gold[1]:'1'}💰</b></td><td>${skTxt}</td></tr>`;
     };
     const zomGroups = [
       ['zombie','🧟 丧尸','成群出没的变异体，是末日的主要威胁'],
       ['raider','🗡️ 劫掠者','落草为寇的人类匪帮，觊觎幸存者的物资（出没于野外营地、废弃金库与危险度 3+ 区域）'],
     ];
     const speciesOf = Z => Z.species || 'zombie';
-    const starOf = Z => Z.boss ? 5 : (Z.star||1);
+    const starOf = Z => Z.star||1;
     const powOf = ([k,Z]) => UI.enemyPower(Z).total;
     const zomAll = Object.entries(DATA.ZOMBIES);
     const zomArr = zomAll.filter(([k,Z])=> UI.zomFilter==='all' || speciesOf(Z)===UI.zomFilter);
@@ -4824,7 +4826,7 @@ const UI = {
           <tr><td><b>📻 广播站</b></td><td>营地与外界的联络渠道。目前开放「幸存者招募」：首次免费看 3 名候选者，此后唯一刷新方式是 20💰 播报（名单持久保存，不随天数自动刷新）；招募无人数上限；后续将解锁求援、空投、情报等用途</td></tr>
           <tr><td><b>🚶 家园访客</b></td><td>每天一位流动商人（回收 3 种物资换金币、出售 1 种物资，各限成交一次）+ 一位流浪者（${DATA.VISITOR.recruitCost.gold}💰+${DATA.VISITOR.recruitCost.food}🍞 招募）；随过夜刷新，无法付费重刷</td></tr>
           <tr><td><b>🌊 尸潮来袭</b></td><td>每 10 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 15⚡；工事操作员操控工事、不占出战位），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +3，每只按星级概率掷点（见「🧟 敌人」页）；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。<b>守城结束后回到营地，不会自动进入下一天</b>——由玩家自行点「进入下一天」结算过夜。</td></tr>
-          <tr><td><b>💀 击杀赏金</b></td><td>每次探险结算时，按击败敌人的难度额外获得金币（图鉴「赏金」列，单只 1~10💰、Boss 10~12💰）；失败照常结算，<b>撤离时赏金减半</b>。</td></tr>
+          <tr><td><b>💀 击杀赏金</b></td><td>每次探险结算时，按击败敌人的难度额外获得金币（图鉴「赏金」列，单只 1~10💰，⭐5 强敌 10~12💰）；失败照常结算，<b>撤离时赏金减半</b>。</td></tr>
         </table>
       </div>`;
     const secBuild = `
@@ -4935,8 +4937,8 @@ const UI = {
         <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:10%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:5%"><col style="width:5%"><col style="width:9%"><col style="width:5%"><col style="width:7%"><col style="width:29%"></colgroup><tr><th>类型</th><th onclick="UI.sortZom('star')" style="cursor:pointer;white-space:nowrap">星级${sortMark('star')}</th><th onclick="UI.sortZom('power')" style="cursor:pointer;white-space:nowrap">战力${sortMark('power')}</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>技能</th></tr>${zomRows}</table></div>
         <div class="wiki-p" style="margin-top:4px">· 点表头「星级 / 战力」可切换排序（再点反向，第三次回到默认顺序）；👉 表格可<b>左右滑动</b><br>
         · <b>战力</b>（展示值，不参与战斗）= <b>生命×1 + 攻击×5 + 防御×5 + 射程×50 + 移速×50 + 暴击率×10 +（暴伤−100）×2</b>，再按技能追加修正（每类只计一次）：群体 +50 / 冲锋 +30 / 召唤 +100 / 治疗 +60 / 自爆 +70 / 控制 +30 / 自身强化 +20 / 偷取 +20；悬停战力数字可看「面板 + 技能」拆分</div>
-        <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
-        <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>
+        <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）。各区域的敌人构成与数量见「🗺️ 地图」页。</div>
+        <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌 / ⭐⭐⭐⭐⭐ 霸主五档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人。</div>
         <div class="wiki-p" style="margin-top:6px">🧬 <b>变异词条</b>：战斗中每名敌人有 <b>${Math.round(DATA.AFFIX_RATE*100)}%</b> 概率随机变异，获得下列 1 个词条——血量、攻击、移动力会同步变化，头顶显示<b>紫色霓虹描边</b>与词条图标，名字前带【词条】前缀，务必先看清再决定要不要硬拼。<b style="color:#c58fff">击杀变异敌人按词条难度放大经验与赏金（最高 ×2）</b>，等于用风险换收益。</div>
         <div class="table-scroll" style="margin-top:4px"><table class="wiki-table"><tr><th>词条</th><th>效果</th></tr>${Object.values(DATA.AFFIXES).map(A=>`<tr><td><b style="color:${A.color}">${A.icon} ${A.name}</b></td><td>${A.desc}</td></tr>`).join('')}</table></div>
         <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——⭐ <b>${Math.round(DATA.HORDE.starRate[1]*100)}%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· ⭐⭐ <b>${Math.round(DATA.HORDE.starRate[2]*100)}%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🧪 腐化医者）· ⭐⭐⭐ <b>${Math.round(DATA.HORDE.starRate[3]*100)}%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· ⭐⭐⭐⭐+ <b>${Math.round(DATA.HORDE.starRate[4]*100)}%</b>（🪓 斧王 / 💣 炸弹狂人 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。守城流程与奖惩见「📖 玩法」页。</div>
@@ -5026,7 +5028,7 @@ const UI = {
         /* V387 星级配额：直接展示每个星级每局出现几只（同 starMixStr，a===b 时只显示单数）；V389 每个星级单独一行 */
         const quota = Object.entries(mix).map(([st,[a,b]])=>`${'⭐'.repeat(Number(st))}×${a===b?a:`${a}~${b}`}`).join('<br>');
         const bonus = Object.entries(Z.bonusPool||{}).map(([id,rate])=>`${(DATA.ZOMBIES[id]||{}).name||id} ${Math.round(rate*100)}%`).join(' / ');
-        const boss = Z.boss ? `<br><b style="color:var(--yellow)">Boss：${(DATA.ZOMBIES[Z.bossType||'behemoth']||{}).name||''}</b>` : '';
+        const boss = Z.boss ? `<br><b style="color:var(--yellow)">⭐×5：${(DATA.ZOMBIES[Z.bossType||'behemoth']||{}).name||''}</b>` : '';
         const brief = (z.brief || z.desc || '').slice(0, 40);   // V388 第一列简介不超过 40 字
         return `<tr>
           <td><b>${z.icon} ${z.name}</b><br><span style="font-size:11px;color:var(--yellow)">${'★'.repeat(Z.danger)}</span>${Z.spawnRows>3?`<span style="font-size:11px;color:var(--txt2)"> · 上方 ${Z.spawnRows} 行出现</span>`:''}<div style="font-size:11px;color:var(--txt2);margin-top:2px">${brief}</div></td>
@@ -5769,7 +5771,7 @@ const Battle = {
     const grow = 1 + 0.1*(lv-1);   // 与角色一致：每级按基础值 +10% 成长
     const zskills = Z.skills || (Z.skill ? [Z.skill] : []);   // 丧尸主动技能（与玩家技能同字段体系；cost 恒 0，敌方无体力限制）
     return {
-      uid:'z'+uidCounter++, side:'enemy', zombieType:zt, name:Z.name+(Z.boss?' ·BOSS':''), icon:Z.icon, clsTag:Z.boss?(Z.species==='raider'?'匪首':'变异体'):(Z.species==='raider'?'匪徒':'丧尸'), level:lv, star:Z.star||0, boss:!!Z.boss,
+      uid:'z'+uidCounter++, side:'enemy', zombieType:zt, name:Z.name, icon:Z.icon, clsTag:Z.species==='raider'?'匪徒':'丧尸', level:lv, star:Z.star||0, boss:false,
       hp:Math.round(Z.base.maxHp*grow), maxHp:Math.round(Z.base.maxHp*grow),
       atk:Math.round(Z.base.atk*grow), def:Math.round(Z.base.def*grow), range:Z.base.range, move:Z.base.move,
       critRate:Z.base.critRate, critDmg:Z.base.critDmg,

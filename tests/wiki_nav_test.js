@@ -41,7 +41,7 @@ assert(!fight.includes('undefined'), 'T5c 状态触发时机无 undefined');
 const enemy = body('enemy');
 assert(enemy.includes('敌人图鉴'), 'T6a 敌人图鉴保留');
 assert(!enemy.includes('敌人构成（星级 × 数量区间）'), 'T6b 已删除与地图页重复的构成表');
-assert(enemy.includes('各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页'), 'T6c 改为指向地图页');
+assert(enemy.includes('各区域的敌人构成与数量见「🗺️ 地图」页'), 'T6c 改为指向地图页');
 assert(enemy.includes('尸潮来袭编成') && enemy.includes('27%') && enemy.includes('60%'), 'T6d 尸潮编成按星级概率');
 assert(!enemy.includes('2★ 主力池') && !enemy.includes('额外增加'), 'T6e 旧尸潮文案已清除');
 

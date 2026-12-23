@@ -21,7 +21,7 @@ assert(body.includes('★★★★') && body.includes('💰 12-20') && body.incl
 assert(!body.includes('解锁'), 'T4b 地图页不再显示解锁天数');
 
 // T5 敌情：概率构成 + Boss 标注
-assert(body.includes('🗺️ 探险地图与敌情') && body.includes('Boss：暴君变异体'), 'T5a 合并表标注基地 Boss');
+assert(body.includes('🗺️ 探险地图与敌情') && body.includes('⭐×5：暴君变异体'), 'T5a 合并表标注基地 ⭐5 强敌');
 assert(!body.includes('敌情与地形'), 'T5a2 敌情与地形独立表格已合并（V388）');
 assert(body.includes('长舌丧尸')===false && body.includes('游荡丧尸')===false, 'T5b 敌人类型列已删除（V389，改由「🧟 敌人」页查看）');
 assert(!DATA.ZONES.some(z=>body.includes(`${z.count[0]}-${z.count[1]} 只`)), 'T5c 第一列不再显示怪物数量（V389）');
@@ -70,7 +70,7 @@ DATA.ZONES.pop();
 // T9 敌人页不再重复罗列地图解锁（改为指向地图页）
 UI.wikiTab='enemy'; UI.openWiki();
 const enemyBody = elems['wiki-content'].innerHTML;
-assert(enemyBody.includes('各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页') && !enemyBody.includes('1★ 第 1 天'),
+assert(enemyBody.includes('各区域的敌人构成与数量见「🗺️ 地图」页') && !enemyBody.includes('1★ 第 1 天'),
   'T9 敌人页去重并指向地图页');
 
 // T10 战斗页收录天气表（V380：晴/小雨/中雨/大雨/雾/雪，数据驱动自 DATA.WEATHERS）

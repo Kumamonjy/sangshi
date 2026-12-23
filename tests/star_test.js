@@ -17,9 +17,9 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
     && Z.raider_drunk.star===3
     && Z.raider_gunner.star===3 && Z.raider_medic.star===3 && Z.raider_shield.star===3, 'T1c ⭐⭐⭐ 精英 9 种（V347 腐化医者移出 / V432 机枪手升 4★）');
   assert(Z.armored.star===3 && Z.bull.star===3 && Z.raider_bomber.star===4, 'T1c2 装甲丧尸 3★（V288 补录，修复百科缺星）/ 蛮牛 3★ / 炸弹狂人 4★');
-  assert(Object.entries(DATA.ZOMBIES).every(([k,z])=>z.boss||z.star), 'T1c3 防漏星：全部非 Boss 敌人必有星级（STAR_MAP 写回完整性）');
+  assert(Object.entries(DATA.ZOMBIES).every(([k,z])=>z.star), 'T1c3 防漏星：全部敌人必有星级（STAR_MAP 写回完整性）');
   assert(Z.raider_axe.star===4 && Z.raider_mg.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王 / 劫掠机枪手（V432 升 4★）');
-  assert(!Z.behemoth.star && !Z.raider_boss.star && Object.values(Z).every(z=>!z.boss || !z.star), 'T1e Boss 不分星');
+  assert(Z.behemoth.star===5 && Z.raider_boss.star===5 && !Z.behemoth.boss && !Z.raider_boss.boss, 'T1e 暴君/匪首改为 ⭐5（不再标记 Boss）');
 
   // ===== T2 starMix 配置：9 图齐备、区间合法、每星有对应类型、总数不超 count =====
   const zones = DATA.ZONES;
@@ -74,9 +74,9 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   let bOK=true;
   for (let i=0;i<60;i++){
     const d=dist('base');
-    if (d.boss!==1 || d.stars.filter(s=>s===4).length>1) bOK=false;
+    if (d.stars.filter(s=>s===5).length!==1 || d.stars.filter(s=>s===4).length>1) bOK=false;
   }
-  assert(bOK, 'T3d 军事基地必出暴君 Boss、⭐4 斧王 ≤1');
+  assert(bOK, 'T3d 军事基地必出 ⭐5 暴君、⭐4 斧王 ≤1');
   let cOK=true;
   for (let i=0;i<40;i++){
     const d=dist('camp');
@@ -88,7 +88,7 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   // ===== T4 展示层 =====
   assert(Battle.mkZombie('raider_axe', 0, 5, 1).star===4 && Battle.mkZombie('rat', 0, 5, 1).star===1, 'T4a 单位携带 star 字段');
   assert(html.includes('starMixStr'), 'T4b 探索界面敌人构成分区显示');
-  assert(html.includes('星级配额') && html.includes('BOSS'), 'T4c 百科星级说明 + 图鉴 Boss 独立标签');
+  assert(html.includes('星级配额') && html.includes('⭐⭐⭐⭐⭐ 霸主'), 'T4c 百科星级说明（含 ⭐5 霸主档）');
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
   assert(wiki.includes('星级') && wiki.includes('★★★★') && wiki.includes('战力'), 'T4d 图鉴表星级列渲染（斧王 4★，V453 含可排序表头与战力列）');

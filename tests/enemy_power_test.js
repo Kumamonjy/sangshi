@@ -10,7 +10,7 @@ const wikiHtml = () => (elems['wiki-content']||{}).innerHTML || '';
 
 // ===== T1 纯面板（无技能敌人 = 公式直算） =====
 assert(P('raider_mug').base===870 && P('raider_mug').bonus===0 && P('raider_mug').total===870, `T1a 劫匪无技能：220+50×5+10×5+1×50+3×50+5×10+50×2=870（${P('raider_mug').base}）`);
-assert(P('behemoth').base===1220, `T1b 暴君：510+43×5+19×5+2×50+3×50+5×10+50×2=1220（${P('behemoth').base}）`);
+assert(P('behemoth').base===1510 && P('behemoth').total===1510, `T1b 暴君：510+100×5+20×5+2×50+3×50+5×10+50×2=1510（${P('behemoth').base}）`);
 
 // ===== T2 技能修正 =====
 assert(P('shrieker').base===650 && P('shrieker').bonus===100 && P('shrieker').total===750, `T2a 尖啸者：召唤 +100（${P('shrieker').base}+${P('shrieker').bonus}）`);

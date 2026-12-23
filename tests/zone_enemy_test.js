@@ -14,19 +14,19 @@ const g = Game.g;
     assert(mixStr.includes('⭐') && body.includes(mixStr), `T1 ${z.name} 显示「${mixStr}」`);
   }
 
-  // ===== T2 首领标注：boss 必出图显示「＋ 👑 首领×1」，普通图不显示 =====
+  // ===== T2 强敌标注：boss 必出图显示「＋ ⭐×5 ×1（名称）」，普通图不显示 =====
   const base = DATA.ZONES.find(z=>z.id==='base');
-  assert(base && base.boss && body.includes('＋ 👑 首领×1'), 'T2a 军事基地（boss 必出）显示首领标注');
+  assert(base && base.boss && body.includes('＋ ⭐×5 ×1（暴君变异体）'), 'T2a 军事基地（5★ 必出）显示强敌标注');
   const bossN = DATA.ZONES.filter(z=>Battle.zoneDef(z).boss).length;
-  assert((body.match(/首领×1/g)||[]).length === bossN, `T2b 首领标注数量 = boss 配置图数量（${bossN}）`);
+  assert((body.match(/⭐×5 ×1/g)||[]).length === bossN, `T2b 5★ 标注数量 = boss 配置图数量（${bossN}）`);
   const market = DATA.ZONES.find(z=>z.id==='market');
   assert(market && !Battle.zoneDef(market).boss, 'T2c 超市非 boss 图');
 
-  // ===== T4 💀 首领出没红色警示（V292：boss 图 + bonusPool 暴君彩蛋图） =====
+  // ===== T4 💀 强敌出没红色警示（V455：boss 图 + bonusPool 图，措辞由「首领」改为「强敌」） =====
   const warnN = DATA.ZONES.filter(z=>{ const d=Battle.zoneDef(z); return d.boss || d.bonusPool; }).length;
-  assert((body.match(/首领出没/g)||[]).length === warnN, `T4a 💀 首领出没警示数量 = boss/bonusPool 图数量（${warnN}）`);
-  assert(body.includes('class="tag red">💀 首领出没'), 'T4b 警示为红色 tag 样式');
-  assert((body.match(/首领出没/g)||[]).length !== (body.match(/首领×1/g)||[]).length, 'T4c 警示（含彩蛋图）与必出标注（仅 boss 图）数量可区分');
+  assert((body.match(/强敌出没/g)||[]).length === warnN, `T4a 💀 强敌出没警示数量 = boss/bonusPool 图数量（${warnN}）`);
+  assert(body.includes('class="tag red">💀 强敌出没'), 'T4b 警示为红色 tag 样式');
+  assert((body.match(/强敌出没/g)||[]).length !== (body.match(/⭐×5 ×1/g)||[]).length, 'T4c 警示（含彩蛋图）与必出标注（仅 boss 图）数量可区分');
 
   // ===== T3 数据驱动：老存档快照缺 starMix/count 字段时按 id 回查最新配方 =====
   const stale = { ...DATA.ZONES.find(z=>z.id==='forest') };

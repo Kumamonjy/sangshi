@@ -23,8 +23,8 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(ZM.chiller && ZM.chiller.skills[0].freeze && ZM.chiller.skills[0].freeze.turns===1, 'T1c 寒颤尸：命中冰冻 1 回合');
   assert(ZM.raider_medic && ZM.raider_medic.skills[0].type==='heal' && ZM.raider_medic.skills[0].mult===1.5 && ZM.raider_medic.skills[0].range===2 && ZM.raider_medic.skills[0].includeSelf, 'T1d 劫掠医师：战地急救（heal 1.5x range2 含自己）');
   assert(ZM.raider_mg && ZM.raider_mg.skills[0].shape==='line' && ZM.raider_mg.skills[0].lineLen===4 && ZM.raider_mg.skills[0].bleed && ZM.raider_mg.base.range===4, 'T1e 机枪手：直线扫射 4 格+流血（V432 普攻射程 4 / V433 技能 4 格）');
-  assert(ZM.raider_boss && ZM.raider_boss.boss===true && ZM.raider_boss.species==='raider' && ZM.raider_boss.skills.length===2
-    && ZM.raider_boss.skills.find(s=>s.type==='attack'&&s.mult>=1.6) && ZM.raider_boss.skills.find(s=>s.type==='summon'&&s.summonType==='raider_mug'&&s.requireHpLost), 'T1f 匪首：Boss 双技能（重斩+哨援召唤劫匪）');
+  assert(ZM.raider_boss && ZM.raider_boss.star===5 && !ZM.raider_boss.boss && ZM.raider_boss.species==='raider' && ZM.raider_boss.skills.length===2
+    && ZM.raider_boss.skills.find(s=>s.type==='attack'&&s.mult>=1.6) && ZM.raider_boss.skills.find(s=>s.type==='summon'&&s.summonType==='raider_mug'&&s.requireHpLost), 'T1f 匪首：⭐5 双技能（重斩+哨援召唤劫匪）');
   assert(ZM.armored.species==='zombie' && ZM.pouncer.species==='zombie' && ZM.chiller.species==='zombie', 'T1g 新丧尸默认 species=zombie（图鉴自动分组）');
 
   // ===== T2 区域投放（池权重总和恒 100 由 zskill_test 把关） =====
@@ -40,7 +40,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   const zA = Battle.mkZombie('armored', 0, 5, 1);
   assert(zA.hp===280 && zA.def===28 && zA.clsTag==='丧尸', 'T3a 装甲丧尸单位生成（1级无成长）');
   const zB = Battle.mkZombie('raider_boss', 0, 5, 1);
-  assert(zB.name==='匪首 ·BOSS' && zB.clsTag==='匪首' && zB.skills.length===2, 'T3b 匪首单位：·BOSS 后缀+匪首标签+双技能');
+  assert(zB.name==='匪首' && zB.clsTag==='匪徒' && zB.star===5 && zB.skills.length===2, 'T3b 匪首单位：⭐5 / 匪徒标签 / 双技能（V455 去 Boss 后缀）');
   assert(Battle.mkZombie('raider_medic', 0, 5, 1).clsTag==='匪徒' && Battle.mkZombie('raider_mg', 0, 5, 1).clsTag==='匪徒', 'T3c 劫掠者单位标签=匪徒');
 
   // ===== T4 寒颤尸冰冻 =====
@@ -100,7 +100,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(html.includes('野外营地、废弃金库与危险度 3+ 区域'), 'T9b 劫掠者出没文案（含野外营地与金库）');
   assert(html.includes("Z.bossType||'behemoth'"), 'T9c 探索界面 Boss 名称按 bossType 显示');
   assert(html.includes('使其冰冻 1 回合'), 'T9d 寒颤尸技能文案');
-  assert(html.includes('Boss 10~12💰'), 'T9e 击杀赏金文案覆盖 Boss');
+  assert(html.includes('⭐5 强敌 10~12💰'), 'T9e 击杀赏金文案覆盖 ⭐5（V455 去 Boss 描述）');
 
   console.log('--- done ---');
   process.exit(0);

@@ -10,8 +10,8 @@ const mkU = (ref, side, hp, zt) => ({ uid:'x'+Math.random(), side, ref, hp, maxH
 (async () => {
   // ===== T1 图鉴赏金区间：普通 1~10，Boss 1~12（V278 匪首 10~12） =====
   const Z = DATA.ZOMBIES;
-  const bad = Object.entries(Z).filter(([k,z])=>!Array.isArray(z.gold) || z.gold[0]<1 || z.gold[1]>(z.boss||z.star===4?12:10) || z.gold[0]>z.gold[1]);
-  assert(bad.length===0, 'T1a 普通敌人赏金 1~10、Boss/4★ 赏金 1~12（匪首 10~12）');
+  const bad = Object.entries(Z).filter(([k,z])=>!Array.isArray(z.gold) || z.gold[0]<1 || z.gold[1]>((z.star||1)>=4?12:10) || z.gold[0]>z.gold[1]);
+  assert(bad.length===0, 'T1a 普通敌人赏金 1~10、⭐4/⭐5 赏金 1~12（匪首 10~12）');
   assert(Z.walker.gold[1]===2 && Z.behemoth.gold[0]===10 && Z.raider_boss.gold[1]===12, 'T1b 难度对应区间：游荡 1~2、暴君 10、匪首上限 12');
 
   // ===== T2 随机取值落在区间内 =====

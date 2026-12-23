@@ -100,7 +100,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(html.includes('野外营地、废弃金库与危险度 3+ 区域'), 'T9b 劫掠者出没文案（含野外营地与金库）');
   assert(html.includes("Z.bossType||'behemoth'"), 'T9c 探索界面 Boss 名称按 bossType 显示');
   assert(html.includes('使其冰冻 1 回合'), 'T9d 寒颤尸技能文案');
-  assert(html.includes('⭐5 强敌 10~12💰'), 'T9e 击杀赏金文案覆盖 ⭐5（V455 去 Boss 描述）');
+  assert(html.includes('5⭐ 强敌 10~12💰'), 'T9e 击杀赏金文案覆盖 5⭐（V455 去 Boss 描述）');
 
   console.log('--- done ---');
   process.exit(0);

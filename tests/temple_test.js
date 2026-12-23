@@ -92,7 +92,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   UI.openZones();
   const zl = elems['zone-list'].innerHTML;
   assert(zl.includes('神庙') && zl.includes('💊 6-11') && zl.includes('🪵 15-21'), 'T8a 探索页神庙卡片：药物 6-11 / 木材 15-21');
-  assert(zl.includes('⭐⭐×3~5') && zl.includes('⭐⭐⭐×3') && zl.includes('⭐⭐⭐⭐×1'), 'T8b 探索页星级配额 2★3~5 / 3★3 / 4★1');
+  assert(zl.includes('2⭐×3~5') && zl.includes('3⭐×3') && zl.includes('4⭐×1'), 'T8b 探索页星级配额 2⭐3~5 / 3⭐3 / 4⭐1');
   UI.wikiTab = 'map'; UI.openWiki();
   const wm = elems['wiki-content'].innerHTML;
   assert(wm.includes('（11 张）') && wm.includes('🛕 神庙'), 'T8c 百科地图页收录神庙且总数为 11 张');

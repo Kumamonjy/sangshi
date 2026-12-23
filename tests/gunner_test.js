@@ -57,7 +57,7 @@ const g = Game.g;
   assert(rowIdx > wiki.indexOf('🍾 酒鬼') && rowIdx < wiki.length-10, 'T5b 归入劫掠者分组（酒鬼之后）');
   UI.wikiTab='map'; UI.openWiki();
   const mapWiki = elems['wiki-content'].innerHTML;
-  assert(mapWiki.includes('星级配额') && mapWiki.includes('⭐⭐⭐×') && !mapWiki.includes('敌人构成'), 'T5c 地图合并表只保留星级配额（V389 删除敌人构成列）');
+  assert(mapWiki.includes('星级配额') && mapWiki.includes('3⭐×') && !mapWiki.includes('敌人构成'), 'T5c 地图合并表只保留星级配额（V389 删除敌人构成列）');
 
   console.log('--- done ---');
   process.exit(0);

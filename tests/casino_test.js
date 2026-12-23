@@ -85,7 +85,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   elems['zone-list'] = mkEl();
   UI.openZones();
   const zl = elems['zone-list'].innerHTML;
-  assert(zl.includes('赌场') && zl.includes('💰 45-75') && zl.includes('⭐⭐⭐⭐×0~1'), 'T8a 探索页出现赌场卡片（实发金币 45-75、4★ 配额 0~1）');
+  assert(zl.includes('赌场') && zl.includes('💰 45-75') && zl.includes('4⭐×0~1'), 'T8a 探索页出现赌场卡片（实发金币 45-75、4⭐ 配额 0~1）');
   UI.wikiTab = 'map'; UI.openWiki();
   const wm = elems['wiki-content'].innerHTML;
   assert(wm.includes('🎰 赌场') && wm.includes('左轮手枪') && wm.includes('70%'), 'T8b 百科地图页含赌场一行、70% 掉率与左轮手枪说明');

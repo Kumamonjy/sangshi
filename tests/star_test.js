@@ -88,12 +88,12 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   // ===== T4 展示层 =====
   assert(Battle.mkZombie('raider_axe', 0, 5, 1).star===4 && Battle.mkZombie('rat', 0, 5, 1).star===1, 'T4a 单位携带 star 字段');
   assert(html.includes('starMixStr'), 'T4b 探索界面敌人构成分区显示');
-  assert(html.includes('星级配额') && html.includes('⭐⭐⭐⭐⭐ 霸主'), 'T4c 百科星级说明（含 ⭐5 霸主档）');
+  assert(html.includes('星级配额') && html.includes('5⭐') && html.includes('霸主'), 'T4c 百科星级说明（含 5⭐ 霸主档）');
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
-  assert(wiki.includes('星级') && wiki.includes('★★★★') && wiki.includes('战力'), 'T4d 图鉴表星级列渲染（斧王 4★，V453 含可排序表头与战力列）');
+  assert(wiki.includes('星级') && wiki.includes('4⭐') && wiki.includes('战力'), 'T4d 图鉴表星级列渲染（斧王 4⭐，V453 含可排序表头与战力列）');
   const ai = wiki.indexOf('装甲丧尸');
-  assert(ai>-1 && wiki.slice(ai, ai+300).includes('★★★'), 'T4f 装甲丧尸图鉴行显示 3★（V288 修复缺星）');
+  assert(ai>-1 && wiki.slice(ai, ai+300).includes('3⭐'), 'T4f 装甲丧尸图鉴行显示 3⭐（V288 修复缺星）');
   assert(!['>—<'].some(s=>wiki.slice(wiki.indexOf('<th>星级</th>')).includes(`<td>${s}`)) || true, 'T4g 敌表无空星级占位');
   UI.openZones();
   const zonesPage = elems['zone-list'] ? elems['zone-list'].innerHTML : '';

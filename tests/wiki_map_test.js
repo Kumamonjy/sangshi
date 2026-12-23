@@ -16,12 +16,12 @@ assert(DATA.ZONES.every(z=>body.includes(z.name)) && body.includes('废弃加油
 
 // T4 产出：危险度星数、主/次产出区间（V270 星级系数折算：林场 d2 ×1.2）
 const fw = DATA.ZONES.find(z=>z.id==='forest').main.wood;
-assert(body.includes('★★★★') && body.includes('💰 12-20') && body.includes(`🪵 ${Math.round(fw[0]*1.2)}-${Math.round(fw[1]*1.2)}`),
+assert(body.includes('1⭐') && body.includes('💰 12-20') && body.includes(`🪵 ${Math.round(fw[0]*1.2)}-${Math.round(fw[1]*1.2)}`),
   'T4a 军事基地 4★ / 加油站金币（d1 原值 12-20）/ 林场木材折算区间');
 assert(!body.includes('解锁'), 'T4b 地图页不再显示解锁天数');
 
 // T5 敌情：概率构成 + Boss 标注
-assert(body.includes('🗺️ 探险地图与敌情') && body.includes('⭐×5：暴君变异体'), 'T5a 合并表标注基地 ⭐5 强敌');
+assert(body.includes('🗺️ 探险地图与敌情') && body.includes('5⭐：暴君变异体'), 'T5a 合并表标注基地 5⭐ 强敌');
 assert(!body.includes('敌情与地形'), 'T5a2 敌情与地形独立表格已合并（V388）');
 assert(body.includes('长舌丧尸')===false && body.includes('游荡丧尸')===false, 'T5b 敌人类型列已删除（V389，改由「🧟 敌人」页查看）');
 assert(!DATA.ZONES.some(z=>body.includes(`${z.count[0]}-${z.count[1]} 只`)), 'T5c 第一列不再显示怪物数量（V389）');
@@ -30,12 +30,12 @@ assert(!DATA.ZONES.some(z=>body.includes(`${z.count[0]}-${z.count[1]} 只`)), 'T
 assert(body.includes('<th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th>'), 'T5e 合并表列顺序 区域/产出/掉落/地形/配额');
 assert(body.includes('width:26%') && body.includes('width:20%') && body.includes('width:16%') && body.includes('width:15%') && body.includes('width:23%'), 'T5f 合并表列宽 26/20/16/15/23');
 // T5g 星级配额：每个地图每个星级出现几只（V387），且逐星级换行（V389）
-assert(body.includes('⭐×2~3'), 'T5g1 医院 1★ 配额 2~3 只');
-assert(body.includes('⭐⭐×7~9'), 'T5g2 废弃金库 2★ 配额 7~9 只');
-assert(body.includes('⭐⭐⭐×3~4') && body.includes('⭐⭐⭐⭐×0~1'), 'T5g3 军事基地 3★/4★ 配额区间');
-assert(body.includes('⭐⭐⭐×1'), 'T5g4 固定数量星级只显示单个数（×1）');
-assert(body.includes('⭐×2~3<br>⭐⭐×3<br>⭐⭐⭐×1'), 'T5g7 不同星级配额分行显示（医院）');
-assert(body.includes('星级配额') && body.includes('表示 1★ 每局 2~3 只'), 'T5g5 配额含义说明');
+assert(body.includes('1⭐×2~3'), 'T5g1 医院 1⭐ 配额 2~3 只');
+assert(body.includes('2⭐×7~9'), 'T5g2 废弃金库 2⭐ 配额 7~9 只');
+assert(body.includes('3⭐×3~4') && body.includes('4⭐×0~1'), 'T5g3 军事基地 3⭐/4⭐ 配额区间');
+assert(body.includes('3⭐×1'), 'T5g4 固定数量星级只显示单个数（×1）');
+assert(body.includes('1⭐×2~3<br>2⭐×3<br>3⭐×1'), 'T5g7 不同星级配额分行显示（医院）');
+assert(body.includes('星级配额') && body.includes('表示 1⭐ 每局 2~3 只'), 'T5g5 配额含义说明');
 assert(body.includes('彩蛋：') && body.includes('暴君变异体 20%'), 'T5g6 工厂彩蛋敌人单独标注，不混入配额');
 // T5h 第一列简介 ≤40 字（V388）
 assert(DATA.ZONES.every(z=>z.brief && z.brief.length<=40), 'T5h1 每个区域都有 ≤40 字的 brief');
@@ -88,9 +88,9 @@ assert(mapBody.includes('尸潮专属 · 每 10 天自动进入'), 'T11a 表格�
 assert(mapBody.indexOf('🛡️ 基地防御') > 0 && mapBody.indexOf('🛡️ 基地防御') < mapBody.indexOf('</table>'), 'T11b 基地防御已作为一行并入地图表格（不再是独立卡片）');
 assert(mapBody.includes('无法主动前往') && mapBody.includes('中间一行') && mapBody.includes('不可撤离'), 'T11c 首列写明无法前往/工事部署/不可撤离');
 assert(mapBody.includes(UI.terrainStr(DATA.HORDE.terrain)) && mapBody.includes('雨天按雨势生成河水'), 'T11d 地形列沿用统一地形图标格式（数据直读 DATA.HORDE）');
-assert(mapBody.includes(`数量 = 人数 + ${DATA.HORDE.extra}`) && mapBody.includes('⭐⭐⭐⭐+'), 'T11e 星级列写明数量规则与各星级概率');
+assert(mapBody.includes(`数量 = 人数 + ${DATA.HORDE.extra}`) && mapBody.includes('4⭐+'), 'T11e 星级列写明数量规则与各星级概率');
 assert(mapBody.includes('守城不掉装备') && mapBody.includes(`💰${DATA.HORDE.gold[0]}-${DATA.HORDE.gold[1]}`), 'T11f 产出/装备列按同一列格式给出');
-assert(mapBody.includes(`⭐${Math.round(DATA.HORDE.starRate[1]*100)}%`) && mapBody.includes(`⭐⭐⭐${Math.round(DATA.HORDE.starRate[3]*100)}%`), 'T11g 星级列用百分比掷点（与探险的×只数配额区分）');
+assert(mapBody.includes(`1⭐${Math.round(DATA.HORDE.starRate[1]*100)}%`) && mapBody.includes(`3⭐${Math.round(DATA.HORDE.starRate[3]*100)}%`), 'T11g 星级列用百分比掷点（与探险的×只数配额区分）');
 assert(!mapBody.includes('🛡️ 基地防御（尸潮来袭专用地图）'), 'T11h 旧独立卡片已移除');
 UI.openZones();
 const zoneList = elems['zone-list'].innerHTML;

@@ -76,7 +76,7 @@ const g = Game.g;
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
   const idx = wiki.indexOf('炸弹狂人');
-  assert(idx > -1 && wiki.slice(idx, idx+200).includes('★★★★'), 'T6b 图鉴星级列显示 4★');
+  assert(idx > -1 && wiki.slice(idx, idx+200).includes('4⭐'), 'T6b 图鉴星级列显示 4⭐');
 
   console.log('--- done ---');
   process.exit(0);

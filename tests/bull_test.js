@@ -97,7 +97,7 @@ const realRandom = Math.random;   // 保存真实随机函数（各 stub 段用�
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
   const idx = wiki.indexOf('蛮牛丧尸');
-  assert(idx > -1 && wiki.slice(idx, idx+200).includes('★★★'), 'T7b 图鉴星级列显示 3★');
+  assert(idx > -1 && wiki.slice(idx, idx+200).includes('3⭐'), 'T7b 图鉴星级列显示 3⭐');
 
   console.log('--- done ---');
   process.exit(0);

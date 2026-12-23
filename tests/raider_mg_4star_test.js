@@ -79,7 +79,7 @@ const Z = id => Battle.zoneDef(DATA.ZONES.find(z=>z.id===id));
   UI.wikiTab='enemy'; UI.openWiki();
   const wh = elems['wiki-content'].innerHTML;
   const i = wh.indexOf('劫掠机枪手');
-  assert(i>-1 && wh.slice(i, i+320).includes('★★★★'), 'T8a 敌人图鉴机枪手显示 ⭐⭐⭐⭐');
+  assert(i>-1 && wh.slice(i, i+320).includes('4⭐'), 'T8a 敌人图鉴机枪手显示 4⭐');
 
   console.log('--- done ---');
   process.exit(0);

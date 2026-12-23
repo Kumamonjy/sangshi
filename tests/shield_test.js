@@ -61,7 +61,7 @@ const g = Game.g;
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
   const idxS = wiki.indexOf('劫掠装甲兵');
-  assert(idxS > -1 && wiki.slice(idxS, idxS+200).includes('★★★'), 'T6b 图鉴星级列显示 3★');
+  assert(idxS > -1 && wiki.slice(idxS, idxS+200).includes('3⭐'), 'T6b 图鉴星级列显示 3⭐');
 
   console.log('--- done ---');
   process.exit(0);

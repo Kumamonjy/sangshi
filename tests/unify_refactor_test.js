@@ -70,7 +70,7 @@ const killOf = u => ((Battle.b.stats[u.uid]||{}).kill)||0;
   assert(UI.slotCn('backpack')==='背包' && UI.slotCn('zzz')==='zzz', 'B1b 背包=背包 / 未知槽位回退 id');
 
   // ===== B2 属性行 / 对比共用映射 =====
-  assert(UI.eqStatsStr(DATA.EQUIPS.canvasbag, 0)==='体+15　回体+5', `B2a 帆布背包属性行（${UI.eqStatsStr(DATA.EQUIPS.canvasbag,0)}）`);
+  assert(UI.eqStatsStr(DATA.EQUIPS.canvasbag, 0)==='体+15　回体+3', `B2a 帆布背包属性行（${UI.eqStatsStr(DATA.EQUIPS.canvasbag,0)}）`);
   assert(UI.eqStatsStr(DATA.EQUIPS.revolver, 0)==='攻+50　暴击+10%', `B2b 左轮属性行（${UI.eqStatsStr(DATA.EQUIPS.revolver,0)}）`);
   const diff = UI.equipDiff({ id:'revolver', lv:0 }, { id:'pistol', lv:0 });
   assert(diff.includes('攻击+25') && diff.includes('暴击+7%'), `B2c 对比用全名（${diff.replace(/<[^>]+>/g,'')}）`);

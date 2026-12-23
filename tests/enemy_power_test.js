@@ -6,7 +6,7 @@ const { Game, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
 
 const P = id => UI.enemyPower(DATA.ZOMBIES[id]);
-const wikiHtml = () => Object.values(elems).map(e=>e.innerHTML||'').join('|');
+const wikiHtml = () => (elems['wiki-content']||{}).innerHTML || '';
 
 // ===== T1 纯面板（无技能敌人 = 公式直算） =====
 assert(P('raider_mug').base===870 && P('raider_mug').bonus===0 && P('raider_mug').total===870, `T1a 劫匪无技能：220+50×5+10×5+1×50+3×50+5×10+50×2=870（${P('raider_mug').base}）`);
@@ -34,7 +34,7 @@ assert(html.includes('横扫千军'), 'T3c 技能列正常渲染');
 UI.zomSort = 'power-desc'; UI.openWiki();
 html = wikiHtml();
 assert(html.includes('战力 ▼'), 'T4a 战力降序表头标记 ▼');
-assert(!html.includes('colspan="14"'), 'T4b 排序视图不再显示分组表头');
+assert(!html.includes('<th>分类</th>') && !html.includes('<th>特性</th>'), 'T4b 表格已删除分类列与特性列');
 assert(html.indexOf('🪓 斧王') < html.indexOf('🧟 游荡丧尸') && html.indexOf('🔫 劫掠机枪手') < html.indexOf('📢 尖啸者'), 'T4c 战力降序：斧王排在游荡丧尸前、机枪手排在尖啸者前');
 assert(html.indexOf('🪓 斧王') < html.indexOf('🔭 劫掠步枪手'), 'T4d 战力降序：斧王 1495 > 步枪手');
 
@@ -51,7 +51,21 @@ assert(UI.zomSort==='power-desc', `T4g 表头点击切换（${UI.zomSort}）`);
 UI.sortZom('power');
 assert(UI.zomSort==='power-asc', 'T4h 再次点击反向');
 UI.zomSort = null; UI.openWiki();
-assert(wikiHtml().includes('colspan="14"') && wikiHtml().includes('🧟 丧尸'), 'T4i 第三次/复位回到分组视图');
+html = wikiHtml();
+assert(html.indexOf('🧟 游荡丧尸') < html.indexOf('🪓 斧王'), 'T4i 取消排序后回到定义顺序（丧尸 → 劫掠者）');
+
+// ===== T5 分类筛选（全部 / 丧尸 / 劫掠者） =====
+assert(html.includes("UI.setZomFilter('all')") && html.includes("UI.setZomFilter('zombie')") && html.includes("UI.setZomFilter('raider')"), 'T5a 顶部三个筛选项');
+UI.zomFilter = 'zombie'; UI.openWiki();
+html = wikiHtml();
+assert(html.includes('🧟 游荡丧尸</b>') && !html.includes('🪓 斧王</b>'), 'T5b 只看丧尸：表格不含劫掠者');
+UI.zomFilter = 'raider'; UI.openWiki();
+html = wikiHtml();
+assert(html.includes('🪓 斧王</b>') && !html.includes('🧟 游荡丧尸</b>'), 'T5c 只看劫掠者：表格不含丧尸');
+UI.zomFilter = 'all'; UI.zomSort = 'power-desc'; UI.openWiki();
+html = wikiHtml();
+assert(html.includes('战力 ▼') && html.includes('🪓 斧王') && html.includes('🧟 游荡丧尸'), 'T5d 筛选与排序可叠加');
+UI.zomFilter = 'all'; UI.zomSort = null; UI.openWiki();
 
 console.log('--- done ---');
 process.exit(0);

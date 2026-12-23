@@ -156,9 +156,10 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   try { UI.wikiTab='enemy'; UI.openWiki(); } catch(e) { console.log('wiki err', e.message); }
   const wikiHtml = Object.keys(elems).some(k=>elems[k].innerHTML && elems[k].innerHTML.includes('腐化医者') && elems[k].innerHTML.includes('腐血仪式'));
   assert(wikiHtml, 'T13 百科丧尸图鉴含腐化医者与技能列');
-  /* V452 图鉴首列新增分类标签：丧尸 / 劫掠者 */
+  /* V454 图鉴改为顶部筛选，删除分类列与特性列 */
   const wikiAll = Object.keys(elems).map(k=>elems[k].innerHTML||'').join('|');
-  assert(wikiAll.includes('<th>分类</th>') && wikiAll.includes('🧟 丧尸</span>') && wikiAll.includes('🗡️ 劫掠者</span>'), 'T13b 敌人图鉴含「分类」列（丧尸 / 劫掠者标签）');
+  assert(wikiAll.includes("UI.setZomFilter('zombie')") && wikiAll.includes("UI.setZomFilter('raider')") && wikiAll.includes("UI.setZomFilter('all')")
+    && !wikiAll.includes('<th>分类</th>') && !wikiAll.includes('<th>特性</th>'), 'T13b 敌人图鉴顶部含全部/丧尸/劫掠者筛选，已删分类列与特性列');
 
   // ---- T14 毒气丧尸：普攻=射程2普通攻击（附1回合毒），技能=自身2格AOE（V407 重构） ----
   const GB = DATA.ZOMBIES.gasbag;

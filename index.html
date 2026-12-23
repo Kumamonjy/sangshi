@@ -4480,7 +4480,9 @@ const UI = {
     if (has(s=>s.stealGold)) bonus += 20;
     return { base, bonus, total: base + bonus };
   },
-  zomSort: null,   // V453 敌人图鉴排序：null=默认（分组）｜'power-desc'｜'power-asc'｜'star-desc'｜'star-asc'
+  zomSort: null,   // V453 敌人图鉴排序：null=默认（定义顺序）｜'power-desc'｜'power-asc'｜'star-desc'｜'star-asc'
+  zomFilter: 'all',   // V454 敌人图鉴筛选：'all' 全部｜'zombie' 丧尸｜'raider' 劫掠者
+  setZomFilter(v){ UI.zomFilter = v; UI.openWiki(); },
   sortZom(kind){
     const cur = UI.zomSort;
     UI.zomSort = kind==='power'
@@ -4769,41 +4771,39 @@ const UI = {
       const txt = list.map(sk=>`<b>${sk.name}</b>（CD ${sk.cd}）：${sk.desc}`).join('<br>');
       return `<tr><td><b>${C.icon} ${C.name}</b></td><td>${C.food} 份/天</td><td>${txt||'无'}</td></tr>`;
     }).join('');
-    /* V452 敌人图鉴首列增加「分类」标签（丧尸 / 劫掠者），与分组表头呼应 */
-    const speciesTag = Z => (Z.species||'zombie')==='raider'
-      ? '<span class="tag red">🗡️ 劫掠者</span>' : '<span class="tag green">🧟 丧尸</span>';
+    /* V454 敌人表：删去分类列与特性列，改用上方「全部 / 丧尸 / 劫掠者」筛选（与排序叠加） */
     const zomRow = ([k,Z])=>{
       const b = Z.base;
       const zsk = Z.skills || (Z.skill ? [Z.skill] : []);
       const skTxt = zsk.map(sk=>`<b>${sk.name}</b>：${sk.desc}`).join('<br>') || '—';
       const P = UI.enemyPower(Z);
-      return `<tr><td>${speciesTag(Z)}</td><td><b>${Z.icon} ${Z.name}</b></td><td>${Z.star?`<span style="color:var(--yellow)">${'★'.repeat(Z.star)}</span>`:(Z.boss?'<span class="tag yellow">BOSS</span>':'—')}</td><td><b style="color:var(--green2)" title="面板 ${P.base} + 技能 ${P.bonus}">${P.total}</b></td><td>${b.maxHp}</td><td>${b.atk}</td><td>${b.def}</td><td>${b.move}</td><td>${b.range}</td><td>✨${b.critRate}% / 💥${b.critDmg}%</td><td><b style="color:var(--yellow)">${Z.exp||15}</b></td><td><b style="color:var(--yellow)">${Z.gold?Z.gold[0]+'~'+Z.gold[1]:'1'}💰</b></td><td>${Z.desc}</td><td>${skTxt}</td></tr>`;
+      return `<tr><td><b>${Z.icon} ${Z.name}</b></td><td>${Z.star?`<span style="color:var(--yellow)">${'★'.repeat(Z.star)}</span>`:(Z.boss?'<span class="tag yellow">BOSS</span>':'—')}</td><td><b style="color:var(--green2)" title="面板 ${P.base} + 技能 ${P.bonus}">${P.total}</b></td><td>${b.maxHp}</td><td>${b.atk}</td><td>${b.def}</td><td>${b.move}</td><td>${b.range}</td><td>✨${b.critRate}% / 💥${b.critDmg}%</td><td><b style="color:var(--yellow)">${Z.exp||15}</b></td><td><b style="color:var(--yellow)">${Z.gold?Z.gold[0]+'~'+Z.gold[1]:'1'}💰</b></td><td>${skTxt}</td></tr>`;
     };
     const zomGroups = [
       ['zombie','🧟 丧尸','成群出没的变异体，是末日的主要威胁'],
       ['raider','🗡️ 劫掠者','落草为寇的人类匪帮，觊觎幸存者的物资（出没于野外营地、废弃金库与危险度 3+ 区域）'],
     ];
-    /* V453 默认按分组展示；点击「星级 / 战力」表头可切换全局排序（组头仅默认视图显示） */
-    const zomRows = (()=>{
-      if (!UI.zomSort) {
-        return zomGroups.map(([sp,label,tip])=>{
-          const list = Object.entries(DATA.ZOMBIES).filter(([k,Z])=>(Z.species||'zombie')===sp);
-          if (!list.length) return '';
-          return `<tr><td colspan="14" style="text-align:left;background:rgba(255,255,255,.07)"><b>${label}</b> <span style="color:var(--txt2);font-size:11px">${tip}</span></td></tr>` + list.map(zomRow).join('');
-        }).join('');
-      }
-      const starOf = Z => Z.boss ? 5 : (Z.star||1);
-      const powOf = ([k,Z]) => UI.enemyPower(Z).total;
-      const arr = Object.entries(DATA.ZOMBIES).slice();
+    const speciesOf = Z => Z.species || 'zombie';
+    const starOf = Z => Z.boss ? 5 : (Z.star||1);
+    const powOf = ([k,Z]) => UI.enemyPower(Z).total;
+    const zomAll = Object.entries(DATA.ZOMBIES);
+    const zomArr = zomAll.filter(([k,Z])=> UI.zomFilter==='all' || speciesOf(Z)===UI.zomFilter);
+    if (UI.zomSort) {
       if (UI.zomSort.startsWith('power')) {
         const d = UI.zomSort==='power-desc';
-        arr.sort((a,b)=> d ? (powOf(b)-powOf(a) || starOf(b[1])-starOf(a[1])) : (powOf(a)-powOf(b) || starOf(a[1])-starOf(b[1])));
+        zomArr.sort((a,b)=> d ? (powOf(b)-powOf(a) || starOf(b[1])-starOf(a[1])) : (powOf(a)-powOf(b) || starOf(a[1])-starOf(b[1])));
       } else {
         const d = UI.zomSort==='star-desc';
-        arr.sort((a,b)=> d ? (starOf(b[1])-starOf(a[1]) || powOf(b)-powOf(a)) : (starOf(a[1])-starOf(b[1]) || powOf(b)-powOf(a)));
+        zomArr.sort((a,b)=> d ? (starOf(b[1])-starOf(a[1]) || powOf(b)-powOf(a)) : (starOf(a[1])-starOf(b[1]) || powOf(b)-powOf(a)));
       }
-      return arr.map(zomRow).join('');
-    })();
+    }
+    const zomRows = zomArr.map(zomRow).join('') || '<tr><td colspan="12" style="color:var(--txt2)">该分类暂无敌人</td></tr>';
+    const zomBar = [['all','全部'],['zombie','🧟 丧尸'],['raider','🗡️ 劫掠者']].map(([v,nm])=>{
+      const cnt = v==='all' ? zomAll.length : zomAll.filter(([k,Z])=>speciesOf(Z)===v).length;
+      const on = UI.zomFilter===v;
+      return `<button class="btn small" onclick="UI.setZomFilter('${v}')" style="margin:0 6px 6px 0;${on?'background:linear-gradient(180deg,#5c7d2e,#486522);border-color:#7a9a44;color:#eef3dd;font-weight:bold':''}">${nm} ${cnt}</button>`;
+    }).join('');
+    const zomTip = zomGroups.filter(g=>UI.zomFilter==='all'||g[0]===UI.zomFilter).map(g=>`${g[1]}：${g[2]}`).join('<br>');
     const sortMark = k => UI.zomSort===k+'-desc' ? ' ▼' : UI.zomSort===k+'-asc' ? ' ▲' : ' ↕';
     const terRows = Object.entries(DATA.TERRAIN).filter(([k,t])=>t.desc||k==='plain').map(([k,t])=>
       `<tr><td><b>${terrainIcon(t)||'⬜'} ${t.name}</b></td><td>${t.desc||'无特殊效果'}</td></tr>`).join('');
@@ -4930,8 +4930,10 @@ const UI = {
       </div>`;
     const secZombie = `
       <div class="wiki-sec panel"><h4>⚔️ 敌人图鉴</h4>
-        <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:7%"><col style="width:6%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:4%"><col style="width:4%"><col style="width:4%"><col style="width:7%"><col style="width:4%"><col style="width:5%"><col style="width:19%"><col style="width:20%"></colgroup><tr><th>分类</th><th>类型</th><th onclick="UI.sortZom('star')" style="cursor:pointer;white-space:nowrap">星级${sortMark('star')}</th><th onclick="UI.sortZom('power')" style="cursor:pointer;white-space:nowrap">战力${sortMark('power')}</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>特性</th><th>技能</th></tr>${zomRows}</table></div>
-        <div class="wiki-p" style="margin-top:4px">· 点表头「星级 / 战力」可切换排序（再点反向，第三次回到分组视图）；👉 表格可<b>左右滑动</b><br>
+        <div style="margin-bottom:6px">${zomBar}</div>
+        <div class="wiki-p" style="margin:0 0 6px">${zomTip}</div>
+        <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:10%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:5%"><col style="width:5%"><col style="width:9%"><col style="width:5%"><col style="width:7%"><col style="width:29%"></colgroup><tr><th>类型</th><th onclick="UI.sortZom('star')" style="cursor:pointer;white-space:nowrap">星级${sortMark('star')}</th><th onclick="UI.sortZom('power')" style="cursor:pointer;white-space:nowrap">战力${sortMark('power')}</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>技能</th></tr>${zomRows}</table></div>
+        <div class="wiki-p" style="margin-top:4px">· 点表头「星级 / 战力」可切换排序（再点反向，第三次回到默认顺序）；👉 表格可<b>左右滑动</b><br>
         · <b>战力</b>（展示值，不参与战斗）= <b>生命×1 + 攻击×5 + 防御×5 + 射程×50 + 移速×50 + 暴击率×10 +（暴伤−100）×2</b>，再按技能追加修正（每类只计一次）：群体 +50 / 冲锋 +30 / 召唤 +100 / 治疗 +60 / 自爆 +70 / 控制 +30 / 自身强化 +20 / 偷取 +20；悬停战力数字可看「面板 + 技能」拆分</div>
         <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）。各区域的敌人构成、数量与 Boss 见「🗺️ 地图」页。</div>
         <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>：按强度分为 ⭐ 炮灰 / ⭐⭐ 主力 / ⭐⭐⭐ 精英 / ⭐⭐⭐⭐ 王牌四档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人，Boss 不参与分星。</div>

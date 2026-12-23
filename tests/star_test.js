@@ -91,7 +91,7 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   assert(html.includes('星级配额') && html.includes('BOSS'), 'T4c 百科星级说明 + 图鉴 Boss 独立标签');
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
-  assert(wiki.includes('<th>星级</th>') && wiki.includes('★★★★'), 'T4d 图鉴表星级列渲染（斧王 4★）');
+  assert(wiki.includes('星级') && wiki.includes('★★★★') && wiki.includes('战力'), 'T4d 图鉴表星级列渲染（斧王 4★，V453 含可排序表头与战力列）');
   const ai = wiki.indexOf('装甲丧尸');
   assert(ai>-1 && wiki.slice(ai, ai+300).includes('★★★'), 'T4f 装甲丧尸图鉴行显示 3★（V288 修复缺星）');
   assert(!['>—<'].some(s=>wiki.slice(wiki.indexOf('<th>星级</th>')).includes(`<td>${s}`)) || true, 'T4g 敌表无空星级占位');

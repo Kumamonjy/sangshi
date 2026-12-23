@@ -21,8 +21,8 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(LI.skills && LI.skills[0].name==='长舌捆绑' && LI.skills[0].shape==='target' && LI.skills[0].mult===1.2 && LI.skills[0].range===3 && LI.skills[0].root && LI.skills[0].root.turns===1, 'T1b 长舌丧尸「长舌捆绑」单体1.2x射程3+禁锢1回合');
   assert(SA.skills && SA.skills[0].name==='狂暴撕咬' && SA.skills[0].mult===1.6 && SA.skills[0].selfStrong===2, 'T1c 凶猛丧尸「狂暴撕咬」1.6x+强力');
   assert(BE.skills && BE.skills[0].name==='毁灭重击' && BE.skills[0].mult===1.8 && BE.skills[0].range===2, 'T1d 暴君「毁灭重击」1.8x 射程2');
-  assert(WI && WI.name==='腐化医者' && WI.icon==='🧪' && WI.base.maxHp===240 && WI.base.atk===30 && WI.base.move===2 && WI.star===2
-    && WI.skills[0].name==='腐血仪式' && WI.skills[0].type==='heal' && WI.skills[0].mult===1.5 && WI.skills[0].range===2 && WI.skills[0].includeSelf && WI.skills[0].cd===3, 'T1e 腐化医者定义（240❤️（V347）/30⚔️/移速2/2★（V347），腐血仪式 heal1.5x range2 CD3 含自己）');
+  assert(WI && WI.name==='腐化医者' && WI.icon==='🧪' && WI.base.maxHp===240 && WI.base.atk===40 && WI.base.range===2 && WI.base.move===2 && WI.star===2
+    && WI.skills[0].name==='腐血仪式' && WI.skills[0].type==='heal' && WI.skills[0].mult===1.5 && WI.skills[0].range===2 && WI.skills[0].includeSelf && WI.skills[0].cd===3, 'T1e 腐化医者定义（240❤️（V347）/攻40·射程2（V452）/移速2/2★，腐血仪式 heal1.5x range2 CD3 含自己）');
   const SK = DATA.ZOMBIES.shrieker.skill;
   assert(SK.type==='summon' && SK.summonType==='walker' && SK.summonCount===2 && SK.summonCap===undefined && SK.requireHpLost && SK.cd===5, 'T1f 尖啸通用化字段（summon/walker/2只/无上限/需受伤）');
   const P = id => DATA.ZONES.find(z=>z.id===id).pool;
@@ -47,16 +47,17 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(ally0.stamina===st0-20, 'T3b 我方 paySkillCost 照常扣体力');
 
   // ---- T4 witch 治疗受伤同伴（受伤同伴价值 > 普攻）----
-  const a1 = mkAllyAt('soldier','乙', 5, 5);
+  const a1 = mkAllyAt('soldier','乙', 5, 1);
   const wk = Battle.mkZombie('walker', 5, 6, 1);   // witch 相邻的受伤同伴
   const wi = Battle.mkZombie('witch', 5, 7, 1);
-  a1.hp = 100;   // 重伤玩家作为普攻候选（witch 打不着：距离2 > 射程1）
+  a1.hp = 100;   // 重伤玩家作为普攻候选（V452 witch 射程2：放到距离6，打不着）
   wk.hp = wk.maxHp - 100;
   freshBattle([a1], [wk, wi]);
   let plan = Battle.aiPlanZombie(wi, Battle.b.units.filter(x=>x.side==='ally'&&x.hp>0));
   assert(plan && plan.act.type==='heal' && plan.act.target===wk, `T4a witch 选择治疗受伤同伴（${plan&&plan.act.type}）`);
   await Battle.zombieAct(wi);
-  assert(wk.hp === wk.maxHp-100+45, `T4b 治疗 150%×30=45 生效（${wk.hp} vs ${wk.maxHp-100+45}）`);
+  const healExp = wk.maxHp-100+Math.round(1.5*wi.atk);
+  assert(wk.hp === healExp, `T4b 治疗 150%×${wi.atk}=${Math.round(1.5*wi.atk)} 生效（${wk.hp} vs ${healExp}）`);
   assert(wi.cds['腐血仪式']===3, 'T4c 腐血仪式进入 CD3');
   assert(a1.hp===100, 'T4d 未误伤玩家');
 
@@ -155,6 +156,9 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   try { UI.wikiTab='enemy'; UI.openWiki(); } catch(e) { console.log('wiki err', e.message); }
   const wikiHtml = Object.keys(elems).some(k=>elems[k].innerHTML && elems[k].innerHTML.includes('腐化医者') && elems[k].innerHTML.includes('腐血仪式'));
   assert(wikiHtml, 'T13 百科丧尸图鉴含腐化医者与技能列');
+  /* V452 图鉴首列新增分类标签：丧尸 / 劫掠者 */
+  const wikiAll = Object.keys(elems).map(k=>elems[k].innerHTML||'').join('|');
+  assert(wikiAll.includes('<th>分类</th>') && wikiAll.includes('🧟 丧尸</span>') && wikiAll.includes('🗡️ 劫掠者</span>'), 'T13b 敌人图鉴含「分类」列（丧尸 / 劫掠者标签）');
 
   // ---- T14 毒气丧尸：普攻=射程2普通攻击（附1回合毒），技能=自身2格AOE（V407 重构） ----
   const GB = DATA.ZOMBIES.gasbag;

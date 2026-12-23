@@ -1,4 +1,4 @@
-/* V243 毒刺丧尸（高阶）：HP200/攻70/防10/移3/射3/暴10%/暴伤180%；技能「毒刺飞射」直线3格 80% 穿刺伤害+中毒2回合，CD4；
+/* V243 毒刺丧尸（高阶）：HP230（V452 由 200 上调）/攻70/防10/移3/射3/暴10%/暴伤180%；技能「毒刺飞射」直线3格 80% 穿刺伤害+中毒2回合，CD4；
    分布：所有 3★+ 区域（工厂 5 / 商业街 4 / 军事基地 6），百科敌人图鉴自动收录 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
@@ -10,7 +10,7 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
   // ===== T1 定义 =====
   const S = DATA.ZOMBIES.sting;
   assert(S && S.name==='毒刺丧尸' && S.icon==='🦂', 'T1a 毒刺丧尸定义（高阶变异体）');
-  assert(S.base.maxHp===200 && S.base.atk===70 && S.base.def===10 && S.base.move===3 && S.base.range===3, 'T1b 200❤️/70⚔️/10🛡️/移3/射3');
+  assert(S.base.maxHp===230 && S.base.atk===70 && S.base.def===10 && S.base.move===3 && S.base.range===3, 'T1b 230❤️（V452 由 200 上调）/70⚔️/10🛡️/移3/射3');
   assert(S.base.critRate===10 && S.base.critDmg===180, 'T1c 暴击率 10% / 暴伤 180%');
   const sk = S.skills && S.skills[0];
   assert(sk && sk.name==='毒刺飞射' && sk.shape==='line' && sk.lineLen===3 && sk.mult===0.8 && sk.cd===4 && sk.cost===0, 'T1d 毒刺飞射：直线 3 格 80% 无消耗 CD4');
@@ -19,9 +19,9 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
 
   // ===== T2 mkZombie 派生：Lv1 = 基础值，Lv3 = +20% =====
   const z1 = Battle.mkZombie('sting', 5, 5, 1);
-  assert(z1.maxHp===200 && z1.atk===70 && z1.def===10 && z1.range===3 && z1.move===3 && z1.critRate===10 && z1.critDmg===180, 'T2a Lv1 属性 = 基础值');
+  assert(z1.maxHp===230 && z1.atk===70 && z1.def===10 && z1.range===3 && z1.move===3 && z1.critRate===10 && z1.critDmg===180, 'T2a Lv1 属性 = 基础值（230❤️）');
   const z3 = Battle.mkZombie('sting', 5, 6, 3);
-  assert(z3.maxHp===240 && z3.atk===84 && z3.def===12, 'T2b Lv3 = 基础值 +20%（240/84/12）');
+  assert(z3.maxHp===276 && z3.atk===84 && z3.def===12, 'T2b Lv3 = 基础值 +20%（276/84/12）');
   assert(z3.skills.length===1 && z3.skills[0].name==='毒刺飞射', 'T2c 技能随单位派生');
 
   // ===== T3 分布：仅 3★+ 区域（厂5/街4/基5），d1/d2 区域无 =====
@@ -83,7 +83,7 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
   // ===== T8 百科敌人图鉴自动收录 =====
   UI.wikiTab='enemy'; UI.openWiki();
   const wiki = elems['wiki-content'].innerHTML;
-  assert(wiki.includes('毒刺丧尸') && wiki.includes('毒刺飞射') && wiki.includes('200'), 'T8 百科丧尸图鉴含毒刺丧尸与毒刺飞射');
+  assert(wiki.includes('毒刺丧尸') && wiki.includes('毒刺飞射') && wiki.includes('230'), 'T8 百科丧尸图鉴含毒刺丧尸与毒刺飞射（生命 230）');
 
   console.log('--- done ---');
   process.exit(0);

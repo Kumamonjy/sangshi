@@ -1,4 +1,4 @@
-/* V428 4★ 丧尸「腐蚀喷吐者」🦠：HP200 / 攻45 / 防50 / 射程4 / 移速2；
+/* V428 4★ 丧尸「腐蚀喷吐者」🦠：HP270（V452 由 200 上调）/ 攻70 / 防10 / 射程4 / 移速2；
    技能「腐蚀喷流」直线 4 格 110% + 中毒2回合，命中格残毒气2回合，CD4；沿途石头溶解、爆炸桶全部引爆 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
@@ -18,7 +18,7 @@ const SK = () => DATA.ZOMBIES.acidspitter.skills[0];
   // ===== T1 面板与星级 =====
   const Z = DATA.ZOMBIES.acidspitter;
   assert(Z && Z.name==='腐蚀喷吐者' && Z.icon==='🦠' && Z.species==='zombie', 'T1a 定义（丧尸）');
-  assert(Z.base.maxHp===200 && Z.base.atk===70 && Z.base.def===10 && Z.base.range===4 && Z.base.move===2, 'T1b HP200/攻70/防10/射程4/移速2（V434 防50→10、攻45→70）');
+  assert(Z.base.maxHp===270 && Z.base.atk===70 && Z.base.def===10 && Z.base.range===4 && Z.base.move===2, 'T1b HP270/攻70/防10/射程4/移速2（V434 防50→10、攻45→70；V452 生命 200→270）');
   assert(Z.star===4, 'T1c 归入 4★ 敌种');
 
   // ===== T2 技能参数 =====

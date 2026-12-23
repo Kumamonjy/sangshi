@@ -13,7 +13,7 @@ const g = Game.g;
   assert(b.maxHp===320 && b.atk===55 && b.def===25 && b.move===2 && b.range===1, 'T1b 高血量防御近战：320❤️/55⚔️/25🛡️/移2/射程1');
   const sk = S.skills[0];
   assert(sk.name==='破盾猛击' && sk.shape==='target' && sk.range===1 && sk.mult===1.3 && sk.cd===3, 'T1c 破盾猛击：130% CD3');
-  assert(S.exp===24 && S.gold[0]===5 && S.gold[1]===8, 'T1d exp24 / 赏金 5~8💰');
+  assert(S.exp===24 && S.gold[0]===6 && S.gold[1]===9, 'T1d exp24 / 赏金 6~9💰（V458 收益对齐 3⭐ 档）');
   assert(DATA.ZOMBIES.raider_mug.star===2 && DATA.ZOMBIES.raider_snatcher.star===2, 'T1e 劫匪/绑匪降 ⭐2');
 
   // ===== T2 投放（池总和均 100） =====

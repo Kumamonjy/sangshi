@@ -13,7 +13,7 @@ assert(P('raider_mug').base===870 && P('raider_mug').bonus===0 && P('raider_mug'
 assert(P('behemoth').base===1510 && P('behemoth').total===1510, `T1b 暴君：510+100×5+20×5+2×50+3×50+5×10+50×2=1510（${P('behemoth').base}）`);
 
 // ===== T2 技能修正 =====
-assert(P('shrieker').base===650 && P('shrieker').bonus===100 && P('shrieker').total===750, `T2a 尖啸者：召唤 +100（${P('shrieker').base}+${P('shrieker').bonus}）`);
+assert(P('shrieker').base===775 && P('shrieker').bonus===100 && P('shrieker').total===875, `T2a 尖啸者：召唤 +100（${P('shrieker').base}+${P('shrieker').bonus}）`);
 assert(P('acidspitter').base===1120 && P('acidspitter').bonus===80 && P('acidspitter').total===1200, `T2b 腐蚀喷吐者：直线 +50 / 中毒 +30（${P('acidspitter').total}）`);
 assert(P('raider_axe').base===1445 && P('raider_axe').bonus===50 && P('raider_axe').total===1495, `T2c 斧王：sweep2 群体 +50（${P('raider_axe').total}）`);
 assert(P('walker').bonus===30 && P('walker').total===705, `T2d 游荡丧尸：流血 +30（${P('walker').total}）`);

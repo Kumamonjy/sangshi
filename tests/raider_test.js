@@ -29,7 +29,7 @@ function mkB(units){
   // ===== T3 暴徒定义 + 击晕 =====
   const thug = DATA.ZOMBIES.raider_thug;
   const tb = thug.base;
-  assert(tb.maxHp===220 && tb.atk===55 && tb.def===10 && tb.range===1 && tb.move===3, 'T3a 暴徒：220/55/10/射程1/移速3');
+  assert(tb.maxHp===200 && tb.atk===50 && tb.def===10 && tb.range===1 && tb.move===3, 'T3a 暴徒：200/50/10/射程1/移速3（V458 下调至 2⭐ 档）');
   assert(tb.critRate===10 && tb.critDmg===180, 'T3b 暴徒：暴击 10% / 暴伤 180%');
   const stunSk = thug.skills[0];
   assert(stunSk.name==='击晕' && stunSk.shape==='target' && stunSk.range===1, 'T3c 击晕：1 格单体');

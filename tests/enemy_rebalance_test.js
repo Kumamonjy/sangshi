@@ -66,7 +66,7 @@ const ally = (uid,r,c) => Battle.mkAlly({ uid, name:'幸存者'+uid, cls:'civili
   assert(DK.skills[0].burn.turns===2 && DK.skills[0].fire.turns===2, 'T5c 燃烧 2 / 火焰 2 不变');
 
   // ===== T6 尖啸者收益 / 毒气丧尸移速 =====
-  assert(Z.shrieker.exp===27 && Z.shrieker.gold[0]===5 && Z.shrieker.gold[1]===7, 'T6a 尖啸者经验 20→27、赏金 5~7');
+  assert(Z.shrieker.exp===24 && Z.shrieker.gold[0]===6 && Z.shrieker.gold[1]===8, 'T6a 尖啸者经验 24、赏金 6~8（V458 收益对齐 3⭐ 档）');
   assert(Z.gasbag.base.move===2, 'T6b 毒气丧尸移速 1→2');
   assert(Z.gasbag.base.range===2 && Z.gasbag.base.atk===35, 'T6c 毒气丧尸射程/攻击不变');
 

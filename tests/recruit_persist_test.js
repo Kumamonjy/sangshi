@@ -53,6 +53,29 @@ let g = Game.g;
   assert(!/if \(!Recruit\.candidates\.length\) Recruit\.rollCandidates/.test(html), 'T7a 无「空列表自动补充」');
   assert(html.includes('g.recruitCandidates'), 'T7b 候选名单持久化到 g');
 
+  // ===== T8 V476 定向播报：指定职业刷 3 名同职业 =====
+  assert(DATA.RADIO && DATA.RADIO.count===3 && DATA.RADIO.refreshCost===20 && DATA.RADIO.targetedCost===60, 'T8a 播报配置 3 人 / 20💰 / 定向 60💰');
+  UI.openRecruit();
+  const tEl = elems['recruit-target'] ? elems['recruit-target'].innerHTML : '';
+  assert((tEl.match(/Recruit\.targetedBroadcast\(/g)||[]).length === Object.keys(DATA.CLASSES).length, 'T8b 定向播报模块列出全部职业按钮');
+  assert(html.includes('id="recruit-target"'), 'T8c 定向播报模块在广播站页面内');
+  assert(/幸存者招募[\s\S]*Recruit\.refreshCandidates\(\)/.test(html) && !/topbar[^\n]*Recruit\.refreshCandidates/.test(html), 'T8d 普通播报按钮已移入招募模块（不再在顶栏）');
+  g.res.gold = 500;
+  Recruit.targetedBroadcast('chef');
+  assert(g.res.gold === 440 && g.recruitCandidates.length === 3, 'T8e 定向播报扣 60💰 并刷新 3 名');
+  assert(g.recruitCandidates.every(c=>c.cls==='chef'), 'T8f 三名候选者全为指定职业（厨师）');
+  assert(new Set(g.recruitCandidates.map(c=>c.name)).size === 3, 'T8g 同批名字互不重复');
+  Recruit.targetedBroadcast('soldier');
+  assert(g.recruitCandidates.every(c=>c.cls==='soldier'), 'T8h 换职业定向播报会覆盖名单');
+  // 入队价格仍按职业招募价，与定向播报价无关
+  const gold1 = g.res.gold, n1 = g.chars.length;
+  Recruit.hire(0);
+  assert(g.chars.length === n1+1 && g.res.gold === gold1-DATA.CLASSES.soldier.price, 'T8i 招募入队按职业招募价结算');
+  g.res.gold = 59;
+  const before = g.recruitCandidates.map(c=>c.name).join(',');
+  Recruit.targetedBroadcast('chef');
+  assert(g.res.gold === 59 && g.recruitCandidates.map(c=>c.name).join(',') === before, 'T8j 金币不足 60 时拒绝且名单不变');
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e=>{ console.error('TEST ERROR:', e.stack||e.message); process.exit(1); });

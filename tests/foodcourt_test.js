@@ -73,7 +73,7 @@ const foodHtml = elems['wiki-content'].innerHTML;
 assert(foodHtml.includes('🍞 食品') && foodHtml.includes('面包') && foodHtml.includes('罐头') && !foodHtml.includes('绷带'), 'T6c 食品页签只列面包/罐头');
 // V468：食品不再写「消耗品 · 不提供属性」，获取途径也不列制造体力
 assert(!foodHtml.includes('不提供属性'), 'T6e 食品说明不再写「消耗品 · 不提供属性」');
-assert(foodHtml.includes('厨房烤面包') && foodHtml.includes('1🍞') && !foodHtml.includes('10⚡'), 'T6f 食品获取途径只列材料，不显示制造体力');
+assert(foodHtml.includes('厨房烤面包') && foodHtml.includes('2🍞') && !foodHtml.includes('10⚡'), 'T6f 食品获取途径只列材料（2🍞），不显示制造体力');
 assert(UI.equipDesc(DATA.EQUIPS.bread).startsWith('<b>吃面包</b>'), 'T6g 面包说明以技能段开头（通用说明已剥离）');
 assert(UI.equipDesc(DATA.EQUIPS.bandage).includes('绷带'), 'T6h 非食品消耗品说明不受影响');
 UI.wikiEquipSlot='item'; UI.openWiki();

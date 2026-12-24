@@ -24,7 +24,7 @@ const g = Game.g;
   assert(p.includes('厨子阿福'), 'T1c 首屏一行状态显示厨师');
   UI.openKitchenModal();
   let mh = elems['modal-body'].innerHTML;
-  assert(mh.includes('烤面包') && mh.includes('1🍞'), 'T1d 弹窗含烤面包行与成本');
+  assert(mh.includes('烤面包') && mh.includes('2🍞'), 'T1d 弹窗含烤面包行与成本');
   assert(mh.includes('厨子阿福') && mh.includes('👨‍🍳'), 'T1e 弹窗显示当值厨师');
   UI.closeModal();
 

@@ -29,7 +29,7 @@ const [s1, s2] = g.chars;
   const food0 = g.res.food, st0 = cook.stamina, bagB0 = Game.bagCount ? Game.bagCount('bread') : g.bagInst.filter(e=>e.id==='bread').length;
   Game.cookBread();
   const bagB1 = g.bagInst.filter(e=>e.id==='bread').length;
-  assert(g.res.food===food0-1 && cook.stamina===st0-10, `T3a 烤面包消耗 1 食物 + 10⚡（${g.res.food}/${cook.stamina}）`);
+  assert(g.res.food===food0-2 && cook.stamina===st0-10, `T3a 烤面包消耗 2 食物 + 10⚡（${g.res.food}/${cook.stamina}）`);
   // V467 厨房制造体力由 DATA.KITCHEN.cookStamina 统一决定：即使配置里写了别的值，也固定 10
   const P = DATA.PRODUCE.bread, keep = P.stamina;
   P.stamina = 99;
@@ -39,7 +39,7 @@ const [s1, s2] = g.chars;
   // 拒绝：体力不足
   cook.stamina = 5;
   Game.cookBread();
-  assert(g.res.food===food0-1 && g.bagInst.filter(e=>e.id==='bread').length===bagB1, 'T3c 厨师体力<10 拒绝');
+  assert(g.res.food===food0-2 && g.bagInst.filter(e=>e.id==='bread').length===bagB1, 'T3c 厨师体力<10 拒绝');
   cook.stamina = st0;
   // 拒绝：食物不足
   g.res.food = 0;

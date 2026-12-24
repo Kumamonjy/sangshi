@@ -48,7 +48,7 @@ assert(C && C.name==='罐头' && C.icon==='🥫' && C.slot==='item' && C.consuma
 assert(C.campUse.st===35, 'T4b 营地使用 +35⚡');
 assert(C.skill.regenAmt===35 && C.skill.includeSelf && C.skill.type==='regen', 'T4c 技能「开罐充饥」：1 格内友方 +35⚡（含自己）');
 assert(!DATA.RECIPES.some(r=>r.id==='cannedfood') && !DATA.PRODUCE.cannedfood, 'T4d 不可打造 / 不可生产（仅地图产出）');
-assert(JSON.stringify(Z.searchDrop)===JSON.stringify({ids:'cannedfood', rate:0.25}), 'T4e 搜索发现 25%');
+assert(JSON.stringify(Z.searchDrop)===JSON.stringify({ids:'cannedfood', rate:0.15}), 'T4e 搜索发现 15%（V466）');
 assert(JSON.stringify(Z.crateSpecial)===JSON.stringify({ids:'cannedfood', rate:0.20}), 'T4f 物资箱 20%');
 assert(!DATA.TOP_EQUIPS.includes('cannedfood'), 'T4g 消耗品不进顶级装备分层表');
 Game.addEquip('cannedfood', 2);
@@ -58,7 +58,7 @@ assert((g.bagInst||[]).filter(e=>e.id==='cannedfood').length===2, 'T4h 可获得
 UI.wikiTab='map'; UI.openWiki();
 const mapHtml = elems['wiki-content'].innerHTML;
 assert(mapHtml.includes('🍜 美食城') && mapHtml.includes('🍞 24-36'), 'T5a 地图页收录美食城与实发区间');
-assert(mapHtml.includes('搜索 <b>25%</b> 得罐头') && mapHtml.includes('物资箱 <b>20%</b> 开出罐头'), 'T5b 地图页写明罐头获取途径');
+assert(mapHtml.includes('搜索 <b>15%</b> 得罐头') && mapHtml.includes('物资箱 <b>20%</b> 开出罐头'), 'T5b 地图页写明罐头获取途径');
 assert(mapHtml.includes('20%</b> 全类型装备'), 'T5c 装备掉落列显示 20% 全类型');
 UI.wikiTab='equip'; UI.openWiki();
 const eqHtml = elems['wiki-content'].innerHTML;

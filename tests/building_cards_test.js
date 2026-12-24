@@ -25,9 +25,11 @@ const g = Game.g;
   assert(p.includes('厨子阿福'), 'T1c 首屏一行状态显示厨师');
   UI.openKitchenModal();
   let mh = elems['modal-body'].innerHTML;
-  // V475 一个「生产」入口 → 弹窗内多种食物（每种各一行按钮）
-  assert(mh.includes('烤面包') && mh.includes('做甜品') && mh.includes('做蛋糕'), 'T1d 生产弹窗列出多种可制造食物');
+  // V475 一个「生产」入口 → 弹窗内多种食物（V478：行文案「材料 → 恢复效果」，右侧统一「制作」）
+  assert(mh.includes('面包') && mh.includes('甜品') && mh.includes('蛋糕'), 'T1d 生产弹窗列出多种可制造食物');
   assert(mh.includes('2🍞') && mh.includes('3🍞') && mh.includes('5🍞'), 'T1d2 各行显示各自材料成本');
+  assert(mh.includes('→ 恢复 20⚡') && mh.includes('→ 恢复 15⚡ + 30❤️') && mh.includes('→ 恢复 30⚡ + 50❤️'), 'T1d3 各行显示恢复效果');
+  assert((mh.match(/>制作<\/button>/g)||[]).length === 3, 'T1d4 右侧按钮统一为「制作」');
   assert(mh.includes('厨子阿福') && mh.includes('👨‍🍳'), 'T1e 弹窗显示当值厨师');
   UI.closeModal();
 

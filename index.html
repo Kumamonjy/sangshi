@@ -804,13 +804,12 @@ button:disabled { opacity:.45; cursor:not-allowed; }
     <div class="topbar"><button class="back" onclick="UI.backHome()">←</button><h2>广播站</h2><div class="spacer"></div></div>
     <div class="page">
       <div class="panel"><h3>📻 广播站</h3><div class="wiki-p">营地与外界的唯一联络渠道。目前开放<b>幸存者招募</b>，后续会解锁更多用途。</div></div>
-      <div class="panel"><h3>👥 幸存者招募</h3><div class="wiki-p">向无线电频道发出招募信号，回应者职业与能力各异。选中候选者后花费金币将其招募入队，每次播报刷新 3 名候选者。</div>
-        <div class="row" style="margin:8px 0"><button class="btn primary small" onclick="Recruit.refreshCandidates()">📡 播报（<span id="recruit-cost">20</span>💰 刷新 3 名）</button></div>
+      <div class="panel"><h3>👥 幸存者招募</h3><div class="wiki-p">向无线电频道发出招募信号，回应者职业与能力各异。选中候选者后花费金币将其招募入队。</div>
+        <div class="row" style="margin:8px 0;gap:8px">
+          <button class="btn primary small" style="flex:1" onclick="Recruit.refreshCandidates()">📡 随机播报（<span id="recruit-cost">20</span>💰）</button>
+          <button class="btn small" style="flex:1" onclick="UI.openTargetedModal()">🎯 定向播报（<span id="target-cost">60</span>💰）</button>
+        </div>
         <div id="recruit-list"></div></div>
-      <div class="panel"><h3>🎯 定向播报</h3>
-        <div class="wiki-p">指定一个职业发布定向播报，花费 <b>60💰</b> 刷新出 <b>3 名该职业的随机角色</b>（会覆盖当前候选名单，天赋依旧随机）。</div>
-        <div id="recruit-target" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-      </div>
       <div class="panel"><h3>🔒 更多功能</h3>
         <div class="wiki-p">广播站的其他用途将在后续版本开放：</div>
         <div class="row" style="justify-content:space-between"><span>📨 求援信号 · 向外界请求物资支援</span><span class="tag">即将开放</span></div>
@@ -4438,17 +4437,11 @@ const UI = {
     const g = Game.g;
     const el = document.getElementById('recruit-list');
     const alive = g.chars.filter(c=>!c.dead).length;
-    /* V476 普通播报价格与定向播报按钮都由配置生成 */
+    /* V477 两个播报按钮同处一行：价格由 DATA.RADIO 读取；定向播报点开后再选职业 */
     const costEl = document.getElementById('recruit-cost');
     if (costEl) costEl.textContent = DATA.RADIO.refreshCost;
-    const tEl = document.getElementById('recruit-target');
-    if (tEl) {
-      const tCost = DATA.RADIO.targetedCost, poor = (g.res.gold||0) < tCost;
-      tEl.innerHTML = Object.keys(DATA.CLASSES).map(id=>{
-        const C = DATA.CLASSES[id];
-        return `<button class="btn small" ${poor?'disabled':''} onclick="Recruit.targetedBroadcast('${id}')">${C.icon||''} ${C.name}</button>`;
-      }).join('') + `<div class="wiki-p" style="width:100%;color:var(--txt2)">每次定向播报固定 ${tCost}💰，失败不会扣钱；招募入队仍按各职业招募价结算。</div>`;
-    }
+    const tCostEl = document.getElementById('target-cost');
+    if (tCostEl) tCostEl.textContent = DATA.RADIO.targetedCost;
     el.innerHTML = `<div class="wiki-p" style="color:var(--txt2);margin-bottom:8px">当前队伍 ${alive} 人 · 招募无人数上限，人越多每天消耗的食物也越多</div>`
       + (Recruit.list().map((c,i)=>{
       const C = DATA.CLASSES[c.cls];
@@ -4465,6 +4458,22 @@ const UI = {
         </div>
       </div>`;
     }).join('') || '<div class="panel">暂无候选者，点上方「📡 播报」或「🎯 定向播报」刷新名单。</div>');
+  },
+
+  /* V477 定向播报选职业弹窗：逐职业列出价格，选中即发布；直接关闭不消耗金币 */
+  openTargetedModal() {
+    const g = Game.g, cost = DATA.RADIO.targetedCost, poor = (g.res.gold||0) < cost;
+    const rows = Object.keys(DATA.CLASSES).map(id=>{
+      const C = DATA.CLASSES[id];
+      return `<div class="row" style="justify-content:space-between;padding:7px 2px;border-bottom:1px dashed var(--line)">
+        <span>${C.icon||''} ${C.name}</span>
+        <button class="btn primary small" ${poor?'disabled':''} onclick="Recruit.targetedBroadcast('${id}');UI.closeModal()">${cost} 💰</button>
+      </div>`;
+    }).join('');
+    UI.modal(`<h3>🎯 定向播报</h3>
+      <div class="wiki-p">选择一个职业：花费 <b>${cost}💰</b> 刷新出 <b>${DATA.RADIO.count} 名该职业的随机角色</b>（会覆盖当前名单，天赋依旧随机）。当前金币 ${g.res.gold}💰。</div>
+      ${poor?`<div class="wiki-p" style="color:var(--red2)">金币不足 ${cost}💰，暂时无法发布定向播报。</div>`:''}
+      ${rows}${UI.closeRow()}`);
   },
 
   /* V395 过夜预览：点「进入下一天」先给一份今晚结算清单，确认后才推进时间 */

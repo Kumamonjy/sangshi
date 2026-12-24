@@ -3971,15 +3971,15 @@ const UI = {
        新增食品只需加配置，弹窗/判定/扣体力全自动跟随
        V478 行样式统一为「材料 + 体力 → 恢复效果」，右侧按钮固定「制作」 */
     const cookRows = Object.keys(DATA.PRODUCE).filter(id=>DATA.PRODUCE[id].building==='kitchenLv').map(id=>{
-      const P = DATA.PRODUCE[id], E = DATA.EQUIPS[id] || {}, chk = Game.canProduce(id);
-      const st = Game.produceStamina(P), mats = Game.produceMats(id, 'kitchenLv');
+      const E = DATA.EQUIPS[id] || {}, chk = Game.canProduce(id);
+      const mats = Game.produceMats(id, 'kitchenLv');
       const sk = E.skill || {};
       const eff = [sk.regenAmt?`${sk.regenAmt}⚡`:'', sk.healAmt?`${sk.healAmt}❤️`:''].filter(Boolean).join(' + ') || '—';
       return `<div class="craft-row" style="${chk.ok?'':'opacity:.55'}">
         <div class="craft-ic">${E.icon||'🍽️'}</div>
         <div class="craft-info">
           <div class="craft-nm"><b>${E.name||id}</b></div>
-          <div class="craft-sub">${Game.matsStr(mats)} + ${st}⚡ → 恢复 ${eff}${chk.ok?'':`　<span style="color:var(--red2);font-size:11px">${chk.why||'条件不足'}</span>`}</div>
+          <div class="craft-sub">${Game.matsStr(mats)} → 恢复 ${eff}${chk.ok?'':`　<span style="color:var(--red2);font-size:11px">${chk.why||'条件不足'}</span>`}</div>
         </div>
         <div class="craft-act">
           <button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produce('${id}');UI.renderKitchenModal()">制作</button>

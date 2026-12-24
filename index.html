@@ -1200,7 +1200,7 @@ DATA.ZONES = [
     main:{food:[8,14]}, sub:{gold:[4,8],fabric:[2,4]}, count:[4,5], starMix:{1:[4,5]}, species:['zombie'], boss:false, dropRate:0.15,
     terrain:{ water:8, rubble:8, ruin:9, crate:8, barrel:2, iceN:3 } },
   { id:'gas',     name:'废弃加油站', icon:'⛽', danger:1, brief:'零钱与木托盘散落，遍地油桶一碰就炸。', desc:'便利店收银台里还留着零钱，拆下来的木托盘堆在后院；遍地都是易爆的油桶，一点火星就会引发连环爆炸。',
-    main:{gold:[12,20]}, sub:{wood:[1,3],food:[2,4]}, count:[4,5], starMix:{1:[3,4], 2:[1,1]}, species:['zombie'], boss:false, dropRate:0.1, dropSlot:'weapon',
+    main:{gold:[12,20]}, sub:{wood:[1,3],food:[2,4]}, count:[4,5], starMix:{1:[3,4], 2:[1,1]}, species:['zombie'], boss:false, dropRate:0.1, dropSlot:'weapon', spawnRows:5,
     terrain:{ water:4, rubble:6, ruin:5, crate:7, barrel:20 } },
   { id:'hospital',name:'市中心医院', icon:'🏥', danger:2, brief:'药房还有药品，翻找与开箱都有机会得绷带。', desc:'药房或许还有没被搜刮的药品——仔细搜一搜，有机会找到还剩几卷的绷带；开物资箱也有三成翻出绷带。',
     main:{med:[5,9]}, sub:{food:[3,6],fabric:[1,3]}, count:[6,7], starMix:{1:[2,3], 2:[3,3], 3:[1,1]}, species:['zombie'], boss:false, searchDrop:{ids:'bandage', rate:0.15}, crateSpecial:{id:'bandage', rate:0.3},
@@ -1218,15 +1218,15 @@ DATA.ZONES = [
     main:{metal:[9,15]}, sub:{gold:[12,20],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, species:['zombie'], boss:false, bonusPool:{behemoth:0.2}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
     terrain:{ water:2, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, brief:'劫掠者盘踞的商铺废墟，掉装备约半为水晶鞋。', desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[45,70]}, sub:{metal:[4,8],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, species:['zombie','raider'], boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes',
+    main:{gold:[45,70]}, sub:{metal:[4,8],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, species:['zombie','raider'], boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes', spawnRows:5,
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
   /* V440 赌场：3★ 劫掠者据点，70% 掉装备（全图最高），专属左轮手枪；4★ 名额只出劫掠四天王 */
   { id:'casino',  name:'赌场', icon:'🎰', danger:3, brief:'全是劫掠者，70% 掉装备，专属左轮手枪。', desc:'霓虹还没完全熄灭，最后一夜仍在洗牌。荷官与赌场保镖接管了赌厅——他们不缺钱，只缺乐子。满地筹码和断裂的牌桌之间，有人把左轮手枪当作最后的赌注押了上去。',
-    main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[6,8], starMix:{2:[3,3], 3:[3,4], 4:[0,1]}, species:['raider'], boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3],
+    main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[6,8], starMix:{2:[3,3], 3:[3,4], 4:[0,1]}, species:['raider'], boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3], spawnRows:5,
     terrain:{ water:3, rubble:6, ruin:10, crate:5, barrel:3 } },
   /* V446 神庙：3★ 纯丧尸图（2★×3-5 / 3★×3 / 4★×1 腐蚀喷吐者），通关必掉生命玉佩或体力玉佩之一 */
   { id:'temple',  name:'神庙', icon:'🛕', danger:3, brief:'香火断绝的祭坛，通关必掉玉佩。', desc:'香灰落满神像的肩，祭池里的水早已发黑。跪拜的人没有离开，他们只是换了一种方式继续供奉——如今神像脚下堆着的，是啃剩的骨头。',
-    main:{med:[4,7]}, sub:{wood:[10,14]}, count:[7,9], starMix:{2:[3,5], 3:[3,3], 4:[1,1]}, species:['zombie'], boss:false, guaranteedEquip:['jade','jadeStam'],
+    main:{med:[4,7]}, sub:{wood:[10,14]}, count:[7,9], starMix:{2:[3,5], 3:[3,3], 4:[1,1]}, species:['zombie'], boss:false, guaranteedEquip:['jade','jadeStam'], spawnRows:5,
     terrain:{ ruin:14, rubble:10, water:4, crate:5, barrel:2, toxic:8 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, brief:'劫掠者与变异体重兵驻守，有暴君坐镇，掉警棍。', desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
     main:{metal:[12,18]}, sub:{med:[4,7],gold:[42,62],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, species:['zombie','raider'], boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
@@ -5572,7 +5572,7 @@ const Battle = {
     });
   },
   spawnEnemies(b, Z, zLevel, extra, countOverride) {
-    /* V377 出生深度按区域配置：默认顶部 3 行，spawnRows 可扩到更多行（林场 7 / 金库 6） */
+    /* V377 出生深度按区域配置：默认顶部 3 行，spawnRows 可扩到更多行（林场 7 / 金库 6 / 加油站·神庙·商业街·赌场 5） */
     const rows = Math.max(1, Math.min(Battle.ROWS-2, Z.spawnRows || 3));
     const spawnPos = zt => zt && Battle.findFree(b, 0, rows-1);
     const place = zt => { const pos = spawnPos(zt); if (pos) b.units.push(Battle.mkZombie(zt, pos.r, pos.c, zLevel)); };

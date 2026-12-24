@@ -4531,11 +4531,13 @@ const UI = {
     const cost = (!opt || opt.cost!==false) && sk.cost>0 ? ` · 消耗 ${sk.cost}⚡` : '';
     return `<b>${sk.name}</b><span style="color:var(--blue);font-size:11px">（${cd}${cost}）</span>：${UI.skillBody(sk)}`;
   },
-  /* 装备说明：属性部分沿用 desc 首段，技能段改为 skillLine 自动生成，不再手写「自带技能…（冷却 N 回合）」 */
+  /* 装备说明：属性部分沿用 desc 首段，技能段改为 skillLine 自动生成，不再手写「自带技能…（冷却 N 回合）」
+     V468：食品（e.food）剥离「消耗品 · 不提供属性」这类通用说明，只留技能与备注 */
   equipDesc(e){
     if (!e || !e.desc) return '';
-    if (!e.skill) return e.desc;
-    const parts = String(e.desc).split('；').filter((s,i)=> i===0 || !/自带技能|冷却\s*\d+\s*回合/.test(s));
+    const drop = s => (e.food && /不提供属性/.test(s)) || /自带技能|冷却\s*\d+\s*回合/.test(s);
+    if (!e.skill) return String(e.desc).split('；').filter(s=>!(e.food && /不提供属性/.test(s))).join('；');
+    const parts = String(e.desc).split('；').filter(s=>!drop(s));
     return [parts[0], UI.skillLine(e.skill), ...parts.slice(1)].filter(Boolean).join('；');
   },
   zomSort: null,   // V453 敌人图鉴排序：null=默认（定义顺序）｜'power-desc'｜'power-asc'｜'star-desc'｜'star-asc'
@@ -5006,10 +5008,14 @@ const UI = {
     Object.entries(DATA.PRODUCE).forEach(([pid,P])=>{
       const fmt = m => [['food','🍞'],['fabric','🧵'],['metal','⚙️'],['med','💊'],['gold','💰']]
         .filter(([k])=>m[k]).map(([k,ic])=>`${m[k]}${ic}`).join('<br>');
-      /* V253 分通道价：matsByBuilding 覆盖的建筑单独一行显示通道价 */
+      /* V253 分通道价：matsByBuilding 覆盖的建筑单独一行显示通道价
+         V468 食品不显示制造体力（只列材料）；动作名与体力均由配置读取，不再硬编码「厨房烤面包」 */
       const lines = [].concat(P.building).map(b=>{
         const m = (P.matsByBuilding && P.matsByBuilding[b]) || P.mats;
-        return `${pid==='bread'?'厨房烤面包':PROD_B[b]+'生产'}：${P.stamina}⚡` + (fmt(m)?`<br>${fmt(m)}`:'');
+        const isFood = !!(DATA.EQUIPS[pid] && DATA.EQUIPS[pid].food);
+        const st = isFood ? '' : `${Game.produceStamina(P)}⚡`;
+        const mats = fmt(m);
+        return `${b==='kitchenLv' ? PROD_B[b]+(P.action||'制造') : PROD_B[b]+'生产'}：` + [st, mats].filter(Boolean).join('<br>');
       });
       prodMap[pid] = lines.join('<br>') + (pid==='firstaid'?'<br>（营地使用可解除重伤）':'');
     });
@@ -5070,7 +5076,7 @@ const UI = {
         · <b>升级</b>：每级属性加成——生命/防御/体力类 <b>+25%</b>、其余 <b>+20%</b>（基于初始值），最高 +5 级，费用 = 打造材料 ×（当前级+1）× <b>0.35</b>（向上取整，工坊折扣照常叠加）；射程不随升级变化。实验室专属装备（麻醉猎枪）在<b>实验室</b>弹窗内升级，不吃工坊折扣<br>
         · <b>分解</b>：按配方/生产材料返还 ${Math.round(DATA.SALVAGE.rate*100)}%（不返金币、向上取整）；石块返还 ${UI.fmtMats(Game.salvageBack('stone'))}；穿戴中的装备需先卸下才能分解<br>
         · <b>武器射程</b>：战斗中角色射程 = <b>max(自身射程, 武器射程)</b>——取较高值，猎人（射程3）穿弹弓不会降为 2<br>
-        · <b>道具（消耗品）</b>：不提供属性、不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>
+        · <b>消耗品（道具 / 食品）</b>：不可升级；战斗中使用其技能后消耗 1 个，每人最多携带 3 个同类道具<br>
         · 🗄️ <b>藏品掉落</b>：3★/4★ 区域探险胜利后有 ${Math.round(DATA.HALL_DROP_RATE*100)}% 概率带回未收藏的技能书/图腾，收藏与研读规则见「🧍 角色」页</div>
       </div>`;
     /* 地图页：区域门槛/产出 + 敌情/地形 + 通用规则（数据全部来自 DATA.ZONES，新增地图自动出现在此处） */

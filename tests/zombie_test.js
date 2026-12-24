@@ -7,7 +7,7 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
 
 (async () => {
   // ===== T1 区域配置 =====
-  assert(DATA.ZONES.length===11 && DATA.ZONES.every(z=>Array.isArray(z.species) && z.species.length && z.count && z.count[0]<=z.count[1]), 'T1a 11 区域均只声明物种大类与数量区间（V461 移除类型白名单）');
+  assert(DATA.ZONES.length===12 && DATA.ZONES.every(z=>Array.isArray(z.species) && z.species.length && z.count && z.count[0]<=z.count[1]), 'T1a 12 区域均只声明物种大类与数量区间（V461 移除类型白名单）');
   assert(DATA.ZONES.every(z=>!z.pool), 'T1a2 地图配置中不再存在按具体敌人类型加权的 pool');
   assert(Z('gas') && Z('gas').danger===1 && Z('gas').main.gold, 'T1d 新增 1★ 加油站（金币主产）');
   assert(Z('forest') && Z('forest').danger===2 && Z('forest').main.wood[0]>=6, 'T1e 新增 2★ 林场（木材主产）');

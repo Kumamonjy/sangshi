@@ -1231,6 +1231,12 @@ DATA.ZONES = [
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, brief:'劫掠者与变异体重兵驻守，有暴君坐镇，掉警棍。', desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
     main:{metal:[12,18]}, sub:{med:[4,7],gold:[42,62],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, species:['zombie','raider'], boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
     terrain:{ water:3, rubble:14, ruin:12, crate:5, barrel:6, iceN:9, toxic:3 } },
+  /* V464 美食城：3★ 纯丧尸图，食物主产出（×1.5 后实发 24~36，全图最高）；装备掉率仅 20%（产出换装备），
+     专属消耗品「罐头」只能由搜索发现（25%）与开箱（20%）产出，不进装备掉落池 */
+  { id:'foodcourt', name:'美食城', icon:'🍜', danger:3, brief:'餐饮层货架还有存粮，搜索与开箱能翻出罐头。', desc:'美食城的霓虹招牌只亮了一半，油烟味混着腐臭从后厨涌出来。餐饮层的货架与冷柜里还压着成箱的罐头和速食——足够撑起一整个冬天的晚餐；只是后厨的燃气罐还算完好，一点火星，整层都会烧起来。',
+    main:{food:[16,24]}, sub:{gold:[18,28],med:[2,4]}, count:[5,7], starMix:{2:[3,4], 3:[2,3]}, species:['zombie'], boss:false, dropRate:0.20,
+    searchDrop:{ids:'cannedfood', rate:0.25}, crateSpecial:{ids:'cannedfood', rate:0.20},
+    terrain:{ water:4, rubble:8, ruin:9, crate:10, barrel:9, iceN:5, toxic:6 } },
 ];
 
 /* V270 星级区分度：地图危险度越高，通关产出系数越高（main/sub 统一折算，探索页/百科/结算同源显示） */
@@ -1423,6 +1429,10 @@ DATA.EQUIPS = {
   soup:  { id:'soup', name:'药汤', slot:'item', icon:'🥣', consumable:true, campUse:{ hp:20 },
             skill:{ name:'喝药汤', desc:'使用后恢复 20 点生命值，并进入治愈状态 3 回合（每回合恢复 5% 生命）。使用后消耗 1 碗药汤。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:20, mult:0, range:1, includeSelf:true, selfOnly:true, healStatus:{turns:3}, equipSkill:true, eqName:'药汤' },
             desc:'消耗品 · 不提供属性；自带技能「喝药汤」：恢复 20 点生命并进入治愈 3 回合，使用后消耗 1 碗' },
+  /* V464 美食城专属消耗品：只能靠搜索发现 / 开箱获得，不可打造，也不进装备掉落池 */
+  cannedfood: { id:'cannedfood', name:'罐头', slot:'item', icon:'🥫', consumable:true, campUse:{ st:35 },
+            skill:{ name:'开罐充饥', desc:'为 1 格内一名友方（含自己）恢复 35 点体力。使用后消耗 1 个罐头。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:35, range:1, includeSelf:true, equipSkill:true, eqName:'罐头' },
+            desc:'消耗品 · 不提供属性；自带技能「开罐充饥」：为 1 格内一名友方（含自己）恢复 35 点体力，使用后消耗 1 个罐头' },
 };
 /* 新角色装备全空（需在工坊制作装备穿戴） */
 DATA.EMPTY_EQUIP = { weapon:null, head:null, armor:null, shoes:null, acc:null, item:null };

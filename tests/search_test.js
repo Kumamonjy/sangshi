@@ -68,7 +68,7 @@ const seqStub = (seq, fallback=0.99) => { let i=0; return () => (i<seq.length ? 
   const hz = DATA.ZONES.find(z=>z.id==='hospital');
   assert(hz.terrain.iceN===8 && hz.terrain.toxic===5, 'T6a 医院液氮桶 8 / 毒气桶 5（各+1）');
   assert(hz.crateSpecial && hz.crateSpecial.id==='bandage' && hz.crateSpecial.rate===0.3, 'T6b 医院物资箱专属绷带 30%');
-  assert(DATA.ZONES.every(z=>['hospital','forest','factory'].includes(z.id) || !z.crateSpecial), 'T6c/T7d 仅医院/林场/工厂配 crateSpecial');
+  assert(DATA.ZONES.every(z=>['hospital','forest','factory','foodcourt'].includes(z.id) || !z.crateSpecial), 'T6c/T7d 仅医院/林场/工厂/美食城配 crateSpecial');
   // 实战开箱：pickCrate 命中（0.2<0.3）→ 绷带入背包；未命中（0.9）→ 走通用资源池
   const unit = (()=>{ const ch=Game.createChar('soldier','兵A',false); g.chars.push(ch); return Battle.mkAlly(ch, 3, 3); })();
   Battle.b.units.push(unit);
@@ -92,7 +92,7 @@ const seqStub = (seq, fallback=0.99) => { let i=0; return () => (i<seq.length ? 
   assert(hz.crateSpecial && (hz.crateSpecial.id==='bandage'||hz.crateSpecial.ids==='bandage') && hz.crateSpecial.rate===0.3, 'T7a 医院物资箱绷带 30%');
   assert(forest.crateSpecial && JSON.stringify(forest.crateSpecial.ids)==='["stick","club"]' && forest.crateSpecial.rate===0.10, 'T7b 林场物资箱木棍/棍棒 10%（二选一）');
   assert(fact.crateSpecial && fact.crateSpecial.ids==='shovel' && fact.crateSpecial.rate===0.05, 'T7c 工厂物资箱铁锹 5%');
-  assert(DATA.ZONES.filter(z=>z.crateSpecial).length===3, 'T7d 仅医院/林场/工厂配 crateSpecial');
+  assert(DATA.ZONES.filter(z=>z.crateSpecial).length===4, 'T7d 医院/林场/工厂/美食城 四处配 crateSpecial');
   const mkCrate = (zoneCfg) => {
     const ch=Game.createChar('soldier','兵B',false); g.chars.push(ch);
     const u2 = Battle.mkAlly(ch, 3, 3);

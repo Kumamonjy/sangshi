@@ -15,8 +15,9 @@ const g = Game.g;
     base:{water:3,rubble:14,ruin:12,crate:5,barrel:6,iceN:9,toxic:3},
     casino:{water:3,rubble:6,ruin:10,crate:5,barrel:3},
     temple:{ruin:14,rubble:10,water:4,crate:5,barrel:2,toxic:8},
-    vault:{rubble:18,ruin:14,crate:11,barrel:7,iceN:4} };
-  assert(DATA.ZONES.length===11 && DATA.ZONES.every(z=>JSON.stringify(z.terrain)===JSON.stringify(EXP[z.id])), 'T1 十一区域地形配方正确');
+    vault:{rubble:18,ruin:14,crate:11,barrel:7,iceN:4},
+    foodcourt:{water:4,rubble:8,ruin:9,crate:10,barrel:9,iceN:5,toxic:6} };
+  assert(DATA.ZONES.length===12 && DATA.ZONES.every(z=>JSON.stringify(z.terrain)===JSON.stringify(EXP[z.id])), 'T1 十二区域地形配方正确');
 
   // T2 start 按配方散布：工厂应出现 10 桶
   const c = Game.createChar('soldier','兵',false); g.chars.push(c);

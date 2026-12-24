@@ -1,5 +1,5 @@
 /* V464 新增 3★ 地图「美食城」🍜：食物主产出（×1.5 实发 24~36，全图最高）+ 20% 装备掉率 +
-   专属消耗品「罐头」（仅搜索 25% / 开箱 20% 产出，不可打造）；纯丧尸（2★×3~4 / 3★×2~3） */
+   专属消耗品「罐头」（仅搜索 25% / 开箱 20% 产出，不可打造）；纯丧尸（V465：2★×3~4 / 3★×4~5，共 7~9 只） */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -18,6 +18,7 @@ assert(Z.dropRate===0.20 && !Z.gearDrop, 'T1d 装备掉率 20%（3★ 中偏低�
 assert(JSON.stringify(Z.species)===JSON.stringify(['zombie']) && Object.keys(Z.starMix).join(',')==='2,3', 'T1e 纯丧尸，只有 2★/3★ 名额');
 const sumMix = Object.values(Z.starMix).reduce((s,[a,b])=>[s[0]+a, s[1]+b], [0,0]);
 assert(Z.count[0]===sumMix[0] && Z.count[1]===sumMix[1], `T1f count(${Z.count}) 与星级配额合计(${sumMix}) 一致`);
+assert(Z.starMix[3][0]===4 && Z.starMix[3][1]===5, 'T1g 3★ 名额 4~5 只（V465 上调）');
 
 // ===== T2 产出折算：3★ ×1.5 =====
 const mainStr = UI.lootRangeStr(Z.main, Z.danger);
@@ -39,7 +40,7 @@ for (let i=0;i<30;i++) {
   foes.forEach(u=>{ const z=DATA.ZOMBIES[u.zombieType]; if (z.species!=='zombie' || (z.star!==2 && z.star!==3)) bad++; });
 }
 assert(bad===0, 'T3c 30 场采样全部为 2★/3★ 丧尸');
-assert(counts.every(n=>n>=5 && n<=7), `T3d 每场 5~7 只（实测 ${counts.join('/')}）`);
+assert(counts.every(n=>n>=7 && n<=9), `T3d 每场 7~9 只（实测 ${counts.join('/')}）`);
 
 // ===== T4 专属消耗品「罐头」 =====
 const C = DATA.EQUIPS.cannedfood;

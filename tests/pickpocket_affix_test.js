@@ -69,12 +69,14 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
 
   // ===== T6 变异词条定义 =====
   const A = DATA.AFFIXES;
-  assert(DATA.AFFIX_RATE===0.15, 'T6a 词条概率 15%');
-  assert(Object.keys(A).length===4, 'T6b 共 4 个词条');
+  assert(DATA.AFFIX_RATE===0.15, 'T6a 兜底概率 15%（特殊战场）');
+  assert(JSON.stringify(DATA.AFFIX_RATES)===JSON.stringify({1:0.10,2:0.10,3:0.15,4:0.20,5:0.25}), 'T6a2 按地图星级分档 10/10/15/20/25%');
+  assert(Object.keys(A).length===5, 'T6b 共 5 个词条');
   assert(A.berserk.name==='狂暴' && A.berserk.atkMod===0.30, 'T6c 狂暴：攻击力 +30%');
   assert(A.regen.name==='再生' && A.regen.healPct===0.05, 'T6d 再生：每回合恢复 5% 生命');
   assert(A.venom.name==='剧毒' && A.venom.poisonTurns===2, 'T6e 剧毒：攻击附带中毒 2 回合');
   assert(A.swift.name==='迅猛' && A.swift.moveMod===1, 'T6f 迅猛：移动力 +1');
+  assert(A.thick.name==='血厚' && A.thick.hpMod===0.30, 'T6g 血厚：生命值上限 +30%');
 
   // ===== T7 概率开关：0 必不中 / 1 必中 =====
   Battle.AFFIX_RATE = 0;
@@ -104,6 +106,37 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
   const z4 = Battle.mkZombie('walker', 5, 5, 1);
   Battle.rollAffix(z4, 'venom');
   assert(z4.affix==='venom' && z4.atk===base.atk, 'T8f 剧毒不改面板，靠命中附加');
+  const z5 = Battle.mkZombie('walker', 5, 5, 1);
+  Battle.rollAffix(z5, 'thick');
+  assert(z5.maxHp === base.maxHp + Math.round(base.maxHp*0.3) && z5.hp === z5.maxHp, `T8g 血厚：生命上限 ${base.maxHp} → ${z5.maxHp}（+30%，入场满血）`);
+  assert(z5.atk===base.atk && z5.move===base.move, 'T8h 血厚不改攻击与移速');
+  const z6 = Battle.mkZombie('walker', 5, 5, 1);
+  z6.hp = Math.round(z6.maxHp*0.5);
+  Battle.rollAffix(z6, 'thick');
+  assert(z6.maxHp > base.maxHp && z6.hp === Math.round(base.maxHp*0.5) + Math.round(base.maxHp*0.3), 'T8i 血厚不治疗：当前生命与上限同步加厚');
+
+  // ===== T8b 分档概率：按地图星级取表（V463） =====
+  Battle.AFFIX_RATE = null;   // 关闭测试覆盖，读真实分档
+  const rateOf = id => Battle.affixRate(DATA.ZONES.find(z=>z.id===id));
+  assert(rateOf('market')===0.10 && rateOf('gas')===0.10, 'T8j 1★ 图 10%');
+  assert(rateOf('hospital')===0.10 && rateOf('forest')===0.10 && rateOf('camp')===0.10 && rateOf('vault')===0.10, 'T8k 2★ 图 10%');
+  assert(rateOf('factory')===0.15 && rateOf('casino')===0.15 && rateOf('temple')===0.15, 'T8l 3★ 图 15%');
+  assert(rateOf('base')===0.20, 'T8m 4★ 图 20%');
+  assert(Battle.affixRate({ danger:5 })===0.25 && Battle.affixRate(DATA.HORDE)===DATA.AFFIX_RATE, 'T8n 5★ 25% / 无星级战场（尸潮）走兜底');
+  Battle.AFFIX_RATE = 1;
+  assert(Battle.affixRate(DATA.ZONES[0])===1, 'T8o Battle.AFFIX_RATE 覆盖优先（测试置 0 可关闭）');
+  Battle.AFFIX_RATE = null;
+
+  // ===== T8c 采样：4★ 图变异率显著高于 1★ 图 =====
+  const sample = (zoneId, n) => {
+    const Z = Battle.zoneDef(DATA.ZONES.find(z=>z.id===zoneId));
+    let hit = 0;
+    for (let i=0;i<n;i++) { const u = Battle.mkZombie('walker', 5, 5, 1); if (Battle.rollAffix(u, null, Battle.affixRate(Z))) hit++; }
+    return hit;
+  };
+  const r1 = sample('gas', 4000), r4 = sample('base', 4000);
+  assert(r1>=320 && r1<=480, `T8p 1★ 图 4000 次变异 ${r1}（期望 400 = 10%）`);
+  assert(r4>=680 && r4<=920, `T8q 4★ 图 4000 次变异 ${r4}（期望 800 = 20%）`);
 
   // ===== T9 剧毒：攻击命中 → 中毒 2 回合 =====
   Battle.b = mkB([]);
@@ -155,13 +188,13 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
   UI.wikiTab='enemy'; UI.openWiki();
   const eh = elems['wiki-content'].innerHTML;
   assert(eh.includes('扒手') && eh.includes('妙手空空') && eh.includes('🪝'), 'T12a 敌人图鉴劫掠者分组含扒手');
-  assert(eh.includes('变异词条') && eh.includes('15%'), 'T12b 图鉴说明变异词条概率');
-  assert(['狂暴','再生','剧毒','迅猛'].every(n=>eh.includes(n)), 'T12c 图鉴列出全部 4 个词条');
+  assert(eh.includes('变异词条') && eh.includes('1★/2★ 10%') && eh.includes('3★ 15%') && eh.includes('4★ 20%') && eh.includes('5★ 25%'), 'T12b 图鉴说明按地图星级分档的变异概率');
+  assert(['狂暴','再生','剧毒','迅猛','血厚'].every(n=>eh.includes(n)), 'T12c 图鉴列出全部 5 个词条');
   UI.wikiTab='map'; UI.openWiki();
   assert(elems['wiki-content'].innerHTML.includes('野外营地'), 'T12d 地图页正常渲染');
 
   // ===== T13 奖励加成：击杀变异敌人经验与赏金更高（V354） =====
-  assert(A.berserk.rewardMul===2.0 && A.regen.rewardMul===1.8 && A.venom.rewardMul===1.6 && A.swift.rewardMul===1.5, 'T13a 词条奖励倍率 狂暴×2 / 再生×1.8 / 剧毒×1.6 / 迅猛×1.5');
+  assert(A.berserk.rewardMul===2.0 && A.regen.rewardMul===1.8 && A.venom.rewardMul===1.6 && A.swift.rewardMul===1.5 && A.thick.rewardMul===1.5, 'T13a 词条奖励倍率 狂暴×2 / 再生×1.8 / 剧毒×1.6 / 迅猛×1.5 / 血厚×1.5');
   const plainU = Battle.mkZombie('walker', 5, 5, 1);
   assert(Battle.affixRewardMul(plainU) === 1, 'T13b 普通敌人无加成（×1）');
   const berserkU = Battle.mkZombie('walker', 5, 5, 1);

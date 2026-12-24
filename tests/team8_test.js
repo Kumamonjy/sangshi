@@ -30,12 +30,25 @@ const g = Game.g;
   const allies = b.units.filter(u=>u.side==='ally');
   assert(allies.length===8, `T3a 8 人全部落位（${allies.length}）`);
   assert(allies.every(u=>u.row>=0&&u.row<Battle.ROWS&&u.col>=0&&u.col<Battle.COLS), 'T3b 落位均在地图界内');
+  assert(allies.every(u=>u.row>=Battle.ROWS-3 && u.row<=Battle.ROWS-1), 'T3c 全部落在底部三行（V473）');
   const keys = allies.map(u=>u.row+','+u.col);
-  assert(new Set(keys).size===8, 'T3c 落位互不重叠');
+  assert(new Set(keys).size===8, 'T3d 落位互不重叠');
 
   // ===== T4 源码锚点 =====
   assert(html.includes('const lim = 8;') && html.includes('最多选择 8 人出战'), 'T4 限制常量与提示同步为 8');
-  assert(html.includes('[4,6,3,7,5,2,8,1]'), 'T4b 出生列号扩展为 8 个固定列');
+  assert(html.includes('Battle.ROWS-3'), 'T4b 出生行区间锚定底部三行');
+
+  // ===== T5 阵型随机（V473）：同一队伍多次开战落在不同格 =====
+  const seen = new Set();
+  for (let t=0;t<30;t++){
+    const bb = { units:[], terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')), ruins:{}, over:false };
+    Battle.b = bb;
+    Battle.spawnTeam(bb, cs.slice(0,2));
+    const a = bb.units.filter(u=>u.side==='ally');
+    assert(a.every(u=>u.row>=Battle.ROWS-3), `T5a 第 ${t+1} 次落位仍在底部三行`);
+    a.forEach(u=>seen.add(u.row+','+u.col));
+  }
+  assert(seen.size>=5, `T5b 30 次开战落点足够分散（共 ${seen.size} 个不同格）`);
 
   console.log('--- done ---');
   process.exit(0);

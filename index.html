@@ -5523,12 +5523,14 @@ const Battle = {
     if (units.length < 2) return true;
     return Battle.rainReach(b).size === units.length;
   },
-  /* 我方从底部出生（最多 8 人，按固定列号就近落位；列号对称铺开，第 9+ 人走 5+i 兜底） */
+  /* 我方出生：底部三行（ROWS-3 ~ ROWS-1）内的随机空位（V473 改随机阵型，不再固定列号；
+     被地形/已落位单位占用时由 findFree 重掷，极端情况退化为就近空位） */
   spawnTeam(b, team) {
-    const cols = [4,6,3,7,5,2,8,1];
-    team.forEach((c,i)=>{
-      const r0 = 11 + (i>1?1:0), c0 = cols[i]!==undefined ? cols[i] : 5+i;
-      const pos = Battle.nearFree(b, r0, c0) || {r:r0,c:c0};
+    const rMax = Battle.ROWS-1, rMin = Math.max(0, Battle.ROWS-3);
+    team.forEach(c=>{
+      const pos = Battle.findFree(b, rMin, rMax)
+        || Battle.nearFree(b, rMax, Math.floor(Battle.COLS/2))
+        || { r:rMax, c:Math.floor(Battle.COLS/2) };
       b.units.push(Battle.mkAlly(c, pos.r, pos.c));
     });
   },

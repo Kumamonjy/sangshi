@@ -1106,6 +1106,10 @@ DATA.ZOMBIES = {
   chiller: { name:'寒颤尸', icon:'🧊', desc:'低温变异体，「寒颤触碰」110%伤害并冰冻1回合，被冻住只能挨打。',
              base:{ maxHp:200, atk:40, def:8, range:1, move:3, critRate:5, critDmg:150 }, exp:24, gold:[6,8], weight:10,
              skills:[{ name:'寒颤触碰', desc:'对 1 格内一名敌人造成 110% 攻击力的伤害，并使其冰冻 1 回合（无法行动）。', cost:0, cd:2, type:'attack', shape:'target', mult:1.1, range:1, freeze:{turns:1} }] },
+  /* V462 新增 2★ 丧尸：血盆大口撕咬并吸血自愈（攻击 50 → 每次命中回 25 生命） */
+  bloodmouth:{ name:'血口丧尸', icon:'🩸', desc:'下颌撑裂的捕食者，「血盆大口」重咬猎物并吸血自愈，越打越难磨死。',
+             base:{ maxHp:250, atk:50, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:18, gold:[4,6], weight:10,
+             skills:[{ name:'血盆大口', desc:'选择 1 格范围内的一名目标，造成 110% 攻击力的伤害，并恢复自身 50% 攻击力的生命值。', cost:0, cd:2, type:'attack', shape:'target', mult:1.1, range:1, selfHealAtk:0.5 }] },
   raider_mug: { name:'劫匪', icon:'🥷', species:'raider', desc:'末日中落草为寇的人类劫掠者，手持利刃结伙打劫幸存者的物资，出手比丧尸更有章法。',
              base:{ maxHp:220, atk:50, def:10, range:1, move:3, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0 },
   raider_thug:{ name:'暴徒', icon:'🦹', species:'raider', desc:'匪帮打手，「击晕」120%伤害并眩晕1回合，被晕的回合无法行动。',
@@ -1169,7 +1173,7 @@ Object.keys(DATA.ZOMBIES).forEach(k=>{ if (!DATA.ZOMBIES[k].species) DATA.ZOMBIE
    地图敌人构成按 starMix 配额分层生成（每星数量区间内掷骰、该星类型等概率抽取，见 spawnEnemies） */
 { const STAR_MAP = {
   walker:1, runner:1, rat:1,
-  brute:2, licker:2, bomber:2, gasbag:2, acid:2,
+  brute:2, licker:2, bomber:2, gasbag:2, acid:2, bloodmouth:2,
   raider_mug:2, raider_snatcher:2, raider_thug:2, witch:2,
   savage:3, armored:3, pouncer:3, chiller:3, sting:3, shrieker:3, bull:3,
   raider_drunk:3, raider_gunner:3, raider_medic:3, raider_shield:3,
@@ -1844,7 +1848,7 @@ DATA.ATK_FX = {
     pistol:'gun', smg:'gun', shotgun:'gun', tranqrifle:'gun', birdsniper:'gun', revolver:'gun',
   },
   zombies: {
-    walker:'bite', rat:'bite', runner:'bite', savage:'bite', pouncer:'bite', bomber:'bite',
+    walker:'bite', rat:'bite', runner:'bite', savage:'bite', pouncer:'bite', bomber:'bite', bloodmouth:'bite',
     brute:'heavy', armored:'heavy', bull:'heavy', behemoth:'heavy', raider_shield:'heavy', raider_boss:'heavy',
     licker:'whip', acid:'spit', gasbag:'spit', acidspitter:'spit', sting:'stab', chiller:'chill',
     shrieker:'claw', witch:'claw',
@@ -4483,7 +4487,7 @@ const UI = {
     if (has(s=>s.type==='heal')) bonus += 60;
     if (Z.explodeRate) bonus += 70;
     if (has(s=>s.poison||s.bleed||s.stun||s.freeze||s.root)) bonus += 30;
-    if (has(s=>s.selfStrong)) bonus += 20;
+    if (has(s=>s.selfStrong||s.selfHealAtk)) bonus += 20;   // 自身强化（强力/吸血自愈）
     if (has(s=>s.stealGold)) bonus += 20;
     return { base, bonus, total: base + bonus };
   },
@@ -7605,6 +7609,18 @@ const Battle = {
       if (gassed) {
         Battle.log(`☠️ ${sk.name} 在地面留下毒气（${gassed} 格，持续 ${sk.gas.turns} 回合）`, 'crit');
         Battle.renderMap();
+      }
+    }
+    if (victims.length && sk.selfHealAtk) {
+      // 吸血类技能（血口丧尸·血盆大口）：命中后按攻击力百分比回复自身生命
+      const heal = Math.max(1, Math.round(Battle.effAtk(u) * sk.selfHealAtk));
+      const before = u.hp;
+      u.hp = Math.min(u.maxHp, u.hp + heal);
+      const real = u.hp - before;
+      if (real > 0) {
+        Battle.stat(u, 'heal', real);
+        Battle.floatDmg(u.row, u.col, '💚+'+real, '#7ee88f', false, true);
+        Battle.log(`🩸 ${u.name} 的「${sk.name}」吸取了 ${real} 点生命`, u.side==='ally'?'good':'bad');
       }
     }
     if (victims.length && sk.selfStrong) {

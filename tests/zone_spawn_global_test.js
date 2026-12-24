@@ -14,11 +14,13 @@ const spawn = id => { Battle.b = mkB(); Battle.spawnEnemies(Battle.b, Z(id), 1);
 const multiset = arr => arr.reduce((m,k)=>(m[k]=(m[k]||0)+1, m), {});
 
 // ===== T1 候选 = 全局该物种该星级的全部敌人 =====
-assert(pool('hospital',2).join(',')==='acid,bomber,brute,gasbag,licker,witch', 'T1a 医院 2★ 候选为全局 6 种丧尸（补齐肥胖/毒气）');
-assert(pool('forest',2).join(',')==='acid,bomber,brute,gasbag,licker,witch', 'T1b 林场 2★ 同为大池（不再缺毒气/腐化医者）');
+const z2 = Object.keys(DATA.ZOMBIES).filter(k=>{ const z=DATA.ZOMBIES[k]; return z.star===2 && z.species==='zombie' && !z.boss && !z.summonOnly; }).sort().join(',');
+assert(pool('hospital',2).join(',')===z2, 'T1a 医院 2★ 候选 = 全局全部 2★ 丧尸');
+assert(pool('forest',2).join(',')===z2, 'T1b 林场 2★ 同为大池（不按类型设白名单）');
 assert(pool('vault',2).join(',')==='raider_mug,raider_pickpocket,raider_snatcher,raider_thug', 'T1c 废弃金库 2★ = 全局 4 种劫掠者');
 assert(pool('camp',3).join(',')==='raider_bigbro,raider_drunk,raider_gunner,raider_medic,raider_shield', 'T1d 野外营地 3★ 含大哥/枪手/医师/装甲兵/酒鬼（V432 机枪手升 4★ 后移出）');
-assert(pool('base',2).length===10 && pool('base',2).includes('raider_pickpocket'), 'T1e 军事基地 2★ = 6 丧尸 + 4 劫掠者');
+const z2n = z2.split(',').length;
+assert(pool('base',2).length===z2n+4 && pool('base',2).includes('raider_pickpocket'), `T1e 军事基地 2★ = ${z2n} 丧尸 + 4 劫掠者`);
 assert(pool('base',4).join(',')==='acidspitter,raider_axe,raider_bomber,raider_mg,raider_rifleman', 'T1f 军事基地 4★ = 全局 4★ 池（斧王/炸弹狂人/步枪手/机枪手/腐蚀喷吐者）');
 
 // ===== T2 Boss 永不进入星级候选池 =====

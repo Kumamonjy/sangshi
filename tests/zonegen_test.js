@@ -21,7 +21,7 @@ const flatCnt = (b, t) => b.terrain.flat().filter(x=>x===t).length;
 
   // ===== T2 星级 × 物种池：只按星级与物种大类抽，不认具体类型 =====
   assert(Battle.zoneSpecies({}).join()==='zombie', 'T2a 未声明物种时默认丧尸');
-  assert(Battle.zoneStarPool(Battle.zoneDef({ id:'gas' }), 2).length===6, 'T2b 加油站 2★ = 全局 6 种 2★ 丧尸');
+  assert(Battle.zoneStarPool(Battle.zoneDef({ id:'gas' }), 2).length===Object.keys(DATA.ZOMBIES).filter(k=>DATA.ZOMBIES[k].star===2 && DATA.ZOMBIES[k].species==='zombie' && !DATA.ZOMBIES[k].boss && !DATA.ZOMBIES[k].summonOnly).length, 'T2b 加油站 2★ = 全局全部 2★ 丧尸');
   assert(Battle.zoneStarPool({ id:'__none__' }, 1).length===3, 'T2c 默认物种下 1★ = 全局 3 种 1★ 丧尸');
   assert(!Battle.zoneStarPool(Battle.zoneDef({ id:'gas' }), 1).some(k=>DATA.ZOMBIES[k].summonOnly), 'T2d 召唤物（小弟）不进入野外候选池');
 

@@ -5002,20 +5002,18 @@ const UI = {
         <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——<b>1⭐</b> <b>${Math.round(DATA.HORDE.starRate[1]*100)}%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· <b>2⭐</b> <b>${Math.round(DATA.HORDE.starRate[2]*100)}%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🧪 腐化医者）· <b>3⭐</b> <b>${Math.round(DATA.HORDE.starRate[3]*100)}%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· <b>4⭐+</b> <b>${Math.round(DATA.HORDE.starRate[4]*100)}%</b>（🪓 斧王 / 💣 炸弹狂人 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。守城流程与奖惩见「📖 玩法」页。</div>
       </div>`;
     const slotName = id => id==='food' ? '食品' : (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
-    const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });
+    /* V470 获取途径只列材料：打造/生产的体力消耗不在百科展示（游戏内各建筑弹窗内提示） */
+    const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>'); });
     const PROD_B = { kitchenLv:'厨房', hospitalLv:'医院', labLv:'实验室' };
     const prodMap = {};
     Object.entries(DATA.PRODUCE).forEach(([pid,P])=>{
       const fmt = m => [['food','🍞'],['fabric','🧵'],['metal','⚙️'],['med','💊'],['gold','💰']]
         .filter(([k])=>m[k]).map(([k,ic])=>`${m[k]}${ic}`).join('<br>');
       /* V253 分通道价：matsByBuilding 覆盖的建筑单独一行显示通道价
-         V468 食品不显示制造体力（只列材料）；动作名与体力均由配置读取，不再硬编码「厨房烤面包」 */
+         V468/V470 获取途径只列材料，不显示制造体力；动作名由配置读取，不再硬编码「厨房烤面包」 */
       const lines = [].concat(P.building).map(b=>{
         const m = (P.matsByBuilding && P.matsByBuilding[b]) || P.mats;
-        const isFood = !!(DATA.EQUIPS[pid] && DATA.EQUIPS[pid].food);
-        const st = isFood ? '' : `${Game.produceStamina(P)}⚡`;
-        const mats = fmt(m);
-        return `${b==='kitchenLv' ? PROD_B[b]+(P.action||'制造') : PROD_B[b]+'生产'}：` + [st, mats].filter(Boolean).join('<br>');
+        return `${b==='kitchenLv' ? PROD_B[b]+(P.action||'制造') : PROD_B[b]+'生产'}：` + fmt(m);
       });
       prodMap[pid] = lines.join('<br>') + (pid==='firstaid'?'<br>（营地使用可解除重伤）':'');
     });

@@ -52,7 +52,7 @@ const g = Game.g;
   UI.wikiTab = 'equip'; g.workshopLv = 1; UI.openWiki();   // V336 重置无折扣基准再渲染
   const w = elems['wiki-content'].innerHTML;
   assert(w.includes('比基尼') && w.includes('运动背心') && w.includes('棉袄'), 'T7a 百科收录三件新护甲');
-  assert(w.includes('工坊制造 💰×72<br>🧵×6<br>5⚡') && w.includes('工坊制造 💰×115<br>🧵×26<br>⚙️×11<br>15⚡'), 'T7b 获取途径显示新配方（V336 棉袄 115💰+26🧵+11⚙️）');
+  assert(w.includes('工坊制造 💰×72<br>🧵×6') && w.includes('工坊制造 💰×115<br>🧵×26<br>⚙️×11'), 'T7b 获取途径显示新配方（V336 棉袄 115💰+26🧵+11⚙️；V470 不显示体力）');
 
   console.log('--- done ---');
   process.exit(0);

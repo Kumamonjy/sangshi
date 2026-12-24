@@ -65,5 +65,15 @@ const eqHtml = elems['wiki-content'].innerHTML;
 assert(eqHtml.includes('罐头') && eqHtml.includes('开罐充饥</b>'), 'T5d 装备图鉴收录罐头技能');
 assert(DATA.EQUIPS.cannedfood && Object.values(DATA.EQUIPS).filter(e=>e.consumable).length===12, 'T5e 消耗品共 12 种');
 
+// ===== T6 百科「食品」独立分类（V467）=====
+assert(DATA.EQUIPS.bread.food===true && DATA.EQUIPS.cannedfood.food===true, 'T6a 面包/罐头标记为食品');
+assert(Object.values(DATA.EQUIPS).filter(e=>e.food).every(e=>e.slot==='item' && e.consumable), 'T6b 食品均为消耗品');
+UI.wikiEquipSlot='food'; UI.openWiki();
+const foodHtml = elems['wiki-content'].innerHTML;
+assert(foodHtml.includes('🍞 食品') && foodHtml.includes('面包') && foodHtml.includes('罐头') && !foodHtml.includes('绷带'), 'T6c 食品页签只列面包/罐头');
+UI.wikiEquipSlot='item'; UI.openWiki();
+const itemHtml = elems['wiki-content'].innerHTML;
+assert(itemHtml.includes('绷带') && !itemHtml.includes('🥖 面包'), 'T6d 道具页签不再混入食品');
+
 console.log('--- done ---');
 process.exit(0);

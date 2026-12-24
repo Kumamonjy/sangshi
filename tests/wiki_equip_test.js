@@ -13,7 +13,7 @@ assert(h.includes('📦 全部</button>'), 'T1b 子标签含「全部」');
 DATA.SLOTS.forEach(s=>{
   assert(h.includes(`${s.icon} ${s.name}</button>`), `T1b 子标签含「${s.name}」`);
 });
-assert((h.match(/class="wiki-subtab( |")/g)||[]).length === 1 + DATA.SLOTS.length + 2, 'T1c 子标签数量 = 1 + 部位数 + 2 排序按钮');
+assert((h.match(/class="wiki-subtab( |")/g)||[]).length === 1 + DATA.SLOTS.length + 1 + 2, 'T1c 子标签数量 = 1 + 部位数 + 食品分类 + 2 排序按钮（V467）');
 assert(h.includes('装备图鉴（') && h.includes('件'), 'T1d 标题显示数量');
 
 // T2 默认「全部」：所有装备都列出

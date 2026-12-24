@@ -1402,7 +1402,7 @@ DATA.EQUIPS = {
   throwknife: { id:'throwknife', name:'飞刀', slot:'item', icon:'🗡️', consumable:true,
             skill:{ name:'小李飞刀', desc:'消耗10体力，选择 3 格内的一名敌人，掷出飞刀，造成 100% 攻击力的伤害。使用后消耗 1 把飞刀。', cost:10, cd:1, type:'attack', shape:'target', mult:1.0, range:3, equipSkill:true, eqName:'飞刀' },
             desc:'消耗品 · 不提供属性；自带技能「小李飞刀」（消耗10体力）：对 3 格内一名敌人造成 100% 攻击力的伤害，使用后消耗 1 把' },
-  bread:  { id:'bread',  name:'面包', slot:'item',   icon:'🥖', consumable:true, campUse:{ st:20 },
+  bread:  { id:'bread',  name:'面包', slot:'item',   icon:'🥖', consumable:true, food:true, campUse:{ st:20 },
             skill:{ name:'吃面包', desc:'为 1 格内一名友方（含自己）恢复 20 点体力。使用后消耗 1 个面包。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:20, range:1, includeSelf:true, equipSkill:true, eqName:'面包' },
             desc:'消耗品 · 不提供属性；自带技能「吃面包」：为 1 格内一名友方（含自己）恢复 20 点体力，使用后消耗 1 个' },
   antidote: { id:'antidote', name:'解毒针', slot:'item', icon:'💉', consumable:true, campUse:{ hp:50 },
@@ -1430,7 +1430,7 @@ DATA.EQUIPS = {
             skill:{ name:'喝药汤', desc:'使用后恢复 20 点生命值，并进入治愈状态 3 回合（每回合恢复 5% 生命）。使用后消耗 1 碗药汤。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:20, mult:0, range:1, includeSelf:true, selfOnly:true, healStatus:{turns:3}, equipSkill:true, eqName:'药汤' },
             desc:'消耗品 · 不提供属性；自带技能「喝药汤」：恢复 20 点生命并进入治愈 3 回合，使用后消耗 1 碗' },
   /* V464 美食城专属消耗品：只能靠搜索发现 / 开箱获得，不可打造，也不进装备掉落池 */
-  cannedfood: { id:'cannedfood', name:'罐头', slot:'item', icon:'🥫', consumable:true, campUse:{ st:35 },
+  cannedfood: { id:'cannedfood', name:'罐头', slot:'item', icon:'🥫', consumable:true, food:true, campUse:{ st:35 },
             skill:{ name:'开罐充饥', desc:'为 1 格内一名友方（含自己）恢复 35 点体力。使用后消耗 1 个罐头。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:35, range:1, includeSelf:true, equipSkill:true, eqName:'罐头' },
             desc:'消耗品 · 不提供属性；自带技能「开罐充饥」：为 1 格内一名友方（含自己）恢复 35 点体力，使用后消耗 1 个罐头' },
 };
@@ -1688,7 +1688,8 @@ DATA.KITCHEN = {
   buildCost:100, upgradeCost:160, maxLv:5,
   out:lv=>lv*4,            // 每级产出 4/8/12/16/20
   workCost:50,             // 当值厨师每天消耗的体力
-  desc:'指派厨师当值（每天 -50⚡，体力不足停产），每日按等级产出 4/8/12/16/20 份食物；还可在厨房烤面包（1🍞 + 10⚡ → 面包）。食物是每日晚餐的硬需求，不够吃全员掉状态，通常第一个建。',
+  cookStamina:10,          // V467 厨房制造任何物品的固定体力消耗（不随等级/物品变化）
+  desc:'指派厨师当值（每天 -50⚡，体力不足停产），每日按等级产出 4/8/12/16/20 份食物；还可在厨房制造食品（每件固定消耗当值厨师 10⚡，如烤面包：1🍞 + 10⚡ → 面包）。食物是每日晚餐的硬需求，不够吃全员掉状态，通常第一个建。',
 };
 DATA.DORM = {
   name:'寝室', icon:'🛏️',
@@ -2706,8 +2707,10 @@ const Game = {
     Object.entries(base).forEach(([k,v])=>{ out[k] = Math.ceil(v*disc); });
     return out;
   },
-  /* 生产/打造体力消耗：固定按配置值（V412 取消医院/实验室「每级 -2⚡」，升级改为材料折扣） */
+  /* 生产/打造体力消耗：固定按配置值（V412 取消医院/实验室「每级 -2⚡」，升级改为材料折扣）
+     V467：厨房制造统一按 DATA.KITCHEN.cookStamina（默认 10⚡），新增食品无需各自声明体力 */
   produceStamina(P) {
+    if (P && P.building==='kitchenLv') return (DATA.KITCHEN && DATA.KITCHEN.cookStamina) || 10;
     return (P && P.stamina) || 0;
   },
   /* 建筑升级材料折扣：工坊/医院/实验室均为 -10%/级（Lv.1 无折扣，Lv.5 -40%）；其他建筑不参与 */
@@ -3926,22 +3929,28 @@ const UI = {
     if (!(g.kitchenLv > 0)) { UI.modal(`<h3>🍳 厨房</h3><div class="wiki-p">厨房尚未建造——先在营地面板建造厨房。</div>` + UI.closeRow()); return; }
     const K = DATA.KITCHEN;
     const chef = g.kitchenChef ? g.chars.find(c=>c.id===g.kitchenChef && !c.dead) : null;
-    const canCook = chef && !chef.injured && chef.stamina>=10 && g.res.food>=1;
+    /* V467 厨房制造清单由 DATA.PRODUCE 中 building==='kitchenLv' 的条目自动生成（体力统一 cookStamina），
+       新增食品只需加配置，弹窗/判定/扣体力全自动跟随 */
+    const cookRows = Object.keys(DATA.PRODUCE).filter(id=>DATA.PRODUCE[id].building==='kitchenLv').map(id=>{
+      const P = DATA.PRODUCE[id], E = DATA.EQUIPS[id] || {}, chk = Game.canProduce(id);
+      const st = Game.produceStamina(P), mats = Game.produceMats(id, 'kitchenLv');
+      return `<div class="craft-row" style="${chk.ok?'':'opacity:.55'}">
+        <div class="craft-ic">${E.icon||'🍽️'}</div>
+        <div class="craft-info">
+          <div class="craft-nm"><b>${P.action2||P.action||'烘烤'}</b> <span class="tag yellow">消耗品</span></div>
+          <div class="craft-sub">${Game.matsStr(mats)} + ${st}⚡ → 背包 +1 ${E.name||id}${chk.ok?'':`　<span style="color:var(--red2);font-size:11px">${chk.why||'条件不足'}</span>`}</div>
+        </div>
+        <div class="craft-act">
+          <button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produce('${id}');UI.renderKitchenModal()">${P.action||'制造'}</button>
+        </div>
+      </div>`;
+    }).join('');
     UI.modal(`<h3>🍳 厨房 Lv.${g.kitchenLv}</h3>
-      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派厨师当值每日产出食物（当前 Lv.${g.kitchenLv} → 每日 ${K.out(g.kitchenLv)} 🍞）；可消耗食物烤面包入背包。</div>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">指派厨师当值每日产出食物（当前 Lv.${g.kitchenLv} → 每日 ${K.out(g.kitchenLv)} 🍞）；可在此制造食品，每件固定消耗当值厨师 ${K.cookStamina}⚡。</div>
       ${UI.dutyPanel({ icon:'👨‍🍳', label:'厨师', current:chef, toggle:'UI.toggleKitchenAssign()', assignFlag:UI.kmAssign,
         candidates:g.chars.filter(c=>!c.dead && c.cls==='chef' && c.id!==g.kitchenChef), quickFn:'UI.quickAssignKitchen',
         emptyText:`没有可指派的厨师——去广播站招募（厨师 ${DATA.CLASSES.chef.price}💰）`, removeJs:'Game.unassignKitchen();UI.renderKitchenModal()' })}
-      <div class="craft-row" style="${canCook?'':'opacity:.55'}">
-        <div class="craft-ic">🥖</div>
-        <div class="craft-info">
-          <div class="craft-nm"><b>烤面包</b> <span class="tag yellow">消耗品</span></div>
-          <div class="craft-sub">1🍞食物 + 10⚡ → 背包 +1 面包${canCook?'':`　<span style="color:var(--red2);font-size:11px">${!chef?'未指派厨师':chef.injured?'厨师重伤':'体力或食物不足'}</span>`}</div>
-        </div>
-        <div class="craft-act">
-          <button class="btn primary small" ${canCook?'':'disabled'} onclick="Game.cookBread();UI.renderKitchenModal()">烤制</button>
-        </div>
-      </div>
+      ${cookRows}
       ${UI.closeRow()}`);
   },
   /* V275 农场快捷弹窗：指派耕作者（耕作为每日自动产出） */
@@ -4990,7 +4999,7 @@ const UI = {
         <div class="table-scroll" style="margin-top:4px"><table class="wiki-table"><tr><th>词条</th><th>效果</th></tr>${Object.values(DATA.AFFIXES).map(A=>`<tr><td><b style="color:${A.color}">${A.icon} ${A.name}</b></td><td>${A.desc}</td></tr>`).join('')}</table></div>
         <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——<b>1⭐</b> <b>${Math.round(DATA.HORDE.starRate[1]*100)}%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· <b>2⭐</b> <b>${Math.round(DATA.HORDE.starRate[2]*100)}%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🧪 腐化医者）· <b>3⭐</b> <b>${Math.round(DATA.HORDE.starRate[3]*100)}%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· <b>4⭐+</b> <b>${Math.round(DATA.HORDE.starRate[4]*100)}%</b>（🪓 斧王 / 💣 炸弹狂人 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。守城流程与奖惩见「📖 玩法」页。</div>
       </div>`;
-    const slotName = id => (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
+    const slotName = id => id==='food' ? '食品' : (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     const craftMap = {}; DATA.RECIPES.forEach(r=>{ craftMap[r.id] = UI.fmtMats(r.cost,'<br>') + `<br>${r.stamina}⚡`; });
     const PROD_B = { kitchenLv:'厨房', hospitalLv:'医院', labLv:'实验室' };
     const prodMap = {};
@@ -5007,7 +5016,12 @@ const UI = {
     const eqSlot = UI.wikiEquipSlot || 'all';
     /* 金币排序：金币↑/↓ 按工坊制造金币升/降序，无配方装备固定排尾，再点一次恢复默认 */
     const goldOf = e => { const r = DATA.RECIPES.find(x=>x.id===e.id); return r ? r.cost.gold : null; };
-    let eqList = Object.values(DATA.EQUIPS).filter(e=>eqSlot==='all' || e.slot===eqSlot);
+    /* V467 食品从道具中拆出独立分类：e.food 标记（面包/罐头），「道具」页签只显示非食品消耗品 */
+    const eqMatch = e => eqSlot==='all' ? true
+      : eqSlot==='food' ? !!e.food
+      : eqSlot==='item' ? (e.slot==='item' && !e.food)
+      : e.slot===eqSlot;
+    let eqList = Object.values(DATA.EQUIPS).filter(eqMatch);
     if (UI.equipSort==='asc' || UI.equipSort==='desc') {
       eqList = eqList.slice().sort((a,b)=>{
         const ga = goldOf(a), gb = goldOf(b);
@@ -5023,7 +5037,7 @@ const UI = {
       const gz = DATA.ZONES.find(z=>(z.guaranteedEquip||[]).includes(e.id));
       return gz ? `${gz.icon} ${gz.name} 100% 必掉` : (e.special ? '精品物资箱 10%' : '探险掉落');
     };
-    const eqRows = eqList.map(e=>`<tr><td>${e.icon} ${e.name}</td><td>${slotName(e.slot)}${e.consumable?'<br><span style="color:var(--txt2);font-size:11px">消耗品</span>':''}</td><td>${UI.equipDesc(e)}</td><td>${craftMap[e.id]?((recipeOf[e.id]&&recipeOf[e.id].building==='labLv'?'实验室打造 ':'工坊制造 ')+craftMap[e.id]):(prodMap[e.id]||dropSrcOf(e))}</td></tr>`).join('');
+    const eqRows = eqList.map(e=>`<tr><td>${e.icon} ${e.name}</td><td>${e.food?'食品':slotName(e.slot)}${e.consumable?'<br><span style="color:var(--txt2);font-size:11px">消耗品</span>':''}</td><td>${UI.equipDesc(e)}</td><td>${craftMap[e.id]?((recipeOf[e.id]&&recipeOf[e.id].building==='labLv'?'实验室打造 ':'工坊制造 ')+craftMap[e.id]):(prodMap[e.id]||dropSrcOf(e))}</td></tr>`).join('');
     /* V449 掉落率与材料来源不再手写：按 DATA.ZONES 归并生成，调地图/加地图自动同步 */
     const dropGroups = (() => {
       const m = new Map();
@@ -5040,8 +5054,8 @@ const UI = {
       return t && (t[0]+t[1])/2*Battle.starMult(z.danger) >= floor;
     }).map(z=>z.name).join('/') || '物资箱';
     const matsNote = `金属——${matsFrom('metal',5)}；木材——${matsFrom('wood',5)}；药物——${matsFrom('med',5)}；布料——${matsFrom('fabric',3)}（另有物资箱与建筑生产）`;
-    // 装备子标签：全部 + 各部位（数据来自 DATA.SLOTS，新增部位自动出现）
-    const eqSubTabs = [{ id:'all', name:'全部', icon:'📦' }, ...DATA.SLOTS]
+    // 装备子标签：全部 + 各部位（数据来自 DATA.SLOTS，新增部位自动出现）；食品插在道具之前（V467）
+    const eqSubTabs = [{ id:'all', name:'全部', icon:'📦' }, ...DATA.SLOTS.flatMap(s=>s.id==='item' ? [{ id:'food', name:'食品', icon:'🍞' }, s] : [s])]
       .map(s=>`<button class="wiki-subtab${s.id===eqSlot?' active':''}" onclick="UI.wikiEquipSlot='${s.id}';UI.openWiki()">${s.icon||''} ${s.name}</button>`).join('');
     const sortBtn = s => `<button class="wiki-subtab${UI.equipSort===s?' active':''}" onclick="UI.equipSort=UI.equipSort==='${s}'?null:'${s}';UI.openWiki()">💰 金币${s==='asc'?'↑':'↓'}</button>`;
     const secEquip = `

@@ -30,6 +30,11 @@ const [s1, s2] = g.chars;
   Game.cookBread();
   const bagB1 = g.bagInst.filter(e=>e.id==='bread').length;
   assert(g.res.food===food0-1 && cook.stamina===st0-10, `T3a 烤面包消耗 1 食物 + 10⚡（${g.res.food}/${cook.stamina}）`);
+  // V467 厨房制造体力由 DATA.KITCHEN.cookStamina 统一决定：即使配置里写了别的值，也固定 10
+  const P = DATA.PRODUCE.bread, keep = P.stamina;
+  P.stamina = 99;
+  assert(Game.produceStamina(P)===10, 'T3a2 厨房制造固定 10⚡（不随配置/等级变化）');
+  P.stamina = keep;
   assert(bagB1===bagB0+1, `T3b 背包面包 +1（${bagB1}）`);
   // 拒绝：体力不足
   cook.stamina = 5;

@@ -1455,12 +1455,14 @@ DATA.WORKSHOP = { name:'工坊', icon:'🏭', buildCost:130, upgradeCost:200, ma
 /* 防御工事：营地建造后需指派操作员才会参战（V333：参战消耗弹药资源、不再消耗体力），不占出战位、无体力、不可移动、随机落在战场底部两行，被摧毁仅本场消失 */
 DATA.TOWERS = {
   arrow: { id:'arrow', name:'箭塔', icon:'🏯', lvKey:'towerArrowLv', opKey:'towerArrowOp', maxLv:5,
-    buildCost:{ gold:50, wood:24, metal:10 }, upgradeCost:120,
+    /* V480 建造成本金币小幅下调（50→40），金属 10→14；升级金币同样下调且统一取整到 10 的倍数 */
+    buildCost:{ gold:40, wood:24, metal:14 }, upgradeCost:110,
     hp:200, atk:60, def:10, range:4, critRate:0.05, critDmg:1.5,
     ammoCost:{ wood:3, metal:2 },
     desc:'固定自动射击，无法移动，每回合自动攻击射程内最近的敌人；需指派操作员才能参战（每次参战消耗 🪵3 ⚙️2，不耗体力）。' },
   ballista: { id:'ballista', name:'弩塔', icon:'🚀', lvKey:'towerBallistaLv', opKey:'towerBallistaOp', maxLv:5,
-    buildCost:{ gold:60, wood:20, metal:15 }, upgradeCost:150,
+    /* V480 金币 60→50、金属 15→18；升级金币下调并按 10 取整 */
+    buildCost:{ gold:50, wood:20, metal:18 }, upgradeCost:135,
     hp:180, atk:45, def:10, range:3, critRate:0.05, critDmg:1.5,
     ammoCost:{ wood:2, metal:3 },
     skill:{ name:'穿射', desc:'沿上下左右一个方向，对直线 2 格内所有单位（敌我双方）造成 100% 攻击力的伤害。冷却 3 回合。无体力消耗。', cost:0, cd:3, type:'attack', shape:'line', lineLen:2, mult:1.0 },
@@ -2777,11 +2779,13 @@ const Game = {
     UI.toast(`🏰 ${T.name}建造完成！需指派操作员后，外出探索时才会参战`);
     UI.renderBuild(); Game.renderHome();
   },
+  /* 防御工事升级费：走统一 upCost 公式后按 10 取整（V480：工事金币价格统一为 10 的倍数，展示与扣费同源） */
+  towerUpCost(T, lv) { return Math.round(Game.upCost({ upgradeCost:T.upgradeCost }, lv) / 10) * 10; },
   upTower(key) {
     const g = Game.g, T = DATA.TOWERS[key];
     const lv = g[T.lvKey] || 0;
     if (lv <= 0 || lv >= T.maxLv) return;
-    const cost = Game.upCost({ upgradeCost:T.upgradeCost }, lv);
+    const cost = Game.towerUpCost(T, lv);
     if (g.res.gold < cost) { UI.toast(`💰 金币不足，升级到 Lv.${lv+1} 需要 ${cost} 金币`); return; }
     g.res.gold -= cost;
     g[T.lvKey] = lv + 1;
@@ -3369,7 +3373,9 @@ const UI = {
         <button class="btn primary" ${lack?'disabled':''} onclick="${onclick}">🔨 ${label}（${price}）</button>
       </div>`; };
     const upRow = (lv, D, onclick, firstTag) => {
-      const cost = Game.upCost(D, lv);
+      /* V480 防御工事升级费统一取整到 10 的倍数（roundTo10），展示与扣费同源 */
+      const raw = Game.upCost(D, lv);
+      const cost = D.roundTo10 ? Math.round(raw / 10) * 10 : raw;
       const need = D.upMats ? { gold:cost, ...Game.upMatsCost(D, lv) } : null;
       const lack = Game.costLackText(need || { gold:cost });
       const price = need ? Game.matsStr(need) : cost + ' 💰';
@@ -3566,7 +3572,7 @@ const UI = {
               <div class="wiki-p" style="margin-top:8px;font-size:12px;color:var(--txt2)">建成后需指派操作员（操作员不可出战）才能参战，每次参战消耗弹药 ${Game.ammoStr(T)}：随机落在战场底部两行，无体力、不可移动、每回合自动攻击；被摧毁只在本场消失，下次探索重新出现。</div>`
             : `${stats}
               <div class="wiki-p" style="margin-top:4px">🏹 参战消耗：${Game.ammoStr(T)}（资源不足时本塔不参战）</div>
-              ${upRow(lv, { upgradeCost:T.upgradeCost, maxLv:T.maxLv }, `Game.upTower('${k}')`, lv>1?`<span class="tag yellow">属性 +${(lv-1)*10}%</span>`:'')}`;
+              ${upRow(lv, { upgradeCost:T.upgradeCost, maxLv:T.maxLv, roundTo10:true }, `Game.upTower('${k}')`, lv>1?`<span class="tag yellow">属性 +${(lv-1)*10}%</span>`:'')}`;
           return cardShell(T.icon, T.name, lv, lv>0, T.desc, body);
         };
       });
@@ -4977,7 +4983,7 @@ const UI = {
         ${['arrow','ballista'].map(k=>{
           const T = DATA.TOWERS[k];
           return `<tr><td><b>${terrainIcon(T)} ${T.name}</b><br><span style="font-size:11px;color:var(--txt2)">${T.desc||''}</span></td>
-            <td>建造 ${Game.towerCostStr(T.buildCost)}<br>升级 ${[1,2,3,4].map(l=>Game.upCost({upgradeCost:T.upgradeCost}, l)).join('/')}</td>
+            <td>建造 ${Game.towerCostStr(T.buildCost)}<br>升级 ${[1,2,3,4].map(l=>Game.towerUpCost(T, l)).join('/')}</td>
             <td>${T.hp} / ${T.atk} / ${T.def} / ${T.range} 格 / ${Math.round(T.critRate*100)}%（暴伤 ${Math.round(T.critDmg*100)}%）</td>
             <td>${T.skill?`技能「${T.skill.name}」：直线 ${T.skill.lineLen} 格内所有敌人受到 100% 攻击力伤害，冷却 ${T.skill.cd} 回合；`:'每回合自动攻击射程内最近的敌人；'}无体力、不可移动</td></tr>`;
         }).join('')}

@@ -17,9 +17,9 @@ const mkB = (units) => ({ units, selected:units[0], terrain:mkTerrain(), mode:nu
   assert(T.ballista.name==='弩塔' && T.ballista.hp===180 && T.ballista.atk===45 && T.ballista.range===3, 'T1d 弩塔 180/45/射程3（V289）');
   assert(T.ballista.skill && T.ballista.skill.name==='穿射' && T.ballista.skill.shape==='line'
     && T.ballista.skill.lineLen===2 && T.ballista.skill.cd===3 && T.ballista.skill.cost===0, 'T1e 穿射：直线2格/冷却3/无体力消耗');
-  assert(T.arrow.buildCost.gold===50 && T.ballista.buildCost.gold===60, 'T1f 建造金币下调（50/60）');
-  assert(T.arrow.buildCost.wood===24 && T.arrow.buildCost.metal===10
-    && T.ballista.buildCost.wood===20 && T.ballista.buildCost.metal===15, 'T1g 木材/金属小幅提高');
+  assert(T.arrow.buildCost.gold===40 && T.ballista.buildCost.gold===50, 'T1f 建造金币再下调且为 10 的倍数（40/50，V480）');
+  assert(T.arrow.buildCost.wood===24 && T.arrow.buildCost.metal===14
+    && T.ballista.buildCost.wood===20 && T.ballista.buildCost.metal===18, 'T1g 金属消耗小幅上升（14/18），木材不变');
   assert(T.arrow.def===10 && T.ballista.def===10, 'T1h 两座工事初始防御均为 10');
   assert(T.arrow.icon==='🏯' && T.ballista.icon==='🚀' && T.arrow.icon!==T.ballista.icon, 'T1i 图标：箭塔 🏯（V294 补塔元素）/ 弩塔 🚀（V293），形状色彩互异');
 
@@ -27,22 +27,26 @@ const mkB = (units) => ({ units, selected:units[0], terrain:mkTerrain(), mode:nu
   g.res.gold = 1000; g.res.wood = 100; g.res.metal = 100;
   Game.buildTower('arrow');
   assert(g.towerArrowLv===1, 'T2a 建造箭塔成功 Lv.1');
-  assert(g.res.gold===950 && g.res.wood===76 && g.res.metal===90, 'T2b 按新成本扣三资源（50💰+24🪵+10⚙️）');
+  assert(g.res.gold===960 && g.res.wood===76 && g.res.metal===86, 'T2b 按新成本扣三资源（40💰+24🪵+14⚙️，V480）');
   Game.buildTower('arrow');
-  assert(g.towerArrowLv===1 && g.res.gold===950, 'T2c 箭塔最多 1 座（重复建造无效）');
+  assert(g.towerArrowLv===1 && g.res.gold===960, 'T2c 箭塔最多 1 座（重复建造无效）');
   g.res.metal = 0;
   Game.buildTower('ballista');
   assert(g.towerBallistaLv===0, 'T2d 资源不足无法建造弩塔');
   g.res.metal = 100;
   Game.buildTower('ballista');
-  assert(g.towerBallistaLv===1 && g.res.gold===890 && g.res.wood===56 && g.res.metal===85, 'T2e 弩塔建造成功并按新成本扣资源');
+  assert(g.towerBallistaLv===1 && g.res.gold===910 && g.res.wood===56 && g.res.metal===82, 'T2e 弩塔建造成功并按新成本扣资源（50💰+20🪵+18⚙️）');
 
-  // ===== T3 升级：金币递增、上限 5 =====
-  const c1 = Game.upCost({ upgradeCost:T.arrow.upgradeCost }, 1);
-  assert(c1===132, 'T3a 箭塔 Lv1→2 升级费 132（120×1.1）');
+  // ===== T3 升级：金币递增、上限 5、统一取整到 10 的倍数（V480） =====
+  const c1 = Game.towerUpCost(T.arrow, 1);
+  assert(c1===120 && c1%10===0, 'T3a 箭塔 Lv1→2 升级费 120（110×1.1=121 取整到 10）');
+  const allUp = [1,2,3,4].map(l=>Game.towerUpCost(T.arrow, l));
+  assert(allUp.every(v=>v%10===0) && allUp.join('/')==='120/150/190/220', `T3a2 箭塔四段升级费均为 10 的倍数（${allUp.join('/')}）`);
+  const bUp = [1,2,3,4].map(l=>Game.towerUpCost(T.ballista, l));
+  assert(bUp.every(v=>v%10===0), `T3a3 弩塔升级费同样为 10 的倍数（${bUp.join('/')}）`);
   const before = g.res.gold;
   Game.upTower('arrow');
-  assert(g.towerArrowLv===2 && g.res.gold===before-132, 'T3b 升级扣费并提升等级');
+  assert(g.towerArrowLv===2 && g.res.gold===before-c1, 'T3b 升级扣费并提升等级');
   g.towerArrowLv = T.arrow.maxLv;
   Game.upTower('arrow');
   assert(g.towerArrowLv===T.arrow.maxLv, 'T3c 达到 Lv.5 后不再升级');

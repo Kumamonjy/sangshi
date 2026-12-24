@@ -40,9 +40,9 @@ const { UI, DATA, elems, Game, html } = setup();
   DATA.KITCHEN.buildCost = oldCost;
 
   // ===== T4 防御工事：建造/升级/详情动态 =====
-  assert(body.includes('建造 💰50🪵24⚙️10') || body.includes(Game.towerCostStr(DATA.TOWERS.arrow.buildCost)), 'T4a 箭塔建造价=towerCostStr');
-  const twUp = [1,2,3,4].map(l=>Game.upCost({upgradeCost:DATA.TOWERS.arrow.upgradeCost}, l)).join('/');
-  assert(body.includes(`升级 ${twUp}`), `T4b 箭塔升级价与 upCost 一致（${twUp}）`);
+  assert(body.includes('建造 💰40🪵24⚙️14') || body.includes(Game.towerCostStr(DATA.TOWERS.arrow.buildCost)), 'T4a 箭塔建造价=towerCostStr（V480 40💰+24🪵+14⚙️）');
+  const twUp = [1,2,3,4].map(l=>Game.towerUpCost(DATA.TOWERS.arrow, l)).join('/');
+  assert(body.includes(`升级 ${twUp}`), `T4b 箭塔升级价与 towerUpCost 一致且为 10 的倍数（${twUp}）`);
   assert(body.includes('固定自动射击') && body.includes(DATA.TOWERS.ballista.desc.slice(0,12)), 'T4c 塔详情=TOWERS.desc 直读');
 
   // ===== T5 旧断言不回归：表格结构与公式说明保留 =====

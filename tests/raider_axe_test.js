@@ -11,7 +11,7 @@ const g = Game.g;
   const b0 = A.base;
   assert(b0.maxHp===320 && b0.atk===100 && b0.def===15 && b0.move===2 && b0.range===2 && b0.critRate===15 && b0.critDmg===200, 'T1b 基础属性 320/100/15/移2/射程2/暴15%/暴伤200%（V287 与蛮牛拉开⭐4辨识度）');
   assert(A.exp===30 && A.gold[0]===7 && A.gold[1]===10, 'T1c 经验 30（高于酒鬼 28）/ 金币 7-10');
-  assert(A.weight===0 && !A.boss, 'T1d 非随机池直接刷新（经区域 pool 低权重出现）/ 非 Boss');
+  assert(A.weight===0 && !A.boss, 'T1d 权重 0（不参与旧式权重池，仅按星级 + 物种大类抽取）/ 非 Boss');
 
   // ===== T2 技能参数 =====
   const sk = A.skills[0];
@@ -67,9 +67,11 @@ const g = Game.g;
   const w = elems['wiki-content'].innerHTML;
   assert(w.includes('斧王') && w.includes('横扫千军') && w.includes('🪓'), 'T7 百科敌图鉴收录斧王（图标/技能）');
 
-  // ===== T8 区域 pool：商业街 / 军事基地 =====
-  const Z = DATA.ZONES;
-  assert(Z.find(z=>z.id==='street').pool.raider_axe===2 && Z.find(z=>z.id==='base').pool.raider_axe===2, 'T8 商业街权重2 / 军事基地权重2（V282 与炸弹狂人共享 4★ 配额）');
+  // ===== T8 区域投放：只有含 4★ 名额的劫掠者/混编图能刷出 =====
+  const Z = id => DATA.ZONES.find(z=>z.id===id);
+  const can = id => !!Z(id).starMix[4] && Battle.zoneStarPool(Z(id), 4).includes('raider_axe');
+  assert(can('base') && can('casino'), 'T8 军事基地/赌场 4★ 池含斧王（与炸弹狂人/机枪手/步枪手共享 4★ 名额）');
+  assert(!Z('street').starMix[4] && !can('camp'), 'T8b 商业街/营地无 4★ 名额，斧王不出现');
 
   console.log('--- done ---');
   process.exit(0);

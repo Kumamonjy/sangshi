@@ -16,11 +16,10 @@ const g = Game.g;
   assert(S.exp===24 && S.gold[0]===6 && S.gold[1]===9, 'T1d exp24 / 赏金 6~9💰（V458 收益对齐 3⭐ 档）');
   assert(DATA.ZOMBIES.raider_mug.star===2 && DATA.ZOMBIES.raider_snatcher.star===2, 'T1e 劫匪/绑匪降 ⭐2');
 
-  // ===== T2 投放（池总和均 100） =====
-  const P = id => DATA.ZONES.find(z=>z.id===id).pool;
-  const sum = id => Object.values(P(id)).reduce((a,c)=>a+c,0);
-  assert(P('camp').raider_shield===10 && P('street').raider_shield===4 && P('base').raider_shield===5, 'T2a 营地 10%（V318 难度下调）/ 商业街 4%（V285 腾权重给蛮牛丧尸）/ 军事基地 5%');
-  assert(sum('camp')===100 && sum('street')===100 && sum('base')===100, 'T2b 三图池权重合计均 100');
+  // ===== T2 投放：3★ 劫掠者名额即可刷出 =====
+  const Z = id => DATA.ZONES.find(z=>z.id===id);
+  const can = id => Battle.zoneStarPool(Z(id), 3).includes('raider_shield');
+  assert(can('camp') && can('street') && can('base') && can('casino'), 'T2a 所有含劫掠者的 3★ 图都可能刷出劫掠装甲兵');
   const camp = DATA.ZONES.find(z=>z.id==='camp');
   assert(camp.starMix['2'][0]===6 && camp.starMix['2'][1]===7 && camp.starMix['3'][0]===1 && camp.starMix['3'][1]===1, 'T2c 营地构成 ⭐⭐×6~7 ＋ ⭐⭐⭐×1（V330 3星+1）');
 

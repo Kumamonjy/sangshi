@@ -25,10 +25,10 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
     && WI.skills[0].name==='腐血仪式' && WI.skills[0].type==='heal' && WI.skills[0].mult===1.5 && WI.skills[0].range===2 && WI.skills[0].includeSelf && WI.skills[0].cd===3, 'T1e 腐化医者定义（240❤️（V347）/攻40·射程2（V452）/移速2/2★，腐血仪式 heal1.5x range2 CD3 含自己）');
   const SK = DATA.ZOMBIES.shrieker.skill;
   assert(SK.type==='summon' && SK.summonType==='walker' && SK.summonCount===2 && SK.summonCap===undefined && SK.requireHpLost && SK.cd===5, 'T1f 尖啸通用化字段（summon/walker/2只/无上限/需受伤）');
-  const P = id => DATA.ZONES.find(z=>z.id===id).pool;
-  assert(P('hospital').witch===5 && P('street').witch===3 && P('base').witch===3 && !P('market').witch && !P('factory').witch, 'T1g 区域池：医5/街3/基3，超市/工厂无');
-  /* V390 起 pool 权重不再决定抽取（只声明物种），故不再要求权重合计 100；改为校验权重均为正数且物种存在 */
-  assert(DATA.ZONES.every(z=>Object.entries(z.pool).every(([k,w])=>DATA.ZOMBIES[k] && w>0)), 'T1h 各区域池均为已知物种且权重为正');
+  const can = (id, st, k) => Battle.zoneStarPool(DATA.ZONES.find(z=>z.id===id), st).includes(k);
+  assert(can('hospital',2,'witch') && can('street',2,'witch') && can('base',2,'witch') && !can('camp',2,'witch'), 'T1g 区域候选：腐化医者随 2★ 丧尸图出现，纯劫掠者图无');
+  /* V461 起地图只声明「星级 + 物种大类 + 数量」，任何已知物种都可作为候选，不再有类型白名单 */
+  assert(DATA.ZONES.every(z=>Battle.zoneSpecies(z).every(sp=>['zombie','raider'].includes(sp))) , 'T1h 各区域物种声明合法（zombie / raider）');
 
   // ---- T2 mkZombie 聚合 ----
   const zs = Battle.mkZombie('savage', 0, 0, 1);

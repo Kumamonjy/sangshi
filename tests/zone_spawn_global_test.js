@@ -1,5 +1,5 @@
 /* V390 敌人生成改为「全局物种池」：同星级从全局该物种所有敌人等概率抽取、每只独立掷骰可重复；
-   地图 pool 只用来声明本图会出现哪些物种（丧尸 / 劫掠者），不再作为类型白名单 */
+   V461 地图配置进一步收敛为「星级配额 starMix + 物种大类 species + 数量 count」，删除旧的按类型加权 pool */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -60,6 +60,29 @@ for (const id of ['market','hospital','forest','camp','vault','factory','street'
   const max = Object.values(Z0.starMix).reduce((n,[a,b])=>n+b, 0);
   assert(es.length>=total && es.length<=max, `T7 ${Z0.name} 敌人数落在配额区间 ${total}-${max}（实际 ${es.length}）`);
 }
+
+// ===== T8 地图配置只声明「星级 + 物种大类 + 数量」（V461） =====
+assert(DATA.ZONES.every(z=>!z.pool), 'T8a 所有地图均无按具体类型加权的 pool 字段');
+assert(DATA.ZONES.every(z=>Array.isArray(z.species) && z.species.length && z.species.every(sp=>['zombie','raider'].includes(sp))), 'T8b species 只声明物种大类（zombie / raider）');
+assert(DATA.ZONES.every(z=>z.count && z.starMix), 'T8c 数量由 count + starMix 星级配额决定');
+// 用户举例：废弃加油站 1★/2★ 名额下，全局任意 1★/2★ 丧尸都可能出现
+const global = st => Object.keys(DATA.ZOMBIES).filter(k=>{ const z=DATA.ZOMBIES[k]; return z.star===st && z.species==='zombie' && !z.boss && !z.summonOnly; }).sort();
+assert(pool('gas',1).join(',')===global(1).join(','), 'T8d 加油站 1★ = 全局全部 1★ 丧尸');
+assert(pool('gas',2).join(',')===global(2).join(','), 'T8e 加油站 2★ = 全局全部 2★ 丧尸（含肥胖/毒气/强酸/腐化医者）');
+let gasSeen = {};
+for (let i=0;i<80;i++) spawn('gas').forEach(u=>{ gasSeen[u.zombieType]=1; });
+assert(global(1).every(k=>gasSeen[k]) && global(2).every(k=>gasSeen[k]), 'T8f 加油站实战 80 场覆盖全部 1★/2★ 丧尸');
+// 新增一个同星敌人后，所有对应地图自动纳入（无需逐图登记）
+DATA.ZOMBIES.__probe__ = { name:'探针丧尸', icon:'🧫', desc:'测试', species:'zombie', star:2,
+  base:{ maxHp:100, atk:10, def:0, range:1, move:2, critRate:0, critDmg:150 }, exp:1, gold:[1,1] };
+DATA.ZOMBIES.__probe2__ = { name:'探针匪徒', icon:'🧫', desc:'测试', species:'raider', star:2,
+  base:{ maxHp:100, atk:10, def:0, range:1, move:2, critRate:0, critDmg:150 }, exp:1, gold:[1,1] };
+const zombieMaps = DATA.ZONES.filter(z=>z.starMix[2] && z.species.includes('zombie'));
+const raiderMaps = DATA.ZONES.filter(z=>z.starMix[2] && z.species.includes('raider'));
+assert(zombieMaps.length>=6 && zombieMaps.every(z=>Battle.zoneStarPool(z,2).includes('__probe__')), 'T8g 新增 2★ 丧尸自动进入所有含 2★ 名额的丧尸图');
+assert(raiderMaps.length>=4 && raiderMaps.every(z=>Battle.zoneStarPool(z,2).includes('__probe2__')), 'T8h 新增 2★ 劫掠者自动进入所有含 2★ 名额的劫掠者图');
+assert(!Battle.zoneStarPool(Z('hospital'),2).includes('__probe2__') && !Battle.zoneStarPool(Z('camp'),2).includes('__probe__'), 'T8i 物种大类仍然隔离（丧尸图不刷劫掠者，反之亦然）');
+delete DATA.ZOMBIES.__probe__; delete DATA.ZOMBIES.__probe2__;
 
 console.log('--- done ---');
 process.exit(0);

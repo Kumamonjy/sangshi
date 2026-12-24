@@ -10,11 +10,12 @@ const g = Game.g;
   assert(camp && camp.name==='野外营地' && camp.danger===2 && camp.boss===false && !camp.bossType, 'T1a 野外营地：2 星难度 / 无 Boss（V319 取消匪首）');
   assert(camp.gearDrop===true && camp.gearRate===0.6 && camp.noConsumable===true, 'T1b gearDrop+gearRate：60% 概率掉非消耗品装备（V409）');
 
-  // ===== T2 敌人池：全劫掠者 =====
+  // ===== T2 敌人构成：只声明「星级 + 劫掠者大类 + 数量」，类型从全局同星劫掠者里抽 =====
   const RAIDER_TYPES = ['raider_mug','raider_thug','raider_snatcher','raider_drunk','raider_gunner','raider_medic','raider_shield','raider_pickpocket','raider_boss','raider_bigbro','raider_grunt'];
-  const keys = Object.keys(camp.pool);
-  assert(keys.length===8 && keys.every(k=>RAIDER_TYPES.includes(k)) && camp.pool.raider_medic===8 && camp.pool.raider_shield===10 && camp.pool.raider_pickpocket===8, 'T2a 敌人池仅含劫掠者 8 种（V318 医师 8% / 装甲兵 10%；V353 扒手 8%，其余同比例微调保权重合计 100）');
-  assert(Object.values(camp.pool).reduce((a,b)=>a+b,0)===100, 'T2b 敌人池权重合计 100');
+  assert(JSON.stringify(camp.species)==='["raider"]' && !camp.pool, 'T2a 只声明物种大类 raider（V461 移除按类型加权的地图池）');
+  const pool2 = Battle.zoneStarPool(camp, 2), pool3 = Battle.zoneStarPool(camp, 3);
+  assert(pool2.every(k=>RAIDER_TYPES.includes(k)) && pool3.every(k=>RAIDER_TYPES.includes(k)), 'T2b 各星级候选全为劫掠者');
+  assert(pool2.length===4 && pool3.length===5, `T2c 2★ 4 种 / 3★ 5 种劫掠者全部等概率可刷（实际 ${pool2.length}/${pool3.length}）`);
   UI.teamSelected = g.chars.slice(0,3).map(c=>c.id);   // 出战 3 人（start 需要 teamSelected）
   const enemyTypes = new Set();
   Battle.start(camp);

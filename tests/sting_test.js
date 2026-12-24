@@ -24,9 +24,10 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
   assert(z3.maxHp===276 && z3.atk===84 && z3.def===12, 'T2b Lv3 = 基础值 +20%（276/84/12）');
   assert(z3.skills.length===1 && z3.skills[0].name==='毒刺飞射', 'T2c 技能随单位派生');
 
-  // ===== T3 分布：仅 3★+ 区域（厂5/街4/基5），d1/d2 区域无 =====
-  assert(Z('factory').pool.sting===5 && Z('street').pool.sting===4 && Z('base').pool.sting===4, 'T3a 厂5/街4/基4 权重（V282 基地腾权重给炸弹狂人）');
-  assert(!Z('market').pool.sting && !Z('gas').pool.sting && !Z('forest').pool.sting && !Z('camp').pool.sting && !Z('hospital').pool.sting, 'T3b 超市/加油站/林场/营地/医院（d1-2）不出现');
+  // ===== T3 分布：只看 3★ 名额 + 丧尸大类 =====
+  const can = id => Battle.zoneStarPool(Z(id), 3).includes('sting');
+  assert(can('factory') && can('street') && can('base') && can('hospital') && can('forest') && can('temple'), 'T3a 所有含 3★ 名额的丧尸图都可能刷出毒刺丧尸');
+  assert(!can('camp') && !can('vault') && !can('casino') && !Z('market').starMix[3] && !Z('gas').starMix[3], 'T3b 纯劫掠者图与无 3★ 名额的图不出现');
   const saw = { factory:0, street:0, base:0 };
   const c = Game.createChar('soldier','兵',false); g.chars.push(c); UI.teamSelected = [c.id];
   for (let i=0;i<120;i++){ await Battle.start(Z('factory')); if (Battle.b.units.some(x=>x.zombieType==='sting')) saw.factory++; }

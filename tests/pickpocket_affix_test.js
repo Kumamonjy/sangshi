@@ -28,13 +28,11 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
   assert(sk.mult===1.2 && sk.stealGold===10, 'T2b 120% 攻击力 + 窃取 10 金币');
   assert(sk.cost===0 && sk.cd===3, 'T2c 无消耗 / 冷却 3 回合');
 
-  // ===== T3 投放地图（劫掠者营地为家 + 商业街混编） =====
+  // ===== T3 投放地图：只看星级 + 物种大类（劫掠者图为家，混编图同样可能刷出） =====
   const zone = id => DATA.ZONES.find(z=>z.id===id);
-  const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
-  const camp = zone('camp'), street = zone('street');
-  assert(camp.pool.raider_pickpocket===8 && street.pool.raider_pickpocket===4, 'T3a 野外营地 8% / 商业街 4%');
-  assert(poolSum(camp)===100 && poolSum(street)===100, 'T3b 两图敌人池权重仍各合计 100');
-  assert(!zone('market').pool.raider_pickpocket && !zone('hospital').pool.raider_pickpocket, 'T3c d1 地图不出现扒手');
+  const can = id => Battle.zoneStarPool(zone(id), 2).includes('raider_pickpocket');
+  assert(can('camp') && can('street') && can('base') && can('vault') && can('casino'), 'T3a 所有含劫掠者的 2★ 图都可能刷出扒手');
+  assert(!can('market') && !can('hospital') && !can('factory') && !can('temple'), 'T3b 纯丧尸/低星图不出现扒手');
 
   // ===== T4 战斗内表现：伤害 120% + 仓库金币 -10 =====
   Battle.b = mkB([]);

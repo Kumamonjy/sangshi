@@ -9,9 +9,9 @@ const g = Game.g;
   const S = DATA.ZOMBIES.shrieker;
   assert(S && S.name==='尖啸者' && S.icon==='📢' && S.skill && S.skill.name==='尖啸' && S.skill.cd===5, 'T1a 尖啸者定义（CD5）');
   assert(S.base.maxHp===200 && S.base.atk===40 && S.base.def===5 && S.base.move===2 && S.base.range===2, 'T1b 200❤️/40⚔️/5🛡️/移速2/射程2（V458 上调）');
-  assert(DATA.ZONES.find(z=>z.id==='hospital').pool.shrieker===8 && DATA.ZONES.find(z=>z.id==='factory').pool.shrieker===5
-    && DATA.ZONES.find(z=>z.id==='street').pool.shrieker===5 && DATA.ZONES.find(z=>z.id==='base').pool.shrieker===5
-    && !DATA.ZONES.find(z=>z.id==='market').pool.shrieker, 'T1c 医8/厂5/街5/基5，超市无');
+  const can = id => Battle.zoneStarPool(DATA.ZONES.find(z=>z.id===id), 3).includes('shrieker');
+  assert(can('hospital') && can('factory') && can('street') && can('base') && can('temple')
+    && !can('camp') && !DATA.ZONES.find(z=>z.id==='market').starMix[3], 'T1c 含 3★ 名额的丧尸图都可能刷出；超市无 3★ 名额');
 
   // T2 构造战斗：受伤尖啸者 → 召唤 2 只游荡丧尸
   const c = Game.createChar('soldier','兵',false);

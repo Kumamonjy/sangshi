@@ -35,6 +35,8 @@ assert(body.includes('2⭐×7~9'), 'T5g2 废弃金库 2⭐ 配额 7~9 只');
 assert(body.includes('3⭐×3~4') && body.includes('4⭐×0~1'), 'T5g3 军事基地 3⭐/4⭐ 配额区间');
 assert(body.includes('3⭐×1'), 'T5g4 固定数量星级只显示单个数（×1）');
 assert(body.includes('1⭐×2~3<br>2⭐×3<br>3⭐×1'), 'T5g7 不同星级配额分行显示（医院）');
+assert(body.includes('物种：🧟 丧尸') && body.includes('物种：🧟 丧尸 ＋ 🗡️ 劫掠者'), 'T5g1b 星级配额列标注物种大类（V461，含混编图）');
+assert(body.includes('不限定具体类型'), 'T5g1c 说明：类型不指定，从全局该星级同物种池等概率抽');
 assert(body.includes('星级配额') && body.includes('表示 1⭐ 每局 2~3 只'), 'T5g5 配额含义说明');
 assert(body.includes('彩蛋：') && body.includes('暴君变异体 20%'), 'T5g6 工厂彩蛋敌人单独标注，不混入配额');
 // T5h 第一列简介 ≤40 字（V388）
@@ -60,7 +62,7 @@ assert(!body.includes('出战平均等级'), 'T7b 地图页不再重复敌人等
 
 // T8 数据驱动：临时加一张图后自动出现在百科，无需改渲染代码
 DATA.ZONES.push({ id:'__tmp__', name:'临时测试区', icon:'🧪', danger:5,
-  desc:'测试用', main:{gold:[1,2]}, sub:{food:[1,1]}, count:[1,2], pool:{walker:100}, boss:false,
+  desc:'测试用', main:{gold:[1,2]}, sub:{food:[1,1]}, count:[1,2], starMix:{1:[1,2]}, species:['zombie'], boss:false,
   terrain:{ water:1 } });
 UI.openWiki();
 const body2 = elems['wiki-content'].innerHTML;

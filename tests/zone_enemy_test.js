@@ -37,6 +37,12 @@ const g = Game.g;
   assert(ok, 'T3b 显示值与 zoneDef 配方一致（单点数据源）');
   assert(UI.starMixStr({count:[4,6]}).includes('1⭐×4~6'), 'T3c 无 starMix 时回退 count 显示');
 
+  // ===== T5 物种大类随构成一起显示（V461：地图只声明星级 + 物种 + 数量） =====
+  assert(UI.zoneSpeciesStr({ species:['zombie'] })==='🧟 丧尸' && UI.zoneSpeciesStr({ species:['raider'] })==='🗡️ 劫掠者', 'T5a 物种文案：丧尸 / 劫掠者');
+  assert(UI.zoneSpeciesStr(DATA.ZONES.find(z=>z.id==='street'))==='🧟 丧尸 ＋ 🗡️ 劫掠者', 'T5b 混编图显示「丧尸 ＋ 劫掠者」');
+  assert(UI.zoneSpeciesStr({})==='🧟 丧尸', 'T5c 未声明物种时默认丧尸');
+  for (const z of DATA.ZONES) assert(body.includes(`（${UI.zoneSpeciesStr(z)}）`), `T5 ${z.name} 卡片标注物种（${UI.zoneSpeciesStr(z)}）`);
+
   console.log('--- done ---');
   process.exit(0);
 })().catch(e=>{ console.error('TEST ERROR:', e.stack||e.message); process.exit(1); });

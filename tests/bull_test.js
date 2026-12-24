@@ -1,7 +1,7 @@
 /* V285 蛮牛丧尸（🐂 ⭐3）：300❤️/60⚔️/15🛡️/移4/射程1/暴击10%/180%；
    新技能类型 charge（奔袭冲锋）：上下左右 range 格直线目标（路径/落点无单位即可，地形不挡），
    狂奔至目标面前空格造成 150% 伤害 + 眩晕 1 回合，CD3；
-   投放工厂/商业街/军事基地三星池各 3% */
+   投放：所有含 3★ 名额的丧尸图都可能刷出（V461 起不再按类型白名单限制） */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -18,12 +18,13 @@ const realRandom = Math.random;   // 保存真实随机函数（各 stub 段用�
   assert(sk.name==='蛮牛奔袭' && sk.shape==='charge' && sk.range===4 && sk.mult===1.5 && sk.stun && sk.stun.turns===1 && sk.cd===3, 'T1c 蛮牛奔袭：charge 直线 4 格 150% + 眩晕 1 回合 CD3');
   assert(B.exp===26 && B.gold[0]===6 && B.gold[1]===9, 'T1d exp26 / 赏金 6~9💰');
 
-  // ===== T2 投放 =====
-  const P = id => Battle.zoneDef(DATA.ZONES.find(z=>z.id===id)).pool;
-  const sum = id => Object.values(P(id)).reduce((a,c)=>a+c,0);
-  assert(P('factory').bull===3 && P('street').bull===3 && P('base').bull===3, 'T2a 工厂/商业街/基地三星池各 3%');
-  assert(sum('factory')===100 && sum('street')===100 && sum('base')===100, 'T2b 三图池权重合计均 100');
-  assert(!P('market').bull && !P('forest').bull && !P('hospital').bull && !P('camp').bull, 'T2c 低星图不投放');
+  // ===== T2 投放：只看 3★ 名额 + 物种大类 =====
+  const Z = id => DATA.ZONES.find(z=>z.id===id);
+  const can = id => Battle.zoneStarPool(Z(id), 3).includes('bull');
+  assert(can('factory') && can('street') && can('base') && can('hospital') && can('forest') && can('temple'),
+    'T2a 所有含 3★ 名额的丧尸图（含混编的基地/商业街）都可能刷出蛮牛');
+  assert(!can('camp') && !can('vault') && !can('casino'), 'T2b 纯劫掠者图不投放');
+  assert(!Z('market').starMix[3] && !Z('gas').starMix[3], 'T2c 超市/加油站最高 1★/2★，无 3★ 名额');
 
   // ===== T3 单位聚合 =====
   const z1 = Battle.mkZombie('bull', 5, 1, 1);

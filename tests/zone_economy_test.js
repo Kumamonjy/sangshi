@@ -19,8 +19,9 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   };
   const bounty = z => {
     const n = (z.count[0]+z.count[1])/2;
-    const vals = Object.keys(z.pool).map(t=>{ const r=(DATA.ZOMBIES[t].gold)||[1,1]; return (r[0]+r[1])/2; });
-    return n * (vals.reduce((a,b)=>a+b,0)/vals.length) + (z.boss?10:0);
+    const cand = Object.keys(z.starMix||{}).flatMap(st=>Battle.zoneStarPool(z, st));   // 实际候选：星级 + 物种大类
+    const vals = cand.map(t=>{ const r=(DATA.ZOMBIES[t].gold)||[1,1]; return (r[0]+r[1])/2; });
+    return n * (vals.reduce((a,b)=>a+b,0)/(vals.length||1)) + (z.boss?10:0);
   };
   const income = id => avgGold(id) + bounty(zone(id));
   // V331 风险收益成正比：商业街加怪（7-9 只）后杀怪收入反超基地，梯度调整为 街 > 基 > 加油 > 超市

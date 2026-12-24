@@ -69,13 +69,11 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
   assert(p3.sts && p3.sts.root && p3.sts.root.t===1, 'T5c 玩家被禁锢 1 回合');
   assert(sn.cds['绑架']===3, 'T5d 绑架进入 CD 3');
 
-  // ===== T6 地图投放 =====
+  // ===== T6 地图投放：只看星级 + 物种大类 =====
   const zone = id => DATA.ZONES.find(z=>z.id===id);
-  const street = zone('street'), base = zone('base');
-  const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
-  assert(street.pool.raider_snatcher===6 && base.pool.raider_snatcher===6, 'T6a 商业街/军事基地各混入绑匪 6%');
-  assert(poolSum(street)===100 && poolSum(base)===100, 'T6b 两图敌人池权重各合计 100');
-  assert(!zone('market').pool.raider_snatcher && !zone('hospital').pool.raider_snatcher, 'T6c d1/d2 地图不出现绑匪');
+  const can = id => Battle.zoneStarPool(zone(id), 2).includes('raider_snatcher');
+  assert(can('street') && can('base') && can('camp') && can('vault') && can('casino'), 'T6a 所有含劫掠者的 2★ 图都可能刷出绑匪');
+  assert(!can('market') && !can('hospital') && !can('factory'), 'T6b 纯丧尸/低星图不出现绑匪');
 
   // ===== T7 wiki：状态表与敌人图鉴 =====
   UI.wikiTab='fight'; UI.openWiki();

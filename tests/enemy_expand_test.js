@@ -27,12 +27,14 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
     && ZM.raider_boss.skills.find(s=>s.type==='attack'&&s.mult>=1.6) && ZM.raider_boss.skills.find(s=>s.type==='summon'&&s.summonType==='raider_mug'&&s.requireHpLost), 'T1f 匪首：⭐5 双技能（重斩+哨援召唤劫匪）');
   assert(ZM.armored.species==='zombie' && ZM.pouncer.species==='zombie' && ZM.chiller.species==='zombie', 'T1g 新丧尸默认 species=zombie（图鉴自动分组）');
 
-  // ===== T2 区域投放（池权重总和恒 100 由 zskill_test 把关） =====
-  const P = id => DATA.ZONES.find(z=>z.id===id).pool;
-  assert(P('hospital').chiller && P('forest').pouncer, 'T2a 医院/森林投放寒颤尸/扑袭尸');
-  assert(P('factory').armored && P('factory').chiller && P('street').armored && P('street').pouncer, 'T2b 工厂/商业街投放装甲丧尸+扑袭尸');
-  assert(P('street').raider_mg && P('base').raider_mg && P('base').armored && P('base').raider_medic, 'T2c 商业街/军事基地投放机枪手/装甲/医师');
-  assert(P('camp').raider_medic, 'T2d 野外营地投放劫掠医师');
+  // ===== T2 区域投放：只看星级 + 物种大类（同星同物种等概率，不做类型白名单） =====
+  const Z = id => DATA.ZONES.find(z=>z.id===id);
+  const can = (id, st, k) => Battle.zoneStarPool(Z(id), st).includes(k);
+  assert(can('hospital',3,'chiller') && can('forest',3,'pouncer'), 'T2a 医院 3★ 可刷寒颤尸 / 林场 3★ 可刷扑袭尸');
+  assert(can('factory',3,'armored') && can('factory',3,'chiller') && can('street',3,'armored') && can('street',3,'pouncer'), 'T2b 工厂/商业街可刷装甲丧尸与扑袭尸');
+  assert(can('base',4,'raider_mg') && can('casino',4,'raider_mg') && can('base',3,'armored') && can('base',3,'raider_medic'), 'T2c 军事基地/赌场 4★ 可刷机枪手、军事基地 3★ 可刷装甲/医师');
+  assert(!Z('street').starMix[4], 'T2c2 商业街无 4★ 名额，机枪手不会在那里出现');
+  assert(can('camp',3,'raider_medic'), 'T2d 野外营地 3★ 可刷劫掠医师');
   const camp = DATA.ZONES.find(z=>z.id==='camp');
   assert(camp.boss===false && !camp.bossType, 'T2e 野外营地不再出现匪首（V319 取消 Boss 配置）');
 

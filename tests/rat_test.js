@@ -16,12 +16,12 @@ const g = Game.g;
   assert(R.species==='zombie', 'T1d 默认归入丧尸图鉴分组');
   assert(R.exp===6 && R.gold[0]===1 && R.gold[1]===1, 'T1e 图鉴最低档：exp6 / 赏金 1💰');
 
-  // ===== T2 区域投放（池权重总和恒 100） =====
-  const P = id => DATA.ZONES.find(z=>z.id===id).pool;
-  const sum = id => Object.values(P(id)).reduce((a,c)=>a+c,0);
-  assert(P('market').rat===10 && P('gas').rat===10 && P('hospital').rat===6 && P('forest').rat===6, 'T2a 超市/加油站 10%、医院/林场 6%');
-  assert(!P('factory').rat && !P('street').rat && !P('base').rat && !P('camp').rat, 'T2b 3★+/营地不投放');
-  assert(['market','gas','hospital','forest'].every(id=>sum(id)===100), 'T2c 四图池权重合计均 100');
+  // ===== T2 区域投放：1★ 丧尸 + 有 1★ 名额的丧尸图 =====
+  const Z = id => DATA.ZONES.find(z=>z.id===id);
+  const can = id => Battle.zoneStarPool(Z(id), 1).includes('rat');
+  assert(can('market') && can('gas') && can('hospital') && can('forest') && can('factory') && can('temple'), 'T2a 所有含 1★ 名额的丧尸图都可能刷出丧尸老鼠');
+  assert(!can('camp') && !can('vault') && !can('casino'), 'T2b 纯劫掠者图不投放（商业街为混编图，1★ 仍为丧尸）');
+  assert(can('street') && can('base'), 'T2a2 混编图 1★ 名额仍是丧尸（老鼠可刷出）');
 
   // ===== T3 单位聚合与实战生成 =====
   const z1 = Battle.mkZombie('rat', 0, 5, 1);

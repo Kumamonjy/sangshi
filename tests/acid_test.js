@@ -1,6 +1,6 @@
 /* V261 强酸丧尸（acid）：180血/10攻/5防/移3/射程3/暴击5%/150%；
    技能「喷吐强酸」= 3 格内十字 5 格 200% 攻击力伤害 + 中毒 1 回合（敌我不分）+ 残留毒气 3 回合（踩中中毒 1）CD3；
-   出场：医院 6 / 林场 8 / 工厂 6 / 商业街 5 / 军事基地 5（劫掠者营地不出现），三图总和 100 保持 */
+   V461 出场规则：地图只声明星级 + 物种大类 + 数量，任何含 2★ 名额的丧尸图都可能刷出强酸丧尸 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -18,14 +18,13 @@ const g = Game.g;
   assert(sk.mult===2.0 && sk.poison.turns===1 && sk.cd===3 && sk.cost===0, 'T1f 200% 攻击力 + 中毒 1 回合 + CD3 无消耗');
   assert(sk.gas.turns===3 && sk.gas.poisonTurns===1 && !sk.hitsAll, 'T1g 残留毒气 3 回合（V348，踩中中毒 1）；无差别由 V262 结算层统一（hitsAll 已删）');
 
-  // ===== T2 出场池：2★以上丧尸图有概率，营地/1★ 图不出现，权重腾挪保持 100 =====
+  // ===== T2 出场规则：只看「星级 + 物种大类」——含 2★ 名额的丧尸图都可能刷出，纯劫掠者图不出现 =====
   const Z = id => DATA.ZONES.find(z=>z.id===id);
-  assert(Z('hospital').pool.acid===6 && Z('forest').pool.acid===8, 'T2a 医院 6 / 林场 8');
-  assert(Z('factory').pool.acid===5 && Z('street').pool.acid===3 && Z('base').pool.acid===4, 'T2b 工厂 5 / 商业街 3 / 军事基地 4（V282 腾权重给炸弹狂人）');
-  assert(!Z('camp').pool.acid && !Z('market').pool.acid && !Z('gas').pool.acid, 'T2c 营地（纯劫掠者）/超市/加油站不出现');
-  const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
-  assert(poolSum(Z('hospital'))===100 && poolSum(Z('forest'))===100 && poolSum(Z('factory'))===100
-    && poolSum(Z('street'))===100 && poolSum(Z('base'))===100, 'T2d 五图池权重各合计 100');
+  const can = (id, st) => Battle.zoneStarPool(Z(id), st).includes('acid');
+  assert(can('hospital',2) && can('forest',2) && can('factory',2) && can('street',2) && can('base',2) && can('temple',2),
+    'T2a 六张含 2★ 名额的丧尸图都可能刷出强酸丧尸（不再按类型白名单限制）');
+  assert(!can('camp',2) && !can('vault',2) && !can('casino',2), 'T2b 纯劫掠者地图（营地/金库/赌场）不出现');
+  assert(!Z('market').starMix[2], 'T2c 废弃超市只有 1★ 名额，2★ 强酸不出现');
   const zl = Battle.mkZombie('acid', 5, 5, 1);
   assert(zl && zl.name==='强酸丧尸' && zl.hp===180 && zl.atk===20 && zl.range===3, 'T2e mkZombie 实例化正确');
 

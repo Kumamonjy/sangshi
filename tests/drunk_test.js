@@ -42,13 +42,11 @@ function mkB(units){
   assert(Object.keys(Battle.b.fire||{}).length>0, 'T3d 落点残留火焰');
   assert(dk.cds['投掷燃烧瓶']===4, 'T3e 进入 CD 4');
 
-  // ===== T4 地图投放 =====
+  // ===== T4 地图投放：只看星级 + 物种大类 =====
   const zone = id => DATA.ZONES.find(z=>z.id===id);
-  const street = zone('street'), base = zone('base');
-  const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
-  assert(street.pool.raider_drunk===6 && base.pool.raider_drunk===5, 'T4a 商业街 6% / 军事基地 5%（V281 腾权重给装甲兵）');
-  assert(poolSum(street)===100 && poolSum(base)===100, 'T4b 两图敌人池权重各合计 100');
-  assert(!zone('market').pool.raider_drunk && !zone('hospital').pool.raider_drunk, 'T4c d1/d2 地图不出现酒鬼');
+  const can = (id) => Battle.zoneStarPool(zone(id), 3).includes('raider_drunk');
+  assert(can('street') && can('base') && can('camp') && can('casino'), 'T4a 所有含劫掠者的 3★ 图都可能刷出酒鬼');
+  assert(!can('market') && !can('hospital') && !can('factory') && !can('temple'), 'T4b 纯丧尸/低星图不出现酒鬼');
 
   // ===== T5 wiki 收录 =====
   UI.wikiTab='enemy'; UI.openWiki();

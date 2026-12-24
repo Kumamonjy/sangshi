@@ -1,4 +1,4 @@
-/* 区域丧尸概率池 + 丧尸等级=队伍平均等级 验证 */
+/* 区域敌人构成（星级 + 物种大类 + 数量）+ 丧尸等级=队伍平均等级 验证 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, Recruit, DATA, elems, html, store } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -7,11 +7,12 @@ const Z = id => DATA.ZONES.find(z=>z.id===id);
 
 (async () => {
   // ===== T1 区域配置 =====
-  assert(DATA.ZONES.length===11 && DATA.ZONES.every(z=>z.pool && z.count && z.count[0]<=z.count[1]), 'T1a 11 区域均有概率池与数量区间');
+  assert(DATA.ZONES.length===11 && DATA.ZONES.every(z=>Array.isArray(z.species) && z.species.length && z.count && z.count[0]<=z.count[1]), 'T1a 11 区域均只声明物种大类与数量区间（V461 移除类型白名单）');
+  assert(DATA.ZONES.every(z=>!z.pool), 'T1a2 地图配置中不再存在按具体敌人类型加权的 pool');
   assert(Z('gas') && Z('gas').danger===1 && Z('gas').main.gold, 'T1d 新增 1★ 加油站（金币主产）');
   assert(Z('forest') && Z('forest').danger===2 && Z('forest').main.wood[0]>=6, 'T1e 新增 2★ 林场（木材主产）');
   assert(DATA.ZONES.every(z=>z.unlockDay===undefined), 'T1f 全部区域开局即解锁（无 unlockDay 门槛）');
-  assert(Z('factory').pool.behemoth===5 && !Z('factory').boss, 'T1b 工厂 5% 权重暴君且非必出');
+  assert(JSON.stringify(Z('factory').bonusPool)==='{"behemoth":0.2}' && !Z('factory').boss, 'T1b 工厂 20% 彩蛋暴君且非必出');
   assert(Z('base').boss===true, 'T1c 军事基地 boss 必出');
 
   // ===== T2 丧尸等级 = 队伍平均等级 =====

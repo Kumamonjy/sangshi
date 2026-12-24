@@ -36,14 +36,14 @@ function mkB(units){
   assert(stunSk.mult===1.2 && stunSk.stun && stunSk.stun.turns===1, 'T3d 击晕：120% 攻 + 眩晕 1 回合');
   assert(stunSk.cost===0 && stunSk.cd===3, 'T3e 无消耗 / CD 3');
 
-  // ===== T4 地图投放：混入商业街/军事基地 =====
+  // ===== T4 地图投放：凡声明 raider 大类的图，同星劫掠者都可能刷出 =====
   const zone = id => DATA.ZONES.find(z=>z.id===id);
-  const poolSum = z => Object.values(z.pool).reduce((a,b)=>a+b,0);
+  const can = (id, st) => Battle.zoneStarPool(zone(id), st);
   const street = zone('street'), base = zone('base');
-  assert(street.pool.raider_mug===6 && street.pool.raider_thug===6, 'T4a 商业街含劫匪 6/暴徒 6（V281 腾权重给装甲兵）');
-  assert(base.pool.raider_mug===5 && base.pool.raider_thug===6, 'T4b 军事基地含劫匪 5/暴徒 6（V281）');
-  assert(poolSum(street)===100 && poolSum(base)===100, 'T4c 两图敌人池权重各合计 100');
-  assert(!zone('market').pool.raider_mug && !zone('hospital').pool.raider_thug, 'T4d d1/d2 地图不出现劫掠者');
+  assert(can('street',2).includes('raider_mug') && can('street',2).includes('raider_thug'), 'T4a 商业街 2★ 池含劫匪/暴徒');
+  assert(can('base',2).includes('raider_mug') && can('base',2).includes('raider_thug'), 'T4b 军事基地 2★ 池含劫匪/暴徒');
+  assert(JSON.stringify(street.species)==='["zombie","raider"]' && JSON.stringify(base.species)==='["zombie","raider"]', 'T4c 两图为丧尸 + 劫掠者混编（species 声明）');
+  assert(!can('market',1).includes('raider_mug') && !can('hospital',1).includes('raider_thug'), 'T4d 纯丧尸图不出现劫掠者');
   assert(street.desc.includes('劫掠者') && base.desc.includes('劫掠者'), 'T4e 地图描述提及劫掠者');
 
   // ===== T5 AI 击晕：评估→施放→眩晕 =====

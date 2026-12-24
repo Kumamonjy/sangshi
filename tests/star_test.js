@@ -21,7 +21,7 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
   assert(Z.raider_axe.star===4 && Z.raider_mg.star===4, 'T1d ⭐⭐⭐⭐ 王牌：斧王 / 劫掠机枪手（V432 升 4★）');
   assert(Z.behemoth.star===5 && Z.raider_boss.star===5 && !Z.behemoth.boss && !Z.raider_boss.boss, 'T1e 暴君/匪首改为 ⭐5（不再标记 Boss）');
 
-  // ===== T2 starMix 配置：9 图齐备、区间合法、每星有对应类型、总数不超 count =====
+  // ===== T2 starMix 配置：11 图齐备、区间合法、每星有对应候选、总数不超 count =====
   const zones = DATA.ZONES;
   assert(zones.length>=11 && zones.every(z=>z.starMix && Object.keys(z.starMix).length>=1), `T2a ${zones.length} 图均配置 starMix`);
   let mixOK = true;
@@ -30,11 +30,11 @@ g.chars.push(...['甲','乙','丙'].map(n=>Game.createChar('soldier', n, false))
     Object.entries(z.starMix).forEach(([st,[a,b]])=>{
       if (a>b || a<0) mixOK=false;
       tMin+=a; tMax+=b;
-      if (!Object.keys(z.pool).some(k=>(Z[k]||{}).star===Number(st))) mixOK=false;   // 该星在该图有类型可抽
+      if (!Battle.zoneStarPool(z, st).length) mixOK=false;   // 该星级在该物种大类下有敌人可抽
     });
     if (tMin<z.count[0] || tMax>z.count[1]) mixOK=false;
   });
-  assert(mixOK, 'T2b 各图区间合法、每星有类型、总数落在 count 内');
+  assert(mixOK, 'T2b 各图区间合法、每星有候选、总数落在 count 内');
   assert(DATA.HORDE.starMix===undefined, 'T2c 尸潮无 starMix（回退旧数量逻辑）');
   const fac = zones.find(z=>z.id==='factory');
   assert(fac.bonusPool && fac.bonusPool.behemoth===0.2, 'T2d 工厂保留暴君彩蛋池（bonusPool 配额外掷骰）');

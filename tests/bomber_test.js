@@ -1,7 +1,7 @@
 /* V282 炸弹狂人（💣 ⭐4 劫掠者）：200❤️/40⚔️/5🛡️/移3/射程1/暴击10%/180%；
    「投掷手雷」range3 落点 AOE 200% 攻击力（敌我无差别），CD4；
    V284 范围改 3×3 方形 9 格（含中心与斜角），sqArea 机制；
-   投放商业街/军事基地（与斧王共享 4★×0~1 配额） */
+   投放含 4★ 名额的劫掠者/混编图（军事基地/赌场），与斧王共享 4★×0~1 配额 */
 const { setup, assert } = require('./_helper.js');
 const { Game, Battle, UI, DATA, elems, html } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
@@ -19,12 +19,11 @@ const g = Game.g;
   assert(B.exp===30 && B.gold[0]===7 && B.gold[1]===10, 'T1e exp30 / 赏金 7~10💰');
   assert(DATA.ZOMBIES.raider_axe.star===4 && B.boss!==true, 'T1f 与斧王同为 4★，非 Boss');
 
-  // ===== T2 投放（池总和 100，4★ 配额与斧王共享） =====
-  const P = id => DATA.ZONES.find(z=>z.id===id).pool;
-  const sum = id => Object.values(P(id)).reduce((a,c)=>a+c,0);
-  assert(P('street').raider_bomber===4 && P('base').raider_bomber===4, 'T2a 商业街/军事基地各 4%');
-  assert(sum('street')===100 && sum('base')===100, 'T2b 两图池权重合计均 100');
-  assert(!P('camp').raider_bomber && !P('hospital').raider_bomber, 'T2c 营地/低星图不投放');
+  // ===== T2 投放：只看 4★ 名额 + 物种大类（商业街/军事基地混编图可刷出，纯丧尸/纯 3★ 图不行） =====
+  const Z = id => DATA.ZONES.find(z=>z.id===id);
+  const can = id => !!Z(id).starMix[4] && Battle.zoneStarPool(Z(id), 4).includes('raider_bomber');
+  assert(can('casino') && can('base'), 'T2a 赌场/军事基地 4★ 池含炸弹狂人');
+  assert(!can('camp') && !can('vault') && !can('hospital') && !can('factory') && !can('temple') && !Z('street').starMix[4], 'T2b 无 4★ 名额（含商业街）或纯丧尸图不投放');
 
   // ===== T3 单位聚合 =====
   const z1 = Battle.mkZombie('raider_bomber', 0, 5, 1);

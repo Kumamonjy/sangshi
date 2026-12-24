@@ -70,8 +70,7 @@ const g = Game.g;
   // ===== T7 百科收录：获取途径显示「探险掉落」 =====
   UI.wikiTab = 'equip'; UI.openWiki();
   const w = elems['wiki-content'].innerHTML;
-  assert(w.includes('电击警棍') && w.includes('⚡'), 'T7a 百科装备图鉴收录');
-  assert(w.includes('<td>⚡ 电击警棍</td><td>武器</td><td>攻击力 +20，射程 1；自带技能「电击」：1 格内单体 80% 伤害并眩晕 1 回合（冷却 3 回合，消耗 25 体力）；警用装备，不可打造，仅探险掉落</td><td>探险掉落</td>'), 'T7b 无配方装备获取途径 =「探险掉落」');
+  assert(w.includes('电击警棍') && w.includes('电击</b>') && w.includes('冷却 3 回合 · 消耗 25⚡') && w.includes('警用装备，不可打造，仅探险掉落') && w.includes('<td>探险掉落</td>'), 'T7 电击警棍：技能段自动生成 + 获取途径 =「探险掉落」');
 
   console.log('--- done ---');
   process.exit(0);

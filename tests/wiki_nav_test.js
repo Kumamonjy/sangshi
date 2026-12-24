@@ -1,6 +1,6 @@
 /* V371 百科方案 B：7 页结构（玩法/营地/地图/角色/装备/战斗/敌人）+ 去重 + 事实文案 */
 const { setup, assert } = require('./_helper.js');
-const { Game, UI, elems } = setup();
+const { Game, UI, DATA, elems } = setup();
 Game.g = Game.newGame(); Game.currentSlot = 1;
 
 const body = t => { UI.wikiTab = t; UI.openWiki(); return elems['wiki-content'].innerHTML; };
@@ -27,8 +27,11 @@ assert(!camp.includes('建筑详情') && !camp.includes('工事详情'), 'T3d �
 // ===== T4 角色页：职业 + 技能 + 先天/后天能力；技能冷却不再写死 3 回合 =====
 const cls = body('cls');
 assert(cls.includes('🧍 职业基础属性') && cls.includes('先天天赋一览') && cls.includes('后天能力（收藏室研读）'), 'T4a 角色页含职业/先天/后天能力');
-assert(!cls.includes('冷却3回合') && !cls.includes('冷却 3 回合'), 'T4b 不再硬编码「冷却3回合」');
-assert(cls.includes('CD 3') || cls.includes('CD 2'), 'T4c 技能标注各自 CD');
+assert(!cls.includes('冷却3回合') && cls.includes('由技能数据自动生成'), 'T4b 冷却由技能字段生成，不硬编码');
+assert(Object.values(DATA.CLASSES).every(C => {
+  const sk = (C.skills || [C.skill]).filter(Boolean)[0];
+  return !sk || cls.includes(`冷却 ${sk.cd} 回合`);
+}), 'T4c 各职业技能标注自身冷却（V460 统一格式）');
 assert(cls.includes('（见下方「先天天赋一览」）'), 'T4d 天赋指引指向本页');
 
 // ===== T5 战斗页：战斗规则 + 状态 + 天气 + 地形（原状态页并入） =====

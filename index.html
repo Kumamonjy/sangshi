@@ -5041,7 +5041,10 @@ const UI = {
       const gz = DATA.ZONES.find(z=>(z.guaranteedEquip||[]).includes(e.id));
       return gz ? `${gz.icon} ${gz.name} 100% 必掉` : (e.special ? '精品物资箱 10%' : '探险掉落');
     };
-    const eqRows = eqList.map(e=>`<tr><td>${e.icon} ${e.name}</td><td>${e.food?'食品':slotName(e.slot)}${e.consumable?'<br><span style="color:var(--txt2);font-size:11px">消耗品</span>':''}</td><td>${UI.equipDesc(e)}</td><td>${craftMap[e.id]?((recipeOf[e.id]&&recipeOf[e.id].building==='labLv'?'实验室打造 ':'工坊制造 ')+craftMap[e.id]):(prodMap[e.id]||dropSrcOf(e))}</td></tr>`).join('');
+    /* V471 部位列：食品只写「食品」（它本身就是消耗品分类，不再叠一行「消耗品」） */
+    const slotCell = e => e.food ? '食品'
+      : slotName(e.slot) + (e.consumable ? '<br><span style="color:var(--txt2);font-size:11px">消耗品</span>' : '');
+    const eqRows = eqList.map(e=>`<tr><td>${e.icon} ${e.name}</td><td>${slotCell(e)}</td><td>${UI.equipDesc(e)}</td><td>${craftMap[e.id]?((recipeOf[e.id]&&recipeOf[e.id].building==='labLv'?'实验室打造 ':'工坊制造 ')+craftMap[e.id]):(prodMap[e.id]||dropSrcOf(e))}</td></tr>`).join('');
     /* V449 掉落率与材料来源不再手写：按 DATA.ZONES 归并生成，调地图/加地图自动同步 */
     const dropGroups = (() => {
       const m = new Map();

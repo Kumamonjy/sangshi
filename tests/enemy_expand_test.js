@@ -18,7 +18,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
 (async () => {
   // ===== T1 数据定义 =====
   const ZM = DATA.ZOMBIES;
-  assert(ZM.armored && ZM.armored.base.def>=25 && ZM.armored.base.maxHp>=250 && ZM.armored.skills[0].shape==='target' && ZM.armored.skills[0].mult>=1.3, 'T1a 装甲丧尸：高防坦克+重锤镇压');
+  assert(ZM.armored && ZM.armored.base.def===35 && ZM.armored.base.maxHp>=250 && ZM.armored.skills[0].shape==='target' && ZM.armored.skills[0].mult>=1.3, 'T1a 装甲丧尸：高防坦克（V459 防御 28→35）+重锤镇压');
   assert(ZM.pouncer && ZM.pouncer.base.move===5 && ZM.pouncer.base.maxHp<=160 && ZM.pouncer.skills[0].bleed && ZM.pouncer.skills[0].mult>=1.4, 'T1b 扑袭尸：move5 皮薄攻高+流血扑击');
   assert(ZM.chiller && ZM.chiller.skills[0].freeze && ZM.chiller.skills[0].freeze.turns===1, 'T1c 寒颤尸：命中冰冻 1 回合');
   assert(ZM.raider_medic && ZM.raider_medic.skills[0].type==='heal' && ZM.raider_medic.skills[0].mult===1.5 && ZM.raider_medic.skills[0].range===2 && ZM.raider_medic.skills[0].includeSelf, 'T1d 劫掠医师：战地急救（heal 1.5x range2 含自己）');
@@ -38,7 +38,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
 
   // ===== T3 mkZombie 单位聚合与阵营标签 =====
   const zA = Battle.mkZombie('armored', 0, 5, 1);
-  assert(zA.hp===280 && zA.def===28 && zA.clsTag==='丧尸', 'T3a 装甲丧尸单位生成（1级无成长）');
+  assert(zA.hp===280 && zA.def===35 && zA.clsTag==='丧尸', 'T3a 装甲丧尸单位生成（1级无成长，V459 防35）');
   const zB = Battle.mkZombie('raider_boss', 0, 5, 1);
   assert(zB.name==='匪首' && zB.clsTag==='匪徒' && zB.star===5 && zB.skills.length===2, 'T3b 匪首单位：⭐5 / 匪徒标签 / 双技能（V455 去 Boss 后缀）');
   assert(Battle.mkZombie('raider_medic', 0, 5, 1).clsTag==='匪徒' && Battle.mkZombie('raider_mg', 0, 5, 1).clsTag==='匪徒', 'T3c 劫掠者单位标签=匪徒');

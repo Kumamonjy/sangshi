@@ -45,8 +45,8 @@ assert(counts.every(n=>n>=7 && n<=9), `T3d 每场 7~9 只（实测 ${counts.join
 // ===== T4 专属消耗品「罐头」 =====
 const C = DATA.EQUIPS.cannedfood;
 assert(C && C.name==='罐头' && C.icon==='🥫' && C.slot==='item' && C.consumable, 'T4a 罐头注册为消耗品');
-assert(C.campUse.st===35, 'T4b 营地使用 +35⚡');
-assert(C.skill.regenAmt===35 && C.skill.includeSelf && C.skill.type==='regen', 'T4c 技能「开罐充饥」：1 格内友方 +35⚡（含自己）');
+assert(C.campUse.st===25, 'T4b 营地使用 +25⚡（V472 由 35 下调）');
+assert(C.skill.regenAmt===25 && C.skill.includeSelf && C.skill.type==='regen', 'T4c 技能「开罐充饥」：1 格内友方 +25⚡（含自己）');
 assert(!DATA.RECIPES.some(r=>r.id==='cannedfood') && !DATA.PRODUCE.cannedfood, 'T4d 不可打造 / 不可生产（仅地图产出）');
 assert(JSON.stringify(Z.searchDrop)===JSON.stringify({ids:'cannedfood', rate:0.15}), 'T4e 搜索发现 15%（V466）');
 assert(JSON.stringify(Z.crateSpecial)===JSON.stringify({ids:'cannedfood', rate:0.20}), 'T4f 物资箱 20%');
@@ -63,7 +63,7 @@ assert(mapHtml.includes('20%</b> 全类型装备'), 'T5c 装备掉落列显示 2
 UI.wikiTab='equip'; UI.openWiki();
 const eqHtml = elems['wiki-content'].innerHTML;
 assert(eqHtml.includes('罐头') && eqHtml.includes('开罐充饥</b>'), 'T5d 装备图鉴收录罐头技能');
-assert(DATA.EQUIPS.cannedfood && Object.values(DATA.EQUIPS).filter(e=>e.consumable).length===12, 'T5e 消耗品共 12 种');
+assert(DATA.EQUIPS.cannedfood && Object.values(DATA.EQUIPS).filter(e=>e.consumable).length===14, 'T5e 消耗品共 14 种（V472 新增甜品/蛋糕）');
 
 // ===== T6 百科「食品」独立分类（V467）=====
 assert(DATA.EQUIPS.bread.food===true && DATA.EQUIPS.cannedfood.food===true, 'T6a 面包/罐头标记为食品');

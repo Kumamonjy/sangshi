@@ -1429,10 +1429,18 @@ DATA.EQUIPS = {
   soup:  { id:'soup', name:'药汤', slot:'item', icon:'🥣', consumable:true, campUse:{ hp:20 },
             skill:{ name:'喝药汤', desc:'使用后恢复 20 点生命值，并进入治愈状态 3 回合（每回合恢复 5% 生命）。使用后消耗 1 碗药汤。', cost:0, cd:1, type:'heal', shape:'target', flatHeal:20, mult:0, range:1, includeSelf:true, selfOnly:true, healStatus:{turns:3}, equipSkill:true, eqName:'药汤' },
             desc:'消耗品 · 不提供属性；自带技能「喝药汤」：恢复 20 点生命并进入治愈 3 回合，使用后消耗 1 碗' },
-  /* V464 美食城专属消耗品：只能靠搜索发现 / 开箱获得，不可打造，也不进装备掉落池 */
-  cannedfood: { id:'cannedfood', name:'罐头', slot:'item', icon:'🥫', consumable:true, food:true, campUse:{ st:35 },
-            skill:{ name:'开罐充饥', desc:'为 1 格内一名友方（含自己）恢复 35 点体力。使用后消耗 1 个罐头。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:35, range:1, includeSelf:true, equipSkill:true, eqName:'罐头' },
-            desc:'消耗品 · 不提供属性；自带技能「开罐充饥」：为 1 格内一名友方（含自己）恢复 35 点体力，使用后消耗 1 个罐头' },
+  /* V464 美食城专属消耗品：只能靠搜索发现 / 开箱获得，不可打造，也不进装备掉落池
+     V472 恢复量 35 → 25 体力 */
+  cannedfood: { id:'cannedfood', name:'罐头', slot:'item', icon:'🥫', consumable:true, food:true, campUse:{ st:25 },
+            skill:{ name:'开罐充饥', desc:'为 1 格内一名友方（含自己）恢复 25 点体力。使用后消耗 1 个罐头。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:25, range:1, includeSelf:true, equipSkill:true, eqName:'罐头' },
+            desc:'消耗品 · 不提供属性；自带技能「开罐充饥」：为 1 格内一名友方（含自己）恢复 25 点体力，使用后消耗 1 个罐头' },
+  /* V472 厨房新增甜品/蛋糕：同时恢复体力与生命（技能新增 healAmt 字段，doRegen 一并结算） */
+  dessert: { id:'dessert', name:'甜品', slot:'item', icon:'🍮', consumable:true, food:true, campUse:{ st:15, hp:30 },
+            skill:{ name:'吃甜品', desc:'为 1 格内一名友方（含自己）恢复 15 点体力与 30 点生命。使用后消耗 1 份甜品。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:15, healAmt:30, range:1, includeSelf:true, equipSkill:true, eqName:'甜品' },
+            desc:'消耗品 · 不提供属性；自带技能「吃甜品」：为 1 格内一名友方（含自己）恢复 15 点体力与 30 点生命，使用后消耗 1 份' },
+  cake:    { id:'cake',    name:'蛋糕', slot:'item', icon:'🍰', consumable:true, food:true, campUse:{ st:30, hp:50 },
+            skill:{ name:'吃蛋糕', desc:'为 1 格内一名友方（含自己）恢复 30 点体力与 50 点生命。使用后消耗 1 个蛋糕。', cost:0, cd:1, type:'regen', shape:'target', regenAmt:30, healAmt:50, range:1, includeSelf:true, equipSkill:true, eqName:'蛋糕' },
+            desc:'消耗品 · 不提供属性；自带技能「吃蛋糕」：为 1 格内一名友方（含自己）恢复 30 点体力与 50 点生命，使用后消耗 1 个' },
 };
 /* 新角色装备全空（需在工坊制作装备穿戴） */
 DATA.EMPTY_EQUIP = { weapon:null, head:null, armor:null, shoes:null, acc:null, item:null };
@@ -1557,6 +1565,19 @@ DATA.PRODUCE = {
     noDuty:'⚠️ 请先在「职务指派」中安排厨师当值', action:'烤面包',
     lackMsg:'🍞 食物不足 2 份，无法烤面包',
     okMsg:c=>`🥖 ${c.name} 烤了 1 个面包放入背包（剩 ${c.stamina}⚡）`,
+  },
+  /* V472 厨房甜品线：用更多食物换「体力+生命」双恢复 */
+  dessert: {
+    building:'kitchenLv', duty:'kitchenChef', stamina:10, mats:{ food:3 },
+    noDuty:'⚠️ 请先在「职务指派」中安排厨师当值', action:'做甜品', action2:'做甜品',
+    lackMsg:'🍞 食物不足 3 份，无法做甜品',
+    okMsg:c=>`🍮 ${c.name} 做了 1 份甜品放入背包（剩 ${c.stamina}⚡）`,
+  },
+  cake: {
+    building:'kitchenLv', duty:'kitchenChef', stamina:10, mats:{ food:5 },
+    noDuty:'⚠️ 请先在「职务指派」中安排厨师当值', action:'做蛋糕', action2:'做蛋糕',
+    lackMsg:'🍞 食物不足 5 份，无法做蛋糕',
+    okMsg:c=>`🍰 ${c.name} 做了 1 个蛋糕放入背包（剩 ${c.stamina}⚡）`,
   },
   antidote: {
     building:'labLv', duty:'labChef', stamina:15, mats:{ gold:10, metal:2, med:6 },
@@ -3690,7 +3711,8 @@ const UI = {
   /* 技能一行摘要：名称 + 射程/伤害/附加状态/体力，供打造与道具界面压缩显示 */
   skillBrief(sk) {
     if (!sk) return '';
-    const dmg = sk.fixedDmg ? `${sk.fixedDmg}伤` : (sk.mult ? `${Math.round(sk.mult*100)}%攻` : (sk.flatHeal ? `回${sk.flatHeal}❤️` : (sk.regenAmt ? `+${sk.regenAmt}⚡` : '')));
+    const dmg = sk.fixedDmg ? `${sk.fixedDmg}伤` : (sk.mult ? `${Math.round(sk.mult*100)}%攻`
+      : [sk.flatHeal&&`回${sk.flatHeal}❤️`, sk.regenAmt&&`+${sk.regenAmt}⚡`, sk.healAmt&&`+${sk.healAmt}❤️`].filter(Boolean).join(' '));
     const sts = [sk.burn&&`燃烧${sk.burn.turns||''}`, sk.bleed&&`流血${sk.bleed.turns||''}`, sk.poison&&`中毒${sk.poison.turns||''}`, sk.stun&&`眩晕${sk.stun.turns||''}`].filter(Boolean).join('+');
     /* 距离量词：治疗/恢复类带「内」避免误读为恢复量；仅能对自己使用的显示「自身」（V297） */
     const healKind = sk.type==='heal' || sk.flatHeal || sk.regenAmt;
@@ -6655,11 +6677,12 @@ const Battle = {
       });
       if (!b.targetSet.length) { UI.toast('射程内没有需要治疗的友方'); b.mode=null; b.targetMode=null; return; }
     } else if (sk.type==='regen') {
-      // 回复体力：选择射程内体力不满的友方（sk.includeSelf 时含自己）
+      // 回复体力：选择射程内体力不满的友方（sk.includeSelf 时含自己）；带 healAmt 的食品（V472）生命不满也可选
       b.mode='skill'; b.targetMode='regen';
       const rc = Battle.attackCells(u, skRange, sk.equipSkill).concat(sk.includeSelf ? [[u.row,u.col]] : []);
-      b.targetSet = rc.filter(([r,c])=>{ const t=Battle.unitAt(r,c); return t && t.side==='ally' && (!sk.selfOnly || t.uid===u.uid) && t.stamina<t.maxStamina; });
-      if (!b.targetSet.length) { UI.toast('射程内没有需要回复体力的友方'); b.mode=null; b.targetMode=null; return; }
+      const need = t => t.stamina < t.maxStamina || (sk.healAmt && t.hp < t.maxHp);
+      b.targetSet = rc.filter(([r,c])=>{ const t=Battle.unitAt(r,c); return t && t.side==='ally' && (!sk.selfOnly || t.uid===u.uid) && need(t); });
+      if (!b.targetSet.length) { UI.toast('射程内没有需要回复体力或生命的友方'); b.mode=null; b.targetMode=null; return; }
     } else if (sk.type==='buff') {
       // 增益类（强力针）：选择射程内任意友方（含自己），不受当前生命/体力限制
       b.mode='skill'; b.targetMode='buff';
@@ -7717,17 +7740,24 @@ const Battle = {
     return target.stamina - before;
   },
 
-  /* 回复体力技能（厨师·美味料理 / 道具·吃面包）：喂食友方，恢复其体力 */
+  /* 回复体力技能（厨师·美味料理 / 道具·吃面包/甜品/蛋糕）：喂食友方，恢复其体力
+     V472：甜品/蛋糕带 sk.healAmt，同一技能顺带回生命 */
   async doRegen(doc, target) {
     const b = Battle.b, sk = b.pendingSkill || (doc.skills&&doc.skills[0]) || doc.skill;
     Battle.consumeEquipSkill(doc, sk);       // 道具技能（消耗品）：使用即消耗 1 个，用尽后移除
     Battle.paySkillCost(doc, sk);            // 体力与 CD（与攻击技能/治疗共用）
     const got = Battle.giveStamina(target, sk.regenAmt||0);
-    Battle.stat(doc, 'heal', got);
+    const healed = sk.healAmt ? Math.min(sk.healAmt, target.maxHp - target.hp) : 0;   // V472 顺带回生命
+    if (healed > 0) {
+      target.hp += healed;
+      Battle.floatDmg(target.row, target.col, '💚+'+healed, '#7ee88f', false, true);
+    }
+    Battle.stat(doc, 'heal', got + healed);
     Battle.floatDmg(target.row, target.col, '+'+got+'⚡', '#7fc4e0');
     Battle.fxAt(target.row, target.col, 'heal-glow', 250);   // 恢复绿光脉冲
-    Battle.subtitle(`🍲 ${sk.name} +${got}⚡`);
-    Battle.log(`🍲 ${doc.name} 使用技能【${sk.name}】，我方【${target.name}】恢复 ${got} 点体力`, 'good');
+    const extra = healed ? ` +${healed}❤️` : '';
+    Battle.subtitle(`🍲 ${sk.name} +${got}⚡${extra}`);
+    Battle.log(`🍲 ${doc.name} 使用技能【${sk.name}】，我方【${target.name}】恢复 ${got} 点体力${healed?`、${healed} 点生命`:''}`, 'good');
     if (sk.regenStatus) Battle.applyStatus(target, 'regen', sk.regenStatus.turns, doc.uid);   // 香烟：调息状态
     await Battle.endSupport(doc);   // 已行动标记 → 清空瞄准态 → 渲染 → 流血 → 全员检查
   },

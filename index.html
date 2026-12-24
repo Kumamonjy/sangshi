@@ -1710,7 +1710,7 @@ DATA.KITCHEN = {
   out:lv=>lv*4,            // 每级产出 4/8/12/16/20
   workCost:50,             // 当值厨师每天消耗的体力
   cookStamina:10,          // V467 厨房制造任何物品的固定体力消耗（不随等级/物品变化）
-  desc:'指派厨师当值（每天 -50⚡，体力不足停产），每日按等级产出 4/8/12/16/20 份食物；还可在厨房制造食品（每件固定消耗当值厨师 10⚡，如烤面包：2🍞 + 10⚡ → 面包）。食物是每日晚餐的硬需求，不够吃全员掉状态，通常第一个建。',
+  desc:'指派厨师当值（每天 -50⚡，体力不足停产），每日按等级产出 4/8/12/16/20 份食物；还可在厨房制造食品——面包 2🍞 / 甜品 3🍞 / 蛋糕 5🍞，每件固定消耗当值厨师 10⚡。食物是每日晚餐的硬需求，不够吃全员掉状态，通常第一个建。',
 };
 DATA.DORM = {
   name:'寝室', icon:'🛏️',
@@ -3237,7 +3237,7 @@ const UI = {
   openDuty() { UI.renderDuty(); UI.showScreen('scr-duty'); },
   /* 选人弹窗元数据：职责一句话 + 无合适人选提示 */
   DUTY_PICK_META: {
-    kitchen:      { icon:'🍳', pick:'厨师',   hint:'负责烤面包与每日食物产出（消耗当值者体力）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='chef')?'没有可指派的厨师（可能已担任其他职务）':`去广播站招募一位厨师（${DATA.CLASSES.chef.price} 💰）` },
+    kitchen:      { icon:'🍳', pick:'厨师',   hint:'负责制造食品与每日食物产出（消耗当值者体力）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='chef')?'没有可指派的厨师（可能已担任其他职务）':`去广播站招募一位厨师（${DATA.CLASSES.chef.price} 💰）` },
     lab:          { icon:'🧪', pick:'实验员', hint:'生产解毒针 / 强力针（消耗当值者体力与材料）', empty:g=>g.chars.some(c=>!c.dead&&c.cls==='scientist')?'没有可指派的科学家（可能已担任其他职务）':`去广播站招募一位科学家（${DATA.CLASSES.scientist.price} 💰）` },
     workshop:     { icon:'⚒️', pick:'工匠',   hint:'打造装备（不限职业，打造消耗当值者体力）', empty:()=>'没有可指派的成员' },
     hospital:     { icon:'🏥', pick:'医务人员', hint:'生产绷带（消耗当值者体力与材料）', empty:g=>g.chars.some(c=>!c.dead&&(c.cls==='doctor'||c.cls==='nurse'))?'没有可指派的医生/护士（可能已担任其他职务）':`去广播站招募一位医生（${DATA.CLASSES.doctor.price} 💰）或护士（${DATA.CLASSES.nurse.price} 💰）` },
@@ -3381,16 +3381,21 @@ const UI = {
       const lv = g.kitchenLv;
       const chef = g.kitchenChef ? g.chars.find(c=>c.id===g.kitchenChef && !c.dead) : null;
       const canCook = chef && !chef.injured && chef.stamina>=10 && g.res.food>=1;
-      CARDS.kitchen = () => cardShell('🍳', '厨房', lv, true,
-        `指派厨师当值，每日产出食物（Lv.1~5 → ${[1,2,3,4,5].map(l=>K.out(l)).join('/')} 份），厨师每天耗 ${K.workCost}⚡；可烤面包（2🍞+10⚡）。`,
+      CARDS.kitchen = () => {
+        /* V475 卡片按钮与其它资源建筑统一为「生产」；可制造的食物清单由 DATA.PRODUCE 自动生成（新增食品无需改文案） */
+        const foods = Object.keys(DATA.PRODUCE).filter(id=>DATA.PRODUCE[id].building==='kitchenLv');
+        const foodNames = foods.map(id=>(DATA.EQUIPS[id]||{}).name||id).join(' / ');
+        return cardShell('🍳', '厨房', lv, true,
+        `指派厨师当值，每日产出食物（Lv.1~5 → ${[1,2,3,4,5].map(l=>K.out(l)).join('/')} 份），厨师每天耗 ${K.workCost}⚡；可制造 ${foodNames}（每件固定 ${K.cookStamina}⚡）。`,
         lv === 0
           ? buildRow(K, 'Game.buildKitchen()', '建造厨房')
           : `<div class="row" style="margin-top:10px">
           <button class="btn" style="flex:1" onclick="UI.openKitchenModal(true)">👤 指派</button>
-          <button class="btn primary" style="flex:1" onclick="UI.openKitchenModal()">🥖 烤面包</button>
+          <button class="btn primary" style="flex:1" onclick="UI.openKitchenModal()">🍳 生产</button>
         </div>`
             + upRow(lv, K, 'Game.upgradeKitchen()', `<span class="tag yellow">每日产出 ${K.out(lv)} 🍞</span>`)
             + occNote(chef ? `👨‍🍳 厨师：<b>${chef.name}</b>（⚡ ${chef.stamina}/${Game.effSt(chef)}${chef.injured?'，重伤停产':''}）` : null, '⚠️ 未指派厨师，厨房空转没有产出。', ''));
+      };
 
       // 寝室
       const Dm = DATA.DORM;
@@ -4913,7 +4918,7 @@ const UI = {
       <div class="wiki-sec panel"><h4>🏠 营地建筑</h4>
         <table class="wiki-table build-table"><colgroup><col style="width:23%"><col style="width:29%"><col style="width:24%"><col style="width:24%"></colgroup>
           <tr><th>建筑</th><th>建造 / 升级（💰）</th><th>产出</th><th>要点</th></tr>${[
-          { icon:'🍳', name:'厨房', d:DATA.KITCHEN, out:`${[1,2,3,4,5].map(l=>DATA.KITCHEN.out(l)).join('/')} 份/日`, note:'厨师当值 -50⚡/日；可烤面包' },
+          { icon:'🍳', name:'厨房', d:DATA.KITCHEN, out:`${[1,2,3,4,5].map(l=>DATA.KITCHEN.out(l)).join('/')} 份/日`, note:`厨师当值 -50⚡/日；可制造 ${Object.keys(DATA.PRODUCE).filter(id=>DATA.PRODUCE[id].building==='kitchenLv').map(id=>(DATA.EQUIPS[id]||{}).name||id).join('/')}` },
           { icon:'🛏️', name:'寝室', d:DATA.DORM, out:`+${DATA.DORM.regenAmt}⚡ +${DATA.DORM.regenAmt}❤️/日`, note:'与晚饭叠加；重伤睡满自愈' },
           { icon:'⛺', name:'帐篷', d:DATA.TENT, out:`+${DATA.TENT.regenAmt}⚡ +${DATA.TENT.regenAmt}❤️/日`, note:'寝室低价替代；不影响出战' },
           { icon:'🏋️', name:'健身房', d:DATA.GYM, out:`-${DATA.GYM.staminaCost}⚡ +${DATA.GYM.expAmt} 经验/日`, note:`体力需≥${DATA.GYM.staminaCost}；不影响出战` },

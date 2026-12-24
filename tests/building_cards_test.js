@@ -19,12 +19,15 @@ const g = Game.g;
   // ===== T1 厨房：首屏大类按钮 + 状态行，操作进弹窗 =====
   UI.campSel='kitchen';
   let p = panel();
-  assert(p.includes('UI.openKitchenModal(true)') && p.includes('🥖 烤面包'), 'T1a 厨房首屏 [指派][烤面包]');
+  assert(p.includes('UI.openKitchenModal(true)') && p.includes('🍳 生产'), 'T1a 厨房首屏 [指派][生产]（V475 按钮与其它资源建筑统一）');
   assert(!p.includes('Game.cookBread()'), 'T1b 首屏不再有旧烤面包执行按钮');
+  assert(p.includes('面包 / 甜品 / 蛋糕'), 'T1b2 首屏说明按 DATA.PRODUCE 自动列出可制造食品');
   assert(p.includes('厨子阿福'), 'T1c 首屏一行状态显示厨师');
   UI.openKitchenModal();
   let mh = elems['modal-body'].innerHTML;
-  assert(mh.includes('烤面包') && mh.includes('2🍞'), 'T1d 弹窗含烤面包行与成本');
+  // V475 一个「生产」入口 → 弹窗内多种食物（每种各一行按钮）
+  assert(mh.includes('烤面包') && mh.includes('做甜品') && mh.includes('做蛋糕'), 'T1d 生产弹窗列出多种可制造食物');
+  assert(mh.includes('2🍞') && mh.includes('3🍞') && mh.includes('5🍞'), 'T1d2 各行显示各自材料成本');
   assert(mh.includes('厨子阿福') && mh.includes('👨‍🍳'), 'T1e 弹窗显示当值厨师');
   UI.closeModal();
 

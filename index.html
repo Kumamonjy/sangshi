@@ -1394,6 +1394,9 @@ DATA.EQUIPS = {
   bracer: { id:'bracer', name:'护腕', slot:'acc',    icon:'💪', stats:{hp:5, def:5},                 desc:'生命值 +5 / 防御力 +5' },
   bear:   { id:'bear',   name:'熊熊', slot:'acc',    icon:'🧸', special:true, stats:{critRate:5, critDmg:10}, desc:'暴击率 +5% / 暴伤 +10%（特殊饰品）' },
   bunny:  { id:'bunny',  name:'兔兔', slot:'acc',    icon:'🐰', special:true, stats:{stamina:20, def:10},  desc:'体力值 +20 / 防御力 +10（特殊饰品）' },
+  /* V481 猫猫：玩偶系特殊饰品，体力上限 + 战后回体（走通用 battleEndStamina，仅存活成员生效） */
+  cat:    { id:'cat',    name:'猫猫', slot:'acc',    icon:'🐱', special:true, stats:{stamina:25}, battleEndStamina:5,
+            desc:'体力值上限 +25 / 每局战斗结束额外恢复 5 体力（特殊饰品）' },
   /* V445 生命玉佩：饰品，堆生命 + 战后回血（结算时按角色逐条显示）
      V446 改为神庙专属掉落（不可打造），与体力玉佩一起组成「100% 必掉、随机二选一」 */
   jade:   { id:'jade',   name:'生命玉佩', slot:'acc', icon:'🧿', stats:{hp:100}, battleEndHp:10,
@@ -1644,7 +1647,7 @@ DATA.TERRAIN = {
   ruin:   { name:'废墟',  icon:'🧱', moveCost:0, walk:false, cls:'ruin walk', desc:'阻挡通行' },
   forest: { name:'树林',  icon:'🌲', moveCost:0, walk:false, cls:'forest walk', desc:'阻挡通行，不可破坏；站在树旁点击攻击可翻找（每处限 1 次）：随机获得金币 2-5 或木材 1-2' },
   crate:  { name:'物资箱', icon:'🧰', moveCost:1, walk:true, cls:'walk', desc:'走上即拾取随机物资' },
-  pcrate: { name:'精品物资箱', icon:'🎁', moveCost:1, walk:true, cls:'walk', desc:'走上即开启：10% 获得特殊饰品（熊熊/兔兔），否则 50% 三倍物资 / 40% 四倍物资' },
+  pcrate: { name:'精品物资箱', icon:'🎁', moveCost:1, walk:true, cls:'walk', desc:'走上即开启：10% 获得特殊饰品（熊熊/兔兔/猫猫），否则 50% 三倍物资 / 40% 四倍物资' },
   barrel: { name:'油桶', icon:'🛢️', filter:'hue-rotate(155deg) saturate(2.6) brightness(.95)', moveCost:0, walk:false, cls:'barrel', blast:'fire', desc:'受任何攻击即爆炸：对周围 1 圈（8 格）所有单位造成 100 点伤害（结算防御）并附加燃烧 5 回合，爆炸后在 3×3 留下地面火焰，可连锁引爆；爆炸会炸碎周围瓦砾（石头）并原地留下石头物资箱；蛮牛冲锋撞上同样会当场引爆' },
   iceN:   { name:'液氮桶', icon:'🛢️', moveCost:0, walk:false, cls:'iceN', blast:'ice', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 60 点低温伤害（结算防御）并冰冻 1 回合，并在 3×3 留下冰冻地形（持续 2 回合，站在冰面上移动力视为 1）；冰冻与火焰互相覆盖，可连锁引爆；爆炸会炸碎周围瓦砾（石头）并原地留下石头物资箱' },
   toxic:  { name:'毒气桶', icon:'🛢️', filter:'hue-rotate(280deg) saturate(2.2) brightness(1.1)', moveCost:0, walk:false, cls:'toxic', blast:'toxic', desc:'受任何攻击即炸裂：对周围 1 圈（8 格）所有单位造成 20 点伤害（结算防御）并附加中毒 3 回合（每回合损 10% 生命，可用解毒针解除），并在 3×3 留下毒气（持续 3 回合，踩上或停留会中毒 3 回合）；毒气与火焰/冰冻互相覆盖，可连锁引爆；爆炸会炸碎周围瓦砾（石头）并原地留下石头物资箱' },
@@ -5038,7 +5041,7 @@ const UI = {
     const secTerrain = `
       <div class="wiki-sec panel"><h4>🗺️ 地形说明</h4>
         <table class="wiki-table"><tr><th>地形</th><th>效果</th></tr>${terRows}</table>
-        <div class="wiki-p" style="margin-top:6px">🧰 <b>物资箱</b>：走上即拾取随机物资。战斗结算时保留全部已拾取物资。<br>🎁 <b>精品物资箱</b>：每局战斗在地图最上方三行随机出现一处，走上即开启——10% 特殊饰品（熊熊/兔兔），否则 50% 三倍物资 / 40% 四倍物资。</div>
+        <div class="wiki-p" style="margin-top:6px">🧰 <b>物资箱</b>：走上即拾取随机物资。战斗结算时保留全部已拾取物资。<br>🎁 <b>精品物资箱</b>：每局战斗在地图最上方三行随机出现一处，走上即开启——10% 特殊饰品（熊熊/兔兔/猫猫），否则 50% 三倍物资 / 40% 四倍物资。</div>
         <div class="wiki-p" style="margin-top:6px">🪨→📦 <b>石头物资箱</b>：清除瓦砾障碍后原地留下，走上拾取 <b>石块×1</b>（入背包）+ <b>金属 0-2</b>。</div>
         <div class="wiki-p" style="margin-top:6px">🧱 <b>废墟翻找</b>：站在废墟旁点击攻击选择废墟（消耗 1 次攻击），每处限翻 1 次，随机获得 1 种物资（金币/食物/金属/布料/药物）。</div>
         <div class="wiki-p" style="margin-top:6px">🌲 <b>树林翻找</b>：与废墟相同（消耗 1 次攻击，每处限 1 次），随机获得金币 2-5 或木材 1-2（二选一）；树林同样阻挡通行、不可破坏，且会挡住蛮牛丧尸的冲锋。</div>
@@ -5201,7 +5204,7 @@ const UI = {
       <div class="wiki-sec panel"><h4>🗺️ 探险地图与敌情（${DATA.ZONES.length} 张）</h4>
         <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:26%"><col style="width:20%"><col style="width:16%"><col style="width:15%"><col style="width:23%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}${hordeRow}</table></div>
         <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>1⭐×2~3</b> 表示 1⭐ 每局 2~3 只、<b>3⭐×3</b> 表示固定 3 只；区间内掷骰后从<b>全局</b>该星级、该地图<b>物种</b>（丧尸/劫掠者，见末列）的全部敌人中等概率抽取，<b>不限定具体类型</b>，每只独立掷骰<b>可重复</b>），各星数量相加即该区域总敌人数<br>· <b style="color:var(--red2)">基地防御</b>为尸潮来袭专用地图（不在探险可选列表、无法主动前往）：敌人数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只按上表星级概率<b>独立掷点</b>，等级与星级不做区域修正，详细编成见「🧟 敌人」页；守城结束（胜/负）后回营地、<b>不会自动进入下一天</b><br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
-        <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：${exNote}；特殊饰品（熊熊/兔兔）除「仅武器」与「必掉专属」区域外，<b>任何区域</b>都有概率掉落<br>· <b>搜索发现 / 开箱专属</b>（与装备掉落<b>并行判定</b>，可同时获得）：${searchNote}<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
+        <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：${exNote}；特殊饰品（熊熊/兔兔/猫猫）除「仅武器」与「必掉专属」区域外，<b>任何区域</b>都有概率掉落<br>· <b>搜索发现 / 开箱专属</b>（与装备掉落<b>并行判定</b>，可同时获得）：${searchNote}<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
@@ -5857,7 +5860,7 @@ const Battle = {
       return;
     }
     if (special && Math.random() < 0.1) {
-      const spId = pick(['bear','bunny']), sp = DATA.EQUIPS[spId];
+      const spId = pick(['bear','bunny','cat']), sp = DATA.EQUIPS[spId];
       Game.addEquip(spId, 1);
       Battle.log(`🎁 ${u.name} 开启精品物资箱：获得特殊饰品 ${sp.icon} ${sp.name}（已放入背包）！`, 'crit');
       Battle.subtitle(`🎁 获得特殊饰品 ${sp.icon} ${sp.name}！`);

@@ -138,9 +138,10 @@ const [s1, s2] = g.chars;
   const u2 = Battle.mkAlly(fc, 5, 5);
   assert(u2.maxStamina===120 && u2.def===15 && u2.critRate===5, `T14e mkAlly 兔兔：⚡120/🛡15（${u2.maxStamina}/${u2.def}）`);
 
-  // T15 掉落池排除特殊饰品（V105 修复：胜利装备掉落不再出熊熊/兔兔）
+  // T15 掉落池排除特殊饰品（V105 修复：胜利装备掉落不再出熊熊/兔兔；V481 起含猫猫）
   const dropPool = Object.keys(DATA.EQUIPS).filter(id=>!DATA.EQUIPS[id].special);
-  assert(!dropPool.includes('bear') && !dropPool.includes('bunny') && dropPool.length===Object.keys(DATA.EQUIPS).length-2, 'T15 装备掉落池排除特殊饰品（熊熊/兔兔）');
+  assert(!dropPool.includes('bear') && !dropPool.includes('bunny') && !dropPool.includes('cat')
+    && dropPool.length===Object.keys(DATA.EQUIPS).length-3, 'T15 装备掉落池排除特殊饰品（熊熊/兔兔/猫猫）');
 
   // T11 V343 道具技能不受浓雾影响：石头 3 格照常可选；普攻/职业技能仍 -1
   g.weather = 'fog';

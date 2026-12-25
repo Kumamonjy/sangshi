@@ -56,7 +56,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   assert(JSON.stringify(camp.main.gold)==='[25,38]' && JSON.stringify(camp.sub.med)==='[1,2]' && camp.dropRate===null===false, 'T4a 营地金币 25-38 / 药物 1-2 不变');
   assert(camp.gearRate===0.6 && JSON.stringify(camp.exclusiveEquip)==='["stunbaton",0.3]', 'T4b 营地掉落率 60% / 专属警棍 30% 不变');
   const campPool = (()=>{ let seen = new Set(); for (let i=0;i<4000;i++){ const d = Battle.rollDropEquip('camp'); if (d) seen.add(d.id); } return seen; })();
-  assert(campPool.size===33 && campPool.has('stunbaton'), `T4c 营地掉落池 32 件通用 + 专属警棍 = 33（V451 旅行背包入池；实际 ${campPool.size}）`);
+  assert(campPool.size===34 && campPool.has('stunbaton'), `T4c 营地掉落池 33 件通用 + 专属警棍 = 34（V481 猫猫入池；实际 ${campPool.size}）`);
   assert([...campPool].every(id=>!DATA.EQUIPS[id].consumable && DATA.EQUIPS[id].slot!=='item'), 'T4d 营地池同样不含消耗品');
 
   console.log('--- done ---');

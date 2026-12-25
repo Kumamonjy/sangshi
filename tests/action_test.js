@@ -51,8 +51,17 @@ function mkB(units){
   assert(u3.stamina===53 && u3.isDefending===true && u3.hasMoved && u3.hasAttacked, 'T4a 休息 +3⚡ 并结束行动');
   assert(html.includes('onclick="Battle.cmdDefend()">休息<') && !html.includes('cmdDefend()">防御<'), 'T4b 按钮文案为「休息」');
 
-  // ===== T5 减伤保留 =====
-  assert(html.includes("if (def.isDefending) dmg = Math.max(1, Math.round(dmg*0.5));"), 'T5 休息保留受击减半');
+  // ===== T5 休息不再减伤（V483）：伤害公式里已无 isDefending 半伤分支 =====
+  assert(!html.includes('if (def.isDefending) dmg = Math.max(1, Math.round(dmg*0.5));'), 'T5 休息不再减伤（代码中已移除半伤分支）');
+  {
+    const atkU = Battle.mkAlly(a2, 5, 5), restU = Battle.mkAlly(a1, 5, 6);
+    restU.def = 0; restU.hp = restU.maxHp = 999;
+    const dmgNo = Battle.calcDamage(atkU, restU, 1).dmg;
+    restU.isDefending = true;
+    const dmgRest = Battle.calcDamage(atkU, restU, 1).dmg;
+    restU.isDefending = false;
+    assert(dmgRest === dmgNo, `T5b 休息中受击伤害与平时相同（${dmgNo} vs ${dmgRest}）`);
+  }
 
   // ===== T6 UI 标签：攻击后未移动 → 「已攻击 · 还可移动」 =====
   const u4 = Battle.mkAlly(a2, 5, 5);

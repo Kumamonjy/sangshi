@@ -5025,7 +5025,7 @@ const UI = {
         <div class="wiki-p">
         · 经典双方回合制：<b>玩家回合</b>内每名角色可移动 + 攻击各一次（顺序自由），全员行动后进入丧尸回合<br>
         · 伤害公式：<b>攻击力 − 目标防御</b>，最低为 1；暴击时 × 暴击伤害倍率<br>
-        · <b>休息</b>：恢复 3 点体力，且本回合受到的伤害减半（休息后本回合行动结束）<br>
+        · <b>休息</b>：恢复 3 点体力，本回合行动结束（只回体力，不减免伤害）<br>
         · <b>技能</b>：消耗体力，有冷却回合，详见职业图鉴<br>
         · 天气影响：🌦️ 小雨 / 🌧️ 中雨 / ⛈️ 大雨分别随机出现 2-4 / 4-6 / 6-8 格分散河水（不可通行）；🌫️ 雾天所有单位射程 −1（最低 1）<br>
         · <b>撤离</b>：随时可以撤离，无通关奖励；<b>已拾取物资与击杀赏金减半</b>，经验照常，且不掉落装备/搜索发现/藏品<br>
@@ -6783,7 +6783,7 @@ const Battle = {
     if (!u || u.side!=='ally' || b.phase!=='player') return;
     if (u.isTower) { UI.toast('防御工事无需体力，也不能休息'); return; }
     if (u.hasAttacked) { UI.toast('该角色本回合已行动完毕'); return; }   // 与置灰规则一致，防重复白嫖体力
-    u.isDefending = true;
+    u.isDefending = true;   // V483 仅作「本回合已休息」标记（不再减伤）
     u.stamina = Math.min(u.maxStamina, u.stamina+3);
     u.hasMoved = true; u.hasAttacked = true;
     Battle.log(`${u.name} 原地休息，恢复 3 点体力`, 'good');
@@ -6903,15 +6903,14 @@ const Battle = {
     let dmg = Math.max(1, Math.round((Battle.effAtk(att)*(mult||1)) - effDef));
     let crit = false;
     if (att.critRate>0 && Math.random()*100 < att.critRate) { crit=true; dmg = Math.round(dmg * att.critDmg/100); }
-    if (def.isDefending) dmg = Math.max(1, Math.round(dmg*0.5));
+    /* V483 休息不再减伤：只有少量回体（isDefending 仅作「本回合已休息」的展示标记，不参与伤害计算） */
     return { dmg, crit };
   },
-  /* 期望伤害（AI 专用 V249）：与 calcDamage 同构（防御/休息减半一致），但暴击不掷骰、按期望系数折算
+  /* 期望伤害（AI 专用 V249）：与 calcDamage 同构，但暴击不掷骰、按期望系数折算
      期望系数 = 1 + 暴击率×(暴伤/100 − 1)。AI 选行动必须用确定性数值比较，否则一次坏骰会让 AI 放弃更优技能 */
   expectedDamage(att, def, mult=1) {
     const effDef = Battle.effDef(def);
     let base = Math.max(1, Math.round((Battle.effAtk(att)*(mult||1)) - effDef));
-    if (def.isDefending) base = Math.max(1, Math.round(base*0.5));
     const critMul = att.critRate>0 ? 1 + att.critRate/100*(att.critDmg/100 - 1) : 1;
     return Math.max(1, Math.round(base*critMul));
   },
@@ -7982,7 +7981,7 @@ const Battle = {
   /* 通用 AI 行动（丧尸与「自动行动」的我方角色共用）：
      射程内选伤害期望最高的目标普攻（不用技能）；
      丧尸打不着 → 按距离场（实际地形距离）朝最近目标移动，复检射程（每回合一次）；
-     我方自动行动不移动，打不着 → 原地休息（恢复 4 体力 + 减伤，与手动休息按钮一致） */
+     我方自动行动不移动，打不着 → 原地休息（恢复 3 体力，V483 起不减伤，与手动休息按钮一致） */
   async aiAct(u, foes) {
     const b = Battle.b;
     if (!foes.length) return;
@@ -8374,7 +8373,7 @@ const Battle = {
         Battle.log(`💨 ${u.name} 射程内没有目标，且被地形挡住无法接近`, '');
       }
     } else if (u.side==='ally') {
-      // 我方自动行动：不移动（原地攻击或休息）；无普攻目标 → 与手动休息按钮一致：恢复 3 体力 + 减伤（isDefending）+ 流血结算
+      // 我方自动行动：不移动（原地攻击或休息）；无普攻目标 → 与手动休息按钮一致：恢复 3 体力（V483 不再减伤）+ 流血结算
       u.isDefending = true; u.hasAttacked = true; u.hasMoved = true;
       u.stamina = Math.min(u.maxStamina, u.stamina+3);
       Battle.log(`💤 ${u.name} 原地休息，恢复 3 点体力`, '');

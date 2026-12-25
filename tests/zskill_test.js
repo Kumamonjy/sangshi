@@ -106,7 +106,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   const expExpect = Math.round(base * (1 + 0.10*(1.8-1)));    // 暴击期望系数 1.08
   assert(Battle.expectedDamage(ed, dummy, 1.2)===expExpect, `T15a 期望伤害=基础×暴击期望系数（${Battle.expectedDamage(ed, dummy, 1.2)}=${base}×1.08）`);
   dummy.isDefending = true;
-  assert(Battle.expectedDamage(ed, dummy, 1)===32, `T15b 休息目标减半×暴击期望（${Battle.expectedDamage(ed, dummy, 1)} = 30×1.08）`);
+  assert(Battle.expectedDamage(ed, dummy, 1)===Math.round(60*1.08), `T15b 休息不再减半，期望伤害只为 60×1.08（${Battle.expectedDamage(ed, dummy, 1)}）`);
   dummy.isDefending = false;
   // 评分确定性：高暴击率下重复评估 30 次，普攻评分恒定（旧逻辑掷骰必然波动）
   ed.critRate = 50; ed.cds = {};

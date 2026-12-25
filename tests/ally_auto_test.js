@@ -39,7 +39,7 @@ const startSampling = u => { sampled = { u, last:u.row+','+u.col }; sampleMoves 
   await Battle.aiAct(a1, b.units.filter(x=>x.side==='enemy'&&x.hp>0));
   assert(sampleMoves === 0, `T1a 不追击零移动（实际 ${sampleMoves} 次）`);
   assert(a1.col === 0, `T1b 位置不变（${a1.row},${a1.col}）`);
-  assert(a1.isDefending === true, 'T1c 原地休息兜底（恢复4体力+减伤）');
+  assert(a1.isDefending === true, 'T1c 原地休息兜底（恢复体力，V483 起不减伤）');
   assert(a1.hasMoved === true && a1.hasAttacked === true, 'T1d 行动标记落位（下回合正确重置）');
 
   // ===== T2 射程内有敌人 → 原地攻击，零移动 =====

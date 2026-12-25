@@ -70,13 +70,13 @@ const g = Game.g;
   await Battle.execSkill(nu, { sk: poisonSk, target: f3 });
   assert(f3.hp===f3.maxHp-poisonSk.fixedDmg, `T2c 固定伤害技能不暴击（毒针 ${poisonSk.fixedDmg}，实受 ${f3.maxHp-f3.hp}）`);
 
-  // T2d calcDamage 单元：暴击标记与减伤半伤
+  // T2d calcDamage 单元：暴击标记（V483 起休息不再减伤）
   const d1 = Battle.calcDamage(u, f2, 1);
   assert(d1.crit===false && d1.dmg===baseDmg, 'T2d-1 critRate=0 时无暴击标记');
   f2.isDefending = true;
   const d2 = Battle.calcDamage(u, f2, 1);
   f2.isDefending = false;
-  assert(d2.dmg===Math.max(1, Math.round(baseDmg*0.5)), 'T2d-2 休息减伤 50% 生效');
+  assert(d2.dmg===baseDmg, `T2d-2 休息不再减伤（${d2.dmg} = ${baseDmg}）`);
 
   // ===== T3 战斗单位继承整链属性（mkAlly） =====
   assert(u.atk===Game.effAtk(c) && u.maxHp===Game.effHp(c), 'T3 战斗单位继承 天赋×等级+装备 全链');

@@ -57,7 +57,7 @@ function mkBattle(units, terrain) {
   assert(toastHist.some(m=>m.includes('原地攻击/休息')), 'T4a 提示原地行动');
   assert(u1.row===8 && u1.col===3, 'T4b 不追击，位置不变');
   const log4 = Battle.b.log.map(e=>e.msgs.map(m=>m.m).join('|')).join('|');
-  assert(log4.includes('原地休息，恢复 4 点体力'), 'T4c 够不着 → 原地休息（日志）');
+  assert(log4.includes('原地休息，恢复 3 点体力'), 'T4c 够不着 → 原地休息（日志）');
   assert(Battle.b.turn===2 && Battle.b.phase==='player', 'T4d 完整回合流转（丧尸回合后回到玩家回合）');
   assert(u1.hasAttacked===false && u1.hasMoved===false, 'T4e 新回合标记重置');
 
@@ -78,7 +78,7 @@ function mkBattle(units, terrain) {
   mkBattle([u3, z5], box);
   await Battle.endPlayerTurn();
   const log6 = Battle.b.log.map(e=>e.msgs.map(m=>m.m).join('|')).join('|');
-  assert(log6.includes('原地休息，恢复 4 点体力'), 'T6a 被围死角色自动休息回体力（日志）');
+  assert(log6.includes('原地休息，恢复 3 点体力'), 'T6a 被围死角色自动休息回体力（日志）');
 
   // ===== T7 多回合连续行动（V43 回归：丧尸第二回合不再站桩） =====
   const z6 = Battle.mkZombie('walker', 8, 3, 1);

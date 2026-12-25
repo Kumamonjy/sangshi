@@ -32,7 +32,7 @@ const g = Game.g;
   u.stamina = 100;
   Battle.b.turn = 1;
   Battle.finish('win');
-  assert(t.stamina===103, `T3a 战后回体 5（100 - 续航 2 + 5 = ${t.stamina}）`);
+  assert(t.stamina===102, `T3a 战后回体 5（100 - 续航 3 + 5 = ${t.stamina}）`);
   assert(t.equip && t.equip.acc && t.equip.acc.id==='cat', 'T3b 战后饰品仍装备');
 
   // ===== T4 精品物资箱池：三人偶并列，随机落点可出猫猫 =====

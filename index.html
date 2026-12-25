@@ -4661,7 +4661,7 @@ const UI = {
   renderTeam() {
     const g = Game.g, z = UI.teamZone;
     const lim = 8;
-    document.getElementById('team-limit').textContent = `目标区域：${z.icon} ${z.name}（危险度 ${'★'.repeat(z.danger)}）｜ 最多 ${lim} 人出战 ｜ 每人消耗 15 ⚡体力，战后另扣 回合数×2⚡`;
+    document.getElementById('team-limit').textContent = `目标区域：${z.icon} ${z.name}（危险度 ${'★'.repeat(z.danger)}）｜ 最多 ${lim} 人出战 ｜ 每人消耗 15 ⚡体力，战后另扣 回合数×3⚡`;
     const available = g.chars.filter(Game.canBattle);
     const warn = document.getElementById('team-stamina-warn');
     if (available.length===0) {
@@ -4948,7 +4948,7 @@ const UI = {
       <div class="wiki-sec panel"><h4>🔄 生存循环</h4>
         <table class="wiki-table">
           <tr><th>项目</th><th>规则</th></tr>
-          <tr><td><b>⚡ 体力</b></td><td>外出探险每人消耗 15；<b>战斗结束再按回合数 ×2 扣除</b>（如 8 回合 → 每人 -16⚡，最低为 0）；吃到晚饭恢复 50</td></tr>
+          <tr><td><b>⚡ 体力</b></td><td>外出探险每人消耗 15；<b>战斗结束再按回合数 ×3 扣除</b>（如 8 回合 → 每人 -24⚡，最低为 0）；吃到晚饭恢复 50</td></tr>
           <tr><td><b>⏳ 时间</b></td><td>探险不过夜；「进入下一天」过夜才结算晚餐、恢复、建筑产出，并刷新天气与家园访客；同一天可多次探索</td></tr>
           <tr><td><b>❤️ 生命</b></td><td>吃到晚饭每天 +50（重伤者回满自动解除重伤）；急救丸可立即回 60 并解重伤</td></tr>
           <tr><td><b>🍞 食物</b></td><td>每名成员按职业日耗（见「🧍 职业」页表格；贪吃 +1 / 节俭 −1）；不够全营吃时弹晚餐分配勾选谁吃——吃到 +50⚡+50❤️，没吃到当天不恢复（不会饿死）；可点「↩ 返回」继续当天行动（探险/生产搜集食物），稍后再过夜</td></tr>
@@ -5025,7 +5025,7 @@ const UI = {
         <div class="wiki-p">
         · 经典双方回合制：<b>玩家回合</b>内每名角色可移动 + 攻击各一次（顺序自由），全员行动后进入丧尸回合<br>
         · 伤害公式：<b>攻击力 − 目标防御</b>，最低为 1；暴击时 × 暴击伤害倍率<br>
-        · <b>休息</b>：恢复 4 点体力，且本回合受到的伤害减半（休息后本回合行动结束）<br>
+        · <b>休息</b>：恢复 3 点体力，且本回合受到的伤害减半（休息后本回合行动结束）<br>
         · <b>技能</b>：消耗体力，有冷却回合，详见职业图鉴<br>
         · 天气影响：🌦️ 小雨 / 🌧️ 中雨 / ⛈️ 大雨分别随机出现 2-4 / 4-6 / 6-8 格分散河水（不可通行）；🌫️ 雾天所有单位射程 −1（最低 1）<br>
         · <b>撤离</b>：随时可以撤离，无通关奖励；<b>已拾取物资与击杀赏金减半</b>，经验照常，且不掉落装备/搜索发现/藏品<br>
@@ -6784,9 +6784,9 @@ const Battle = {
     if (u.isTower) { UI.toast('防御工事无需体力，也不能休息'); return; }
     if (u.hasAttacked) { UI.toast('该角色本回合已行动完毕'); return; }   // 与置灰规则一致，防重复白嫖体力
     u.isDefending = true;
-    u.stamina = Math.min(u.maxStamina, u.stamina+4);
+    u.stamina = Math.min(u.maxStamina, u.stamina+3);
     u.hasMoved = true; u.hasAttacked = true;
-    Battle.log(`${u.name} 原地休息，恢复 4 点体力`, 'good');
+    Battle.log(`${u.name} 原地休息，恢复 3 点体力`, 'good');
     Battle.subtitle('💤 休息');
     b.mode=null; b.moveSet=null; b.targetSet=null;
     Battle.renderMap(); Battle.renderPanels(); Battle.renderInfo(u);
@@ -8374,10 +8374,10 @@ const Battle = {
         Battle.log(`💨 ${u.name} 射程内没有目标，且被地形挡住无法接近`, '');
       }
     } else if (u.side==='ally') {
-      // 我方自动行动：不移动（原地攻击或休息）；无普攻目标 → 与手动休息按钮一致：恢复 4 体力 + 减伤（isDefending）+ 流血结算
+      // 我方自动行动：不移动（原地攻击或休息）；无普攻目标 → 与手动休息按钮一致：恢复 3 体力 + 减伤（isDefending）+ 流血结算
       u.isDefending = true; u.hasAttacked = true; u.hasMoved = true;
-      u.stamina = Math.min(u.maxStamina, u.stamina+4);
-      Battle.log(`💤 ${u.name} 原地休息，恢复 4 点体力`, '');
+      u.stamina = Math.min(u.maxStamina, u.stamina+3);
+      Battle.log(`💤 ${u.name} 原地休息，恢复 3 点体力`, '');
       // V258 休息不触发流血掉血（与手动休息一致）
       Battle.checkBattleEnd();
       Battle.renderMap(); Battle.renderPanels();
@@ -8419,7 +8419,7 @@ const Battle = {
     const loot = b.loot;
     const doubled = b.doubledReward ? 2 : 1;
     // 战后续航消耗：外出探索结束时，按实际战斗回合数对全体出战角色再扣 回合×2 体力（最低 0）
-    const turnCost = b.horde ? 0 : Math.max(0, (b.turn||1) * 2);
+    const turnCost = b.horde ? 0 : Math.max(0, (b.turn||1) * 3);
 
     // 我方状态回写（防御工事不是角色，不参与回写与结算）
     const downed = [];
@@ -8580,7 +8580,7 @@ const Battle = {
       ${downed.length?`<div class="wiki-p" style="color:var(--red2)">🩸 重伤成员：${downed.join('、')}（体力清零，回基地后用药物治疗）</div>`:''}
       ${lvNotes.length?`<div class="wiki-p" style="color:var(--green2)">📈 升级：${lvNotes.join('，')}</div>`:''}
       <div class="wiki-p" style="color:var(--txt2)">按击败丧尸结算经验：每人 +${expEach}${result==='lose'?'（失败减半）':''}${result==='flee'?'（撤离，按击败数计）':''}${downed.length?`；重伤成员减半 +${expHalf}`:''}</div>
-      ${turnCost>0?`<div class="loot-line"><span>⚡ 战后续航（${b.turn} 回合 ×2）</span><b style="color:var(--red2)">出战全员 -${turnCost} 体力</b></div>`:''}
+      ${turnCost>0?`<div class="loot-line"><span>⚡ 战后续航（${b.turn} 回合 ×3）</span><b style="color:var(--red2)">出战全员 -${turnCost} 体力</b></div>`:''}
       ${bagRecovered.length?`<div class="loot-line"><span>⚡ 战后回体</span><b style="color:var(--green2)">${bagRecovered.map(o=>`${o.name} +${o.n}⚡`).join('　')}</b></div>`:''}
       ${hpRecovered.length?`<div class="loot-line"><span>❤️ 战后回血</span><b style="color:var(--green2)">${hpRecovered.map(o=>`${o.name} +${o.n}❤️`).join('　')}</b></div>`:''}
       <div class="hr"></div>

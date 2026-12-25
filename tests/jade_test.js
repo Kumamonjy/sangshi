@@ -79,8 +79,8 @@ const allHtml = () => Object.values(elems).map(e=>e.innerHTML).join('|');
   Battle.b.units[1].hp = 0;
   c4.stamina = 50; Battle.b.units[0].stamina = 50;
   await Battle.finish('win');
-  // turn 2 → 战后续航扣 4；体力玉佩再 +5 → 50-4+5 = 51
-  assert(c4.stamina===51, `T7a 体力玉佩结算 50 -4 +5 = 51（实际 ${c4.stamina}）`);
+  // turn 2 → 战后续航扣 6（×3）；体力玉佩再 +5 → 50-6+5 = 49
+  assert(c4.stamina===49, `T7a 体力玉佩结算 50 -6 +5 = 49（实际 ${c4.stamina}）`);
   assert(allHtml().includes(`${c4.name} +5⚡`), `T7b 结算写明「${c4.name} +5⚡」`);
 
   // ===== T8 重伤倒下不享受回血/回体 =====

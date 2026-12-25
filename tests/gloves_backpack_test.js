@@ -75,8 +75,8 @@ const g = Game.newGame(); Game.g = g; Game.currentSlot = 1;
   s.stamina = 50;
   Battle.b.units[0].stamina = 50;
   await Battle.finish('win');
-  // turn 2 → 战后续航扣 4；背包再 +3 → 50-4+3 = 49
-  assert(s.stamina===49, `T6a 帆布背包参与结算：50 -4 +3 = 49（实际 ${s.stamina}）`);
+  // turn 2 → 战后续航扣 6（×3）；背包再 +3 → 50-6+3 = 47
+  assert(s.stamina===47, `T6a 帆布背包参与结算：50 -6 +3 = 47（实际 ${s.stamina}）`);
   const modal = Object.values(elems).map(e=>e.innerHTML).join('|');
   assert(modal.includes('战后回体') && modal.includes(`${s.name} +3⚡`), `T6b 结算弹窗按角色写明「${s.name} +3⚡」`);
   assert(!modal.includes('存活成员'), 'T6c 不再只写笼统的「存活成员」，逐个角色列出');
@@ -91,7 +91,7 @@ const g = Game.newGame(); Game.g = g; Game.currentSlot = 1;
   Battle.b.units[1].hp = 0;
   s2.stamina = 50; Battle.b.units[0].stamina = 50;
   await Battle.finish('win');
-  assert(s2.stamina===46, `T6c 无背包：50 -4 = 46（实际 ${s2.stamina}）`);
+  assert(s2.stamina===44, `T6c 无背包：50 -6 = 44（实际 ${s2.stamina}）`);
 
   // ===== T6d 多人装备时逐人列出，未装备者不出现 =====
   const s3 = Game.createChar('soldier','背包客二号',false); s3.level = 30; Game.recalc(s3);
@@ -106,7 +106,7 @@ const g = Game.newGame(); Game.g = g; Game.currentSlot = 1;
   Battle.b.units.slice(0,3).forEach(u=>{ u.stamina = 50; });
   await Battle.finish('win');
   const m2 = Object.values(elems).map(e=>e.innerHTML).join('|');
-  assert(s.stamina===49 && s3.stamina===52 && s2.stamina===46, `T6d 三人分别结算 49/46/52（实际 ${s.stamina}/${s2.stamina}/${s3.stamina}）`);
+  assert(s.stamina===47 && s3.stamina===50 && s2.stamina===44, `T6d 三人分别结算 47/44/50（实际 ${s.stamina}/${s2.stamina}/${s3.stamina}）`);
   assert(m2.includes(`${s.name} +3⚡`) && m2.includes(`${s3.name} +6⚡`) && !m2.includes(`${s2.name} +`), 'T6e 只列出实际恢复的角色（帆布+3 / 旅行+6），未装备者不出现');
 
   console.log('--- done ---');

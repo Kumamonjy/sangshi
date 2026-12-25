@@ -27,9 +27,9 @@ const HIT = { name:'测试重击', desc:'', cost:30, cd:3, type:'attack', shape:
     assert(bg.stamina === 85, 'T1d 未用技能的角色体力不变');
     Battle.b.turn = 5;                   // 模拟历时 5 回合
     Battle.finish('flee');
-    assert(a.stamina === 50 && b.stamina === 75, `T1e 战后回写：技能消耗 + 回合×2（${a.stamina}/${b.stamina}）`);
+    assert(a.stamina === 45 && b.stamina === 70, `T1e 战后回写：技能消耗 + 回合×3（${a.stamina}/${b.stamina}）`);
     const resHtml = elems['modal-body'] ? elems['modal-body'].innerHTML : '';
-    assert(resHtml.includes('战后续航（5 回合 ×2）') && resHtml.includes('-10 体力'), 'T1f 结算界面显示回合体力消耗');
+    assert(resHtml.includes('战后续航（5 回合 ×3）') && resHtml.includes('-15 体力'), 'T1f 结算界面显示回合体力消耗');
   }
 
   // ===== T2 尸潮：全员守城同样扣 15⚡ / 技能扣费 / 战后回写 =====
@@ -91,7 +91,7 @@ const HIT = { name:'测试重击', desc:'', cost:30, cd:3, type:'attack', shape:
     Battle.finish('flee');
     assert(a.stamina === 0, `T4b 战后仍为 0（不因回合扣费/升级回体力，${a.stamina}）`);
     assert(a.injured === true && a.hp === 1, 'T4c 倒下者仍按重伤回写（hp 1）');
-    assert(b.stamina === 85 - 6, `T4d 未倒下者照常扣回合续航（${b.stamina}）`);
+    assert(b.stamina === 76, `T4d 未倒下者照常扣回合续航（${b.stamina}）`);
     const html4 = elems['modal-body'] ? elems['modal-body'].innerHTML : '';
     assert(html4.includes('体力清零'), 'T4e 结算界面注明重伤者体力清零');
   }

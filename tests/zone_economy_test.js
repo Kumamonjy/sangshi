@@ -28,7 +28,8 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   assert(income('street') > income('gas') && income('gas') > income('market') && income('base') > income('gas'),
     `T1c 金币图收入梯度（V331 商业街加怪后杀怪收入第一）：商业街${income('street')} / 基地${income('base')} > 加油站${income('gas')} > 超市${income('market')}（工厂/医院为金属/药品图）`);
   const st = zone('street');
-  assert(st.count[0]===7 && st.count[1]===9 && st.starMix['2'][0]===3 && st.starMix['3'][0]===3, 'T1d 商业街敌人 7-9 只（⭐⭐×3＋⭐⭐⭐×3~4，V331 风险收益成正比）');
+  assert(st.count[0]===8 && st.count[1]===10 && st.starMix['2'][0]===3 && st.starMix['3'][0]===4 && st.starMix['3'][1]===5,
+    'T1d 商业街敌人 8-10 只（⭐⭐×3＋⭐⭐⭐×4~5，V486 加 3★ 名额提难度）');
 
   // ===== T2 药物补充 =====
   const hospital = zone('hospital'), factory = zone('factory'), street = zone('street');

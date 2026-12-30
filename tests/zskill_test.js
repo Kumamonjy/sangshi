@@ -24,7 +24,7 @@ const mkAllyAt = (cls,name,r,c) => { const ch = Game.createChar(cls,name,false);
   assert(WI && WI.name==='腐化医者' && WI.icon==='🧪' && WI.base.maxHp===240 && WI.base.atk===40 && WI.base.range===2 && WI.base.move===2 && WI.star===2
     && WI.skills[0].name==='腐血仪式' && WI.skills[0].type==='heal' && WI.skills[0].mult===1.5 && WI.skills[0].range===2 && WI.skills[0].includeSelf && WI.skills[0].cd===3, 'T1e 腐化医者定义（240❤️（V347）/攻40·射程2（V452）/移速2/2★，腐血仪式 heal1.5x range2 CD3 含自己）');
   const SK = DATA.ZOMBIES.shrieker.skill;
-  assert(SK.type==='summon' && SK.summonType==='walker' && SK.summonCount===2 && SK.summonCap===undefined && SK.requireHpLost && SK.cd===5, 'T1f 尖啸通用化字段（summon/walker/2只/无上限/需受伤）');
+  assert(SK.type==='summon' && SK.summonType==='walker' && SK.summonCount===2 && SK.summonCap===undefined && SK.requireHpLost && SK.cd===4, 'T1f 尖啸通用化字段（summon/walker/2只/无上限/需受伤）');
   const can = (id, st, k) => Battle.zoneStarPool(DATA.ZONES.find(z=>z.id===id), st).includes(k);
   assert(can('hospital',2,'witch') && can('street',2,'witch') && can('base',2,'witch') && !can('camp',2,'witch'), 'T1g 区域候选：腐化医者随 2★ 丧尸图出现，纯劫掠者图无');
   /* V461 起地图只声明「星级 + 物种大类 + 数量」，任何已知物种都可作为候选，不再有类型白名单 */

@@ -9,9 +9,9 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   // ===== T1 区域配置 =====
   const T = zone('temple');
   assert(T && T.name==='神庙' && T.icon==='🛕' && T.danger===3, 'T1a 神庙为 3★ 地图（🛕）');
-  assert(JSON.stringify(T.count)==='[7,9]', 'T1b 敌人总数 7-9');
-  assert(JSON.stringify(T.starMix[2])==='[3,5]' && JSON.stringify(T.starMix[3])==='[3,3]' && JSON.stringify(T.starMix[4])==='[1,1]',
-    'T1c 星级配额 2★×3~5 / 3★×3 / 4★×1');
+  assert(JSON.stringify(T.count)==='[7,8]', 'T1b 敌人总数 7-8');
+  assert(JSON.stringify(T.starMix[2])==='[3,4]' && JSON.stringify(T.starMix[3])==='[3,3]' && JSON.stringify(T.starMix[4])==='[1,1]',
+    'T1c 星级配额 2★×3~4 / 3★×3 / 4★×1（V494）');
   assert(!T.boss && !T.bonusPool, 'T1d 无首领 / 无彩蛋池');
   assert(JSON.stringify(T.guaranteedEquip)==='["jade","jadeStam"]', 'T1e 通关必掉两枚玉佩之一');
 
@@ -92,7 +92,7 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   UI.openZones();
   const zl = elems['zone-list'].innerHTML;
   assert(zl.includes('神庙') && zl.includes('💊 6-11') && zl.includes('🪵 15-21'), 'T8a 探索页神庙卡片：药物 6-11 / 木材 15-21');
-  assert(zl.includes('2⭐×3~5') && zl.includes('3⭐×3') && zl.includes('4⭐×1'), 'T8b 探索页星级配额 2⭐3~5 / 3⭐3 / 4⭐1');
+  assert(zl.includes('2⭐×3~4') && zl.includes('3⭐×3') && zl.includes('4⭐×1'), 'T8b 探索页星级配额 2⭐3~4 / 3⭐3 / 4⭐1（V494）');
   UI.wikiTab = 'map'; UI.openWiki();
   const wm = elems['wiki-content'].innerHTML;
   assert(wm.includes('（12 张）') && wm.includes('🛕 神庙') && wm.includes('🍜 美食城'), 'T8c 百科地图页收录神庙与美食城，总数 12 张');

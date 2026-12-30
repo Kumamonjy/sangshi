@@ -12,7 +12,7 @@ const g = Game.g;
   const b = R.base;
   assert(b.maxHp===60 && b.atk===10 && b.def===0 && b.move===5 && b.range===1 && b.critRate===5 && b.critDmg===150, 'T1b 基础属性 60❤️/10⚔️/0🛡️/移5/射程1/5%/150%');
   const sk = R.skills[0];
-  assert(sk.name==='鼠疫撕咬' && sk.shape==='target' && sk.range===1 && sk.mult===2.0 && sk.poison && sk.poison.turns===1 && sk.cd===3, 'T1c 鼠疫撕咬：range1 单体 200%+中毒 1 回合 CD3');
+  assert(sk.name==='鼠疫撕咬' && sk.shape==='target' && sk.range===1 && sk.mult===2.0 && sk.poison && sk.poison.turns===2 && sk.cd===3, 'T1c 鼠疫撕咬：range1 单体 200%+中毒 2 回合 CD3');
   assert(R.species==='zombie', 'T1d 默认归入丧尸图鉴分组');
   assert(R.exp===6 && R.gold[0]===1 && R.gold[1]===1, 'T1e 图鉴最低档：exp6 / 赏金 1💰');
 
@@ -51,7 +51,7 @@ const g = Game.g;
   Math.random = origRnd;
   const dmg = a1.maxHp - a1.hp;
   assert(dmg===15, `T4a 鼠疫撕咬伤害 200%×10−防御5=15（实际 ${dmg}）`);
-  assert(a1.sts.poison && a1.sts.poison.t===1, 'T4b 目标陷入中毒 1 回合');
+  assert(a1.sts.poison && a1.sts.poison.t===2, 'T4b 目标陷入中毒 2 回合');
 
   // ===== T5 AI 评估：高防目标下普攻与技能同为 1 伤，仍应优先放毒技能（V361） =====
   const tankCh = Game.createChar('civilian','建国',false); g.chars.push(tankCh);

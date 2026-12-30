@@ -35,7 +35,7 @@ function mkDuty(cls, name){ const c = Game.createChar(cls, name); c.stamina = 99
   UI.openBuildingModal('lab');
   UI.openBmCat('weapon');
   const lm = elems['modal-body'].innerHTML;
-  assert(lm.includes('麻醉猎枪') && lm.includes('专属打造') && lm.includes('>制造<'), 'T4b 实验室弹窗武器页签含麻醉猎枪与「制造」按钮（与工坊一致）');
+  assert(lm.includes('麻醉猎枪') && lm.includes('专属打造') && lm.includes('>打造<'), 'T4b 实验室弹窗武器页签含麻醉猎枪与「打造」按钮（V501 命名统一）');
 
   // ===== T5 canProduce 三级拦截：无实验室 / 无科学家 / 材料体力够 =====
   g.labLv = 0; g.labChef = null;

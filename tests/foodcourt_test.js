@@ -19,6 +19,9 @@ assert(JSON.stringify(Z.species)===JSON.stringify(['zombie']) && Object.keys(Z.s
 const sumMix = Object.values(Z.starMix).reduce((s,[a,b])=>[s[0]+a, s[1]+b], [0,0]);
 assert(Z.count[0]===sumMix[0] && Z.count[1]===sumMix[1], `T1f count(${Z.count}) 与星级配额合计(${sumMix}) 一致`);
 assert(Z.starMix[3][0]===4 && Z.starMix[3][1]===5, 'T1g 3★ 名额 4~5 只（V465 上调）');
+// V484 地形减负：毒气桶 6→3、积水 4→2
+assert(Z.terrain.toxic===3 && Z.terrain.water===2, 'T1h 毒气桶 3 / 积水 2（V484 下调）');
+assert(Z.terrain.barrel===9 && Z.terrain.crate===10, 'T1i 油桶 9 / 物资箱 10 保持不变');
 
 // ===== T2 产出折算：3★ ×1.5 =====
 const mainStr = UI.lootRangeStr(Z.main, Z.danger);

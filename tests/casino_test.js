@@ -17,8 +17,8 @@ const zone = id => DATA.ZONES.find(z=>z.id===id);
   // ===== T2 赌场区域配置 =====
   const C = zone('casino');
   assert(C && C.name==='赌场' && C.danger===3, 'T2a 赌场为 3★ 地图');
-  assert(JSON.stringify(C.count)==='[6,8]', 'T2b 敌人数量 6-8');
-  assert(JSON.stringify(C.starMix[4])==='[0,1]', 'T2c 4★ 名额 0-1 只');
+  assert(JSON.stringify(C.count)==='[7,8]', 'T2b 敌人数量 7-8');
+  assert(JSON.stringify(C.starMix[4])==='[1,1]', 'T2c 4★ 名额固定 1 只（V494）');
   assert(C.dropRate===0.70 && JSON.stringify(C.exclusiveEquip)==='["revolver",0.3]', 'T2d 70% 掉装备 / 左轮权重 30%');
   assert(!C.boss, 'T2e 无 Boss');
 

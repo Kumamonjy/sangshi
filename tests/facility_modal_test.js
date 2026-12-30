@@ -17,7 +17,7 @@ assert(h.includes('🍳 厨房 Lv.2') && h.includes('每日 8 🍞'), 'A1 厨房
 assert(h.includes('未指派厨师——点右侧按钮直接安排当值'), 'A2 空态提示来自 dutyPanel 统一文案');
 assert(h.includes("UI.quickAssignKitchen('"+chef.id+"')") && !h.includes(doc.id), 'A3 候选只含厨师职业');
 assert(h.includes('面包') && h.includes('2🍞 → 恢复 20⚡') && h.includes('固定消耗当值厨师 10⚡'), 'A4 面包行（2 食物 → 恢复 20⚡；体力只在顶部说明里提）');
-assert(!h.includes('2🍞 + 10⚡') && (h.match(/>制作<\/button>/g)||[]).length === 3, 'A4b V479 行内不再写 +10⚡，右侧统一「制作」按钮');
+assert(!h.includes('2🍞 + 10⚡') && (h.match(/>×1<\/button>/g)||[]).length === 3, 'A4b V479 行内不再写 +10⚡，右侧统一批量按钮（V501 ×1/×5/最大）');
 UI.quickAssignKitchen(chef.id);
 h = body();
 assert(h.includes('老张') && h.includes('Game.unassignKitchen()'), 'A5 指派后显示当值者与撤下按钮');

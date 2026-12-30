@@ -16,7 +16,7 @@ const g = Game.g;
     casino:{water:3,rubble:6,ruin:10,crate:5,barrel:3},
     temple:{ruin:14,rubble:10,water:4,crate:5,barrel:2,toxic:8},
     vault:{rubble:18,ruin:14,crate:11,barrel:7,iceN:4},
-    foodcourt:{water:4,rubble:8,ruin:9,crate:10,barrel:9,iceN:5,toxic:6} };
+    foodcourt:{water:2,rubble:8,ruin:9,crate:10,barrel:9,iceN:5,toxic:3} };
   assert(DATA.ZONES.length===12 && DATA.ZONES.every(z=>JSON.stringify(z.terrain)===JSON.stringify(EXP[z.id])), 'T1 十二区域地形配方正确');
 
   // T2 start 按配方散布：工厂应出现 10 桶

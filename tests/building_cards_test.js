@@ -29,7 +29,7 @@ const g = Game.g;
   assert(mh.includes('面包') && mh.includes('甜品') && mh.includes('蛋糕'), 'T1d 生产弹窗列出多种可制造食物');
   assert(mh.includes('2🍞') && mh.includes('3🍞') && mh.includes('5🍞'), 'T1d2 各行显示各自材料成本');
   assert(mh.includes('2🍞 → 恢复 20⚡') && mh.includes('3🍞 → 恢复 15⚡ + 30❤️') && mh.includes('5🍞 → 恢复 30⚡ + 50❤️'), 'T1d3 各行「材料 → 恢复效果」，不带 +10⚡（V479）');
-  assert((mh.match(/>制作<\/button>/g)||[]).length === 3, 'T1d4 右侧按钮统一为「制作」');
+  assert((mh.match(/>×1<\/button>/g)||[]).length === 3 && mh.includes('最大'), 'T1d4 右侧按钮统一为「×1 / ×5 / 最大」（V501）');
   assert(mh.includes('厨子阿福') && mh.includes('👨‍🍳'), 'T1e 弹窗显示当值厨师');
   UI.closeModal();
 
@@ -59,7 +59,7 @@ const g = Game.g;
   // ===== T4 实验室：与医院同构 [指派][生产]，旧三按钮删除 =====
   UI.campSel='lab';
   p = panel();
-  assert(p.includes("UI.openBuildingModal('lab', true)") && p.includes('🧪 生产 / 打造'), 'T4a 实验室首屏 [指派][生产]');
+  assert(p.includes("UI.openBuildingModal('lab', true)") && p.includes('🧪 生产') && p.includes('🔨 打造'), 'T4a 实验室首屏 [指派][生产][打造]（V501）');
   assert(!p.includes('Game.makeAntidote()') && !p.includes('Game.makePainkiller()'), 'T4b 旧三生产按钮已删除');
   assert(p.includes('科学怪人'), 'T4c 首屏一行状态显示实验员');
   UI.openBuildingModal('lab');

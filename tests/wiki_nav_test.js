@@ -8,10 +8,10 @@ const body = t => { UI.wikiTab = t; UI.openWiki(); return elems['wiki-content'].
 // ===== T1 分页结构：7 个 tab，状态并入战斗、天赋并入角色、建筑独立成营地 =====
 const play = body('play');
 const tabs = ['play','camp','map','cls','equip','fight','enemy'].map(id=>`UI.wikiTab='${id}'`);
-assert(tabs.every(s=>play.includes(s)), 'T1a 7 个分页入口齐全');
-['📖 玩法','🏠 营地','🗺️ 地图','🧍 角色','🧰 装备','⚔️ 战斗','🧟 敌人'].forEach(n=>assert(play.includes(n), `T1b 分页标签含「${n}」`));
+assert(tabs.every(s=>play.includes(s)), 'T1a 8 个分页入口齐全');
+['📖 玩法','🏠 营地','🗺️ 地图','🧍 角色','🧰 装备','⚔️ 战斗','🧟 敌人','🤝 友军'].forEach(n=>assert(play.includes(n), `T1b 分页标签含「${n}」`));
 assert(!play.includes("UI.wikiTab='status'") && !play.includes("UI.wikiTab='talent'"), 'T1c 旧「状态」「天赋」分页已移除');
-assert((play.match(/class="wiki-tab( |")/g)||[]).length===7, 'T1d 分页按钮数量 = 7');
+assert((play.match(/class="wiki-tab( |")/g)||[]).length===8, 'T1d 分页按钮数量 = 8');
 
 // ===== T2 玩法页：只留目标/循环/存档，建筑与工事移出 =====
 assert(play.includes('🎯 游戏目标') && play.includes('🔄 生存循环') && play.includes('💾 存档说明'), 'T2a 玩法页保留目标/循环/存档');

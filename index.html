@@ -114,12 +114,23 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .modal-mask.show .modal { animation:modalIn .22s ease-out; }
 @keyframes modalIn { 0%{opacity:0; transform:scale(.92) translateY(10px);} 100%{opacity:1; transform:scale(1) translateY(0);} }
 .modal {
-  width:100%; max-width:440px; max-height:88%; overflow-y:auto;
+  width:100%; max-width:440px; max-height:88%; overflow-y:auto; position:relative;
   background:linear-gradient(180deg,#2c3423,#222a1b); border:1px solid var(--line2);
   border-radius:12px; padding:16px; box-shadow:0 16px 48px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
 }
 .modal h3 { color:var(--yellow); margin-bottom:10px; font-size:16px; letter-spacing:1px; }
 .modal .close-x { float:right; color:var(--txt2); font-size:18px; padding:0 4px; }
+/* V501 弹窗统一右上角关闭（所有弹窗由 UI.modal 自动注入） */
+.modal-x { position:absolute; top:8px; right:10px; width:30px; height:30px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center; color:var(--txt2); font-size:17px;
+  background:rgba(255,255,255,.05); border:1px solid var(--line); z-index:3; }
+.modal-x:active { background:rgba(255,255,255,.14); }
+/* 建筑卡右上角收起（V501） */
+.card-x { margin-left:6px; color:var(--txt2); font-size:16px; padding:0 4px; cursor:pointer; }
+.card-x:active { color:var(--red2); }
+/* V502 建筑卡「查看百科」快捷入口（跳到百科对应页签） */
+.card-wiki { margin-left:auto; color:var(--txt2); font-size:13px; padding:0 4px; cursor:pointer; line-height:1; }
+.card-wiki:active { color:var(--yellow); }
 
 /* toast */
 #toast {
@@ -441,6 +452,26 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .unit.sweep-anim { animation:sweepSwing .3s ease-out; }
 @keyframes mapShake { 0%,100%{transform:translate(0,0);} 20%{transform:translate(-3px,2px);} 45%{transform:translate(3px,-2px);} 70%{transform:translate(-2px,1px);} }
 .map-wrap.map-shake { animation:mapShake .32s ease-out; }
+/* V504 死亡特效：灰烬消散（全局统一，不区分敌我、不留尸体残留；影子图标 + 灰屑，播完自动移除） */
+.death-fx { position:absolute; pointer-events:none; z-index:33; }
+.death-fx .ash {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:15px; line-height:1; animation:ashGone .55s ease-out forwards;
+}
+.death-fx .ash::after { content:''; position:absolute; left:50%; top:50%; width:74%; height:74%;
+  transform:translate(-50%,-50%); border-radius:50%;
+  background:radial-gradient(circle, rgba(212,216,198,.42), rgba(120,125,110,0) 72%); }
+.death-fx i { position:absolute; left:50%; top:50%; width:3px; height:3px; border-radius:50%;
+  background:#cfd4c4; box-shadow:0 0 4px rgba(220,225,205,.85); animation:ashFly .62s ease-out forwards; }
+@keyframes ashGone {
+  0%{opacity:1; transform:translateY(0) scale(1); filter:blur(0) brightness(1);}
+  35%{opacity:.92; transform:translateY(-3px) scale(1.06); filter:blur(.5px) brightness(1.3);}
+  100%{opacity:0; transform:translateY(-9px) scale(.6); filter:blur(2.5px) brightness(1.1);}
+}
+@keyframes ashFly {
+  0%{opacity:.95; transform:translate(-50%,-50%) scale(1);}
+  100%{opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.25);}
+}
 /* 残留火焰地形：橙红底色 + 呼吸光晕 + 跳动火苗 */
 .cell.fire { background:linear-gradient(180deg,#5c3316,#3a1f0f); }
 .cell.fire::before {
@@ -457,6 +488,25 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .fire-fx b { position:absolute; right:1px; bottom:0; font-size:8px; color:#ffd88a; text-shadow:0 0 3px #000; }
 @keyframes fireFlick { 0%{transform:scale(.92) translateY(1px); opacity:.9;} 100%{transform:scale(1.08) translateY(-1px); opacity:1;} }
 @keyframes fireGlow { 0%{opacity:.6;} 100%{opacity:1;} }
+/* V503 雷电地形：靛蓝底色 + 电弧白闪 + 呼吸雷光 */
+.cell.thunder { background:linear-gradient(180deg,#26314d,#161d33); }
+.cell.thunder::before {
+  content:''; position:absolute; inset:0; border-radius:4px; pointer-events:none; z-index:1;
+  background:linear-gradient(160deg, transparent 44%, rgba(190,220,255,.55) 48%, transparent 52%),
+    linear-gradient(20deg, transparent 58%, rgba(150,195,255,.35) 62%, transparent 68%);
+  animation:thunderArc .9s ease-in-out infinite alternate;
+}
+.cell.thunder::after { content:''; position:absolute; inset:-4px; border-radius:8px; pointer-events:none; z-index:0;
+  box-shadow:0 0 14px 4px rgba(140,190,255,.5); animation:thunderLight .7s ease-in-out infinite alternate; }
+@keyframes thunderArc { 0%{opacity:.25;} 45%{opacity:.95;} 100%{opacity:.45;} }
+@keyframes thunderLight { 0%{opacity:.45;} 100%{opacity:1;} }
+.storm-fx {
+  position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center;
+  padding-top:1px; font-size:15px; pointer-events:none; z-index:2;
+  animation:thunderFlick .62s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 7px rgba(150,200,255,.95));
+}
+@keyframes thunderFlick { 0%{opacity:.55; transform:scale(.92);} 100%{opacity:1; transform:scale(1.1);} }
 .cell.ruin { background:#443c2c; }
 .cell.moveable { box-shadow:inset 0 0 0 2px rgba(125,180,80,.85), inset 0 -2px 3px rgba(0,0,0,.25); background:rgba(100,140,60,.45); cursor:pointer; }
 .cell.attackable { box-shadow:inset 0 0 0 2px rgba(220,90,60,.9), inset 0 -2px 3px rgba(0,0,0,.25); background:rgba(170,60,40,.4); cursor:pointer; }
@@ -476,6 +526,13 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .unit.enemy { background:linear-gradient(180deg,#4a2f2a,#331f1a); border-color:var(--enemy); }
 .unit.defending::after { content:'🛡'; position:absolute; top:-8px; right:-6px; font-size:11px; }
 .unit.tower { border-color:#c9a227; box-shadow:0 0 6px rgba(201,162,39,.55); }
+/* V490 佣兵（友军 AI）：三色环边框（绿→金→蓝），与玩家角色的纯绿色友军环区分 */
+.unit.merc {
+  border:2px solid transparent;
+  background:linear-gradient(180deg,#3a4a35,#2a3526) padding-box,
+             conic-gradient(from 0deg, #5cb85c, #e8c565, #5f8fb0, #5cb85c) border-box;
+  box-shadow:0 2px 4px rgba(0,0,0,.45), 0 0 6px rgba(232,197,101,.4), inset 0 1px 0 rgba(255,255,255,.12);
+}
 .unit .psn { position:absolute; top:-9px; left:-4px; font-size:10px; letter-spacing:-2px; text-shadow:0 0 3px #000; animation:psnPulse 1.2s infinite; }
 /* V353 变异敌人：紫色霓虹描边 + 内侧虚线环 + 左下词条徽标，与普通敌人一眼区分 */
 .unit.affixed { border-color:#b06bff; box-shadow:0 0 9px rgba(176,107,255,.85), inset 0 1px 0 rgba(255,255,255,.14); }
@@ -594,15 +651,26 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .b-unitinfo {
   flex-shrink:0; margin:0 10px; padding:6px 12px; border-radius:10px;
   background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line);
-  height:58px; position:relative; cursor:pointer;   /* V247 高度锁死 58px：展开详情走悬浮层，地图格子尺寸/位置恒定 */
+  height:58px; position:relative; cursor:default;   /* V247 高度锁死 58px：展开详情走悬浮层，地图格子尺寸/位置恒定；V502 整条不再可点 */
 }
 .b-unitinfo:empty { visibility:hidden; }   /* V212 未选中单位时保留固定占位（visibility 而非 display:none），地图区域高度恒定、格子尺寸不再随选中/取消重算跳动 */
 .b-unitinfo .u-arrow { position:absolute; right:10px; top:13px; font-size:10px; color:var(--txt2); z-index:41; }
+/* V502 独立「详情」按钮：不再整条可点（旧版 12px 箭头提示太弱，误触/漏点频繁） */
+.b-unitinfo .u-detail { position:absolute; right:8px; top:50%; transform:translateY(-50%); z-index:41;
+  padding:4px 10px; border-radius:8px; font-size:11px; line-height:1.3; white-space:nowrap;
+  background:rgba(255,255,255,.06); border:1px solid var(--line2); color:var(--txt2); }
+.b-unitinfo .u-detail:active { background:rgba(255,255,255,.16); color:var(--yellow); }
+.u-sksum { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }
+.tag.purple { background:rgba(138,111,174,.16); color:#c9a8ec; border-color:rgba(138,111,174,.45); }
 .b-unitinfo .u-extra {   /* V247 展开详情 = 悬浮层（信息栏在地图下方，故向上展开）：absolute 不占布局，展开/收起地图与按钮零位移 */
   display:none; position:absolute; bottom:calc(100% + 4px); left:0; right:0; z-index:40;
   background:linear-gradient(180deg,#2c3423,#222a1b); border:1px solid var(--line2); border-radius:10px;
-  padding:8px 12px; box-shadow:0 6px 18px rgba(0,0,0,.6);
+  padding:0; box-shadow:0 6px 18px rgba(0,0,0,.6); max-height:min(56vh, 460px); overflow:hidden;   /* V488 长信息不再被裁切：头部固定 + 内容区滚动 */
 }
+.b-unitinfo .u-extra-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 6px 5px 12px; border-bottom:1px solid var(--line2); }
+.b-unitinfo .u-extra-head .u-fullname { font-weight:bold; font-size:12px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.b-unitinfo .u-fold { flex:0 0 auto; font-size:11px; line-height:1.4; padding:2px 9px; border-radius:7px; background:rgba(0,0,0,.25); border:1px solid var(--line2); color:var(--txt2); }
+.b-unitinfo .u-extra-body { padding:7px 12px 10px; max-height:calc(56vh - 36px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .b-unitinfo.open .u-extra { display:block; }
 .b-unitinfo .u-name { display:flex; align-items:center; gap:8px; font-weight:bold; min-width:0; overflow:hidden; }
 .b-unitinfo .u-name b { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }   /* V392 长名字（含【词条】前缀）超宽时省略，不再把后面的标签挤成竖排 */
@@ -673,6 +741,22 @@ button:disabled { opacity:.45; cursor:not-allowed; }
   background:linear-gradient(180deg,#5c7d2e,#486522); border-color:#7a9a44;
   color:#eef3dd; font-weight:bold;
 }
+/* V502 百科搜索条 + 回到顶部悬浮按钮 + 搜索结果行 */
+.wiki-search { flex-shrink:0; display:flex; align-items:center; gap:8px; padding:8px 12px;
+  background:rgba(20,26,16,.92); border-bottom:1px solid var(--line); }
+.wiki-search input { flex:1; min-width:0; background:#14180f; border:1px solid var(--line2); border-radius:8px;
+  color:var(--txt); padding:7px 10px; font-size:13px; outline:none; }
+.wiki-search input::placeholder { color:var(--dim); }
+.wiki-search .ws-x { flex:0 0 auto; width:30px; height:30px; border-radius:8px; background:var(--panel2);
+  border:1px solid var(--line2); color:var(--txt2); font-size:13px; }
+.wiki-top { position:absolute; right:14px; bottom:16px; z-index:30; padding:8px 13px; border-radius:18px;
+  font-size:12px; background:rgba(38,46,32,.95); border:1px solid var(--line2); color:var(--txt2);
+  box-shadow:0 3px 12px rgba(0,0,0,.5); }
+.wiki-top:active { transform:scale(.94); }
+.wiki-hit { padding:7px 2px; border-bottom:1px dashed var(--line); }
+.wiki-hit:last-child { border-bottom:none; }
+.wiki-hit .wh-nm { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; }
+.wiki-hit .wh-eff { font-size:11px; color:var(--txt2); margin-top:2px; line-height:1.5; }
 .wiki-subtabs { display:flex; gap:5px; overflow-x:auto; margin-bottom:8px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 .wiki-subtabs::-webkit-scrollbar { display:none; }
 .wiki-subtab {
@@ -680,6 +764,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
   background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--txt2);
 }
 .wiki-subtab.active { background:rgba(125,163,69,.22); border-color:#7a9a44; color:var(--yellow); font-weight:bold; }
+.wiki-subtab.static { cursor:default; }   /* V502 纯展示 chip（广播站状态条等） */
 /* 打造：紧凑行（图标 + 名称/摘要 + 成本/按钮） */
 .craft-row { display:flex; align-items:flex-start; gap:9px; padding:8px 9px; margin-top:6px; border-radius:8px;
   background:rgba(255,255,255,.035); border:1px solid rgba(120,140,90,.22); }
@@ -694,6 +779,8 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .craft-pick .pick-row { display:flex; align-items:center; gap:6px; padding:7px 9px; border-bottom:1px solid rgba(120,140,90,.16); cursor:pointer; font-size:12px; }
 .craft-pick .pick-row:last-child { border-bottom:none; }
 .craft-pick .pick-row:active { background:rgba(255,255,255,.07); }
+/* V502 选中行右侧标签组：统一右对齐（寝室/帐篷候选、护理/急救列表共用） */
+.pick-row .pick-right { margin-left:auto; display:flex; gap:4px; flex:0 0 auto; align-items:center; }
 .craft-act .btn { padding:4px 9px; font-size:12px; }
 .wiki-sec { margin-bottom:14px; }
 .wiki-sec h4 { color:var(--green2); margin-bottom:6px; font-size:14px; }
@@ -795,7 +882,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 
   <!-- ============ 人物信息 ============ -->
   <div class="screen" id="scr-chars">
-    <div class="topbar"><button class="back" onclick="UI.backHome()">←</button><h2>人物信息</h2></div>
+    <div class="topbar"><button class="back" onclick="UI.backHome()">←</button><h2>人物信息</h2><button class="back" onclick="UI.openWiki('cls')" title="职业 / 天赋百科">📚</button></div>
     <div class="page" id="char-list"></div>
   </div>
 
@@ -803,13 +890,17 @@ button:disabled { opacity:.45; cursor:not-allowed; }
   <div class="screen" id="scr-recruit">
     <div class="topbar"><button class="back" onclick="UI.backHome()">←</button><h2>广播站</h2><div class="spacer"></div></div>
     <div class="page">
-      <div class="panel"><h3>📻 广播站</h3><div class="wiki-p">营地与外界的唯一联络渠道。目前开放<b>幸存者招募</b>，后续会解锁更多用途。</div></div>
+      <div class="panel"><h3>📻 广播站</h3><div class="wiki-p">营地与外界的唯一联络渠道。目前开放<b>幸存者招募</b>与<b>佣兵雇佣</b>，后续会解锁更多用途。</div></div>
       <div class="panel"><h3>👥 幸存者招募</h3><div class="wiki-p">向无线电频道发出招募信号，回应者职业与能力各异。选中候选者后花费金币将其招募入队。</div>
         <div class="row" style="margin:8px 0;gap:8px">
           <button class="btn primary small" style="flex:1" onclick="Recruit.refreshCandidates()">📡 随机播报（<span id="recruit-cost">20</span>💰）</button>
           <button class="btn small" style="flex:1" onclick="UI.openTargetedModal()">🎯 定向播报（<span id="target-cost">60</span>💰）</button>
         </div>
         <div id="recruit-list"></div></div>
+      <div class="panel"><h3>🤝 招募佣兵</h3>
+        <div class="wiki-p">最多可囤 <b>${DATA.MERC_HIRE_MAX} 名</b>佣兵；每次出战前在<b>出战编队页</b>选择 <b>0~${DATA.MERC_MAX} 名</b>参战，<b>只有参战者开战消耗</b>，未参战的保留。佣兵与你同阵营但由 <b>AI 自动行动</b>：不占出战位、不吃晚饭、不获得经验与装备，可以被治疗，也会被无差别范围攻击波及。</div>
+        <div id="merc-shop"></div>
+      </div>
       <div class="panel"><h3>🔒 更多功能</h3>
         <div class="wiki-p">广播站的其他用途将在后续版本开放：</div>
         <div class="row" style="justify-content:space-between"><span>📨 求援信号 · 向外界请求物资支援</span><span class="tag">即将开放</span></div>
@@ -823,7 +914,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
   <div class="screen" id="scr-zones">
     <div class="topbar"><button class="back" onclick="UI.backHome()">←</button><h2>外出探险</h2></div>
     <div class="page">
-      <div class="panel"><h3>🧭 选择探险区域</h3><div class="wiki-p">不同区域产出不同物资，危险度越高丧尸越多越强。探险需消耗体力（每人 15 ⚡），<b>不消耗天数</b>——时间由主界面「进入下一天」推进。</div></div>
+      <div class="panel"><h3>🧭 选择探险区域</h3><div class="wiki-p">不同区域产出不同物资，危险度越高丧尸越多越强。探险需消耗体力（每人 <b id="zone-cost">15</b> ⚡），<b>不消耗天数</b>——时间由主界面「进入下一天」推进。首次通关某区域后，该区域解锁 <b>⚠️ 危险模式</b>：变异词条率 +50 个百分点、通关资源 +30%、装备必掉（出战编队页开启）。</div></div>
       <div id="zone-list"></div>
     </div>
   </div>
@@ -833,6 +924,8 @@ button:disabled { opacity:.45; cursor:not-allowed; }
     <div class="topbar"><button class="back" onclick="UI.showScreen('scr-zones')">←</button><h2 id="team-zone-name">出战编队</h2></div>
     <div class="page">
       <div class="team-limit" id="team-limit"></div>
+      <div id="team-danger"></div>
+      <div id="team-merc"></div>
       <div class="stamina-warning" id="team-stamina-warn" style="display:none"></div>
       <div id="team-list"></div>
       <button class="btn primary" style="width:100%;margin-top:6px;padding:14px" onclick="Game.startExpedition()">🚗 出发探险</button>
@@ -848,7 +941,12 @@ button:disabled { opacity:.45; cursor:not-allowed; }
   <!-- ============ 游戏百科 ============ -->
   <div class="screen" id="scr-wiki">
     <div class="topbar"><button class="back" onclick="UI.backHome()">←</button><h2>游戏百科</h2></div>
+    <div class="wiki-search">
+      <input id="wiki-search" type="search" placeholder="搜索当前页签：名称 / 效果" oninput="UI.wikiQuery(this.value)">
+      <button class="ws-x" onclick="UI.wikiQuery('')" title="清空搜索">✕</button>
+    </div>
     <div class="page" id="wiki-content"></div>
+    <button class="wiki-top" onclick="UI.wikiTop()">↑ 顶部</button>
   </div>
 
   <!-- ============ 存档管理 ============ -->
@@ -882,7 +980,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
     </div>
     <div class="b-foot">
       <button onclick="Battle.showLog()">战斗记录</button>
-      <button id="btn-speed" onclick="Battle.toggleSpeed()">加速 x1</button>
+      <button id="btn-speed" onclick="Battle.toggleSpeed()">加速 ×1</button>
       <button class="end" id="btn-end" onclick="Battle.askEndTurn()">结束行动</button>
     </div>
     <div id="battle-subtitle"></div>
@@ -1061,22 +1159,22 @@ DATA.CLASSES = {
 /* 丧尸图鉴：基础值同步角色加强；等级成长 = 生命/攻击/防御按基础值 +10% 每级（丧尸等级 = 出战平均等级 - 1 + 星级修正，V332：1★/2★-1、3★±0、4★+1） */
 DATA.ZOMBIES = {
   walker:  { name:'游荡丧尸', icon:'🧟', desc:'最常见的丧尸，行动迟缓但成群出没。偶尔会凶猛撕咬，撕开猎物伤口。',
-             base:{ maxHp:200, atk:30, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:10, gold:[1,2], weight:40,
+             base:{ maxHp:200, atk:30, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:10, gold:[1,2],
              skills:[{ name:'凶猛撕咬', desc:'对 1 格内一名敌人造成 120% 攻击力的伤害，并使其陷入流血状态持续 2 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, bleed:{turns:2} }] },
   rat:     { name:'丧尸老鼠', icon:'🐀', desc:'孱弱但迅捷的鼠群，「鼠疫撕咬」200%伤害并中毒1回合，围攻消耗致命。',
-             base:{ maxHp:60, atk:10, def:0, range:1, move:5, critRate:5, critDmg:150 }, exp:6, gold:[1,1], weight:10,
-             skills:[{ name:'鼠疫撕咬', desc:'选择 1 格内的一名角色，造成 200% 攻击力的伤害，并使其陷入中毒状态持续 1 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:2.0, range:1, poison:{turns:1} }] },
+             base:{ maxHp:60, atk:10, def:0, range:1, move:5, critRate:5, critDmg:150 }, exp:6, gold:[1,1],
+             skills:[{ name:'鼠疫撕咬', desc:'选择 1 格内的一名角色，造成 200% 攻击力的伤害，并使其陷入中毒状态持续 2 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:2.0, range:1, poison:{turns:2} }] },
   runner:  { name:'丧尸犬', icon:'🐕', desc:'变异的猎犬，皮薄但撕咬凶狠，移动速度极快，威胁后排。会使用「凶猛撕咬」撕开猎物伤口。',
-             base:{ maxHp:150, atk:50, def:5, range:1, move:4, critRate:5, critDmg:150 }, exp:10, gold:[2,3], weight:25,
+             base:{ maxHp:150, atk:50, def:5, range:1, move:4, critRate:5, critDmg:150 }, exp:10, gold:[2,3],
              skills:[{ name:'凶猛撕咬', desc:'对 1 格内一名敌人造成 120% 攻击力的伤害，并使其陷入流血状态持续 2 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, bleed:{turns:2} }] },
   brute:   { name:'肥胖丧尸', icon:'🧌', desc:'臃肿膨胀的变异体，皮糙肉厚，是移动的肉盾。会释放腐臭横扫，波及周围所有敌人。',
-             base:{ maxHp:300, atk:40, def:20, range:1, move:2, critRate:5, critDmg:150 }, exp:14, gold:[3,5], weight:20,
+             base:{ maxHp:300, atk:40, def:20, range:1, move:2, critRate:5, critDmg:150 }, exp:14, gold:[3,5],
              skills:[{ name:'腐臭横扫', desc:'对周围 1 格内（上下左右四向）的所有单位（敌我双方）各造成 110% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'sweep', area:1, mult:1.1 }] },
   licker:  { name:'长舌丧尸', icon:'👅', desc:'舌头肌肉化的猎手，可以从远处突袭猎物。长舌能缠住猎物，令其动弹不得。',
-             base:{ maxHp:220, atk:40, def:5, range:3, move:3, critRate:5, critDmg:150 }, exp:14, gold:[3,4], weight:15,
+             base:{ maxHp:220, atk:40, def:5, range:3, move:3, critRate:5, critDmg:150 }, exp:14, gold:[3,4],
              skills:[{ name:'长舌捆绑', desc:'选择 3 格范围内的一名敌人，造成 120% 攻击力的伤害，并使其陷入禁锢状态持续 1 回合（无法移动，仍可攻击 / 技能 / 休息）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:3, root:{turns:1} }] },
   savage:  { name:'凶猛丧尸', icon:'🦍', desc:'肌肉极度发达的变异体，凶残嗜血，攻击性极强。狂暴撕咬后会陷入亢奋状态。',
-             base:{ maxHp:250, atk:65, def:10, range:1, move:4, critRate:5, critDmg:150 }, exp:24, gold:[6,8], weight:12,
+             base:{ maxHp:250, atk:65, def:10, range:1, move:4, critRate:5, critDmg:150 }, exp:24, gold:[6,8],
              skills:[{ name:'狂暴撕咬', desc:'对 1 格内一名敌人造成 160% 攻击力的伤害，并使自身进入「强力」状态持续 2 回合（攻击力 +20%）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.6, range:1, selfStrong:2 }] },
   bomber:  { name:'自爆丧尸', icon:'💥', desc:'体内充满易燃气体，濒死自爆：周围8格400%伤害+中毒3回合；会引爆油桶、炸碎石头。',
              base:{ maxHp:160, atk:25, def:5, range:1, move:2, critRate:5, critDmg:150 }, exp:14, gold:[2,3], explodeRate:4 },
@@ -1084,89 +1182,89 @@ DATA.ZOMBIES = {
              base:{ maxHp:200, atk:35, def:5, range:2, move:2, critRate:5, critDmg:150 }, exp:16, gold:[3,4], basicPoison:1,
              skill:{ name:'释放毒气', icon:'☠️', desc:'以自身为中心，对 2 格内所有幸存者造成 110% 攻击力的伤害，并使其陷入中毒 4 回合（每回合损失 10% 生命值）。', cost:0, cd:3, type:'attack', shape:'sweep', area:2, mult:1.1, poison:{turns:4}, hostileOnly:true } },
   acid:    { name:'强酸丧尸', icon:'☣️', desc:'远程喷吐强酸：落点十字5格200%伤害并中毒，敌我不分，残留毒雾3回合。',
-             base:{ maxHp:180, atk:20, def:5, range:3, move:3, critRate:5, critDmg:150 }, exp:18, gold:[4,6], weight:10,
+             base:{ maxHp:180, atk:30, def:5, range:3, move:3, critRate:5, critDmg:150 }, exp:18, gold:[4,6],
              skills:[{ name:'喷吐强酸', desc:'选择 3 格内任意一格，对以落点为中心的十字范围（含中心共 5 格）内所有单位（敌我双方）造成 200% 攻击力的伤害，并使其陷入中毒状态 1 回合；命中区域残留毒气 3 回合，踩上或停留会中毒 1 回合。', cost:0, cd:3, type:'attack', shape:'aoe', range:3, area:1, mult:2.0, poison:{turns:1}, gas:{turns:3, poisonTurns:1} }] },
   /* V428 4★ 远程精英：直线 4 格腐蚀喷流；沿途石头溶解、爆炸桶全部引爆，命中格留毒气
      V434 平衡：防御 50→10（原防御在减法伤害下几乎免疫）、攻击 45→70，技能倍率随之 110%→70%（单体输出不变）
      V452 生命 200→270（4★ 王牌坦度上调，避免被集火秒杀） */
   acidspitter:{ name:'腐蚀喷吐者', icon:'🦠', desc:'4★远程精英，直线4格腐蚀喷流，沿途石头溶解、爆炸桶全部引爆。',
-             base:{ maxHp:270, atk:70, def:10, range:4, move:2, critRate:5, critDmg:150 }, exp:32, gold:[7,10], weight:0,
+             base:{ maxHp:270, atk:70, def:10, range:4, move:2, critRate:5, critDmg:150 }, exp:32, gold:[7,10],
              skills:[{ name:'腐蚀喷流', desc:'选择一个方向，对直线 4 格内所有单位（敌我双方）造成 70% 攻击力的伤害，并使其中毒 2 回合；路径上的石头会被腐蚀清除，油桶/毒气桶/液氮桶全部引爆；命中格残留毒气 2 回合。', cost:0, cd:4, type:'attack', shape:'line', lineLen:4, mult:0.7, poison:{turns:2}, gas:{turns:2, poisonTurns:1}, clearRock:true }] },
   sting:   { name:'毒刺丧尸', icon:'🦂', desc:'远程精英，毒刺贯穿直线3格，命中者中毒2回合；别让后排排成一条线。',
-             base:{ maxHp:230, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:26, gold:[6,9], weight:12,
+             base:{ maxHp:230, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:26, gold:[6,9],
              skills:[{ name:'毒刺飞射', desc:'选择一个方向，对直线 3 格内的所有单位（敌我双方）造成 80% 攻击力的穿刺伤害，并使其陷入中毒（2 回合）。', cost:0, cd:4, type:'attack', shape:'line', lineLen:3, mult:0.8, poison:{turns:2} }] },
-  shrieker:{ name:'尖啸者', icon:'📢', desc:'受伤后尖啸，在周围2格召唤2只游荡丧尸（CD5）；务必优先集火。',
-             base:{ maxHp:200, atk:40, def:5, range:2, move:2, critRate:5, critDmg:150 }, exp:24, gold:[6,8], weight:0,
-             skill:{ name:'尖啸', icon:'📢', desc:'在周围 2 格的随机空格召唤 2 只游荡丧尸增援（仅生命值不满时可用）。', cost:0, cd:5, type:'summon', range:2, summonType:'walker', summonCount:2, requireHpLost:true } },
+  shrieker:{ name:'尖啸者', icon:'📢', desc:'受伤后尖啸，在周围2格召唤2只游荡丧尸（CD4）；务必优先集火。',
+             base:{ maxHp:200, atk:40, def:5, range:2, move:2, critRate:5, critDmg:150 }, exp:24, gold:[6,8],
+             skill:{ name:'尖啸', icon:'📢', desc:'在周围 2 格的随机空格召唤 2 只游荡丧尸增援（仅生命值不满时可用）。', cost:0, cd:4, type:'summon', range:2, summonType:'walker', summonCount:2, requireHpLost:true } },
   /* V452 腐化医者：射程 1→2、攻击 30→40（能隔一格腐血灼烧，威胁后排） */
   witch:   { name:'腐化医者', icon:'🧪', desc:'扭曲医者，2 格内持续治疗丧尸同伴（CD3），也会隔空腐血攻击，务必优先击杀。',
-             base:{ maxHp:240, atk:40, def:5, range:2, move:2, critRate:5, critDmg:150 }, exp:22, gold:[4,6], weight:0,
+             base:{ maxHp:240, atk:40, def:5, range:2, move:2, critRate:5, critDmg:150 }, exp:22, gold:[4,6],
              skills:[{ name:'腐血仪式', desc:'治疗 2 格内一名生命值不满的同伴（含自己），回复 150% 攻击力的生命。', cost:0, cd:3, type:'heal', shape:'target', flatHeal:0, mult:1.5, range:2, includeSelf:true }] },
   armored: { name:'装甲丧尸', icon:'🛡️', desc:'防爆护甲的尸变警员，防御极高但迟缓；「重锤镇压」130%近身伤害。',
-             base:{ maxHp:280, atk:45, def:35, range:1, move:2, critRate:5, critDmg:150 }, exp:24, gold:[6,8], weight:10,
+             base:{ maxHp:280, atk:45, def:35, range:1, move:2, critRate:5, critDmg:150 }, exp:24, gold:[6,8],
              skills:[{ name:'重锤镇压', desc:'对 1 格内一名敌人造成 130% 攻击力的伤害。', cost:0, cd:3, type:'attack', shape:'target', mult:1.3, range:1 }] },
   pouncer: { name:'扑袭尸', icon:'🦇', desc:'跳跃猎手，一步扑出5格，专越前排咬后排；「飞扑撕咬」140%并流血。',
-             base:{ maxHp:150, atk:55, def:5, range:1, move:5, critRate:10, critDmg:170 }, exp:25, gold:[6,8], weight:10,
+             base:{ maxHp:150, atk:55, def:5, range:1, move:5, critRate:10, critDmg:170 }, exp:25, gold:[6,8],
              skills:[{ name:'飞扑撕咬', desc:'对 1 格内一名敌人造成 140% 攻击力的伤害，并使其陷入流血状态持续 2 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.4, range:1, bleed:{turns:2} }] },
   chiller: { name:'寒颤尸', icon:'🧊', desc:'低温变异体，「寒颤触碰」110%伤害并冰冻1回合，被冻住只能挨打。',
-             base:{ maxHp:200, atk:40, def:8, range:1, move:3, critRate:5, critDmg:150 }, exp:24, gold:[6,8], weight:10,
+             base:{ maxHp:200, atk:40, def:8, range:1, move:3, critRate:5, critDmg:150 }, exp:24, gold:[6,8],
              skills:[{ name:'寒颤触碰', desc:'对 1 格内一名敌人造成 110% 攻击力的伤害，并使其冰冻 1 回合（无法行动）。', cost:0, cd:2, type:'attack', shape:'target', mult:1.1, range:1, freeze:{turns:1} }] },
   /* V462 新增 2★ 丧尸：血盆大口撕咬并吸血自愈（攻击 50 → 每次命中回 25 生命） */
   bloodmouth:{ name:'血口丧尸', icon:'🩸', desc:'下颌撑裂的捕食者，「血盆大口」重咬猎物并吸血自愈，越打越难磨死。',
-             base:{ maxHp:250, atk:50, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:18, gold:[4,6], weight:10,
+             base:{ maxHp:250, atk:50, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:18, gold:[4,6],
              skills:[{ name:'血盆大口', desc:'选择 1 格范围内的一名目标，造成 110% 攻击力的伤害，并恢复自身 50% 攻击力的生命值。', cost:0, cd:2, type:'attack', shape:'target', mult:1.1, range:1, selfHealAtk:0.5 }] },
   raider_mug: { name:'劫匪', icon:'🥷', species:'raider', desc:'末日中落草为寇的人类劫掠者，手持利刃结伙打劫幸存者的物资，出手比丧尸更有章法。',
-             base:{ maxHp:220, atk:50, def:10, range:1, move:3, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0 },
+             base:{ maxHp:220, atk:50, def:10, range:1, move:3, critRate:5, critDmg:150 }, exp:20, gold:[4,6], },
   raider_thug:{ name:'暴徒', icon:'🦹', species:'raider', desc:'匪帮打手，「击晕」120%伤害并眩晕1回合，被晕的回合无法行动。',
-             base:{ maxHp:200, atk:50, def:10, range:1, move:3, critRate:10, critDmg:180 }, exp:20, gold:[4,6], weight:0,
+             base:{ maxHp:200, atk:50, def:10, range:1, move:3, critRate:10, critDmg:180 }, exp:20, gold:[4,6],
              skills:[{ name:'击晕', desc:'对 1 格内一名敌人造成 120% 攻击力的伤害，并使其眩晕 1 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, stun:{turns:1} }] },
   raider_snatcher:{ name:'绑匪', icon:'🪢', species:'raider', desc:'匪帮猎手，「绑架」120%伤害并禁锢1回合（可攻击，不能移动）。',
-             base:{ maxHp:180, atk:40, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0,
+             base:{ maxHp:180, atk:40, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:20, gold:[4,6],
              skills:[{ name:'绑架', desc:'对 1 格内一名敌人造成 120% 攻击力的伤害，并使其陷入禁锢状态持续 1 回合。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, root:{turns:1} }] },
   raider_pickpocket:{ name:'扒手', icon:'🪝', species:'raider', desc:'匪帮小偷，「妙手空空」贴身割伤并偷走仓库10金币，别让他缠上。',
-             base:{ maxHp:150, atk:45, def:5, range:1, move:4, critRate:5, critDmg:150 }, exp:20, gold:[4,6], weight:0,
+             base:{ maxHp:160, atk:45, def:5, range:1, move:4, critRate:5, critDmg:150 }, exp:20, gold:[4,6],
              skills:[{ name:'妙手空空', desc:'选择 1 格范围内的一名角色，造成 120% 攻击力的伤害，并窃取玩家仓库 10 金币（仓库不足时有多少偷多少）。', cost:0, cd:3, type:'attack', shape:'target', mult:1.2, range:1, stealGold:10 }] },
   raider_grunt:{ name:'小弟', icon:'👦', species:'raider', desc:'大哥身边的匪帮新人，人多势众、成群扑咬；只在大哥召唤时出现。',
-             base:{ maxHp:180, atk:45, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:10, gold:[2,3], weight:0, star:1, summonOnly:true },
+             base:{ maxHp:180, atk:45, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:10, gold:[2,3], star:1, summonOnly:true },
   raider_bigbro:{ name:'大哥', icon:'🧔', species:'raider', desc:'匪帮小头目，每6回合在自身2格内召唤2名小弟；不速杀会越打越多。',
-             base:{ maxHp:200, atk:40, def:10, range:1, move:2, critRate:5, critDmg:150 }, exp:26, gold:[6,9], weight:0,
+             base:{ maxHp:200, atk:40, def:10, range:1, move:2, critRate:5, critDmg:150 }, exp:26, gold:[6,9],
              skills:[{ name:'召唤小弟', icon:'📢', desc:'在自身 2 格范围内（曼哈顿距离）随机空位召唤 2 名小弟增援；只有 1 个空位时召唤 1 名，没有空位则本回合不使用此技能。', cost:0, cd:6, type:'summon', range:2, summonType:'raider_grunt', summonCount:2 }] },
   /* V434 平衡：固定 40 伤害改为 80% 攻击力（随等级成长），燃烧/火焰不变 */
   raider_drunk:{ name:'酒鬼', icon:'🍾', species:'raider', desc:'劫掠者团伙里的疯子，整天酒瓶不离手。会朝人群「投掷燃烧瓶」——火焰不分敌我，连同伴都可能被一起烧到！',
-             base:{ maxHp:250, atk:55, def:10, range:2, move:3, critRate:10, critDmg:180 }, exp:28, gold:[6,9], weight:0,
+             base:{ maxHp:250, atk:55, def:10, range:2, move:3, critRate:10, critDmg:180 }, exp:28, gold:[6,9],
              skills:[{ name:'投掷燃烧瓶', desc:'向 2 格内任意一格投掷，对以该格为中心的十字范围（含中心共 5 格）内所有角色（敌我双方）造成 80% 攻击力的伤害，并使其陷入燃烧状态 2 回合；落点地面残留火焰 2 回合。', cost:0, cd:4, type:'attack', shape:'aoe', range:2, area:1, mult:0.8, burn:{turns:2}, fire:{turns:2} }] },
   raider_gunner:{ name:'劫掠枪手', icon:'🎯', species:'raider', desc:'神枪手，射程3格，专挑后排脆皮点杀；别在开阔地落单。',
-             base:{ maxHp:220, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:25, gold:[6,9], weight:0 },
+             base:{ maxHp:220, atk:70, def:10, range:3, move:3, critRate:10, critDmg:180 }, exp:25, gold:[6,9], },
   raider_medic:{ name:'劫掠医师', icon:'💉', species:'raider', desc:'匪帮军医，「战地急救」治疗2格内同伴（含自己）150%攻击力。',
-             base:{ maxHp:180, atk:40, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:24, gold:[6,9], weight:0,
+             base:{ maxHp:200, atk:40, def:5, range:1, move:3, critRate:5, critDmg:150 }, exp:24, gold:[6,9],
              skills:[{ name:'战地急救', desc:'治疗 2 格内一名生命值不满的同伴（含自己），回复 150% 攻击力的生命。', cost:0, cd:3, type:'heal', shape:'target', flatHeal:0, mult:1.5, range:2, includeSelf:true }] },
   /* V432 升 4★：生命 200→240、攻击 60→100、射程 3→4；V433 技能「机枪扫射」射程 3→4 格
      V434 平衡：扫射倍率 70%→60%（4 目标 AOE 过强，压过步枪手）；经验 26→32 / 赏金 8~11 跟上 4★ 档 */
   raider_mg:  { name:'劫掠机枪手', icon:'🔫', species:'raider', desc:'4★火力手，射程4远程压制，机枪扫射直线4格：60%穿刺伤害+流血2回合；别排成直线。',
-             base:{ maxHp:240, atk:100, def:10, range:4, move:2, critRate:10, critDmg:180 }, exp:32, gold:[8,11], weight:0,
+             base:{ maxHp:240, atk:100, def:10, range:4, move:2, critRate:10, critDmg:180 }, exp:32, gold:[8,11],
              skills:[{ name:'机枪扫射', desc:'选择一个方向，对直线 4 格内的所有单位（敌我双方）造成 60% 攻击力的穿刺伤害，并使其陷入流血（2 回合）。', cost:0, cd:4, type:'attack', shape:'line', lineLen:4, mult:0.6, bleed:{turns:2} }] },
   raider_shield:{ name:'劫掠装甲兵', icon:'🪖', species:'raider', desc:'重装步兵，血厚甲硬、行动迟缓；「破盾猛击」130%近身伤害，用爆炸桶破防。',
-             base:{ maxHp:320, atk:55, def:25, range:1, move:2, critRate:5, critDmg:150 }, exp:24, gold:[6,9], weight:0,
+             base:{ maxHp:320, atk:55, def:25, range:1, move:2, critRate:5, critDmg:150 }, exp:24, gold:[6,9],
              skills:[{ name:'破盾猛击', desc:'对 1 格内一名敌人造成 130% 攻击力的伤害。', cost:0, cd:3, type:'attack', shape:'target', mult:1.3, range:1 }] },
   bull:{ name:'蛮牛丧尸', icon:'🐂', species:'zombie', desc:'巨型丧尸，蓄力后直线冲锋4格，撞飞并眩晕目标；石头被撞碎，废墟积水挡路，撞桶即爆。',
-             base:{ maxHp:300, atk:60, def:15, range:1, move:4, critRate:10, critDmg:180 }, exp:26, gold:[6,9], weight:0,
+             base:{ maxHp:300, atk:60, def:15, range:1, move:4, critRate:10, critDmg:180 }, exp:26, gold:[6,9],
              skills:[{ name:'蛮牛奔袭', desc:'选择上下左右 4 格内一个敌方目标冲锋（路径上不能有其他单位，废墟与积水会挡住冲锋，石头会被撞碎），狂奔至目标面前的空格，造成 150% 攻击力的伤害并使其眩晕 1 回合。路径上若撞到油桶/毒气桶/液氮桶，会当场引爆并中断冲锋（停在桶格），原目标本回合不再受到伤害与眩晕（爆炸同样会伤到蛮牛自己）。', cost:0, cd:3, type:'attack', shape:'charge', range:4, mult:1.5, stun:{turns:1} }] },
   /* V434 平衡：攻击 45→70（4★ 攻击力不再低于 3★），手雷倍率 200%→130% 抵消，单目标爆炸伤害基本不变 */
   raider_bomber:{ name:'炸弹狂人', icon:'💣', species:'raider', desc:'爆破专家，3格外投掷手雷：3×3共9格130%伤害，敌我不分，优先狙杀。',
-             base:{ maxHp:240, atk:70, def:5, range:1, move:3, critRate:10, critDmg:180 }, exp:30, gold:[7,10], weight:0,
+             base:{ maxHp:240, atk:70, def:5, range:1, move:3, critRate:10, critDmg:180 }, exp:30, gold:[7,10],
              skills:[{ name:'投掷手雷', desc:'选择 3 格内任意一格为目标，对以该格为中心的周围一圈（3×3 共 9 格）内所有单位（敌我双方）造成 130% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'aoe', range:3, area:1, sqArea:1, mult:1.3 }] },
   /* V431 新增 4★ 劫掠步枪手：射程 5 的远程点杀手，无自带技能（纯普攻）；仅军事基地 4★ 名额出没 */
   raider_rifleman:{ name:'劫掠步枪手', icon:'🔭', species:'raider', desc:'4★远程步枪手，射程5格全场点名，专挑后排脆皮；暴击5%/暴伤150%，务必借地形遮蔽接近。',
-             base:{ maxHp:240, atk:90, def:10, range:5, move:3, critRate:5, critDmg:150 }, exp:30, gold:[7,10], weight:0 },
+             base:{ maxHp:240, atk:90, def:10, range:5, move:3, critRate:5, critDmg:150 }, exp:30, gold:[7,10], },
   raider_axe:{ name:'斧王', icon:'🪓', species:'raider', desc:'悍将，攻高皮厚但迟缓；巨斧横扫身前3×2范围，多人扎堆时会叠加伤害。',
-             base:{ maxHp:320, atk:100, def:15, range:2, move:2, critRate:15, critDmg:200 }, exp:30, gold:[7,10], weight:0,
+             base:{ maxHp:320, atk:100, def:15, range:2, move:2, critRate:15, critDmg:200 }, exp:30, gold:[7,10],
              skills:[{ name:'横扫千军', desc:'选择一个方向，对身前 3×2 范围内的所有单位（敌我双方）造成 70% 攻击力的伤害。', cost:0, cd:2, type:'attack', shape:'sweep2', sweepLen:3, sweepWid:2, mult:0.7 }] },
   raider_boss:{ name:'匪首', icon:'👑', species:'raider', desc:'匪帮头目，「重斩」160%近身；受伤后吹哨召唤2名劫匪（CD5）。',
-             base:{ maxHp:430, atk:75, def:15, range:3, move:3, critRate:15, critDmg:180 }, exp:40, gold:[10,12], weight:0,
+             base:{ maxHp:430, atk:75, def:15, range:3, move:3, critRate:15, critDmg:180 }, exp:40, gold:[10,12],
              skills:[{ name:'重斩', desc:'对 3 格内一名敌人造成 160% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'target', mult:1.6, range:3 },
                      { name:'吹哨增援', icon:'📢', desc:'在周围 2 格的随机空格召唤 2 名劫匪增援（仅生命值不满时可用）。', cost:0, cd:5, type:'summon', range:2, summonType:'raider_mug', summonCount:2, requireHpLost:true }] },
   behemoth:{ name:'暴君变异体', icon:'😈', desc:'区域霸主级变异体，见识过它的人类寥寥无几。毁灭重击能一下撕碎防线。',
-             base:{ maxHp:510, atk:100, def:20, range:2, move:3, critRate:5, critDmg:150 }, exp:90, gold:[10,10], weight:0,
+             base:{ maxHp:510, atk:100, def:20, range:2, move:3, critRate:5, critDmg:150 }, exp:90, gold:[10,10],
              skills:[{ name:'毁灭重击', desc:'对 2 格内一名敌人造成 180% 攻击力的伤害。', cost:0, cd:4, type:'attack', shape:'target', mult:1.8, range:2 }] }
 };
 
@@ -1220,18 +1318,18 @@ DATA.ZONES = [
     main:{gold:[30,45]}, sub:{food:[1,2],metal:[1,2],fabric:[1,2]}, count:[7,9], starMix:{2:[7,9]}, species:['raider'], boss:false, dropRate:0.2, spawnRows:6,
     terrain:{ rubble:18, ruin:14, crate:11, barrel:7, iceN:4 } },
   { id:'factory', name:'旧钢铁工厂', icon:'🏭', danger:3, brief:'金属与木托盘堆满厂区，可翻出铁锹，深处偶有重物脚步声。', desc:'废墟中散落着大量可用的金属材料，废弃木托盘与包装箱能拆出木材。翻遍工具箱或许能找到一把铁锹。深处偶尔能听到沉重的脚步声……',
-    main:{metal:[9,15]}, sub:{gold:[12,20],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[5,7], starMix:{1:[1,2], 2:[2,2], 3:[2,3]}, species:['zombie'], boss:false, bonusPool:{behemoth:0.2}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
+    main:{metal:[9,15]}, sub:{gold:[12,20],fabric:[1,2],wood:[1,3],med:[1,2]}, count:[8,9], starMix:{1:[1,2], 2:[3,3], 3:[4,4]}, species:['zombie'], boss:false, bonusPool:{behemoth:0.2}, dropRate:0.30, searchDrop:{ids:'shovel', rate:0.05}, crateSpecial:{ids:'shovel', rate:0.05},
     terrain:{ water:2, rubble:15, ruin:8, crate:4, barrel:10, iceN:12, toxic:5 } },
   { id:'street',  name:'商业街废墟', icon:'🏙️', danger:3, brief:'劫掠者盘踞的商铺废墟，掉装备约半为水晶鞋。', desc:'银行的保险柜还没有被完全搬空。服装店废墟里能翻到布料，倒塌的商铺木架是木材来源——盘踞在此的劫掠者同样觊觎着这些物资。',
-    main:{gold:[45,70]}, sub:{metal:[4,8],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[7,9], starMix:{1:[1,2], 2:[3,3], 3:[3,4]}, species:['zombie','raider'], boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes', spawnRows:5,
+    main:{gold:[45,70]}, sub:{metal:[4,8],fabric:[1,2],wood:[1,2],med:[1,2]}, count:[8,10], starMix:{1:[1,2], 2:[3,3], 3:[4,5]}, species:['zombie','raider'], boss:false, dropRate:0.30, exclusiveEquip:'crystalshoes', spawnRows:5,
     terrain:{ water:6, rubble:10, ruin:14, crate:6, barrel:3, iceN:2 } },
-  /* V440 赌场：3★ 劫掠者据点，70% 掉装备（全图最高），专属左轮手枪；4★ 名额只出劫掠四天王 */
+  /* V494 赌场：3★ 劫掠者据点，70% 掉装备（全图最高），专属左轮手枪；4★ 名额固定 1 只（劫掠四天王） */
   { id:'casino',  name:'赌场', icon:'🎰', danger:3, brief:'全是劫掠者，70% 掉装备，专属左轮手枪。', desc:'霓虹还没完全熄灭，最后一夜仍在洗牌。荷官与赌场保镖接管了赌厅——他们不缺钱，只缺乐子。满地筹码和断裂的牌桌之间，有人把左轮手枪当作最后的赌注押了上去。',
-    main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[6,8], starMix:{2:[3,3], 3:[3,4], 4:[0,1]}, species:['raider'], boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3], spawnRows:5,
+    main:{gold:[30,50]}, sub:{med:[1,3],fabric:[1,2]}, count:[7,8], starMix:{2:[3,3], 3:[3,4], 4:[1,1]}, species:['raider'], boss:false, dropRate:0.70, exclusiveEquip:['revolver',0.3], spawnRows:5,
     terrain:{ water:3, rubble:6, ruin:10, crate:5, barrel:3 } },
-  /* V446 神庙：3★ 纯丧尸图（2★×3-5 / 3★×3 / 4★×1 腐蚀喷吐者），通关必掉生命玉佩或体力玉佩之一 */
+  /* V446 神庙：3★ 纯丧尸图（2★×3-4 / 3★×3 / 4★×1 腐蚀喷吐者），通关必掉生命玉佩或体力玉佩之一 */
   { id:'temple',  name:'神庙', icon:'🛕', danger:3, brief:'香火断绝的祭坛，通关必掉玉佩。', desc:'香灰落满神像的肩，祭池里的水早已发黑。跪拜的人没有离开，他们只是换了一种方式继续供奉——如今神像脚下堆着的，是啃剩的骨头。',
-    main:{med:[4,7]}, sub:{wood:[10,14]}, count:[7,9], starMix:{2:[3,5], 3:[3,3], 4:[1,1]}, species:['zombie'], boss:false, guaranteedEquip:['jade','jadeStam'], spawnRows:5,
+    main:{med:[4,7]}, sub:{wood:[10,14]}, count:[7,8], starMix:{2:[3,4], 3:[3,3], 4:[1,1]}, species:['zombie'], boss:false, guaranteedEquip:['jade','jadeStam'], spawnRows:5,
     terrain:{ ruin:14, rubble:10, water:4, crate:5, barrel:2, toxic:8 } },
   { id:'base',    name:'军事基地', icon:'🎖️', danger:4, brief:'劫掠者与变异体重兵驻守，有暴君坐镇，掉警棍。', desc:'武装到牙齿——驻守的已不只是变异体，还有武装到牙齿的劫掠者团伙。有大变异体坐镇。',
     main:{metal:[12,18]}, sub:{med:[4,7],gold:[42,62],fabric:[1,2]}, count:[6,8], starMix:{1:[1,1], 2:[2,2], 3:[3,4], 4:[0,1]}, species:['zombie','raider'], boss:true, dropRate:0.35, exclusiveEquip:['stunbaton',0.5],
@@ -1241,7 +1339,8 @@ DATA.ZONES = [
   { id:'foodcourt', name:'美食城', icon:'🍜', danger:3, brief:'餐饮层货架还有存粮，搜索与开箱能翻出罐头。', desc:'美食城的霓虹招牌只亮了一半，油烟味混着腐臭从后厨涌出来。餐饮层的货架与冷柜里还压着成箱的罐头和速食——足够撑起一整个冬天的晚餐；只是后厨的燃气罐还算完好，一点火星，整层都会烧起来。',
     main:{food:[16,24]}, sub:{gold:[18,28],med:[2,4]}, count:[7,9], starMix:{2:[3,4], 3:[4,5]}, species:['zombie'], boss:false, dropRate:0.20,
     searchDrop:{ids:'cannedfood', rate:0.15}, crateSpecial:{ids:'cannedfood', rate:0.20},
-    terrain:{ water:4, rubble:8, ruin:9, crate:10, barrel:9, iceN:5, toxic:6 } },
+    /* V484 地形减负：毒气桶 6→3、积水 4→2（后厨毒气连锁压力下调，水格让出通路） */
+    terrain:{ water:2, rubble:8, ruin:9, crate:10, barrel:9, iceN:5, toxic:3 } },
 ];
 
 /* V270 星级区分度：地图危险度越高，通关产出系数越高（main/sub 统一折算，探索页/百科/结算同源显示） */
@@ -1300,6 +1399,16 @@ DATA.SLOTS = [
 DATA.STAT_NAMES = { atk:['攻','攻击'], hp:['血','生命'], def:['防','防御'], stamina:['体','体力'],
   move:['移','移速'], critRate:['暴击','暴击'], critDmg:['暴伤','暴伤'] };
 DATA.STAT_PCT = { critRate:1, critDmg:1 };                    // 以百分比展示的属性
+DATA.STAT_ICONS = { atk:'🗡️', hp:'❤️', def:'🛡️', stamina:'⚡', move:'👟', critRate:'✨', critDmg:'💥' };   // V502 装备对比前缀图标
+/* V502 关键规则数值统一出口：百科文案、探险页、战斗结算、过夜结算都读这一份，避免多处手写漂移 */
+DATA.RULES = {
+  deployStamina: 15,   // 外出探险每人出发消耗体力
+  turnStamina: 3,      // 战斗结束按实际回合数额外扣体力
+  teamMax: 8,          // 出战编队人数上限
+  mealHp: 50,          // 吃到晚饭恢复生命
+  mealSt: 50,          // 吃到晚饭恢复体力
+  levelGrow: 10,       // 升级成长：每级按基础值提升的百分比
+};
 DATA.EQ_POWER_W = { atk:3, def:4, hp:0.5, stamina:0.4, move:30, critRate:4, critDmg:2, range:12 };   // 强度分权重
 DATA.EQUIPS = {
   cloth:  { id:'cloth',  name:'布衣', slot:'armor',  icon:'👕', stats:{hp:40, def:10},                desc:'生命值 +40，防御力 +10' },
@@ -1590,13 +1699,13 @@ DATA.PRODUCE = {
     okMsg:c=>`🍰 ${c.name} 做了 1 个蛋糕放入背包（剩 ${c.stamina}⚡）`,
   },
   antidote: {
-    building:'labLv', duty:'labChef', stamina:15, mats:{ gold:10, metal:2, med:6 },
+    building:'labLv', duty:'labChef', stamina:10, mats:{ gold:10, metal:2, med:6 },
     noDuty:'⚠️ 请先在「职务指派」中安排科学家当值', action:'生产', action2:'生产解毒针',
     lackMsg:lv=>`🧪 材料不足：生产 1 支解毒针需要 ${Game.matsStr(Game.produceMats('antidote', lv))}`,
     okMsg:c=>`💉 ${c.name} 制成了 1 支解毒针放入背包（剩 ${c.stamina}⚡）`,
   },
   powerneedle: {
-    building:'labLv', duty:'labChef', stamina:15, mats:{ gold:14, metal:2, med:6 },
+    building:'labLv', duty:'labChef', stamina:10, mats:{ gold:14, metal:2, med:6 },
     noDuty:'⚠️ 请先在「职务指派」中安排科学家当值', action:'生产', action2:'生产强力针',
     lackMsg:lv=>`🧪 材料不足：生产 1 支强力针需要 ${Game.matsStr(Game.produceMats('powerneedle', lv))}`,
     okMsg:c=>`💉 ${c.name} 制成了 1 支强力针放入背包（剩 ${c.stamina}⚡）`,
@@ -1616,7 +1725,7 @@ DATA.PRODUCE = {
     okMsg:c=>`💊 ${c.name} 制成了 1 粒止痛药放入背包（剩 ${c.stamina}⚡）`,
   },
   firstaid: {
-    building:'hospitalLv', duty:'hospitalDoc', stamina:15, mats:{ med:8, gold:10 },
+    building:'hospitalLv', duty:'hospitalDoc', stamina:10, mats:{ med:12, gold:20 },
     /* V364：恢复线归医院独占（实验室不再生产止痛药/急救丸） */
     noDuty:'⚠️ 请先在「职务指派」中安排医生或护士当值', action:'生产急救丸',
     buildToast:'需要先建造医院',
@@ -1626,15 +1735,18 @@ DATA.PRODUCE = {
 };
 
 /* 天气 */
-/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.5 晴朗 / <0.6 小雨 / <0.7 中雨 / <0.8 大雨 / <0.9 浓雾 / 其余下雪），两处需保持一致
-   river：雨天额外生成的河水格数区间，无该字段则不是雨天 */
+/* prob：出现概率（百科展示用）。掷点逻辑在 Game.nextDay 过夜结算（wroll<0.40 晴朗 / <0.50 小雨 / <0.60 中雨 / <0.65 大雨 / <0.75 浓雾 / <0.85 下雪 / <0.90 雷雨 / 其余闪电），两处需保持一致
+   river：雨天额外生成的河水格数区间，无该字段则不是雨天
+   thunder：该天气每回合开始会随机落雷（格数与伤害见 DATA.THUNDER） */
 DATA.WEATHERS = [
-  { id:'sunny',     name:'☀️ 晴朗', desc:'视野良好，无额外影响。', prob:'50%' },
+  { id:'sunny',     name:'☀️ 晴朗', desc:'视野良好，无额外影响。', prob:'40%' },
   { id:'lightRain', name:'🌦️ 小雨', desc:'细雨打湿地面，随机出现 2-4 格分散的河水（不可通行）。', prob:'10%', river:[2,4] },
   { id:'rain',      name:'🌧️ 中雨', desc:'雨势渐大，随机出现 4-6 格分散的河水（不可通行）。', prob:'10%', river:[4,6] },
-  { id:'heavyRain', name:'⛈️ 大雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'10%', river:[6,8] },
+  { id:'heavyRain', name:'⛈️ 大雨', desc:'暴雨在战场积水，随机出现 6-8 格分散的河水（不可通行）。', prob:'5%', river:[6,8] },
   { id:'fog',       name:'🌫️ 浓雾', desc:'能见度极低，战斗中所有单位攻击范围 -1（最低为1，道具技能不受影响）。', prob:'10%' },
   { id:'snow',      name:'❄️ 下雪', desc:'大雪封路，战斗中所有单位移动力 -1（最低为1）。', prob:'10%' },
+  { id:'thunderRain', name:'⛈️ 雷雨', desc:'雷声滚过积水的街道：每回合开始随机 3 格落雷，并固定出现 4 格积水（不可通行）。', prob:'5%', river:[4,4], thunder:true },
+  { id:'lightning', name:'🌩️ 闪电', desc:'云层不断放电、却不见落雨：每回合开始随机 3 格落雷。', prob:'10%', thunder:true },
 ];
 
 /* 地形 */
@@ -1655,6 +1767,11 @@ DATA.TERRAIN = {
 
 /* 残留火焰地形（覆盖层，不替换原地形）：爆炸后地面留火，踩上去会燃烧 */
 DATA.FIRE = { turns:2, burnTurns:2 };   // 火焰残留 2 回合；踩火固定燃烧 2 回合
+
+/* V503 雷电地形（覆盖层，不替换原地形，无永久雷格）：雷雨/闪电天气每回合开始随机 cells 格落雷，
+   该回合结束时对格内所有单位（含防御工事/佣兵/敌我双方）造成 dmg 点雷击伤害（结算防御）并眩晕 stun 回合，随后雷格消散。
+   雷电与火焰/冰面/毒气不互斥（电流不是地面物质，可同时存在）。 */
+DATA.THUNDER = { dmg:200, cells:3, stun:1 };
 
 /* 资源显示名：拾取/交易/产出提示统一调用 UI.resName */
 DATA.RES_NAMES = { gold:'金币', med:'药物', metal:'金属', food:'食物', fabric:'布料', wood:'木材' };
@@ -1756,6 +1873,18 @@ DATA.VISITOR = {
   amt:   { metal:[15,25], food:[10,18], wood:[10,16], fabric:[10,16], med:[2,4] },
   recruitCost: { gold:60, food:20 },                      // 流浪者招募价（职业天赋随机，V260 75→60）
 };
+/* V489 佣兵（友军）：广播站按次雇佣，开战即消耗（含守城），仅参加下一场战斗
+   特性：AI 自动行动、不占出战位、无体力/经验/装备、不吃晚饭、可被治疗、会被无差别技能波及；等级与属性成长同敌人（+10%/级） */
+DATA.MERC_MAX = 3;        // V490 每场最多参战人数（可在出战编队页选择 0~3 名）
+DATA.MERC_HIRE_MAX = 9;   // V490 雇佣库存上限（可囤积，未参战不消耗）
+DATA.MERCS = {
+  worker: { id:'worker', name:'雇佣工人', icon:'👷', price:15,
+    base:{ maxHp:180, atk:40, def:5, move:3, range:1, critRate:3, critDmg:150 },
+    desc:'工地临时工，便宜耐打，适合顶在前排吸收火力，为队伍争取输出空间。' },
+  boxer:  { id:'boxer', name:'雇佣拳手', icon:'🥊', price:25,
+    base:{ maxHp:220, atk:50, def:10, move:3, range:1, critRate:5, critDmg:150 },
+    desc:'地下拳场的打手，血量与攻击都高于工人，既能站桩也能还手。' },
+};
 /* V476 广播站播报：普通播报随机 3 名；定向播报指定职业、固定价（各职业同价，不随职业招募价变化） */
 DATA.RADIO = {
   count:3,          // 每次播报刷新几名候选
@@ -1770,7 +1899,7 @@ DATA.LAB = {
 DATA.HOSPITAL = {
   name:'医院', icon:'🏥',
   buildCost:100, upgradeCost:170, maxLv:5,   // V412 每级生产材料 -10%
-  desc:'医生或护士当值可生产绷带、止痛药、急救丸——探险续航与治愈重伤的物资来源。每升 1 级，生产的材料消耗 -10%。',
+  desc:'医生或护士当值可生产绷带、止痛药、急救丸——探险续航与治愈重伤的物资来源。每升 1 级，生产的材料消耗 -10%。另可点击「护理」：任意医生/护士消耗 50⚡+3💊，为成员恢复生命与体力（Lv.1 +100❤️/+50⚡，每级 +10❤️/+5⚡，每人每天一次）；「急救」：医生消耗 100⚡+10💊，为成员恢复 100❤️+50⚡ 并解除重伤（次数不限）。',
 };
 
 /* 建筑统一配置：Game.buildBuilding / Game.upgradeBuilding 数据驱动入口 */
@@ -1885,6 +2014,10 @@ DATA.STATUSES = {
         未标注星级的特殊战场（如尸潮）沿用 DATA.AFFIX_RATE 兜底 */
 DATA.AFFIX_RATES = { 1:0.10, 2:0.10, 3:0.15, 4:0.20, 5:0.25 };
 DATA.AFFIX_RATE = 0.15;
+/* V487 危险模式：首次通关该区域后解锁（开关不存档，仅本次出战生效）
+   效果——变异词条率 +50 个百分点（封顶 100%）、通关资源 ×1.3、装备掉落率强制 100%；
+   专属装备权重、搜索发现/开箱专属、彩蛋敌人概率、击杀赏金与经验均不变 */
+DATA.DANGER = { name:'危险模式', affixBonus:0.5, rewardMul:1.3 };
 /* V391 攻击特效类型表：普攻按「我方武器 id / 敌方种族 id」取表现，未登记时按射程兜底
    类型：gun 枪击 / arrow 弓箭 / throw 投掷 / spit 喷吐 / stab 突刺 / slash 劈砍
          blunt 钝击 / heavy 重击 / zap 电击 / whip 鞭击 / bite 撕咬 / claw 抓挠 / chill 寒霜 */
@@ -1942,6 +2075,7 @@ const Game = {
       day: 1,
       weather: 'sunny',
       zoneClears: {},        // V395 各区域通关次数（探险页 ✅ 标记）
+      mercs: { worker:0, boxer:0 },   // V489 已雇佣佣兵（下一场战斗消耗）
       fxSimple: false,       // V391 攻击特效：false=标准 / true=简易（战斗顶栏可切，随存档保存）
       res: { gold: 500, med: 3, metal: 3, food: 12, fabric: 3, wood: 3 },
       chars: [],
@@ -1965,6 +2099,10 @@ const Game = {
       labChef: null,
       hospitalLv: 0,
       hospitalDoc: null,
+      nurseDay: 0,           // V496 护理：记录上一次护理的天号（跨天自动失效）
+      hireDay: 0,            // V502 招募：最近一次招募的天号（用于「今日已招」统计）
+      hiredToday: 0,         // V502 招募：当天已招人数（跨天读作 0）
+      nursed: [],            // V496 当天已接受护理的角色 id（每人每天最多一次）
       todayExplored: 0,
       bag: { cloth:2, cshoes:2, stone:2 },   // 计数投影（与 bagInst 同步，读侧兼容）
       bagInst: [                              // V56 装备实例化：每件独立等级
@@ -2102,16 +2240,49 @@ const Game = {
   renderHome(){ UI.renderHome(); },
 
   /* 发起探险（桥接到战斗系统） */
+  /* ---- V489 佣兵雇佣：按次收费，最多 DATA.MERC_MAX 名，开战即消耗 ---- */
+  mercTotal(g){ const gg = g || Game.g; return Object.values((gg && gg.mercs) || {}).reduce((s,n)=>s+(n||0), 0); },
+  /* V490 只消耗实际参战的佣兵（未参战保留在库存） */
+  hireMerc(type, n){
+    const g = Game.g, M = DATA.MERCS[type];
+    if (!M) return 0;
+    n = Math.max(1, parseInt(n,10)||1);
+    const left = DATA.MERC_HIRE_MAX - Game.mercTotal();
+    if (left <= 0) { UI.toast(`⚠️ 佣兵库存已满（最多 ${DATA.MERC_HIRE_MAX} 名），先派他们上战场吧`); return 0; }
+    n = Math.min(n, left);
+    const cost = M.price * n;
+    if (g.res.gold < cost) { UI.toast(`💰 金币不足：雇佣 ${n} 名${M.name}需要 ${cost} 金币`); return 0; }
+    g.res.gold -= cost;
+    g.mercs[type] = (g.mercs[type]||0) + n;
+    Game.saveToSlot(Game.currentSlot, true);
+    UI.toast(`🤝 已雇佣 ${M.icon} ${M.name} ×${n}（-${cost}💰），开战前在编队页选择参战`);
+    if (UI.renderMercShop) UI.renderMercShop();
+    if (UI.renderTeam && UI.teamZone) UI.renderTeam();
+    return n;
+  },
+  /* V490 只消耗实际参战的佣兵（未参战保留在库存） */
+  consumeMercs(list){
+    const g = Game.g;
+    (list||[]).forEach(t=>{ if ((g.mercs[t]||0) > 0) g.mercs[t]--; });
+  },
+  autoMercPicks(n){
+    const out = [];
+    Object.keys(DATA.MERCS).forEach(t=>{
+      const have = (Game.g.mercs||{})[t] || 0;
+      for (let i=0;i<have && out.length<(n||DATA.MERC_MAX);i++) out.push(t);
+    });
+    return out.slice(0, n||DATA.MERC_MAX);
+  },
   startExpedition() {
     if (!UI.teamZone) return;
     if (!UI.teamSelected.length) { UI.toast('请至少选择 1 名成员出战'); return; }
-    Battle.start(UI.teamZone);
+    Battle.start(UI.teamZone, { danger: !!UI.dangerMode && UI.dangerUnlocked(UI.teamZone), mercs: UI.mercPickList() });
   },
 
-  /* 出战资格统一判定：在编、未重伤、体力足够支付 15⚡ 出征费；防御工事操作员不可出战 */
+  /* 出战资格统一判定：在编、未重伤、体力足够支付出征费；防御工事操作员不可出战 */
   canBattle(c) {
     if (Game.towerOpOfChar(c.id)) return false;
-    return !c.dead && !c.injured && c.stamina >= 15;
+    return !c.dead && !c.injured && c.stamina >= DATA.RULES.deployStamina;
   },
 
   /* 里程碑事件：随机幸存者投奔（无人数上限） */
@@ -2430,11 +2601,11 @@ const Game = {
     const set = new Set(ate);
     const cost = alive.filter(c=>set.has(c.id)).reduce((s,c)=>s+Game.foodCost(c),0);
     g.res.food = Math.max(0, g.res.food - cost);
-    // 恢复：吃到的 +50 体力 +50 生命（重伤者回满自愈）；没吃到的什么都不发生——不会掉血、不会饿死
+    // 恢复：吃到的加晚餐恢复量（重伤者回满自愈）；没吃到的什么都不发生——不会掉血、不会饿死
     alive.forEach(c=>{
       if (!set.has(c.id)) return;
-      c.stamina = Math.min(Game.effSt(c), c.stamina + 50);
-      c.hp = Math.min(Game.effHp(c), c.hp + 50);
+      c.stamina = Math.min(Game.effSt(c), c.stamina + DATA.RULES.mealSt);
+      c.hp = Math.min(Game.effHp(c), c.hp + DATA.RULES.mealHp);
       if (c.injured && c.hp >= c.maxHp) c.injured = false;   // 自愈门槛为基础上限，装备加成不影响康复
     });
     // 寝室：睡床位的成员额外恢复（独立于晚餐，没吃到饭也生效；重伤者睡满自愈）
@@ -2491,7 +2662,7 @@ const Game = {
     if (lucky > 0) g.res.gold += lucky;
     // 天气
     const wroll = Math.random();
-    g.weather = wroll<0.5 ? 'sunny' : (wroll<0.6 ? 'lightRain' : (wroll<0.7 ? 'rain' : (wroll<0.8 ? 'heavyRain' : (wroll<0.9 ? 'fog' : 'snow'))));   // V381 晴50/小雨10/中雨10/大雨10/雾10/雪10
+    g.weather = wroll<0.40 ? 'sunny' : (wroll<0.50 ? 'lightRain' : (wroll<0.60 ? 'rain' : (wroll<0.65 ? 'heavyRain' : (wroll<0.75 ? 'fog' : (wroll<0.85 ? 'snow' : (wroll<0.90 ? 'thunderRain' : 'lightning'))))));   // V503 晴40/小雨10/中雨10/大雨5/雾10/雪10/雷雨5/闪电10
     Game.rollVisitors();   // 家园访客每日刷新（唯一入口：过夜；无付费重刷）
     Game.renderHome();
     const hungry = alive.filter(c=>!set.has(c.id)).map(c=>c.name);
@@ -2605,7 +2776,8 @@ const Game = {
     UI.renderBuild(); Game.renderHome();
   },
   /* 升级费用随等级缓和递增：Lv.1→2 收 1.5 倍基准价，之后每级 +0.5 倍（Lv.4→5 为 3 倍） */
-  upCost(D, lv) { return Math.round(D.upgradeCost * (0.8 + 0.3 * Math.max(1, lv))); },   // V255 用户指定公式 0.8+0.3×当前等级（V251 曾为 1+0.3×lv）
+  /* V255 用户指定公式 0.8+0.3×当前等级；V485 统一四舍五入到 10 的倍数（展示与扣费同源） */
+  upCost(D, lv) { return Math.round(D.upgradeCost * (0.8 + 0.3 * Math.max(1, lv)) / 10) * 10; },
   /* V301：升级材料随等级缩放（与金币同一公式，向上取整）；无 upMats 配置的建筑返回 null */
   upMatsCost(D, lv) {
     if (!D.upMats) return null;
@@ -2681,6 +2853,67 @@ const Game = {
     Game.saveToSlot(Game.currentSlot, true);
     if (c) UI.toast(C.unassignMsg(c));
     UI.renderBuild();
+  },
+  /* ---------- V496 护理：任意医生/护士（未重伤、体力≥50）消耗 50⚡+3💊，
+     为一名成员恢复生命/体力（数值随医院等级提升：Lv.1 +100❤️/+50⚡，每级 +10❤️/+5⚡），
+     被治疗者每人每天仅可接受一次；护理不解除重伤（仍需回满基础生命或急救丸） ---------- */
+  nurseAmt() {
+    const lv = Math.max(1, Game.g.hospitalLv || 1);
+    return { hp: 100 + 10*(lv-1), st: 50 + 5*(lv-1), costSt: 50, costMed: 3 };
+  },
+  nursedToday(cid) {
+    const g = Game.g;
+    return g.nurseDay === g.day && (g.nursed || []).includes(cid);
+  },
+  nurse(careId, targetId) {
+    const g = Game.g, A = Game.nurseAmt();
+    if (!(g.hospitalLv > 0)) { UI.toast('尚未建造医院'); return; }
+    const n = g.chars.find(c=>c.id===careId && !c.dead);
+    if (!n || (n.cls!=='doctor' && n.cls!=='nurse')) { UI.toast('护理者必须是医生或护士'); return; }
+    if (n.injured) { UI.toast(`🩸 ${n.name} 重伤在身，无法护理他人`); return; }
+    if (n.stamina < A.costSt) { UI.toast(`⚡ ${n.name} 体力不足 ${A.costSt}`); return; }
+    const t = g.chars.find(c=>c.id===targetId && !c.dead);
+    if (!t) { UI.toast('被治疗者不存在'); return; }
+    if (Game.nursedToday(t.id)) { UI.toast(`${t.name} 今天已经接受过护理了`); return; }
+    if ((g.res.med || 0) < A.costMed) { UI.toast(`药物不足，护理需要 ${A.costMed}💊`); return; }
+    n.stamina -= A.costSt;
+    g.res.med -= A.costMed;
+    const dHp = Math.min(Game.effHp(t), t.hp + A.hp) - t.hp;
+    const dSt = Math.min(Game.effSt(t), t.stamina + A.st) - t.stamina;
+    t.hp += dHp; t.stamina += dSt;
+    if (g.nurseDay !== g.day || !Array.isArray(g.nursed)) { g.nurseDay = g.day; g.nursed = []; }
+    g.nursed.push(t.id);
+    Game.saveToSlot(Game.currentSlot, true);
+    UI.toast(`⚕️ ${n.name} 护理了 ${t.name}：❤️+${dHp} ⚡+${dSt}`);
+    UI.nurseTarget = null;
+    UI.renderBuild();
+    UI.openNurseModal();
+  },
+  /* ---------- V498 急救：医生（未重伤、体力≥100）消耗 100⚡+10💊，
+     为一名成员恢复 100❤️+50⚡ 并解除重伤；次数不限，无每日限制 ---------- */
+  firstAidAmt() { return { hp: 100, st: 50, costSt: 100, costMed: 10 }; },
+  firstAid(careId, targetId) {
+    const g = Game.g, A = Game.firstAidAmt();
+    if (!(g.hospitalLv > 0)) { UI.toast('尚未建造医院'); return; }
+    const n = g.chars.find(c=>c.id===careId && !c.dead);
+    if (!n || n.cls !== 'doctor') { UI.toast('急救人必须是医生'); return; }
+    if (n.injured) { UI.toast(`🩸 ${n.name} 重伤在身，无法急救他人`); return; }
+    if (n.stamina < A.costSt) { UI.toast(`⚡ ${n.name} 体力不足 ${A.costSt}`); return; }
+    const t = g.chars.find(c=>c.id===targetId && !c.dead);
+    if (!t) { UI.toast('被急救者不存在'); return; }
+    if ((g.res.med || 0) < A.costMed) { UI.toast(`药物不足，急救需要 ${A.costMed}💊`); return; }
+    n.stamina -= A.costSt;
+    g.res.med -= A.costMed;
+    const dHp = Math.min(Game.effHp(t), t.hp + A.hp) - t.hp;
+    const dSt = Math.min(Game.effSt(t), t.stamina + A.st) - t.stamina;
+    t.hp += dHp; t.stamina += dSt;
+    const cured = !!t.injured;
+    t.injured = false;
+    Game.saveToSlot(Game.currentSlot, true);
+    UI.toast(`⛑️ ${n.name} 急救了 ${t.name}：❤️+${dHp} ⚡+${dSt}${cured?'，重伤已解除':''}`);
+    UI.aidTarget = null;
+    UI.renderBuild();
+    UI.openFirstAidModal();
   },
   /* 统一生产入口：建造检查 → 当值者/重伤/体力检查 → 材料检查 → 扣除 → 入背包
      厨房面包/实验室解毒针走 DATA.PRODUCE；工坊配方（RECIPES）动态适配 */
@@ -2767,6 +3000,27 @@ const Game = {
     Game.saveToSlot(Game.currentSlot, true);
     UI.toast(P.okMsg(chk.worker));
     if (P.craft) { if (P.building==='labLv') UI.openBuildingModal('lab'); else UI.openCraftModal(); } else UI.renderBuild();
+    Game.renderHome();
+  },
+  /* V501 批量生产：按当前材料/体力连续生产 n 件（n=99 视为「最大」），任一件条件不足即停止 */
+  produceMany(id, n) {
+    const g = Game.g; let done = 0, why = '';
+    for (let i=0; i<(n||1); i++) {
+      const chk = Game.canProduce(id);
+      if (!chk.ok) { why = chk.why || '材料或体力不足'; break; }
+      Object.entries(chk.mats).forEach(([k,v])=>{ g.res[k] -= v; });
+      if (chk.worker) chk.worker.stamina -= chk.stamina;
+      Game.addEquip(id, 1); done++;
+    }
+    if (!done) { UI.toast(why || '材料或体力不足'); return; }
+    Game.saveToSlot(Game.currentSlot, true);
+    const E = DATA.EQUIPS[id] || {};
+    const rest = (n||1) - done;
+    UI.toast(`${E.icon||''} 生产 ${done} 件 ${E.name||id}${rest>0?`（${why||'余量不足'}，已停止）`:''}`);
+    const P = DATA.PRODUCE[id] || Game.produceConfig(id);
+    if (P.building === 'kitchenLv') UI.renderKitchenModal();
+    else if (P.craft) UI.openBuildingModal('lab');
+    else UI.renderBuildingModal();
     Game.renderHome();
   },
   /* ---- 防御工事：多资源建造，最多 1 座，可升级（每级属性 +10%） ---- */
@@ -3052,6 +3306,7 @@ const Game = {
     if (Game.g.kitchenChef === undefined) Game.g.kitchenChef = null;
     if (Game.g.fxSimple === undefined) Game.g.fxSimple = false;   // V391 旧档补默认：标准攻击特效
     if (!Game.g.zoneClears || typeof Game.g.zoneClears!=='object') Game.g.zoneClears = {};   // V395 旧档补默认
+    if (!Game.g.mercs || typeof Game.g.mercs!=='object') Game.g.mercs = { worker:0, boxer:0 };   // V489 旧档补默认
     if (Game.g.workshopChef === undefined) Game.g.workshopChef = null;
     if (typeof Game.g.dormLv !== 'number') Game.g.dormLv = 0;
     if (!Array.isArray(Game.g.dormBeds)) Game.g.dormBeds = [];
@@ -3092,6 +3347,10 @@ const Game = {
     if (Game.g.labChef === undefined) Game.g.labChef = null;
     if (typeof Game.g.hospitalLv !== 'number') Game.g.hospitalLv = 0;
     if (Game.g.hospitalDoc === undefined) Game.g.hospitalDoc = null;
+    if (typeof Game.g.nurseDay !== 'number') Game.g.nurseDay = 0;         // V496 护理记录兜底
+    if (typeof Game.g.hireDay !== 'number') Game.g.hireDay = 0;           // V502 招募「今日已招」兜底
+    if (typeof Game.g.hiredToday !== 'number') Game.g.hiredToday = 0;
+    if (!Array.isArray(Game.g.nursed)) Game.g.nursed = [];
     // V272 存档完整性兜底：其余后加字段补默认值（老档缺字段会导致里程碑检查崩溃 / 尸潮重复触发）
     if (!Array.isArray(Game.g.seenMilestones)) Game.g.seenMilestones = [];
     if (typeof Game.g.hordeDone !== 'number') Game.g.hordeDone = 0;
@@ -3148,6 +3407,8 @@ const UI = {
   },
   backHome() { Game.renderHome(); UI.showScreen('scr-home'); },
   toast(msg) {
+    /* V501 统一格式：折叠多余空格，并在行首 emoji 与正文之间补一个空格（已是「emoji 正文」则不变） */
+    msg = String(msg).replace(/\s+/g, ' ').trim().replace(/^(\p{Extended_Pictographic}\uFE0F?)(?=\S)/u, '$1 ');
     const t = document.getElementById('toast');
     t.textContent = msg; t.style.display = 'block';
     clearTimeout(UI.toastTimer);
@@ -3156,10 +3417,23 @@ const UI = {
   modal(html) {
     UI.itemSlotCid = null;      // 打开其它弹窗时，取消道具弹窗的自动刷新
     const m = document.getElementById('modal-body');
-    m.innerHTML = html;
+    /* V501 统一右上角关闭按钮：所有弹窗自动注入，内容仍保留底部「关闭」 */
+    m.innerHTML = `<span class="modal-x" onclick="UI.closeModal()">✕</span>` + html;
     document.getElementById('modal-mask').classList.add('show');
   },
   closeModal() { UI.itemSlotCid = null; document.getElementById('modal-mask').classList.remove('show'); },
+  /* V501 统一二次确认：分解/交易/招募/升级等不可逆或大额消耗操作统一走这里
+     act=确认后执行；back=取消后恢复原弹窗（可选） */
+  ask(msg, act, back) {
+    UI._cfm = { act, back };
+    UI.modal(`<h3>⚠️ 确认操作</h3><div class="wiki-p">${msg}</div>
+      <div class="row" style="margin-top:14px;gap:8px">
+        <button class="btn" style="flex:1" onclick="UI.cancelConfirm()">取消</button>
+        <button class="btn primary" style="flex:1" onclick="UI.doConfirm()">确认</button>
+      </div>`);
+  },
+  doConfirm() { const c = UI._cfm; UI._cfm = null; UI.closeModal(); if (c && c.act) c.act(); },
+  cancelConfirm() { const c = UI._cfm; UI._cfm = null; UI.closeModal(); if (c && c.back) c.back(); },
 
   weatherInfo() { return DATA.WEATHERS.find(w=>w.id===Game.g.weather) || DATA.WEATHERS[0]; },
 
@@ -3190,7 +3464,7 @@ const UI = {
     const horde = Game.hordePending();
     const warn = g.chars.some(c=>c.injured&&!c.dead) || foodShort || horde;
     const msgs = [];
-    if (horde) msgs.push(`🌊 今晚尸潮来袭（每 ${DATA.HORDE.interval} 天一次）：全员自动守城（每人消耗 15⚡），工事部署在阵地中间一行，战斗不可撤离！`);
+    if (horde) msgs.push(`🌊 今晚尸潮来袭（每 ${DATA.HORDE.interval} 天一次）：全员自动守城（每人消耗 ${DATA.RULES.deployStamina}⚡），工事部署在阵地中间一行，战斗不可撤离！`);
     if (foodShort) msgs.push(`🚨 食物预警：今晚晚餐需 ${demand} 份，供给仅 ${supply} 份（存粮${g.res.food}+当值产出${supply-g.res.food}）——有人要挨饿，快去探险或指派生产！`);
     else if (g.chars.some(c=>c.injured&&!c.dead)) msgs.push('⚠️ 注意：有成员重伤，请及时处理');
     document.getElementById('home-tip').textContent = msgs.join(' ');
@@ -3227,16 +3501,16 @@ const UI = {
       const resName = r => UI.resName(r);   // 统一资源显示名
       const rowBuy = o => o.done
         ? `<div class="loot-line"><span>回收报价：${UI.resIcon(o.res)} ${resName(o.res)} ×${o.amt}</span><span class="tag green">已成交</span></div>`
-        : `<div class="loot-line"><div style="flex:1;min-width:0"><div>回收报价：${UI.resIcon(o.res)} ${resName(o.res)} ×${o.amt}</div><div style="font-size:11px;color:var(--txt2);margin-top:2px">你的库存 ${g.res[o.res]||0}</div></div><button class="btn small primary" ${((g.res[o.res]||0)<o.amt)?'disabled':''} onclick="Game.tradeMerchant('buys',${m.buys.indexOf(o)})">卖出<br>+${o.gold}${UI.resIcon('gold')}</button></div>`;
+        : `<div class="loot-line"><div style="flex:1;min-width:0"><div>回收报价：${UI.resIcon(o.res)} ${resName(o.res)} ×${o.amt}</div><div style="font-size:11px;color:var(--txt2);margin-top:2px">你的库存 ${g.res[o.res]||0}</div></div><button class="btn small primary" ${((g.res[o.res]||0)<o.amt)?'disabled':''} onclick="UI.ask('卖出 ${resName(o.res)} ×${o.amt}，获得 ${o.gold} 金币，确定？', () => Game.tradeMerchant('buys',${m.buys.indexOf(o)}), () => UI.openVisitors())">卖出<br>+${o.gold}${UI.resIcon('gold')}</button></div>`;
       const rowSell = m.sell.done
         ? `<div class="loot-line"><span>出售报价：${UI.resIcon(m.sell.res)} ${resName(m.sell.res)} ×${m.sell.amt}</span><span class="tag green">已成交</span></div>`
-        : `<div class="loot-line"><span>出售报价：${UI.resIcon(m.sell.res)} ${resName(m.sell.res)} ×${m.sell.amt}</span><button class="btn small" ${(g.res.gold<m.sell.gold)?'disabled':''} onclick="Game.tradeMerchant('sell')">买入<br>-${m.sell.gold}${UI.resIcon('gold')}</button></div>`;
+        : `<div class="loot-line"><span>出售报价：${UI.resIcon(m.sell.res)} ${resName(m.sell.res)} ×${m.sell.amt}</span><button class="btn small" ${(g.res.gold<m.sell.gold)?'disabled':''} onclick="UI.ask('买入 ${resName(m.sell.res)} ×${m.sell.amt}，花费 ${m.sell.gold} 金币，确定？', () => Game.tradeMerchant('sell'), () => UI.openVisitors())">买入<br>-${m.sell.gold}${UI.resIcon('gold')}</button></div>`;
       const w = v.wanderer;
       const C = DATA.CLASSES[w.cls];
       const RC = DATA.VISITOR.recruitCost;
       const wBtn = w.recruited
         ? '<span class="tag green">已加入队伍</span>'
-        : `<button class="btn small primary" ${(g.res.gold<RC.gold||g.res.food<RC.food)?'disabled':''} onclick="Game.recruitWanderer()">招募消耗<br>-${RC.gold}${UI.resIcon('gold')} -${RC.food}${UI.resIcon('food')}</button>`;
+        : `<button class="btn small primary" ${(g.res.gold<RC.gold||g.res.food<RC.food)?'disabled':''} onclick="UI.ask('花费 ${RC.gold} 金币 + ${RC.food} 食物招募「${w.name}」？', () => Game.recruitWanderer(), () => UI.openVisitors())">招募消耗<br>-${RC.gold}${UI.resIcon('gold')} -${RC.food}${UI.resIcon('food')}</button>`;
       body = `
       <div class="panel"><h3>🧳 流动商人</h3>${m.buys.map(rowBuy).join('')}${rowSell}
         <div class="wiki-p" style="margin-top:6px;color:var(--txt2)">每天回收三种、出售一种物资，各限成交一次；次日商人与流浪者都会换新（无法付费重刷）</div></div>
@@ -3362,10 +3636,18 @@ const UI = {
     }
     document.getElementById('duty-page').innerHTML = html;
   },
+  /* V501 营地交互：点建筑 → 渲染对应面板并自动滚到面板；面板右上「✕ 收起」 */
+  pickBuild(id) {
+    UI.campSel = id;
+    UI.renderBuild();
+    const el = document.getElementById('build-card');
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  },
+  closeBuildCard() { UI.campSel = null; UI.renderBuild(); },
   renderBuild() {
     const g = Game.g; if (!g) return;
     /* 建筑卡公共片段：卡壳/建造按钮/升级行/当值者提示 七张卡共用 */
-    const cardShell = (icon, name, lv, showLv, desc, body) => `<div class="panel"><h3>${icon} ${name} ${lv>0 ? (showLv?'Lv.'+lv:'') : '（未建造）'}</h3>
+    const cardShell = (icon, name, lv, showLv, desc, body) => `<div class="panel" id="build-card"><h3>${icon} ${name} ${lv>0 ? (showLv?'Lv.'+lv:'') : '（未建造）'}<button class="card-wiki" onclick="UI.openWiki('camp')" title="查看百科">📚</button><span class="card-x" onclick="UI.closeBuildCard()" title="收起面板">✕</span></h3>
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">
         ${desc}
       </div>${body}</div>`;
@@ -3385,7 +3667,7 @@ const UI = {
       return `<div class="row" style="margin-top:10px;flex-wrap:wrap;align-items:center">
         ${firstTag}
         ${lv < D.maxLv
-          ? `<button class="btn primary small" ${lack?'disabled':''} onclick="${onclick}">⬆️ 升级到 Lv.${lv+1}（${price}）</button>`
+          ? `<button class="btn primary small" ${lack?'disabled':''} onclick="UI.ask('升级到 Lv.${lv+1} 需 ${price}，确定？', () => { ${onclick} }, UI.renderBuild)">⬆️ 升级到 Lv.${lv+1}（${price}）</button>`
           : '<span class="tag">已满级</span>'}
         ${lv < D.maxLv && lack ? `<span style="color:var(--red2);font-size:11px">${lack}</span>` : ''}
       </div>`;
@@ -3486,7 +3768,8 @@ const UI = {
           const sci = g.labChef ? g.chars.find(c=>c.id===g.labChef && !c.dead) : null;
           labBody = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
           <button class="btn" onclick="UI.openBuildingModal('lab', true)">👤 指派</button>
-          <button class="btn primary" onclick="UI.openBuildingModal('lab')">🧪 生产 / 打造</button>
+          <button class="btn primary" onclick="UI.openBuildingModal('lab', false, 'item')">🧪 生产</button>
+          <button class="btn" style="grid-column:1/-1" onclick="UI.openBuildingModal('lab', false, 'weapon')">🔨 打造</button>
         </div>`
             + upRow(g.labLv, L, "Game.upgradeBuilding('lab')", g.labLv>1?`<span class="tag yellow">材料 -${(g.labLv-1)*10}%</span>`:'')
             + (sci ? `<div class="wiki-p" style="margin-top:8px">🔬 实验员：<b>${sci.name}</b>（⚡ ${sci.stamina}/${Game.effSt(sci)}${sci.injured?'，重伤停产':''}）</div>` : '');
@@ -3508,12 +3791,14 @@ const UI = {
           hospBody = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
           <button class="btn" onclick="UI.openBuildingModal('hospital', true)">👤 指派</button>
           <button class="btn primary" onclick="UI.openBuildingModal('hospital')">💊 生产</button>
+          <button class="btn" onclick="UI.openNurseModal()">⚕️ 护理</button>
+          <button class="btn" onclick="UI.openFirstAidModal()">⛑️ 急救</button>
         </div>`
             + upRow(g.hospitalLv, H, "Game.upgradeBuilding('hospital')", g.hospitalLv>1?`<span class="tag yellow">材料 -${(g.hospitalLv-1)*10}%</span>`:'')
             + (doc ? `<div class="wiki-p" style="margin-top:8px">⚕️ 医务员：<b>${doc.name}</b>（⚡ ${doc.stamina}/${Game.effSt(doc)}${doc.injured?'，重伤停产':''}）</div>` : '');
         }
         return cardShell('🏥', '医院', g.hospitalLv, true,
-          `指派医生或护士当值，生产绷带 / 止痛药 / 急救丸；每升 1 级生产材料消耗 -10%。`,
+          `指派医生或护士当值，生产绷带 / 止痛药 / 急救丸；每升 1 级生产材料消耗 -10%。护理：医生/护士消耗 50⚡+3💊 为成员回血回体力；急救：医生消耗 100⚡+10💊 回血回体力并解除重伤。`,
           hospBody);
       };
 
@@ -3607,6 +3892,9 @@ const UI = {
     const visitor = !!g.visitors;
     /* 防御工事总入口：显示已建数量，点击后展开箭塔/弩塔 */
     const twBuilt = ['arrow','ballista'].filter(k=>(g[DATA.TOWERS[k].lvKey]||0)>0).length;
+    /* V501 角标统一为 Lv. 语义：两塔同级显示 Lv.x，不同级显示 Lv.a–b */
+    const twLvs = ['arrow','ballista'].map(k=>g[DATA.TOWERS[k].lvKey]||0).filter(v=>v>0);
+    const twLvLabel = twLvs.length ? (Math.min(...twLvs)===Math.max(...twLvs) ? `Lv.${twLvs[0]}` : `Lv.${Math.min(...twLvs)}–${Math.max(...twLvs)}`) : '';
     const twWarn = ['arrow','ballista'].some(k=>(g[DATA.TOWERS[k].lvKey]||0)>0 && !Game.towerOperator(k));
     /* V368 待处理角标：缺当值者/空置/未收藏等异常，统一显示在建筑格右上角 */
     const hasAlive = id => !!(id && g.chars.some(c=>c.id===id && !c.dead));
@@ -3627,17 +3915,17 @@ const UI = {
           const lv = lvOf[b.id]();
           const built = lv>0;
           const warn = warnOf[b.id];
-          return `<div class="camp-tile${built?'':' off'}${sel===b.id?' sel':''}" onclick="UI.campSel='${b.id}';UI.renderBuild()">
+          return `<div class="camp-tile${built?'':' off'}${sel===b.id?' sel':''}" onclick="UI.pickBuild('${b.id}')">
             ${warn?'<span class="warn-dot" title="有待处理">!</span>':''}
             <div class="ci">${b.icon}</div>
             <div class="cn">${b.name}${built?` <span class="clv">Lv.${lv}</span>`:''}</div>
             ${built?'':'<div class="cb">待建造</div>'}
           </div>`;
         }).join('')}
-        <div class="camp-tile def${twBuilt?'':' off'}${sel==='defense'?' sel':''}" onclick="UI.campSel='defense';UI.renderBuild()">
+        <div class="camp-tile def${twBuilt?'':' off'}${sel==='defense'?' sel':''}" onclick="UI.pickBuild('defense')">
           ${twWarn?'<span class="warn-dot" title="有待处理">!</span>':''}
           <div class="ci">🏰</div>
-          <div class="cn">防御工事${twBuilt?` <span class="clv">已建${twBuilt}/2</span>`:''}</div>
+          <div class="cn">防御工事${twLvLabel?` <span class="clv">${twLvLabel}</span>`:''}</div>
           ${twBuilt?'':'<div class="cb">待建造</div>'}
         </div>
       </div>
@@ -3672,7 +3960,8 @@ const UI = {
       : `<div class="panel"><div class="wiki-p" style="text-align:center;color:var(--txt2)">👆 点击营地中的建筑，建造并使用功能；🚪 大门可外出探险</div></div>`;
     document.getElementById('build-page').innerHTML = scene + body;
     // 天气渲染在场景上（雨/雾整体压暗，雨势越大越暗）
-    const RAIN_DIM = { lightRain:'brightness(.88) saturate(.92)', rain:'brightness(.78) saturate(.82)', heavyRain:'brightness(.68) saturate(.72)' };
+    const RAIN_DIM = { lightRain:'brightness(.88) saturate(.92)', rain:'brightness(.78) saturate(.82)', heavyRain:'brightness(.68) saturate(.72)',
+      thunderRain:'brightness(.70) saturate(.70)', lightning:'brightness(.84) saturate(.66) hue-rotate(-6deg)' };
     const sc = document.getElementById('home-camp-scene');
     if (sc) sc.style.filter = RAIN_DIM[g.weather] || (g.weather==='fog' ? 'brightness(.8) contrast(.85)' : (g.weather==='snow' ? 'brightness(.95) saturate(.65)' : ''));
   },
@@ -3840,7 +4129,7 @@ const UI = {
             <div class="craft-cost"${why?` title="${why}"`:''}>${costStr}</div>
           </div>
           <div class="craft-act">
-            <button class="btn primary small" ${ok?'':'disabled'} onclick="Game.craft('${r.id}')">制造</button>
+            <button class="btn primary small" ${ok?'':'disabled'} onclick="Game.craft('${r.id}')">打造</button>
           </div>
         </div>`;
       }).join('')}
@@ -3874,7 +4163,7 @@ const UI = {
     hospital: { name:'医院', icon:'🏥', lvKey:'hospitalLv', dutyKey:'hospitalDoc', dutyLabel:'医务员', cls:['doctor','nurse'], assignCall:'assignHospital', unassignCall:'unassignHospital', produce:['bandage','painkiller','firstaid'], recruit:'医生/护士' },
     lab:      { name:'实验室', icon:'🧪', lvKey:'labLv', dutyKey:'labChef', dutyLabel:'实验员', cls:['scientist'], assignCall:'assignLab', unassignCall:'unassignLab', produce:['antidote','powerneedle'], recruit:'科学家' },
   },
-  openBuildingModal(key, assign) { UI.bmKey = key; UI.bmAssign = !!assign; UI.bmCat = null; UI.renderBuildingModal(); },
+  openBuildingModal(key, assign, cat) { UI.bmKey = key; UI.bmAssign = !!assign; UI.bmCat = cat || null; UI.renderBuildingModal(); },
   toggleBuildingAssign() { UI.bmAssign = !UI.bmAssign; UI.renderBuildingModal(); },
   quickAssignBuilding(cid) { const C = UI.BUILDING_MODAL[UI.bmKey]; if (C) Game[C.assignCall](cid); UI.bmAssign = false; UI.renderBuildingModal(); },
   openBmCat(tab) { UI.bmCat = tab; UI.renderBuildingModal(); },
@@ -3897,7 +4186,7 @@ const UI = {
     const priceOf = id => { const P = DATA.PRODUCE[id] || Game.produceConfig(id); return P.craft ? Game.craftCost(id) : Game.produceMats(id, C.lvKey); };
     const dir = UI.bmSort==='desc' ? -1 : 1;
     list.sort((a,b)=>((priceOf(a).gold||0)-(priceOf(b).gold||0)) * dir);
-    UI.modal(`<h3>${C.icon} ${craftItems.length?'生产 / 打造':'生产'}</h3>
+    UI.modal(`<h3>${C.icon} ${tab==='weapon'?'打造':'生产'}</h3>
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">${C.name} Lv.${lv}${disc?`（材料 -${disc}%）`:''} · 需${C.dutyLabel}当值并消耗体力。消耗品不提供属性、不可升级，战斗中使用后 -1，每人最多携带 3 个。${craftItems.length?'装备可在本页强化。':''}</div>
       <div class="wiki-p" style="margin-top:4px;font-size:12px">
         ${UI.dutyNowRow({ icon: C.name==='医院'?'⚕️':'🔬', label: C.dutyLabel, current: duty, toggle:'UI.toggleBuildingAssign()', empty:`未指派${C.dutyLabel}——点右侧按钮直接安排当值` })}
@@ -3926,8 +4215,12 @@ const UI = {
             <div class="craft-sub">${brief}</div>
             <div class="craft-cost"${chk.why?` title="${chk.why}"`:''}>${costStr}</div>
           </div>
-          <div class="craft-act">
-            <button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produce('${id}');UI.renderBuildingModal()">${isCraft?'制造':'生产'}</button>
+          <div class="craft-act" style="flex-direction:row;gap:4px">
+            ${isCraft
+              ? `<button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produce('${id}');UI.renderBuildingModal()">打造</button>`
+              : `<button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produceMany('${id}',1)">×1</button>
+                 <button class="btn small" ${chk.ok?'':'disabled'} onclick="Game.produceMany('${id}',5)">×5</button>
+                 <button class="btn small" ${chk.ok?'':'disabled'} onclick="Game.produceMany('${id}',99)">最大</button>`}
           </div>
         </div>`;
       }).join('')}
@@ -3990,8 +4283,10 @@ const UI = {
           <div class="craft-nm"><b>${E.name||id}</b></div>
           <div class="craft-sub">${Game.matsStr(mats)} → 恢复 ${eff}${chk.ok?'':`　<span style="color:var(--red2);font-size:11px">${chk.why||'条件不足'}</span>`}</div>
         </div>
-        <div class="craft-act">
-          <button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produce('${id}');UI.renderKitchenModal()">制作</button>
+        <div class="craft-act" style="flex-direction:row;gap:4px">
+          <button class="btn primary small" ${chk.ok?'':'disabled'} onclick="Game.produceMany('${id}',1)">×1</button>
+          <button class="btn small" ${chk.ok?'':'disabled'} onclick="Game.produceMany('${id}',5)">×5</button>
+          <button class="btn small" ${chk.ok?'':'disabled'} onclick="Game.produceMany('${id}',99)">最大</button>
         </div>
       </div>`;
     }).join('');
@@ -4057,20 +4352,130 @@ const UI = {
       <div class="wiki-p" style="font-size:12px;color:var(--txt2)">${C.desc(g)}</div>
       <div class="wiki-subtabs" style="margin-top:8px"><span class="wiki-subtab">${C.unitLabel} ${list.length}/${g[C.lvKey]}</span></div>
       ${list.map(id=>{ const c = g.chars.find(x=>x.id===id && !x.dead); return c ? row(c) : ''; }).join('') || `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">${C.emptyAll}</div>`}
-      ${list.length < g[C.lvKey] ? `<div class="craft-pick" style="margin-top:8px">${g.chars.filter(c=>!c.dead && !(g[C.listKey]||[]).includes(c.id)).map(c=>{
-        const d2 = Game.dutyOf(c.id), tag = C.pickTag(c);
-        return `<div class="pick-row" onclick="Game.${C.assignCall}('${c.id}');UI.renderBoardModal('${key}')">
-          <span>${av(c)}</span>
-          <b>${c.name}</b>
-          <span style="color:var(--txt2)">${C.line(c)}</span>
-          ${tag}
-          ${d2?`<span class="tag yellow" style="margin-left:auto">${d2}</span>`:''}
-        </div>`; }).join('')}</div>` : ''}
+      ${(()=>{
+        const others = g.chars.filter(c=>!c.dead && !(g[C.listKey]||[]).includes(c.id));
+        if (!others.length) return '';
+        const full = list.length >= g[C.lvKey];
+        const always = key==='dorm' || key==='tent';   // V495 寝室/帐篷满员也展示全部角色
+        if (full && !always) return '';
+        const rows = others.map(c=>{
+          const d2 = Game.dutyOf(c.id), tag = C.pickTag(c);
+          return UI.pickRow(c, { line:C.line(c), dim:full, right:tag + (d2?`<span class="tag yellow">${d2}</span>`:''),
+            onclick: full ? '' : `Game.${C.assignCall}('${c.id}');UI.renderBoardModal('${key}')` });
+        }).join('');
+        return `<div class="craft-pick" style="margin-top:8px">${rows}</div>` +
+          (full ? `<div class="wiki-p" style="font-size:11px;color:var(--txt2);margin-top:4px">${C.unitLabel}已满（${list.length}/${g[C.lvKey]}），退房或升级${C.name}后可安排其他角色入住。</div>` : '');
+      })()}
       ${UI.closeRow()}`);
   },
   openDormModal() { UI.renderBoardModal('dorm'); },
   openTentModal() { UI.renderBoardModal('tent'); },
   openGymModal() { UI.renderBoardModal('gym'); },
+  /* V502 通用「角色选择行」：寝室/帐篷候选、护理/急救两段列表共用同一套结构（头像 + 名字 + 数值 + 右侧标签） */
+  pickRow(c, opts) {
+    opts = opts || {};
+    const C = DATA.CLASSES[c.cls] || {};
+    return `<div class="pick-row"${opts.onclick ? ` onclick="${opts.onclick}"` : ''}${opts.dim ? ' style="opacity:.6"' : (opts.off ? ' style="opacity:.5"' : '')}>
+      <span>${c.av || C.icon || '🧍'}</span><b>${c.name}</b>
+      <span style="color:var(--txt2)">${opts.line || ''}</span>
+      ${opts.right ? `<span class="pick-right">${opts.right}</span>` : ''}
+    </div>`;
+  },
+  /* V502 护理/急救目标排序：重伤 → 生命比例低 → 体力比例低（最需要救的排最前） */
+  careTargets(list) {
+    const hpR = c => c.hp / Math.max(1, Game.effHp(c));
+    const stR = c => c.stamina / Math.max(1, Game.effSt(c));
+    return list.slice().sort((a,b)=> (b.injured?1:0)-(a.injured?1:0) || hpR(a)-hpR(b) || stR(a)-stR(b));
+  },
+  /* ---------- V497 护理弹窗：① 选护理者（医生/护士）② 选被治疗者 ③ 底部确认后才结算（防误触） ---------- */
+  nurseSel: null,
+  nurseTarget: null,
+  openNurseModal() {
+    const g = Game.g;
+    if (!(g.hospitalLv > 0)) { UI.modal(`<h3>⚕️ 护理</h3><div class="wiki-p">医院尚未建造——先在地基上建造医院。</div>` + UI.closeRow()); return; }
+    const A = Game.nurseAmt();
+    const av = c => c.av || DATA.CLASSES[c.cls].icon;
+    const nurses = g.chars.filter(c=>!c.dead && (c.cls==='doctor'||c.cls==='nurse'));
+    const cur = nurses.find(c=>c.id===UI.nurseSel) || null;
+    const tgt = cur ? (g.chars.find(c=>c.id===UI.nurseTarget && !c.dead) || null) : null;
+    const nRows = nurses.map(c=>{
+      const ok = !c.injured && c.stamina >= A.costSt;
+      const sel = cur && cur.id === c.id;
+      return UI.pickRow(c, { line:`❤️${c.hp}/${Game.effHp(c)} ⚡${c.stamina}/${Game.effSt(c)}`, off:!ok, sel,
+        right: sel?'<span class="tag yellow">已选</span>':(c.injured?'<span class="tag red">重伤</span>':(!ok?'<span class="tag red">体力不足</span>':'')),
+        onclick: ok ? `UI.nurseSel='${sel?'':c.id}';UI.openNurseModal()` : '' });
+    }).join('') || `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">队内没有医生或护士，可去广播站招募。</div>`;
+    /* V502 被治疗者按「重伤 → 低血 → 其他」排序，最需要救的排在最前 */
+    const tRows = UI.careTargets(g.chars.filter(c=>!c.dead)).map(c=>{
+      const done = Game.nursedToday(c.id);
+      const full = c.hp >= Game.effHp(c) && c.stamina >= Game.effSt(c);
+      const ok = cur && !done && !full;
+      const sel = tgt && tgt.id === c.id;
+      const tags = `${c.injured?'<span class="tag red">重伤</span>':''}${done?'<span class="tag yellow">今日已护理</span>':(full?'<span class="tag">状态已满</span>':'')}`;
+      return UI.pickRow(c, { line:`❤️${c.hp}/${Game.effHp(c)} ⚡${c.stamina}/${Game.effSt(c)}`, off:!ok, sel,
+        right: sel?'<span class="tag yellow">已选</span>':tags,
+        onclick: ok ? `UI.nurseTarget='${sel?'':c.id}';UI.openNurseModal()` : '' });
+    }).join('');
+    const nBox = nurses.length ? `<div class="craft-pick" style="margin-top:6px">${nRows}</div>` : nRows;
+    /* 底部确认：两者都选中才出现「✅ 确认护理」，避免列表误触直接结算 */
+    let confirm;
+    if (!cur) confirm = `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">请先选择护理者</div>`;
+    else if (!tgt) confirm = `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">请选择被治疗者</div>`;
+    else confirm = `<div class="wiki-p" style="font-size:12px">⚕️ <b>${cur.name}</b> → <b>${tgt.name}</b>：消耗 <b>${A.costSt}⚡ + ${A.costMed}💊</b>，恢复 <b>+${A.hp}❤️ +${A.st}⚡</b></div>
+      <button class="btn primary" style="width:100%;margin-top:8px" onclick="Game.nurse('${cur.id}','${tgt.id}')">✅ 确认护理</button>`;
+    UI.modal(`<h3>⚕️ 护理 <span class="tag yellow">医院 Lv.${g.hospitalLv}</span></h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">护理者消耗 <b>${A.costSt}⚡ + ${A.costMed}💊</b>，被治疗者恢复 <b>+${A.hp}❤️ +${A.st}⚡</b>（不超过上限，随医院等级提升）；每人每天只能接受一次护理，重伤需回满生命或使用急救丸才会解除。</div>
+      <div class="wiki-subtabs" style="margin-top:10px"><span class="wiki-subtab">① 护理者（医生/护士）</span></div>
+      ${nBox}
+      <div class="wiki-subtabs" style="margin-top:10px"><span class="wiki-subtab">② 被治疗者${cur?`（护理者：${cur.name}）`:'（请先选择护理者）'}</span></div>
+      <div class="craft-pick">${tRows}</div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">${confirm}</div>
+      ${UI.closeRow()}`);
+  },
+  /* ---------- V498 急救弹窗：① 选急救人（仅医生）② 选被急救者 ③ 底部确认后才结算 ---------- */
+  aidSel: null,
+  aidTarget: null,
+  openFirstAidModal() {
+    const g = Game.g;
+    if (!(g.hospitalLv > 0)) { UI.modal(`<h3>⛑️ 急救</h3><div class="wiki-p">医院尚未建造——先在地基上建造医院。</div>` + UI.closeRow()); return; }
+    const A = Game.firstAidAmt();
+    const av = c => c.av || DATA.CLASSES[c.cls].icon;
+    const docs = g.chars.filter(c=>!c.dead && c.cls==='doctor');
+    const cur = docs.find(c=>c.id===UI.aidSel) || null;
+    const tgt = cur ? (g.chars.find(c=>c.id===UI.aidTarget && !c.dead) || null) : null;
+    const dRows = docs.map(c=>{
+      const ok = !c.injured && c.stamina >= A.costSt;
+      const sel = cur && cur.id === c.id;
+      return UI.pickRow(c, { line:`❤️${c.hp}/${Game.effHp(c)} ⚡${c.stamina}/${Game.effSt(c)}`, off:!ok, sel,
+        right: sel?'<span class="tag yellow">已选</span>':(c.injured?'<span class="tag red">重伤</span>':(!ok?'<span class="tag red">体力不足</span>':'')),
+        onclick: ok ? `UI.aidSel='${sel?'':c.id}';UI.openFirstAidModal()` : '' });
+    }).join('') || `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">队内没有医生，可去广播站招募。</div>`;
+    /* V502 被急救者同样按「重伤 → 低血 → 其他」排序 */
+    const tRows = UI.careTargets(g.chars.filter(c=>!c.dead)).map(c=>{
+      const full = c.hp >= Game.effHp(c) && c.stamina >= Game.effSt(c);
+      const ok = cur && (c.injured || !full);
+      const sel = tgt && tgt.id === c.id;
+      const tags = `${c.injured?'<span class="tag red">重伤</span>':(full?'<span class="tag">状态已满</span>':'')}`;
+      return UI.pickRow(c, { line:`❤️${c.hp}/${Game.effHp(c)} ⚡${c.stamina}/${Game.effSt(c)}`, off:!ok, sel,
+        right: sel?'<span class="tag yellow">已选</span>':tags,
+        onclick: ok ? `UI.aidTarget='${sel?'':c.id}';UI.openFirstAidModal()` : '' });
+    }).join('');
+    const dBox = docs.length ? `<div class="craft-pick" style="margin-top:6px">${dRows}</div>` : dRows;
+    /* 底部确认：两者都选中才出现「✅ 确认急救」，避免误触直接扣体力与药物 */
+    let confirm;
+    if (!cur) confirm = `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">请先选择急救人（仅医生）</div>`;
+    else if (!tgt) confirm = `<div class="wiki-p" style="font-size:12px;color:var(--txt2)">请选择被急救者</div>`;
+    else confirm = `<div class="wiki-p" style="font-size:12px">⛑️ <b>${cur.name}</b> → <b>${tgt.name}</b>：消耗 <b>${A.costSt}⚡ + ${A.costMed}💊</b>，恢复 <b>+${A.hp}❤️ +${A.st}⚡</b> 并<b>解除重伤</b></div>
+      <button class="btn primary" style="width:100%;margin-top:8px" onclick="Game.firstAid('${cur.id}','${tgt.id}')">✅ 确认急救</button>`;
+    UI.modal(`<h3>⛑️ 急救 <span class="tag yellow">医院 Lv.${g.hospitalLv}</span></h3>
+      <div class="wiki-p" style="font-size:12px;color:var(--txt2)">急救人必须是<b>医生</b>（未重伤、体力≥${A.costSt}），消耗 <b>${A.costSt}⚡ + ${A.costMed}💊</b>；被急救者恢复 <b>+${A.hp}❤️ +${A.st}⚡</b> 并<b>解除重伤</b>（不超过上限）。次数不限，体力与药物够就能继续急救。</div>
+      <div class="wiki-subtabs" style="margin-top:10px"><span class="wiki-subtab">① 急救人（医生）</span></div>
+      ${dBox}
+      <div class="wiki-subtabs" style="margin-top:10px"><span class="wiki-subtab">② 被急救者${cur?`（急救人：${cur.name}）`:'（请先选择急救人）'}</span></div>
+      <div class="craft-pick">${tRows}</div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">${confirm}</div>
+      ${UI.closeRow()}`);
+  },
   renderDormModal() { UI.renderBoardModal('dorm'); },   // 兼容旧调用
   renderTentModal() { UI.renderBoardModal('tent'); },
   renderGymModal() { UI.renderBoardModal('gym'); },
@@ -4257,7 +4662,7 @@ const UI = {
                 <b>${e.name}</b> <span class="tag blue">${UI.slotCn(e.slot)}</span> <span class="tag yellow">×${gr.list.length}</span><br>
                 <span style="font-size:12px;color:var(--yellow)">每件返还：${back}</span>
               </div>
-              <button class="btn small" onclick="Game.salvageEquip('${first.uid}')">分解</button>
+              <button class="btn small" onclick="UI.ask('分解「${e.name}」将返还 ${back}（不返金币），且不可撤销，确定？', () => Game.salvageEquip('${first.uid}'), () => UI.openSalvageModal())">分解</button>
             </div>`;
           }).join('')
         : '<div class="wiki-p" style="color:var(--txt2)">背包里没有可分解的装备</div>'}
@@ -4292,7 +4697,7 @@ const UI = {
     UI.foodOnDone = onDone || null;
     const avail = info.food + (info.pending||0);
     UI.modal(`<h3>⚠️ 晚餐分配</h3>
-      <div class="wiki-p">存粮 ${info.food} 份${info.pending?`，厨房今晚还将产出 ${info.pending} 份`:''}，全营需求 ${info.demand} 份——<b>粮食不够所有人吃</b>。请勾选今晚用餐的成员：吃到的人恢复 50 体力 + 50 生命（重伤者回满自愈）；没吃到的人<b>不会掉血、不会饿死</b>，但当天也不恢复。<b>拿不准？点「返回」可继续今天的行动（如外出探险搜集食物），稍后再过夜。</b></div>
+      <div class="wiki-p">存粮 ${info.food} 份${info.pending?`，厨房今晚还将产出 ${info.pending} 份`:''}，全营需求 ${info.demand} 份——<b>粮食不够所有人吃</b>。请勾选今晚用餐的成员：吃到的人恢复 ${DATA.RULES.mealSt} 体力 + ${DATA.RULES.mealHp} 生命（重伤者回满自愈）；没吃到的人<b>不会掉血、不会饿死</b>，但当天也不恢复。<b>拿不准？点「返回」可继续今天的行动（如外出探险搜集食物），稍后再过夜。</b></div>
       <div id="food-rows"></div>
       <div class="row" style="margin-top:12px">
         <button class="btn" style="flex:1" onclick="UI.cancelFoodAlloc()">↩ 返回</button>
@@ -4454,7 +4859,15 @@ const UI = {
     if (costEl) costEl.textContent = DATA.RADIO.refreshCost;
     const tCostEl = document.getElementById('target-cost');
     if (tCostEl) tCostEl.textContent = DATA.RADIO.targetedCost;
-    el.innerHTML = `<div class="wiki-p" style="color:var(--txt2);margin-bottom:8px">当前队伍 ${alive} 人 · 招募无人数上限，人越多每天消耗的食物也越多</div>`
+    el.innerHTML = `<div class="wiki-p" style="color:var(--txt2);margin-bottom:8px">当前队伍 ${alive} 人 · 招募无人数上限，人越多每天消耗的食物也越多</div>
+      ${UI.chips([
+        { name:`👥 队伍 ${alive} 人` },
+        { name:`📋 候选 ${Recruit.list().length}/${DATA.RADIO.count}` },
+        { name:`📅 今日已招 ${(g.hireDay===g.day ? (g.hiredToday||0) : 0)} 人` },
+        { name:`🤝 佣兵 ${Game.mercTotal()}/${DATA.MERC_HIRE_MAX}`, on: Game.mercTotal() >= DATA.MERC_HIRE_MAX },
+        { name:`📡 播报 ${DATA.RADIO.refreshCost}💰 · 🎯 ${DATA.RADIO.targetedCost}💰` },
+        { name:`💰 金币 ${g.res.gold}` },
+      ])}`
       + (Recruit.list().map((c,i)=>{
       const C = DATA.CLASSES[c.cls];
       const tdesc = (c.talents||[]).map(id=>{ const t=DATA.TALENTS.find(x=>x.id===id); return t?t.desc:''; }).filter(Boolean).join('、');
@@ -4464,12 +4877,13 @@ const UI = {
           <div class="row" style="flex-wrap:wrap"><b>${c.name}</b><span class="tag">${C.name}</span>${UI.talentTags(c)}</div>
           <div class="wiki-p" style="margin-top:2px">❤️${Game.effHp(c)} 🗡️${Game.effAtk(c)} 🛡️${Game.effDef(c)} 🎯${Game.effRange(c)} 👟${Game.effMove(c)} ✨${c.critRate}%${tdesc?' ｜ 天赋：'+tdesc:''}</div>
           <div class="cand-actions">
-            <button class="btn primary small" onclick="Recruit.hire(${i})">招募（${C.price} 💰）</button>
+            <button class="btn primary small" onclick="UI.ask('花费 ${C.price}💰 招募「${c.name}」？', () => Recruit.hire(${i}))">招募（${C.price} 💰）</button>
             <button class="btn small" onclick="Recruit.preview(${i})">详情</button>
           </div>
         </div>
       </div>`;
     }).join('') || '<div class="panel">暂无候选者，点上方「📡 播报」或「🎯 定向播报」刷新名单。</div>');
+    UI.renderMercShop();
   },
 
   /* V477 定向播报选职业弹窗：逐职业列出价格，选中即发布；直接关闭不消耗金币 */
@@ -4499,7 +4913,7 @@ const UI = {
     const hordeTomorrow = tomorrow % interval === 0;
     const rows = [
       `<div class="loot-line"><span>🍞 晚餐</span><b style="color:${short?'var(--red2)':'var(--green2)'}">需 ${demand} 份 · 可用 ${supply} 份${short?`（${short} 人挨饿，不掉血）`:''}</b></div>`,
-      `<div class="loot-line"><span>💤 恢复</span><b>用餐者 +50⚡ +50❤️；寝室/帐篷入住者额外恢复</b></div>`,
+      `<div class="loot-line"><span>💤 恢复</span><b>用餐者 +${DATA.RULES.mealSt}⚡ +${DATA.RULES.mealHp}❤️；寝室/帐篷入住者额外恢复</b></div>`,
       `<div class="loot-line"><span>🩸 重伤</span><b>${injuredN?`${injuredN} 人（需药物治疗，不会自动痊愈）`:'无'}</b></div>`,
       `<div class="loot-line"><span>🌦️ 明早天气</span><b>今晚过夜后刷新，次日生效</b></div>`,
       hordeTomorrow ? `<div class="loot-line"><span>🌊 提醒</span><b style="color:var(--red2)">明晚是尸潮夜（第 ${tomorrow} 天），今晚别把体力用光</b></div>` : ''
@@ -4517,11 +4931,13 @@ const UI = {
   zoneFilter: 0,
   setZoneFilter(st) { UI.zoneFilter = st; UI.openZones(); },
   openZones() {
+    const zc = document.getElementById('zone-cost'); if (zc) zc.textContent = DATA.RULES.deployStamina;   // V502 与规则单一来源同步
     const el = document.getElementById('zone-list');
     const f = UI.zoneFilter || 0;
     const chips = [0,1,2,3,4].map(st=>
       `<button class="zf-chip ${f===st?'on':''}" onclick="UI.setZoneFilter(${st})">${st?`${st}⭐`:'全部'}</button>`).join('');
-    const list = DATA.ZONES.filter(z=>!f || (z.danger||2)===f);
+    /* V493 地图按危险度从低到高排序（同星级保持配置顺序） */
+    const list = DATA.ZONES.slice().sort((a,b)=>(a.danger||2)-(b.danger||2)).filter(z=>!f || (z.danger||2)===f);
     const cards = list.map(z=>{
       const Z = Battle.zoneDef(z);
       const m = Battle.starMult(z.danger);
@@ -4532,10 +4948,11 @@ const UI = {
       const bossTag = (Z.boss || Z.bonusPool) ? '<span class="tag red">💀 强敌出没</span>' : '';   // V455 5★ 强敌警示（原「首领」）
       const clearN = (Game.g.zoneClears||{})[z.id]||0;   // V395 通关记录
       const clearTag = clearN ? `<span class="tag green">✅ 已通关 ×${clearN}</span>` : '<span class="tag">🆕 未通关</span>';
+      const dangerTag = clearN ? '<span class="tag red">⚠️ 危险模式可选</span>' : '';
       return `<div class="zone-card" onclick="UI.openTeam('${z.id}')">
         <div class="zic">${z.icon}</div>
         <div style="flex:1">
-          <div class="zt">${z.name} <span class="danger-stars">${'★'.repeat(z.danger)}</span>${multTag}${bossTag}${clearTag}</div>
+          <div class="zt">${z.name} <span class="danger-stars">${'★'.repeat(z.danger)}</span>${multTag}${bossTag}${clearTag}${dangerTag}</div>
           <div class="zd">${z.desc}</div>
           <div class="zd" style="margin-top:4px"><b style="color:var(--txt)">主要产出：</b>${mainStr}<br><b style="color:var(--txt)">次要产出：</b>${subStr}　＋ 战斗中拾取物资箱</div>
           <div class="zd" style="margin-top:3px"><b style="color:var(--txt)">战场地形：</b>${terrStr}</div>
@@ -4621,6 +5038,20 @@ const UI = {
       : (cur==='star-desc' ? 'star-asc' : 'star-desc');
     UI.openWiki();
   },
+  /* V502 统一「筛选 / 排序 chips」渲染器：百科敌人、装备、地图三页共用同一套样式与结构。
+     传 js 的是可点项（onclick），不传 js 的是纯展示项（渲染为 span，用于广播站状态条等） */
+  chips(items){
+    return `<div class="wiki-subtabs">${(items||[]).map(it=>{
+      const cls = `wiki-subtab${it.on?' active':''}${it.js?'':' static'}`;
+      return it.js ? `<button class="${cls}" onclick="${it.js}">${it.name}</button>`
+                    : `<span class="${cls}">${it.name}</span>`;
+    }).join('')}</div>`;
+  },
+  /* V502 地图页筛选/排序状态（默认：全部区域 + 危险度从低到高，与原行为一致） */
+  mapFilter: 0,
+  mapSort: null,
+  setMapFilter(d){ UI.mapFilter = d; UI.openWiki(); },
+  setMapSort(k){ UI.mapSort = UI.mapSort===k ? null : k; UI.openWiki(); },
   /* V449 区域掉落口径统一入口：掉率 / 掉落范围 / 是否含顶级，地图表、装备页说明、探索页共用同一份计算，杜绝各处手写 */
   zoneDropInfo(z){
     const Z = Battle.zoneDef(z);
@@ -4650,18 +5081,25 @@ const UI = {
     : `❤️ ${c.hp}/${Game.effHp(c)}　⚡ ${c.stamina}/${Game.effSt(c)}　📈 经验 ${c.exp}/${Game.expNeed(c.level)}`; },
 
   /* ---- 出战编队 ---- */
-  teamZone: null, teamSelected: [],
+  teamZone: null, teamSelected: [], dangerMode: false,
   openTeam(zoneId) {
     UI.teamZone = DATA.ZONES.find(z=>z.id===zoneId);
     UI.teamSelected = [];
+    UI.dangerMode = false;
+    UI.resetMercPick();
     document.getElementById('team-zone-name').textContent = `出战 · ${UI.teamZone.name}`;
     UI.renderTeam();
     UI.showScreen('scr-team');
   },
   renderTeam() {
     const g = Game.g, z = UI.teamZone;
-    const lim = 8;
-    document.getElementById('team-limit').textContent = `目标区域：${z.icon} ${z.name}（危险度 ${'★'.repeat(z.danger)}）｜ 最多 ${lim} 人出战 ｜ 每人消耗 15 ⚡体力，战后另扣 回合数×3⚡`;
+    const lim = DATA.RULES.teamMax;   // V502 编队上限与规则单一来源
+    document.getElementById('team-limit').innerHTML = `<div class="row" style="flex-wrap:wrap;justify-content:center;gap:6px">
+      <span class="hs-chip">${z.icon} ${z.name} ${'★'.repeat(z.danger)}</span>
+      <span class="hs-chip">👥 最多 ${lim} 人</span>
+      <span class="hs-chip">⚡ 每人 ${DATA.RULES.deployStamina} 出战 + 回合×${DATA.RULES.turnStamina}</span>
+      ${UI.dangerMode?'<span class="hs-chip bad">⚠️ 危险模式</span>':''}
+    </div>`;
     const available = g.chars.filter(Game.canBattle);
     const warn = document.getElementById('team-stamina-warn');
     if (available.length===0) {
@@ -4677,7 +5115,7 @@ const UI = {
       return `<div class="char-card ${sel?'selected':''} ${ok?'':'disabled'}" onclick="${ok?`UI.toggleTeam('${c.id}')`:''}">
         <div class="avatar ${C.color}">${c.av||C.icon}<span class="lvl">Lv.${c.level}</span></div>
         <div style="flex:1">
-          <div class="row"><b>${c.name}</b><span class="tag">${C.name}</span>${twOp?`<span class="tag yellow">${DATA.TOWERS[twOp].icon} ${DATA.TOWERS[twOp].name}操控（不可出战）</span>`:''}${onDuty?'<span class="tag yellow">🍳 厨房当值</span>':''}${c.injured?'<span class="tag red">重伤</span>':''}${(!ok&&!c.injured&&c.stamina<15)?`<span class="tag red">⚡ 体力 ${c.stamina}（不足 15）</span>`:''}</div>
+          <div class="row"><b>${c.name}</b><span class="tag">${C.name}</span>${twOp?`<span class="tag yellow">${DATA.TOWERS[twOp].icon} ${DATA.TOWERS[twOp].name}操控（不可出战）</span>`:''}${onDuty?'<span class="tag yellow">🍳 厨房当值</span>':''}${c.injured?'<span class="tag red">重伤</span>':''}${(!ok&&!c.injured&&c.stamina<DATA.RULES.deployStamina)?`<span class="tag red">⚡ 体力 ${c.stamina}（不足 ${DATA.RULES.deployStamina}）</span>`:''}</div>
           <div class="wiki-p">${UI.statLine(c, true)}</div>
           ${(C.skills||[C.skill].filter(Boolean)).map(sk=>`<div class="wiki-p"><span class="tag blue">${sk.name}</span>${sk.range!==undefined&&sk.range!==c.range?`<span class="tag yellow">技能射程 ${sk.range}</span>`:''}</div>`).join('')}
           <div class="row" style="flex-wrap:wrap;margin-top:3px">${UI.talentTags(c)}</div>
@@ -4685,12 +5123,133 @@ const UI = {
         <div style="color:${sel?'var(--sel)':'var(--dim)'};font-size:18px">${twOp?'🏰':onDuty?'🍳':(sel?'✔':'＋')}</div>
       </div>`;
     }).join('');
+    UI.renderDangerToggle();
+    UI.renderMercPicker();
+  },
+  /* V487 危险模式：首次通关解锁；效果与开关状态均只作用于本次出战（不写存档） */
+  dangerUnlocked(z){ return !!((Game.g.zoneClears||{})[(z||UI.teamZone).id]); },
+  dangerDropRate(z){
+    const Z = Battle.zoneDef(z||UI.teamZone);
+    if (Z.guaranteedEquip) return 1;
+    if (Z.gearDrop) return Z.gearRate!=null ? Z.gearRate : 1;
+    return Z.dropRate!=null ? Z.dropRate : 0.2;
+  },
+  renderDangerToggle(){
+    const z = UI.teamZone, el = document.getElementById('team-danger');
+    if (!z || !el) return;
+    const unlocked = UI.dangerUnlocked(z), on = UI.dangerMode && unlocked;
+    const Z = Battle.zoneDef(z);
+    const base = Math.round(Battle.affixRate(Z)*100), danger = Math.round(Math.min(1, Battle.affixRate(Z)+DATA.DANGER.affixBonus)*100);
+    const m = Battle.starMult(z.danger), rm = Math.round(m*DATA.DANGER.rewardMul*100)/100;
+    el.innerHTML = `<div class="panel" style="margin-top:8px;${on?'border-color:var(--red2)':''}">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+        <div style="flex:1">
+          <b style="color:${on?'var(--red2)':'var(--txt)'}">${on?'⚠️ 危险模式已开启':'☠️ 危险模式'}</b>
+          <div class="wiki-p" style="margin-top:3px;font-size:11px">词条率 ${base}% → <b style="color:var(--red2)">${danger}%</b>　｜　通关资源 ×${m} → <b style="color:var(--green2)">×${rm}</b>　｜　装备掉落 ${Math.round(UI.dangerDropRate(z)*100)}% → <b style="color:var(--green2)">100%</b></div>
+        </div>
+        ${unlocked
+          ? `<button class="btn small ${on?'danger':''}" onclick="UI.toggleDanger()">${on?'关闭':'开启'}</button>`
+          : `<span class="tag">🔒 首次通关后解锁</span>`}
+      </div>
+      <div class="wiki-p" style="margin-top:6px;font-size:11px;color:var(--txt2)">只影响本场：专属装备权重、搜索发现 / 开箱概率、彩蛋敌人、击杀赏金与经验均不变；开关不存档，每次出战需手动开启。</div>
+    </div>`;
+  },
+  toggleDanger(){
+    if (!UI.teamZone) return;
+    if (!UI.dangerUnlocked(UI.teamZone)) { UI.toast('🔒 首次通关该区域后才能开启危险模式'); return; }
+    UI.dangerMode = !UI.dangerMode;
+    UI.renderTeam();
+  },
+  /* ---- V489 佣兵商店（广播站） ---- */
+  mercBuy: { worker:1, boxer:1 },
+  setMercQty(type, d){
+    const total = Game.mercTotal(), left = Math.max(0, DATA.MERC_HIRE_MAX - total);
+    const v = (UI.mercBuy[type]||1) + d;
+    UI.mercBuy[type] = Math.max(1, Math.min(Math.max(1,left), v));
+    UI.renderMercShop();
+  },
+  renderMercShop(){
+    const el = document.getElementById('merc-shop');
+    if (!el) return;
+    const g = Game.g, total = Game.mercTotal(), left = Math.max(0, DATA.MERC_HIRE_MAX - total);
+    const hired = Object.entries(g.mercs||{}).filter(([,n])=>n>0)
+      .map(([t,n])=>`${DATA.MERCS[t]?DATA.MERCS[t].icon+DATA.MERCS[t].name:t}×${n}`).join('、') || '暂无';
+    const rows = Object.entries(DATA.MERCS).map(([k,M])=>{
+      const B = M.base, q = Math.min(UI.mercBuy[k]||1, Math.max(1,left)), cost = M.price*q;
+      const disabled = left<=0 || (g.res.gold||0) < cost;
+      return `<div class="char-card" style="align-items:center">
+        <div class="avatar">${M.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div class="row" style="flex-wrap:wrap"><b>${M.name}</b><span class="tag">佣兵</span><span class="tag yellow">${M.price}💰/次</span></div>
+          <div class="wiki-p" style="margin-top:2px">❤️${B.maxHp} 🗡️${B.atk} 🛡️${B.def} 🎯${B.range} 👟${B.move} ✨${B.critRate}%/${B.critDmg}%</div>
+          <div class="wiki-p" style="font-size:11px;color:var(--txt2)">${M.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto">
+          <div class="row" style="gap:4px;align-items:center">
+            <button class="btn small" onclick="UI.setMercQty('${k}',-1)">−</button>
+            <b style="min-width:16px;text-align:center">${q}</b>
+            <button class="btn small" onclick="UI.setMercQty('${k}',1)">＋</button>
+          </div>
+          <button class="btn primary small" ${disabled?'disabled':''} onclick="Game.hireMerc('${k}',${q})">雇佣（${cost}💰）</button>
+        </div>
+      </div>`;
+    }).join('');
+    el.innerHTML = `<div class="wiki-p" style="color:var(--txt2);margin:6px 0">库存：<b style="color:var(--yellow)">${hired}</b>（${total}/${DATA.MERC_HIRE_MAX}）· 每场最多 <b>${DATA.MERC_MAX}</b> 名参战，未参战保留</div>${rows}`;
+  },
+  /* ---- V490 出战编队页：佣兵参战选择（0~3 名，只有参战者开战消耗） ---- */
+  mercPick: { worker:0, boxer:0 },
+  mercPickList(){
+    const out = [];
+    Object.keys(DATA.MERCS).forEach(t=>{
+      const have = (Game.g.mercs||{})[t] || 0;
+      for (let i=0;i<(UI.mercPick[t]||0) && i<have && out.length<DATA.MERC_MAX;i++) out.push(t);
+    });
+    return out.slice(0, DATA.MERC_MAX);
+  },
+  resetMercPick(){
+    UI.mercPick = { worker:0, boxer:0 };
+    let left = DATA.MERC_MAX;
+    Object.keys(DATA.MERCS).forEach(t=>{
+      const have = (Game.g.mercs||{})[t] || 0, n = Math.min(have, left);
+      UI.mercPick[t] = n; left -= n;
+    });
+  },
+  setMercPick(type, d){
+    const have = (Game.g.mercs||{})[type] || 0, picked = UI.mercPickList().length;
+    if (d > 0 && picked >= DATA.MERC_MAX) { UI.toast(`⚠️ 每场最多 ${DATA.MERC_MAX} 名佣兵参战`); return; }
+    UI.mercPick[type] = Math.max(0, Math.min(have, (UI.mercPick[type]||0) + d));
+    UI.renderMercPicker();
+  },
+  renderMercPicker(){
+    const el = document.getElementById('team-merc');
+    if (!el) return;
+    const total = Game.mercTotal(), picked = UI.mercPickList().length;
+    if (!total) {
+      el.innerHTML = `<div class="wiki-p" style="margin-top:6px;font-size:11px;color:var(--txt2)">🤝 未雇佣佣兵——可在营地「📻 广播站 → 招募佣兵」雇佣，每场最多 ${DATA.MERC_MAX} 名参战。</div>`;
+      return;
+    }
+    const rows = Object.keys(DATA.MERCS).map(t=>{
+      const M = DATA.MERCS[t], have = (Game.g.mercs||{})[t] || 0, pick = UI.mercPick[t] || 0;
+      return `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:5px">
+        <span>${M.icon} <b>${M.name}</b> <span class="tag">库存 ${have}</span></span>
+        <span class="row" style="gap:6px;align-items:center">
+          <button class="btn small" onclick="UI.setMercPick('${t}',-1)">−</button>
+          <b style="min-width:14px;text-align:center">${pick}</b>
+          <button class="btn small" onclick="UI.setMercPick('${t}',1)">＋</button>
+        </span>
+      </div>`;
+    }).join('');
+    el.innerHTML = `<div class="panel" style="margin-top:8px;${picked?'border-color:var(--yellow)':''}">
+      <div class="row" style="justify-content:space-between;gap:8px"><b>🤝 本场佣兵参战（${picked}/${DATA.MERC_MAX}）</b><span class="tag">库存 ${total}</span></div>
+      <div class="wiki-p" style="margin-top:2px;font-size:11px;color:var(--txt2)">只有参战的佣兵会在开战时消耗并从库存扣除；未参战的保留。可点 − 减到 0 名。</div>
+      ${rows}
+    </div>`;
   },
   toggleTeam(id) {
     const i = UI.teamSelected.indexOf(id);
     if (i>=0) UI.teamSelected.splice(i,1);
     else {
-      if (UI.teamSelected.length>=8) { UI.toast('最多选择 8 人出战'); return; }
+      if (UI.teamSelected.length>=DATA.RULES.teamMax) { UI.toast(`最多选择 ${DATA.RULES.teamMax} 人出战`); return; }
       UI.teamSelected.push(id);
     }
     UI.renderTeam();
@@ -4783,12 +5342,12 @@ const UI = {
     const oldE = oldId && DATA.EQUIPS[oldId];
     const neu = Game.itemStats(newInst.id, newInst.lv||0);
     const old = oldE ? Game.itemStats(oldE.id, (oldEq && oldEq.lv)||0) : {};
-    const LBL = DATA.STAT_NAMES, PCT = DATA.STAT_PCT;   // V442 与属性行共用同一映射（取全名下标 1）
+    const LBL = DATA.STAT_NAMES, PCT = DATA.STAT_PCT, IC = DATA.STAT_ICONS;   // V442 与属性行共用同一映射（取全名下标 1）；V502 前置图标
     const up = '#94bd55', down = '#e07a55', parts = [];
     Object.keys(LBL).forEach(k=>{
       const d = (neu[k]||0) - (old[k]||0);
       if (!d) return;
-      parts.push(`<span style="color:${d>0?up:down}">${LBL[k][1]}${d>0?'+':''}${d}${PCT[k]?'%':''}</span>`);
+      parts.push(`<span style="color:${d>0?up:down}">${IC[k]||''}${LBL[k][1]}${d>0?'+':''}${d}${PCT[k]?'%':''}</span>`);
     });
     const nR = E.range||1, oR = (oldE && oldE.range)||1;
     if (nR!==oR) parts.push(`<span style="color:${nR>oR?up:down}">射程${nR>oR?'+':''}${nR-oR}</span>`);
@@ -4891,7 +5450,83 @@ const UI = {
   },
 
   /* ---- 游戏百科 ---- */
-  openWiki() {
+  /* V502 页签内搜索：索引全部由 DATA 生成（新增职业/装备/敌人/地图自动可搜），按「名称 / 效果」过滤当前页签 */
+  wikiSearch: '',
+  wikiQuery(v) {
+    UI.wikiSearch = String(v == null ? '' : v);
+    const inp = document.getElementById('wiki-search');
+    if (inp && inp.value !== UI.wikiSearch) inp.value = UI.wikiSearch;
+    UI.openWiki();
+  },
+  wikiTop() { const el = document.getElementById('wiki-content'); if (el) el.scrollTop = 0; },
+  wikiSearchIndex(tab) {
+    const out = [];
+    const add = (nm, tag, eff) => out.push({ nm, tag, eff: eff || '' });
+    const R = DATA.RULES;
+    if (tab === 'play') {
+      add('⚡ 体力', '循环', `外出探险每人 ${R.deployStamina}⚡；战斗结束再按回合数 ×${R.turnStamina} 扣除；吃到晚饭恢复 ${R.mealSt}`);
+      add('⏳ 时间', '循环', '探险不过夜；点「进入下一天」才结算晚餐、恢复与建筑产出，同一天可多次探索');
+      add('❤️ 生命', '循环', `吃到晚饭每天 +${R.mealHp}（重伤者回满自动解除）；急救丸可立即回 60 并解重伤`);
+      add('🍞 食物', '循环', '按职业日耗（贪吃 +1 / 节俭 −1）；不够吃时弹晚餐分配，没吃到不恢复也不会饿死');
+      add('📻 广播站', '循环', `普通播报 ${DATA.RADIO.refreshCost}💰 / 定向播报 ${DATA.RADIO.targetedCost}💰；招募无人数上限`);
+      add('🚶 家园访客', '循环', `每天一位流动商人 + 一位流浪者（${DATA.VISITOR.recruitCost.gold}💰+${DATA.VISITOR.recruitCost.food}🍞 招募）`);
+      add('🌊 尸潮来袭', '循环', `每 ${DATA.HORDE.interval} 天一次守城：全员自动出战，数量 = 基地人数 + ${DATA.HORDE.extra}`);
+      add('💀 击杀赏金', '循环', '战斗结算按击败敌人的难度额外获得金币；撤离时赏金减半');
+      add('💾 存档', '循环', '进度自动保存，也可手动保存 / 读取 / 删除，或导出文本存档码跨设备备份');
+    } else if (tab === 'camp') {
+      [['🍳','厨房',DATA.KITCHEN],['🛏️','寝室',DATA.DORM],['⛺','帐篷',DATA.TENT],['🏋️','健身房',DATA.GYM],
+       ['🌾','农场',DATA.FARM],['🏥','医院',DATA.HOSPITAL],['🧪','实验室',DATA.LAB],['🏭','工坊',DATA.WORKSHOP],['🗄️','收藏室',DATA.HALL]]
+        .forEach(([ic,nm,d])=>add(`${ic} ${nm}`, '建筑', d.desc || ''));
+      ['arrow','ballista'].forEach(k=>{ const T = DATA.TOWERS[k]; add(`${terrainIcon(T)} ${T.name}`, '工事', T.desc||''); });
+    } else if (tab === 'map') {
+      DATA.ZONES.forEach(z=>add(`${z.icon} ${z.name}`, '★'.repeat(z.danger||2), z.brief || z.desc || ''));
+    } else if (tab === 'cls') {
+      Object.values(DATA.CLASSES).forEach(C=>{
+        const sk = (C.skills || [C.skill].filter(Boolean)).map(s=>`${s.name}：${UI.skillBody(s)}`).join('；');
+        add(`${C.icon} ${C.name}`, `招募 ${C.price}💰`, `${C.desc||''}${sk?'　技能：'+sk:''}`);
+      });
+      DATA.TALENTS.forEach(t=>add(t.name, t.good ? '先天天赋' : '先天天赋 · 负面', t.desc));
+      DATA.COLLECTIBLES.filter(i=>i.type==='book').forEach(i=>{
+        const t = DATA.TALENTS_ACQ.find(x=>x.id===i.talent);
+        add(`${i.icon} ${i.name}`, '后天能力', t ? `${t.name}：${t.desc}` : '');
+      });
+    } else if (tab === 'equip') {
+      Object.values(DATA.EQUIPS).forEach(e=>{
+        const S = DATA.SLOTS.find(s=>s.id===e.slot);
+        add(`${e.icon} ${e.name}`, e.food ? '食品' : (S ? S.name : '道具'), UI.equipDesc(e));
+      });
+    } else if (tab === 'fight') {
+      Object.values(DATA.STATUSES).forEach(S=>add(`${S.icon} ${S.name}`, '状态', S.desc));
+      DATA.WEATHERS.forEach(w=>add(w.name, '天气', w.desc));
+      Object.values(DATA.TERRAIN).forEach(t=>add(`${terrainIcon(t)||'⬜'} ${t.name}`, '地形', t.desc||'无特殊效果'));
+      add('伤害公式', '规则', '攻击力 − 目标防御，最低为 1；暴击时再乘暴击伤害倍率');
+      add('💤 休息', '规则', '恢复 3 点体力，本回合行动结束（只回体力，不减伤）');
+      add('🏃 撤离', '规则', '随时可撤离，无通关奖励；已拾取物资与赏金减半、经验照常');
+    } else if (tab === 'enemy') {
+      Object.values(DATA.ZOMBIES).forEach(Z=>{
+        const sk = (Z.skills || [Z.skill].filter(Boolean)).map(s=>`${s.name}：${s.desc||''}`).join('；');
+        add(`${Z.icon} ${Z.name}`, '★'.repeat(Z.star||1), `生命 ${Z.base.maxHp} 攻击 ${Z.base.atk} 防御 ${Z.base.def}${sk?'　技能：'+sk:''}`);
+      });
+    } else if (tab === 'merc') {
+      Object.values(DATA.MERCS).forEach(M=>add(`${M.icon} ${M.name}`, `雇佣 ${M.price}💰`,
+        `生命 ${M.base.maxHp} 攻击 ${M.base.atk} 防御 ${M.base.def} 射程 ${M.base.range} 移速 ${M.base.move}`));
+    }
+    return out;
+  },
+  wikiSearchView(tab, q) {
+    const kw = String(q||'').trim().toLowerCase();
+    if (!kw) return '';
+    const hits = UI.wikiSearchIndex(tab).filter(e=>`${e.nm} ${e.tag} ${e.eff}`.toLowerCase().includes(kw));
+    const rows = hits.map(e=>`<div class="wiki-hit"><div class="wh-nm"><b>${e.nm}</b>${e.tag?`<span class="tag blue">${e.tag}</span>`:''}</div><div class="wh-eff">${e.eff}</div></div>`).join('')
+      || '<div class="wiki-p" style="color:var(--txt2)">没有匹配的条目——换个关键词，或切换上方页签再搜。</div>';
+    return `<div class="wiki-sec panel"><h4>🔍 「${q}」的搜索结果（${hits.length}）</h4>${rows}</div>`;
+  },
+  openWiki(want) {
+    /* V502 深链：openWiki('map') 直接跳到指定页签并清空搜索（建筑卡 / 人物页的「查看百科」入口） */
+    if (typeof want === 'string' && want) {
+      UI.wikiTab = want; UI.wikiSearch = '';
+      const inp = document.getElementById('wiki-search'); if (inp) inp.value = '';
+    }
     const el = document.getElementById('wiki-content');
     const clsRows = Object.entries(DATA.CLASSES).map(([k,C])=>{
       const b = C.base;
@@ -4929,11 +5564,15 @@ const UI = {
       }
     }
     const zomRows = zomArr.map(zomRow).join('') || '<tr><td colspan="12" style="color:var(--txt2)">该分类暂无敌人</td></tr>';
-    const zomBar = [['all','全部'],['zombie','🧟 丧尸'],['raider','🗡️ 劫掠者']].map(([v,nm])=>{
+    const zomBar = UI.chips([['all','全部'],['zombie','🧟 丧尸'],['raider','🗡️ 劫掠者']].map(([v,nm])=>{
       const cnt = v==='all' ? zomAll.length : zomAll.filter(([k,Z])=>speciesOf(Z)===v).length;
-      const on = UI.zomFilter===v;
-      return `<button class="btn small" onclick="UI.setZomFilter('${v}')" style="margin:0 6px 6px 0;${on?'background:linear-gradient(180deg,#5c7d2e,#486522);border-color:#7a9a44;color:#eef3dd;font-weight:bold':''}">${nm} ${cnt}</button>`;
-    }).join('');
+      return { name:`${nm} ${cnt}`, on:UI.zomFilter===v, js:`UI.setZomFilter('${v}')` };
+    }));
+    /* 排序 chips 与装备页同款：悬停/点击切换升序降序（表头点击仍可用，两处同源 sortZom） */
+    const zomSortBar = UI.chips([
+      { name:`⚔️ 战力${UI.zomSort==='power-desc'?' ▼':UI.zomSort==='power-asc'?' ▲':''}`, on:!!UI.zomSort&&UI.zomSort.startsWith('power'), js:"UI.sortZom('power')" },
+      { name:`⭐ 星级${UI.zomSort==='star-desc'?' ▼':UI.zomSort==='star-asc'?' ▲':''}`, on:!!UI.zomSort&&UI.zomSort.startsWith('star'), js:"UI.sortZom('star')" },
+    ]);
     const zomTip = zomGroups.filter(g=>UI.zomFilter==='all'||g[0]===UI.zomFilter).map(g=>`${g[1]}：${g[2]}`).join('<br>');
     const sortMark = k => UI.zomSort===k+'-desc' ? ' ▼' : UI.zomSort===k+'-asc' ? ' ▲' : ' ↕';
     const terRows = Object.entries(DATA.TERRAIN).filter(([k,t])=>t.desc||k==='plain').map(([k,t])=>
@@ -4948,13 +5587,13 @@ const UI = {
       <div class="wiki-sec panel"><h4>🔄 生存循环</h4>
         <table class="wiki-table">
           <tr><th>项目</th><th>规则</th></tr>
-          <tr><td><b>⚡ 体力</b></td><td>外出探险每人消耗 15；<b>战斗结束再按回合数 ×3 扣除</b>（如 8 回合 → 每人 -24⚡，最低为 0）；吃到晚饭恢复 50</td></tr>
+          <tr><td><b>⚡ 体力</b></td><td>外出探险每人消耗 ${DATA.RULES.deployStamina}；<b>战斗结束再按回合数 ×${DATA.RULES.turnStamina} 扣除</b>（如 8 回合 → 每人 -${8*DATA.RULES.turnStamina}⚡，最低为 0）；吃到晚饭恢复 ${DATA.RULES.mealSt}</td></tr>
           <tr><td><b>⏳ 时间</b></td><td>探险不过夜；「进入下一天」过夜才结算晚餐、恢复、建筑产出，并刷新天气与家园访客；同一天可多次探索</td></tr>
-          <tr><td><b>❤️ 生命</b></td><td>吃到晚饭每天 +50（重伤者回满自动解除重伤）；急救丸可立即回 60 并解重伤</td></tr>
-          <tr><td><b>🍞 食物</b></td><td>每名成员按职业日耗（见「🧍 职业」页表格；贪吃 +1 / 节俭 −1）；不够全营吃时弹晚餐分配勾选谁吃——吃到 +50⚡+50❤️，没吃到当天不恢复（不会饿死）；可点「↩ 返回」继续当天行动（探险/生产搜集食物），稍后再过夜</td></tr>
+          <tr><td><b>❤️ 生命</b></td><td>吃到晚饭每天 +${DATA.RULES.mealHp}（重伤者回满自动解除重伤）；急救丸可立即回 60 并解重伤</td></tr>
+          <tr><td><b>🍞 食物</b></td><td>每名成员按职业日耗（见「🧍 职业」页表格；贪吃 +1 / 节俭 −1）；不够全营吃时弹晚餐分配勾选谁吃——吃到 +${DATA.RULES.mealSt}⚡+${DATA.RULES.mealHp}❤️，没吃到当天不恢复（不会饿死）；可点「↩ 返回」继续当天行动（探险/生产搜集食物），稍后再过夜</td></tr>
           <tr><td><b>📻 广播站</b></td><td>营地与外界的联络渠道。开放「幸存者招募」：首次免费看 3 名候选者；此后可在招募模块内刷新——📡 普通播报 ${DATA.RADIO.refreshCost}💰 随机 3 名，🎯 定向播报 ${DATA.RADIO.targetedCost}💰 指定职业 3 名（同职业，天赋仍随机）；名单持久保存，不随天数自动刷新；招募无人数上限；后续将解锁求援、空投、情报等用途</td></tr>
           <tr><td><b>🚶 家园访客</b></td><td>每天一位流动商人（回收 3 种物资换金币、出售 1 种物资，各限成交一次）+ 一位流浪者（${DATA.VISITOR.recruitCost.gold}💰+${DATA.VISITOR.recruitCost.food}🍞 招募）；随过夜刷新，无法付费重刷</td></tr>
-          <tr><td><b>🌊 尸潮来袭</b></td><td>每 10 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 15⚡；工事操作员操控工事、不占出战位），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +3，每只按星级概率掷点（见「🧟 敌人」页）；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。<b>守城结束后回到营地，不会自动进入下一天</b>——由玩家自行点「进入下一天」结算过夜。</td></tr>
+          <tr><td><b>🌊 尸潮来袭</b></td><td>每 ${DATA.HORDE.interval} 天（第 10/20/30… 天）点「进入下一天」时强制守城一场：<b>全员自动出战</b>（存活且未重伤，每人消耗 ${DATA.RULES.deployStamina}⚡；工事操作员操控工事、不占出战位），丧尸等级 = 出战平均等级 −1，数量 = 基地总人数 +${DATA.HORDE.extra}，每只按星级概率掷点（见「🧟 敌人」页）；<b>防御工事部署在阵地中间一行</b>，不可撤离。胜利获得金币 + 随机物资（约 2 星产出 ×1.5）并正常结算经验与击杀赏金；失守则金币与全部资源 <b>-30%</b>、存活角色全员重伤（不死亡）。<b>守城结束后回到营地，不会自动进入下一天</b>——由玩家自行点「进入下一天」结算过夜。</td></tr>
           <tr><td><b>💀 击杀赏金</b></td><td>每次探险结算时，按击败敌人的难度额外获得金币（图鉴「赏金」列，单只 1~10💰，5⭐ 强敌 10~12💰）；失败照常结算，<b>撤离时赏金减半</b>。</td></tr>
         </table>
       </div>`;
@@ -5027,7 +5666,7 @@ const UI = {
         · 伤害公式：<b>攻击力 − 目标防御</b>，最低为 1；暴击时 × 暴击伤害倍率<br>
         · <b>休息</b>：恢复 3 点体力，本回合行动结束（只回体力，不减免伤害）<br>
         · <b>技能</b>：消耗体力，有冷却回合，详见职业图鉴<br>
-        · 天气影响：🌦️ 小雨 / 🌧️ 中雨 / ⛈️ 大雨分别随机出现 2-4 / 4-6 / 6-8 格分散河水（不可通行）；🌫️ 雾天所有单位射程 −1（最低 1）<br>
+        · 天气影响：🌦️ 小雨 / 🌧️ 中雨 / ⛈️ 大雨分别随机出现 2-4 / 4-6 / 6-8 格分散河水（不可通行）；🌫️ 雾天所有单位射程 −1（最低 1）；🌩️ 闪电与 ⛈️ 雷雨每回合开始<b>随机 3 格落雷</b>（雷雨天另固定 4 格积水，详见下方「雷电地形」）<br>
         · <b>撤离</b>：随时可以撤离，无通关奖励；<b>已拾取物资与击杀赏金减半</b>，经验照常，且不掉落装备/搜索发现/藏品<br>
         · 角色血量归零后变为<b>重伤</b>（不真正死亡，<b>体力清零</b>），回基地后用药物治愈才能再次出战<br>
         · 全队重伤 = 探险失败：<b>已拾取物资减半、经验减半</b>，无通关奖励（击杀赏金照常结算）
@@ -5061,7 +5700,7 @@ const UI = {
       </div>`;
     const secZombie = `
       <div class="wiki-sec panel"><h4>⚔️ 敌人图鉴</h4>
-        <div style="margin-bottom:6px">${zomBar}</div>
+        <div style="margin-bottom:6px">${zomBar}${zomSortBar}</div>
         <div class="wiki-p" style="margin:0 0 6px">${zomTip}</div>
         <div class="table-scroll"><table class="wiki-table zom-table"><colgroup><col style="width:10%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:5%"><col style="width:5%"><col style="width:9%"><col style="width:5%"><col style="width:7%"><col style="width:29%"></colgroup><tr><th>类型</th><th onclick="UI.sortZom('star')" style="cursor:pointer;white-space:nowrap">星级${sortMark('star')}</th><th onclick="UI.sortZom('power')" style="cursor:pointer;white-space:nowrap">战力${sortMark('power')}</th><th>生命</th><th>攻击</th><th>防御</th><th>移速</th><th>射程</th><th>暴击/暴伤</th><th>经验</th><th>赏金</th><th>技能</th></tr>${zomRows}</table></div>
         <div class="wiki-p" style="margin-top:4px">· 点表头「星级 / 战力」可切换排序（再点反向，第三次回到默认顺序）；👉 表格可<b>左右滑动</b><br>
@@ -5069,8 +5708,9 @@ const UI = {
         <div class="wiki-p" style="margin-top:6px">敌人强度与队伍实力挂钩：<b>敌人等级 = 出战角色平均等级 - 1</b>（向下取整，最低 1），再按地图星级修正：1★/2★ <b>-1</b>、3★ <b>±0</b>、4★ <b>+1</b>；每级<b>生命 / 攻击 / 防御按基础值 +10%</b>（与角色成长一致，丧尸与劫掠者通用）。各区域的敌人构成与数量见「🗺️ 地图」页。</div>
         <div class="wiki-p" style="margin-top:6px">⭐ <b>敌人星级</b>：按强度分为 <b>1⭐</b> 炮灰 / <b>2⭐</b> 主力 / <b>3⭐</b> 精英 / <b>4⭐</b> 王牌 / <b>5⭐</b> 霸主五档，仅作<b>难度标签</b>——不影响属性与收益；每张地图按<b>星级配额</b>生成敌人。</div>
         <div class="wiki-p" style="margin-top:6px">🧬 <b>变异词条</b>：战斗中每名敌人独立掷一次，命中即随机获得下列 1 个词条——概率按<b>地图星级</b>递增：<b>1★/2★ ${Math.round(DATA.AFFIX_RATES[1]*100)}%</b> · <b>3★ ${Math.round(DATA.AFFIX_RATES[3]*100)}%</b> · <b>4★ ${Math.round(DATA.AFFIX_RATES[4]*100)}%</b> · <b>5★ ${Math.round(DATA.AFFIX_RATES[5]*100)}%</b>（尸潮等特殊战场沿用 ${Math.round(DATA.AFFIX_RATE*100)}%）。变异后生命 / 攻击 / 移动力会同步变化，头顶显示<b>紫色霓虹描边</b>与词条图标，名字前带【词条】前缀，务必先看清再决定要不要硬拼。<b style="color:#c58fff">击杀变异敌人按词条难度放大经验与赏金（最高 ×2）</b>，等于用风险换收益。</div>
+        <div class="wiki-p" style="margin-top:6px">⚠️ <b>危险模式</b>：首次通关某区域后，可在<b>出战编队页</b>开启——变异词条率 <b>+50 个百分点</b>（如 3★ 15%→65%、4★ 20%→70%，封顶 100%）、通关资源 <b>×1.3</b>、<b>装备必掉</b>；专属装备权重、搜索发现 / 开箱专属、彩蛋敌人、击杀赏金与经验<b>均不变</b>，开关不写入存档。</div>
         <div class="table-scroll" style="margin-top:4px"><table class="wiki-table"><tr><th>词条</th><th>效果</th></tr>${Object.values(DATA.AFFIXES).map(A=>`<tr><td><b style="color:${A.color}">${A.icon} ${A.name}</b></td><td>${A.desc}</td></tr>`).join('')}</table></div>
-        <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——<b>1⭐</b> <b>${Math.round(DATA.HORDE.starRate[1]*100)}%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· <b>2⭐</b> <b>${Math.round(DATA.HORDE.starRate[2]*100)}%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🧪 腐化医者）· <b>3⭐</b> <b>${Math.round(DATA.HORDE.starRate[3]*100)}%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· <b>4⭐+</b> <b>${Math.round(DATA.HORDE.starRate[4]*100)}%</b>（🪓 斧王 / 💣 炸弹狂人 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。守城流程与奖惩见「📖 玩法」页。</div>
+        <div class="wiki-p" style="margin-top:8px">🌊 <b>尸潮来袭编成</b>（营地防线专属）：总数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只敌人独立掷星级——<b>1⭐</b> <b>${Math.round(DATA.HORDE.starRate[1]*100)}%</b>（🚶 游荡丧尸 / 🐕 丧尸犬 / 🐀 丧尸老鼠）· <b>2⭐</b> <b>${Math.round(DATA.HORDE.starRate[2]*100)}%</b>（🧌 肥胖丧尸 / 👅 长舌丧尸 / 💥 自爆丧尸 / 🤢 毒气丧尸 / ☣️ 强酸丧尸 / 🩸 血口丧尸 / 🧪 腐化医者）· <b>3⭐</b> <b>${Math.round(DATA.HORDE.starRate[3]*100)}%</b>（野蛮/装甲/扑袭/寒颤/毒刺/尖啸/蛮牛等精英丧尸）· <b>4⭐+</b> <b>${Math.round(DATA.HORDE.starRate[4]*100)}%</b>（🪓 斧王 / 💣 炸弹狂人 / 🦠 腐蚀喷吐者 / 😈 暴君变异体），同星级内<b>等概率</b>且 1~3★ 只抽丧尸；等级 = <b>出战平均等级 − 1</b>（最低 1，<b>无星级修正</b>，每级仍按基础值 +10% 成长）。守城流程与奖惩见「📖 玩法」页。</div>
       </div>`;
     const slotName = id => id==='food' ? '食品' : (DATA.SLOTS.find(s=>s.id===id)||{name:id}).name;
     /* V470 获取途径只列材料：打造/生产的体力消耗不在百科展示（游戏内各建筑弹窗内提示） */
@@ -5133,13 +5773,14 @@ const UI = {
     }).map(z=>z.name).join('/') || '物资箱';
     const matsNote = `金属——${matsFrom('metal',5)}；木材——${matsFrom('wood',5)}；药物——${matsFrom('med',5)}；布料——${matsFrom('fabric',3)}（另有物资箱与建筑生产）`;
     // 装备子标签：全部 + 各部位（数据来自 DATA.SLOTS，新增部位自动出现）；食品插在道具之前（V467）
-    const eqSubTabs = [{ id:'all', name:'全部', icon:'📦' }, ...DATA.SLOTS.flatMap(s=>s.id==='item' ? [{ id:'food', name:'食品', icon:'🍞' }, s] : [s])]
-      .map(s=>`<button class="wiki-subtab${s.id===eqSlot?' active':''}" onclick="UI.wikiEquipSlot='${s.id}';UI.openWiki()">${s.icon||''} ${s.name}</button>`).join('');
-    const sortBtn = s => `<button class="wiki-subtab${UI.equipSort===s?' active':''}" onclick="UI.equipSort=UI.equipSort==='${s}'?null:'${s}';UI.openWiki()">💰 金币${s==='asc'?'↑':'↓'}</button>`;
+    /* V502 筛选 / 排序统一走 UI.chips（与敌人、地图页同款），不再各写一套按钮样式 */
+    const eqSubTabs = UI.chips([{ id:'all', name:'全部', icon:'📦' }, ...DATA.SLOTS.flatMap(s=>s.id==='item' ? [{ id:'food', name:'食品', icon:'🍞' }, s] : [s])]
+      .map(s=>({ name:`${s.icon||''} ${s.name}`, on:s.id===eqSlot, js:`UI.wikiEquipSlot='${s.id}';UI.openWiki()` })));
+    const sortBtn = s => ({ name:`💰 金币${s==='asc'?'↑':'↓'}`, on:UI.equipSort===s, js:`UI.equipSort=UI.equipSort==='${s}'?null:'${s}';UI.openWiki()` });
+    const eqSortBar = UI.chips([sortBtn('asc'), sortBtn('desc')]);
     const secEquip = `
       <div class="wiki-sec panel"><h4>🧰 装备图鉴（${eqList.length} 件${eqSlot==='all'?'':' · '+slotName(eqSlot)}）</h4>
-        <div class="wiki-subtabs">${eqSubTabs}</div>
-        <div class="wiki-subtabs">${sortBtn('asc')}${sortBtn('desc')}</div>
+        ${eqSubTabs}${eqSortBar}
         <table class="wiki-table"><tr><th>装备</th><th>部位</th><th>效果</th><th>获取途径</th></tr>${eqRows||'<tr><td colspan="4" style="text-align:center;color:var(--txt2)">该部位暂无装备</td></tr>'}</table>
         <div class="wiki-p" style="margin-top:6px">· 点击「金币↑ / 金币↓」按工坊制造金币<b>从低到高 / 从高到低</b>排序，再点一次已选中的按钮恢复默认顺序；无制造配方的装备固定排在最后<br>
         · 每人有 <b>7 个装备位</b>（武器/头盔/衣服/手套/鞋子/饰品/背包）+ <b>1 个道具位</b>，同一部位只能穿一件；初始无装备（新档背包自带基础衣物与石块），造好/掉落的装备在<b>背包</b>中，到人物信息里点击格位穿戴<br>
@@ -5161,7 +5802,22 @@ const UI = {
         return `${pct} ${I.scope}<br>${top}`;
       };
       /* V389：区域（危险度/深度/简介≤40字）｜产出｜装备掉落｜地形｜星级配额（逐星级换行） */
-      const zRows = DATA.ZONES.map(z=>{
+      /* V493 地图表格按危险度从低到高排序（同星级保持配置顺序）；V502 支持危险度筛选 + 排序 chips */
+      const mapBar = UI.chips([
+        { name:`全部 ${DATA.ZONES.length}`, on:!UI.mapFilter, js:'UI.setMapFilter(0)' },
+        ...[1,2,3,4].map(d=>{ const n = DATA.ZONES.filter(z=>(z.danger||2)===d).length;
+          return n ? { name:`${'★'.repeat(d)} ${n}`, on:UI.mapFilter===d, js:`UI.setMapFilter(${d})` } : null; }).filter(Boolean),
+      ]);
+      const mapSortBar = UI.chips([
+        { name:`⭐ 危险度↑`, on:!UI.mapSort || UI.mapSort==='danger-asc', js:"UI.setMapSort('danger-asc')" },
+        { name:`⭐ 危险度↓`, on:UI.mapSort==='danger-desc', js:"UI.setMapSort('danger-desc')" },
+        { name:`🔤 名称`, on:UI.mapSort==='name', js:"UI.setMapSort('name')" },
+      ]);
+      const zlist = DATA.ZONES.filter(z=>!UI.mapFilter || (z.danger||2)===UI.mapFilter).slice();
+      const mapSortK = UI.mapSort || 'danger-asc';
+      zlist.sort((a,b)=> mapSortK==='name' ? a.name.localeCompare(b.name, 'zh')
+        : mapSortK==='danger-desc' ? (b.danger||2)-(a.danger||2) : (a.danger||2)-(b.danger||2));
+      const zRows = zlist.map(z=>{
         const Z = Battle.zoneDef(z);
         const mix = Z.starMix || { 1: Z.count };
         /* V387 星级配额：直接展示每个星级每局出现几只（同 starMixStr，a===b 时只显示单数）；V389 每个星级单独一行 */
@@ -5188,12 +5844,12 @@ const UI = {
           <td><b style="color:var(--txt)">数量 = 人数 + ${DATA.HORDE.extra}</b><br><span style="font-size:11px;color:var(--txt2)">${Object.entries(DATA.HORDE.starRate).map(([st,r])=>`<span class="tchip">${Number(st)}⭐${Number(st)===4?'+':''}${Math.round(r*100)}%</span>`).join('')}</span></td>
         </tr>`;
       /* V448 专属掉落 / 搜索发现说明改为直接读 DATA.ZONES，新增地图不必再手改文案 */
-      const exNote = DATA.ZONES.filter(z=>z.exclusiveEquip||z.guaranteedEquip).map(z=>{
+      const exNote = DATA.ZONES.slice().sort((a,b)=>(a.danger||2)-(b.danger||2)).filter(z=>z.exclusiveEquip||z.guaranteedEquip).map(z=>{
         if (z.guaranteedEquip) return `${z.name} 通关 <b>100%</b> 必掉${z.guaranteedEquip.map(id=>DATA.EQUIPS[id].name).join(' / ')}（随机一件）`;
         const ex = Array.isArray(z.exclusiveEquip) ? z.exclusiveEquip : [z.exclusiveEquip, 0.5];
         return `${z.name} 掉装备时 <b>${Math.round(ex[1]*100)}%</b> 为${DATA.EQUIPS[ex[0]].name}`;
       }).join('、');
-      const searchNote = DATA.ZONES.filter(z=>z.searchDrop||z.crateSpecial).map(z=>{
+      const searchNote = DATA.ZONES.slice().sort((a,b)=>(a.danger||2)-(b.danger||2)).filter(z=>z.searchDrop||z.crateSpecial).map(z=>{
         const nm = v => (Array.isArray(v.ids) ? v.ids : [v.id||v.ids]).map(id=>DATA.EQUIPS[id].name).join('/');
         const seg = [];
         if (z.searchDrop) seg.push(`搜索 <b>${Math.round(z.searchDrop.rate*100)}%</b> 得${nm(z.searchDrop)}`);
@@ -5202,20 +5858,36 @@ const UI = {
       }).join('；');
       return `
       <div class="wiki-sec panel"><h4>🗺️ 探险地图与敌情（${DATA.ZONES.length} 张）</h4>
-        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:26%"><col style="width:20%"><col style="width:16%"><col style="width:15%"><col style="width:23%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows}${hordeRow}</table></div>
+        ${mapBar}${mapSortBar}
+        <div class="table-scroll"><table class="wiki-table zone-table"><colgroup><col style="width:26%"><col style="width:20%"><col style="width:16%"><col style="width:15%"><col style="width:23%"></colgroup><tr><th>区域</th><th>产出（主要 ＋ 次要）</th><th>装备掉落</th><th>地形</th><th>星级配额</th></tr>${zRows || '<tr><td colspan="5" style="color:var(--txt2)">该危险度暂无区域</td></tr>'}${UI.mapFilter ? '' : hordeRow}</table></div>
         <div class="wiki-p" style="margin-top:6px">· <b style="color:var(--yellow)">星级配额</b>＝该星级的敌人每局出现<b>几只</b>（如 <b>1⭐×2~3</b> 表示 1⭐ 每局 2~3 只、<b>3⭐×3</b> 表示固定 3 只；区间内掷骰后从<b>全局</b>该星级、该地图<b>物种</b>（丧尸/劫掠者，见末列）的全部敌人中等概率抽取，<b>不限定具体类型</b>，每只独立掷骰<b>可重复</b>），各星数量相加即该区域总敌人数<br>· <b style="color:var(--red2)">基地防御</b>为尸潮来袭专用地图（不在探险可选列表、无法主动前往）：敌人数 = <b>基地总人数 + ${DATA.HORDE.extra}</b>，每只按上表星级概率<b>独立掷点</b>，等级与星级不做区域修正，详细编成见「🧟 敌人」页；守城结束（胜/负）后回营地、<b>不会自动进入下一天</b><br>· 敌人从地图<b>上方随机位置</b>出现，深度按区域配置——默认顶部 3 行${DATA.ZONES.filter(z=>z.spawnRows>3).map(z=>`，${z.name} 顶部 ${z.spawnRows} 行`).join('')}；属性成长与敌人类型见「🧟 敌人」页</div>
         <div class="wiki-p" style="margin-top:6px">· 装备掉落仅在<b>胜利</b>后判定（撤离/失败不掉，尸潮守城战不掉）；区域专属装备<b>加权掉落</b>：${exNote}；特殊饰品（熊熊/兔兔/猫猫）除「仅武器」与「必掉专属」区域外，<b>任何区域</b>都有概率掉落<br>· <b>搜索发现 / 开箱专属</b>（与装备掉落<b>并行判定</b>，可同时获得）：${searchNote}<br>· 顶级装备分层：<b>危险度 ≤2 的地图不掉顶级装备</b>——唯一例外是<b>野外营地</b>（匪首珍藏的电击警棍）；表格可<b>左右滑动</b>查看完整内容、按<b>区域名称</b>快速定位</div>
       </div>
       <div class="wiki-sec panel"><h4>📌 探险规则</h4>
         <div class="wiki-p">
-        · 编队最多 <b>8 人</b>，每人出发消耗 <b>15⚡</b> 体力；探险<b>不消耗天数</b><br>
+        · 编队最多 <b>${DATA.RULES.teamMax} 人</b>，每人出发消耗 <b>${DATA.RULES.deployStamina}⚡</b> 体力；探险<b>不消耗天数</b><br>
         · 胜利可获得该区域的<b>主要 + 次要产出</b>；主动撤离无通关奖励，<b>拾取物资与击杀赏金减半、经验照常</b>；全员倒下则物资与经验减半<br>
         · 每局固定 1 个<b>精品物资箱</b>（地图最上方三行）：10% 特殊饰品 / 否则 50% 三倍物资 / 40% 四倍物资<br>
         · 地形互动：废墟/树林可翻找 1 次（树林出金币 2-5 或木材）、瓦砾可攻击清除并留下石头箱、油桶被攻击会爆炸且可连锁引爆（三种爆炸桶都会炸碎周围瓦砾并留下石头物资箱）；敌人若被石头彻底堵死，会用普通攻击砸开挡路的石头（不产生物资箱）<br>
         · <b>范围攻击技一律无差别</b>：直线贯穿（百步穿杨/毒刺飞射/穿射等）、横扫（腐臭横扫/泼火锅汤/横扫千军等）、落点范围（奔袭/燃烧瓶/喷吐强酸）都会命中范围内的<b>所有单位（敌我双方）</b>——队友挡道同样会被波及，开火前注意走位！<br>
         · 油桶爆炸/燃烧瓶会在<b>地面残留火焰 2 回合</b>：踩上或停留在火焰中会<b>燃烧 2 回合</b>（每回合掉生命与体力）<br>
         · 液氮桶炸裂会在<b>地面残留冰面 2 回合</b>：站在冰面上的单位<b>移动力视为 1</b>（离开后恢复；冰冻/禁锢状态优先级更高）<br>
-        · 毒气桶炸裂会在<b>地面残留毒气 3 回合</b>：踩上或停留在毒气中会<b>中毒 3 回合</b>（每回合损 10% 生命，可用解毒针解除）；强酸丧尸的「喷吐强酸」也会残留毒气 3 回合，踩中中毒 1 回合；冰面/火焰/毒气互相覆盖（后出现的覆盖先前的）</div>
+        · 毒气桶炸裂会在<b>地面残留毒气 3 回合</b>：踩上或停留在毒气中会<b>中毒 3 回合</b>（每回合损 10% 生命，可用解毒针解除）；强酸丧尸的「喷吐强酸」也会残留毒气 3 回合，踩中中毒 1 回合；冰面/火焰/毒气互相覆盖（后出现的覆盖先前的）<br>
+        · <b style="color:#9fc4ff">雷电地形</b>：🌩️ 闪电 / ⛈️ 雷雨天气下，<b>每回合开始随机 3 格落雷</b>，该回合结束时对格内<b>所有单位（含防御工事、佣兵，敌我无差别）</b>造成 <b>${DATA.THUNDER.dmg} 点雷击伤害（结算防御）</b>并<b>眩晕 ${DATA.THUNDER.stun} 回合</b>，被电麻的防御工事当回合<b>无法开火</b>；雷格只存在当回合，结算后消散、下回合重新随机（<b>不存在永久雷格</b>）；雷电与火焰/冰面/毒气<b>不互斥</b>，可同时叠加</div>
+      </div>`;
+    })();
+    const secMerc = (() => {
+      const rows = Object.values(DATA.MERCS).map(M=>{
+        const b = M.base;
+        return `<tr><td><b>${M.icon} ${M.name}</b></td><td>${b.maxHp}</td><td>${b.atk}</td><td>${b.def}</td><td>${b.range}</td><td>${b.move}</td><td>${b.critRate}% / ${b.critDmg}%</td><td><b style="color:var(--yellow)">${M.price}💰</b></td></tr>`;
+      }).join('');
+      return `<div class="wiki-sec panel"><h4>🤝 佣兵（友军）</h4>
+        <div class="wiki-p">佣兵是<b>与你同阵营的 AI 单位</b>：不能手动指挥，行动顺序固定为 <b>玩家 → 佣兵 → 防御工事 → 敌人</b>。在广播站按次雇佣，库存上限 <b>${DATA.MERC_HIRE_MAX} 名</b>；每次出战前在<b>出战编队页</b>选择 <b>0~${DATA.MERC_MAX} 名</b>参战，<b>只有参战者开战消耗</b>，未参战的保留。参战佣兵战后无论胜负都会离队，地图上以<b>三色环边框</b>（绿 / 金 / 蓝）标识。</div>
+        <table class="wiki-table" style="margin-top:6px"><tr><th>佣兵</th><th>生命</th><th>攻击</th><th>防御</th><th>射程</th><th>移速</th><th>暴击率 / 暴伤</th><th>雇佣价</th></tr>${rows}</table>
+        <div class="wiki-p" style="margin-top:6px">· 表中为 <b>Lv.1 基础值</b>；等级与属性成长<b>与敌人一致</b>（按出战队伍平均等级 −1 出场，每级按基础值 +10%）<br>
+        · 出现在地图<b>底部 4 行</b>的随机空格，不占 ${DATA.RULES.teamMax} 人出战名额；<b>不消耗体力、不吃晚饭、不获得经验、不掉落装备</b><br>
+        · 与你同阵营：可被治疗/增益，也会被直线穿刺、横扫、落点等<b>无差别范围攻击</b>和油桶爆炸波及；同阵营单位之间<b>互相阻挡</b><br>
+        · 只有普攻（无技能）；佣兵全部阵亡不影响胜负，<b>玩家角色全灭即失败</b>（佣兵随之撤离）</div>
       </div>`;
     })();
     const TABS = [
@@ -5226,6 +5898,7 @@ const UI = {
       { id:'equip',  name:'🧰 装备' },
       { id:'fight',  name:'⚔️ 战斗' },
       { id:'enemy',  name:'🧟 敌人' },
+      { id:'merc',   name:'🤝 友军' },
     ];
     const groups = {
       play:   secGoal + secLoop + secSave,
@@ -5235,11 +5908,12 @@ const UI = {
       equip:  secEquip,
       fight:  secFight + secStatus + secWeather + secTerrain,
       enemy:  secZombie,
+      merc:   secMerc,
     };
     const tab = UI.wikiTab || 'play';
     el.innerHTML = `
       <div class="wiki-tabs">${TABS.map(t=>`<button class="wiki-tab${t.id===tab?' active':''}" onclick="UI.wikiTab='${t.id}';UI.openWiki()">${t.name}</button>`).join('')}</div>
-      ${groups[tab]}`;
+      ${UI.wikiSearch.trim() ? UI.wikiSearchView(tab, UI.wikiSearch.trim()) : groups[tab]}`;
     UI.showScreen('scr-wiki');
     el.scrollTop = 0;
   },
@@ -5448,6 +6122,8 @@ const Recruit = {
     c.stamina = Math.max(c.stamina, 50);
     g.chars.push(c);
     g.recruitCandidates.splice(i,1);   // 招完不自动补充：空列表保留，需播报刷新
+    g.hiredToday = (g.hireDay === g.day ? (g.hiredToday||0) : 0) + 1;   // V502 今日已招计数（跨天自动归零）
+    g.hireDay = g.day;
     UI.renderRecruit(); Game.renderHome();
     UI.toast(`🎉 ${c.name}（${DATA.CLASSES[c.cls].name}）加入了队伍！`);
     Game.saveToSlot(Game.currentSlot, true);
@@ -5470,7 +6146,7 @@ const Recruit = {
       </div>
       ${(C.skills||[C.skill].filter(Boolean)).map(sk=>`<div class="wiki-p" style="margin-top:8px"><span class="tag blue">技能</span> ${UI.skillLine(sk)}</div>`).join('')}
       ${talentDescs}
-      <div class="row" style="margin-top:12px"><button class="btn primary" onclick="Recruit.hire(${i});UI.closeModal()">招募（${C.price} 💰）</button><button class="btn" onclick="UI.closeModal()">关闭</button></div>`);
+      <div class="row" style="margin-top:12px"><button class="btn primary" onclick="UI.ask('花费 ${C.price}💰 招募「${c.name}」？', () => { Recruit.hire(${i}); UI.closeModal(); })">招募（${C.price} 💰）</button><button class="btn" onclick="UI.closeModal()">关闭</button></div>`);
   },
 };
 
@@ -5596,6 +6272,25 @@ const Battle = {
       b.units.push(Battle.mkAlly(c, pos.r, pos.c));
     });
   },
+  /* V489 佣兵落位：地图底部 4 行随机空格（不占玩家 8 人名额；同一格不会重叠）
+     V490 picks = 本场参战名单（0~3 名），只有参战者会被消耗 */
+  spawnMercs(b, lv, picks) {
+    const g = Game.g, left = Object.assign({}, g.mercs||{}), out = [];
+    (picks || []).forEach(t=>{
+      if (!DATA.MERCS[t] || (left[t]||0) <= 0 || out.length >= DATA.MERC_MAX) return;
+      left[t]--; out.push(t);
+    });
+    if (!out.length) return 0;
+    const rMin = Math.max(0, Battle.ROWS-4), rMax = Battle.ROWS-1;
+    let n = 0;
+    out.forEach(t=>{
+      const pos = Battle.findFree(b, rMin, rMax);
+      if (!pos) return;
+      b.units.push(Battle.mkMerc(t, pos.r, pos.c, lv)); n++;
+    });
+    if (n && b.log) Battle.log(`🤝 佣兵参战：${out.slice(0,n).map(t=>DATA.MERCS[t].icon+DATA.MERCS[t].name).join('、')}（Lv.${lv}，本场结束后离队）`, 'good');
+    return n;
+  },
   /* V359 尸潮星级掷骰：累进概率 27% 1★ / 60% 2★ / 10% 3★ / 3% 4★及以上 */
   hordeStarRoll() {
     const R = DATA.HORDE.starRate, r = Math.random();
@@ -5664,15 +6359,15 @@ const Battle = {
       if (pos) b.units.push(Battle.mkZombie(Z.bossType||'behemoth', pos.r, pos.c, zLevel));
     }
     // V353 变异词条：本场新生成的敌方单位各掷一次（_affixRolled 保证同一单位不重复掷；V463 概率按地图星级）
-    const affixRate = Battle.affixRate(Z);
+    const affixRate = Battle.affixRate(Z, b.dangerMode);
     b.units.forEach(u=>{ if (u.side==='enemy') Battle.rollAffix(u, null, affixRate); });
   },
   /* 区域通关产出：主产出 + 次产出，同名资源合并 */
   /* 星级产出系数（V270）：无该星配置或未传 → ×1（兼容旧测试直接构造的参数） */
   starMult(d){ return DATA.STAR_REWARD[d] || 1; },
   /* 区域通关产出：主产出 + 次产出，同名资源合并；按地图星级系数折算（V270 区分度） */
-  zoneRewards(Z) {
-    const m = Battle.starMult(Z.danger);
+  zoneRewards(Z, danger) {
+    const m = Battle.starMult(Z.danger) * (danger ? DATA.DANGER.rewardMul : 1);
     const out = {};
     [Z.main, Z.sub].forEach(tbl=>Object.entries(tbl||{}).forEach(([k,v])=>{
       out[k] = (out[k]||0) + rnd(Math.max(1,Math.round(v[0]*m)), Math.max(1,Math.round(v[1]*m)));
@@ -5687,14 +6382,15 @@ const Battle = {
   },
   /* 装备掉落统一入口：普通区域默认 20% 概率随机一件（区域可配 dropRate）；gearDrop 区域按 gearRate 概率掉一件（全池含特殊饰品，缺省 1=必掉）；
      区域可配 dropSlot 限定装备槽位（加油站=weapon 只掉武器）；危险度 ≤2 的区域排除顶级武器；
+     danger=true（V487 危险模式）跳过掉落率判定，装备必掉；专属权重/掉落池不变；
      V241 DROP_ONLY 装备（水晶鞋/电击警棍）不进通用池，仅由 exclusiveEquip 区域产出；zone 可传区域对象或 id 字符串 */
-  rollDropEquip(zone) {
+  rollDropEquip(zone, danger) {
     const Z = Battle.zoneDef(typeof zone==='string' ? {id:zone} : zone);
     /* V446 必掉专属（神庙）：通关必定产出一件，与掉落率判定无关，候选等概率随机 */
     if (Z && Z.guaranteedEquip && Z.guaranteedEquip.length) return DATA.EQUIPS[pick(Z.guaranteedEquip)] || null;
     if (Z && Z.gearDrop) {   // V271 gearDrop 区域：按 gearRate 概率掉落（营地 60%），未配置 gearRate 保持必掉
-      if (Math.random() >= (Z.gearRate!=null ? Z.gearRate : 1)) return null;
-    } else if (Math.random() >= (Z && Z.dropRate!=null ? Z.dropRate : 0.2)) return null;
+      if (!danger && Math.random() >= (Z.gearRate!=null ? Z.gearRate : 1)) return null;
+    } else if (!danger && Math.random() >= (Z && Z.dropRate!=null ? Z.dropRate : 0.2)) return null;
     const top = DATA.TOP_EQUIPS || [], only = DATA.DROP_ONLY || [];
     let pool = Object.keys(DATA.EQUIPS);
     /* V439 消耗品全面移出装备掉落池：标称「掉装备率」= 真实装备率（此前池里 26% 是消耗品，实际装备率被摊薄） */
@@ -5717,40 +6413,49 @@ const Battle = {
   },
 
   /* ---------- 开战准备 ---------- */
-  start(zone) {
+  start(zone, opts) {
     const g = Game.g;
+    const dangerMode = !!(opts && opts.danger);
     const team = UI.teamSelected.map(id=>g.chars.find(c=>c.id===id)).filter(Boolean);
     if (!team.length) { UI.toast('请先选择出战成员'); return; }
     const Z = Battle.zoneDef(zone);
     Battle.infoOpen = false;   // V246 每场战斗信息栏默认折叠
 
     // 出战消耗体力
-    team.forEach(c=>{ c.stamina = Math.max(0, c.stamina - 15); });
+    team.forEach(c=>{ c.stamina = Math.max(0, c.stamina - DATA.RULES.deployStamina); });
 
     // 丧尸等级 = 出战角色平均等级 - 1 + 星级修正（V332：1★-1 / 2★-1 / 3★±0 / 4★+1，向下取整最低 1）
     const zLevel = Math.max(1, Math.floor(team.reduce((s,c)=>s+c.level,0) / Math.max(1,team.length)) - 1 + [0,-1,-1,0,1][Z.danger||2]);
 
     const b = Battle.b = {
       zone, zoneCfg:Z, zLevel, speed:1, turn:1, phase:'player',
-      units: [], terrain: [], ruins: {}, fire: {}, loot: {gold:0,med:0,metal:0,food:0,fabric:0,wood:0},
+      units: [], terrain: [], ruins: {}, fire: {}, thunder: {}, loot: {gold:0,med:0,metal:0,food:0,fabric:0,wood:0},
       stats: {},   // 战报统计：uid -> {name,icon,side,dmg,heal,kill}
       lootBase: null, mode: null, moveSet: null, targetSet: null, targetMode: null,
       selected: null, log: [], over: false,
       doubledReward: false,
+      dangerMode,
     };
 
     Battle.buildTerrain(b, Z);
     Battle.spawnTeam(b, team);
     Battle.spawnTowers(b);
+    const mercPicks = (opts && Array.isArray(opts.mercs)) ? opts.mercs.slice(0, DATA.MERC_MAX) : Game.autoMercPicks(DATA.MERC_MAX);
+    Battle.spawnMercs(b, zLevel, mercPicks);   // V490 只让选中的 0~3 名参战
+    Game.consumeMercs(mercPicks);              // 只消耗参战者，库存中未参战的保留
+    Game.saveToSlot(Game.currentSlot, true);
     Battle.spawnEnemies(b, Z, zLevel, 0);
     const rr = Battle.rainRange();
     const flood = rr ? Battle.rainRiver(b, rr) : 0;
+    const struck = Battle.spawnThunder(b);   // V503 雷雨/闪电：首回合即落雷
 
     UI.showScreen('scr-battle');
     document.querySelector('#scr-battle .b-top .flee').style.display = '';
-    document.getElementById('btn-speed').textContent = '加速 x1';
+    document.getElementById('btn-speed').textContent = '加速 ×1';
     Battle.log(`── 进入 ${zone.name}（丧尸等级 Lv.${zLevel}）──`);
+    if (dangerMode) Battle.log('⚠️ 危险模式：变异词条率 +50%、通关资源 +30%、装备掉落 100%', 'bad');
     if (flood) Battle.log(`🌧️ 降雨积水，${flood} 格化为河水（不可通行）`, 'bad');
+    if (struck.length) Battle.log(`⚡ 雷暴压境：${struck.length} 格将落雷（回合结束结算 ${DATA.THUNDER.dmg} 点雷击伤害并眩晕 ${DATA.THUNDER.stun} 回合）`, 'bad');
     Battle.renderMap(); Battle.cellSize(); Battle.renderPanels(); Battle.renderInfo(null);
     UI.toast(`🧭 抵达 ${zone.name}，击溃所有丧尸或撤离即可结束探险`);
   },
@@ -5773,22 +6478,28 @@ const Battle = {
     fighters.forEach(c=>{ c.stamina = Math.max(0, c.stamina - 15); });
     const b = Battle.b = {
       horde:true, zone:{ id:'horde', name:H.name, icon:H.icon }, zoneCfg:H, zLevel, speed:1, turn:1, phase:'player',
-      units: [], terrain: [], ruins: {}, fire: {}, loot:{gold:0,med:0,metal:0,food:0,fabric:0,wood:0},
+      units: [], terrain: [], ruins: {}, fire: {}, thunder: {}, loot:{gold:0,med:0,metal:0,food:0,fabric:0,wood:0},
       stats: {}, lootBase:null, mode:null, moveSet:null, targetSet:null, targetMode:null,
       selected:null, log:[], over:false, doubledReward:false,
     };
     Battle.buildTerrain(b, H);
     Battle.spawnTeam(b, fighters);
     Battle.spawnTowers(b, H.midRow);
+    const hMercPicks = Game.autoMercPicks(DATA.MERC_MAX);   // V490 守城强制出战，自动取库存前 3 名
+    Battle.spawnMercs(b, zLevel, hMercPicks);
+    Game.consumeMercs(hMercPicks);
+    Game.saveToSlot(Game.currentSlot, true);
     Battle.spawnEnemies(b, H, zLevel, 0, g.chars.length + H.extra);   // 丧尸数 = 基地总人数 + 3
     const rrH = Battle.rainRange();
     const flood = rrH ? Battle.rainRiver(b, rrH) : 0;
+    const struckH = Battle.spawnThunder(b);   // V503 雷雨/闪电：首回合即落雷
     UI.showScreen('scr-battle');
     document.querySelector('#scr-battle .b-top .flee').style.display = 'none';   // 守城战不可撤离
-    document.getElementById('btn-speed').textContent = '加速 x1';
+    document.getElementById('btn-speed').textContent = '加速 ×1';
     Battle.log(`── ${H.icon} 尸潮来袭！${H.name}（丧尸等级 Lv.${zLevel}，共 ${g.chars.length + H.extra} 只）──`, 'bad');
     Battle.log(`🛡️ 全员守城：${fighters.map(c=>c.name).join('、')}（各消耗 15⚡）`, 'good');
     if (flood) Battle.log(`🌧️ 降雨积水，${flood} 格化为河水（不可通行）`, 'bad');
+    if (struckH.length) Battle.log(`⚡ 雷暴压境：${struckH.length} 格将落雷（回合结束结算 ${DATA.THUNDER.dmg} 点雷击伤害并眩晕 ${DATA.THUNDER.stun} 回合）`, 'bad');
     Battle.renderMap(); Battle.cellSize(); Battle.renderPanels(); Battle.renderInfo(null);
     UI.toast(`${H.icon} 尸潮来袭！守住营地——不可撤离`);
   },
@@ -5917,6 +6628,19 @@ const Battle = {
   },
   /* V286 障碍物分类：rock=可破坏（冲锋可撞碎）；ruin/water=不可破坏（阻挡冲锋） */
   HARD_TERRAIN: ['ruin', 'water', 'forest'],   // 不可破坏地形（废墟·积水·树林）挡冲锋（V307 +树林）
+  /* V489 佣兵单位：友军阵营（side='ally'），但与玩家角色隔离——AI 自动行动、无体力/技能/经验 */
+  mkMerc(type, row, col, lv) {
+    const M = DATA.MERCS[type];
+    if (!M) return null;
+    const B = M.base, grow = 1 + 0.1*(lv-1);   // 与敌人一致：每级按基础值 +10%
+    return {
+      uid:'m'+uidCounter++, side:'ally', merc:true, mercType:type, name:M.name, icon:M.icon, clsTag:'佣兵', level:lv,
+      hp:Math.round(B.maxHp*grow), maxHp:Math.round(B.maxHp*grow),
+      atk:Math.round(B.atk*grow), def:Math.round(B.def*grow), range:B.range, move:B.move,
+      critRate:B.critRate, critDmg:B.critDmg,
+      skills:[], cds:{}, sts:{}, row, col, isDefending:false, hasAttacked:false, hasMoved:false,
+    };
+  },
   mkZombie(zt, row, col, lv) {
     const Z = DATA.ZOMBIES[zt];
     const grow = 1 + 0.1*(lv-1);   // 与角色一致：每级按基础值 +10% 成长
@@ -5937,15 +6661,17 @@ const Battle = {
      · 名称加【词条】前缀、clsTag 追加词条名、格子加紫色描边 → 与普通敌人一眼可分
      · Battle.AFFIX_RATE 可覆盖概率（测试置 0 即关闭，保证断言确定性） */
   AFFIX_RATE: null,
-  affixRate(Z){
-    if (Battle.AFFIX_RATE!==null && Battle.AFFIX_RATE!==undefined) return Battle.AFFIX_RATE;
+  affixRate(Z, danger){
     const d = Z && Z.danger;
-    return (DATA.AFFIX_RATES[d]!==undefined) ? DATA.AFFIX_RATES[d] : DATA.AFFIX_RATE;
+    const base = (Battle.AFFIX_RATE!==null && Battle.AFFIX_RATE!==undefined) ? Battle.AFFIX_RATE
+      : ((DATA.AFFIX_RATES[d]!==undefined) ? DATA.AFFIX_RATES[d] : DATA.AFFIX_RATE);
+    /* V487 危险模式：+50 个百分点，封顶 100% */
+    return danger ? Math.min(1, base + DATA.DANGER.affixBonus) : base;
   },
   rollAffix(u, forceId, rate) {
     if (!u || u.side!=='enemy' || u._affixRolled) return null;
     u._affixRolled = true;
-    const p = (rate===null || rate===undefined) ? Battle.affixRate(Battle.b && Battle.b.zone) : rate;
+    const p = (rate===null || rate===undefined) ? Battle.affixRate(Battle.b && Battle.b.zone, Battle.b && Battle.b.dangerMode) : rate;
     if (!forceId && Math.random() >= p) return null;
     const ids = Object.keys(DATA.AFFIXES);
     const id = forceId || ids[Math.floor(Math.random()*ids.length)];
@@ -6169,10 +6895,12 @@ const Battle = {
       const fireT = (b.fire && b.fire[r+','+c]) || 0;
       const iceT = (b.ice && b.ice[r+','+c]) || 0;
       const gasT = (b.gas && b.gas[r+','+c]) || 0;
+      const thunderT = (b.thunder && b.thunder[r+','+c]) || 0;
       let cls = 'cell ' + (T.cls || 'walk');
       if (fireT) cls += ' fire';
       if (iceT) cls += ' ice';
       if (gasT) cls += ' gas';
+      if (thunderT) cls += ' thunder';
       const mk = b.moveSet && b.moveSet[r+','+c]!==undefined && !(u && u.side==='ally' && u===b.selected);
       const mkSelf = b.moveSet && b.moveSet[r+','+c]!==undefined && b.selected && u===b.selected;
       const atk = b.targetSet && b.targetSet.some(([tr,tc])=>tr===r&&tc===c);
@@ -6190,8 +6918,9 @@ const Battle = {
         inner += `<span class="terr">${terrainIcon(T)}${left}</span>`;
       }
       if (fireT) inner += `<div class="fire-fx">🔥<b>${fireT}</b></div>`;
+      if (thunderT) inner += `<div class="storm-fx">⚡</div>`;
       if (u) {
-        inner += `<div class="unit ${u.side} ${u.isTower?'tower':''} ${u===b.selected?'selected-unit':''} ${u._acting?'acting-unit':''} ${u.isDefending?'defending':''} ${u.affix?'affixed':''} ${(u.side==='ally'&&u.hasAttacked&&u.hasMoved)?'acted':''}" onclick="Battle.cellClick(${r},${c})">
+        inner += `<div class="unit ${u.side} ${u.merc?'merc':''} ${u.isTower?'tower':''} ${u===b.selected?'selected-unit':''} ${u._acting?'acting-unit':''} ${u.isDefending?'defending':''} ${u.affix?'affixed':''} ${(u.side==='ally'&&u.hasAttacked&&u.hasMoved)?'acted':''}" onclick="Battle.cellClick(${r},${c})">
           ${u.icon}${(u.sts&&Object.keys(u.sts).length)?`<div class="psn">${Object.keys(u.sts).map(k=>DATA.STATUSES[k].icon).join('')}</div>`:''}${u.affix?`<div class="affx">${DATA.AFFIXES[u.affix].icon}</div>`:''}<div class="uhp"><div style="width:${Math.max(0,Math.round(u.hp/u.maxHp*100))}%"></div></div>
         </div>`;
       } else {
@@ -6254,11 +6983,12 @@ const Battle = {
   },
   renderInfo(u) {
     const el = document.getElementById('b-unitinfo');
-    if (!u) { el.innerHTML = ''; el.onclick = null; el.classList.remove('open'); return; }   // V247 清空时同步摘除 open 类，防空栏塌缩
+    if (!u) { Battle.infoUnit = null; el.innerHTML = ''; el.onclick = null; el.classList.remove('open'); return; }   // V247 清空时同步摘除 open 类，防空栏塌缩
+    Battle.infoUnit = u;   // V488 记住当前展示单位，供悬浮层「收起」按钮重渲染
     /* V246 折叠信息栏：默认两行（名字+关键属性），点击展开状态详情 */
     if (Battle.infoOpen) el.classList.add('open'); else el.classList.remove('open');   // V246 折叠态切换
-    el.onclick = ()=>{ Battle.infoOpen = !Battle.infoOpen; Battle.renderInfo(u); };
-    const arrow = `<div class="u-arrow">${Battle.infoOpen?'▾ 收起':'▸ 展开详情'}</div>`;
+    el.onclick = null;   // V502 不再整条可点：改为右侧独立的「详情 / 收起」按钮
+    const arrow = `<button class="u-detail" onclick="event.stopPropagation();Battle.toggleInfo()">${Battle.infoOpen?'▾ 收起':'▸ 详情'}</button>`;
     const skillBtn = document.getElementById('btn-skill');
     skillBtn.textContent = '技能';
     /* 防御工事：自动作战，不提供操作指令 */
@@ -6270,12 +7000,17 @@ const Battle = {
           <span>🗡️<b>${Battle.effAtk(u)}</b></span><span>🛡️<b>${u.def}</b></span>
           <span>🚫<b>不可移动</b></span><span>🎯<b>${Battle.effRange(u)}</b></span>
         </div>
-        <div class="u-extra"><div class="hint" style="margin-top:4px">无需体力、无需操作；每回合结束后自动攻击射程内最近的敌人。${Battle.skillInfoHtml(u)}</div></div>`;
+        <div class="u-extra" onclick="event.stopPropagation()">
+          <div class="u-extra-head"><span class="u-fullname">${u.icon} ${u.name}　防御工事 Lv.${u.level}</span><button class="u-fold" onclick="event.stopPropagation();Battle.toggleInfo()">▾ 收起</button></div>
+          <div class="u-extra-body"><div class="hint">无需体力、无需操作；每回合结束后自动攻击射程内最近的敌人。${Battle.skillInfoHtml(u)}</div></div>
+        </div>`;
       return;
     }
     skillBtn.disabled = !(u.side==='ally' && Battle.unitSkills(u).length);
     /* V256 行动状态（已攻击/还可移动）移入展开层：默认两行只留关键属性，避免长标签挤竖名字 */
-    const actInfo = u.side==='ally'
+    const actInfo = u.merc
+      ? '🤝 佣兵 · AI 自动行动（不可操作）'
+      : u.side==='ally'
       ? (u.hasAttacked ? (u.hasMoved ? '✅ 行动完毕（已攻击 + 已移动）' : '🗡️ 已攻击 · 还可移动') : '⏳ 尚未行动（可移动 + 攻击 / 技能 / 休息）')
       : '—— 由 AI 行动';
     const stsHtml = (u.sts && Object.keys(u.sts).length)
@@ -6298,14 +7033,36 @@ const Battle = {
         ? `预计 <b style="color:var(--yellow)">${dmg}</b> 点伤害（暴击率 ${crit}%）` + (counter ? `；对方反击约 <b style="color:var(--red2)">${counter}</b> 点` : '：可击杀，不会反击')
         : `超出射程（距离 ${dist} / 射程 ${rng}），需先移动`) + '</div>';
     }
-    el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b style="white-space:nowrap">${u.name}</b> <span class="tag ${u.side==='enemy'?'red':''}">${u.clsTag} Lv.${u.level}</span>${u.side==='enemy'&&u.star&&!u.isTower?`<span class="tag yellow">${'★'.repeat(u.star)}</span>`:''}${u.isDefending?'<span class="tag yellow">💤 休息中</span>':''}</div>
+    const A = u.affix && DATA.AFFIXES[u.affix];
+    const affixHtml = A ? `<div style="margin-top:4px"><b>词条</b>：<span style="color:${A.color}">${A.icon} ${A.name}</span> —— ${A.desc}</div>` : '';
+    const talIds = (u.side==='ally' && u.ref && u.ref.talents) ? u.ref.talents : [];
+    const talentHtml = talIds.length
+      ? `<div style="margin-top:4px"><b>天赋</b>：${talIds.map(id=>{ const t=DATA.TALENTS.find(x=>x.id===id); return t?`${t.name}（${t.desc}）`:''; }).filter(Boolean).join('；')}</div>` : '';
+    /* V502 敌方也展示技能摘要：折叠态名字行给出技能名（超长省略），展开层仍是完整说明 */
+    const skList = u.side==='enemy' ? Battle.unitSkills(u) : [];
+    const skSum = skList.length
+      ? `<span class="tag purple u-sksum" title="技能：${skList.map(s=>s.name).join(' / ')}">✨ ${skList[0].name}${skList.length>1?` +${skList.length-1}`:''}</span>` : '';
+    el.innerHTML = arrow + `<div class="u-name" style="padding-right:72px">${u.icon} <b style="white-space:nowrap">${u.name}</b> <span class="tag ${u.side==='enemy'?'red':''}">${u.clsTag} Lv.${u.level}</span>${u.side==='enemy'&&u.star&&!u.isTower?`<span class="tag yellow">${'★'.repeat(u.star)}</span>`:''}${skSum}${u.isDefending?'<span class="tag yellow">💤 休息中</span>':''}</div>
       <div class="u-stats">
         <span>❤️<b>${u.hp}/${u.maxHp}</b></span>
-        ${u.side==='ally'?`<span>⚡<b>${u.stamina}/${u.maxStamina}</b></span>`:''}
+        ${u.side==='ally'&&!u.merc?`<span>⚡<b>${u.stamina}/${u.maxStamina}</b></span>`:''}
         <span>🗡️<b>${Battle.effAtk(u)}</b>${u.sts&&u.sts.strong?'<i style="color:var(--green2);font-style:normal;font-size:11px">▲</i>':(u.sts&&u.sts.weak?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':'')}</span><span>🛡️<b>${Battle.effDef(u)}</b>${u.sts&&u.sts.sunder?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}</span>
         <span>👟<b>${Battle.effMove(u)}</b>${u.sts&&u.sts.lame?'<i style="color:var(--red2);font-style:normal;font-size:11px">▼</i>':''}${Battle.b&&Battle.b.ice&&Battle.iceAt(u.row,u.col)?'<i style="color:#a8d8f0;font-style:normal;font-size:11px"> ❄️</i>':''}</span><span>🎯<b>${Battle.effRange(u)}</b></span>${previewMini}
       </div>
-      <div class="u-extra"><div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}${Battle.skillInfoHtml(u)}</div>${preview}</div>`;
+      <div class="u-extra" onclick="event.stopPropagation()">
+        <div class="u-extra-head"><span class="u-fullname">${u.icon} ${u.name}　${u.clsTag} Lv.${u.level}${u.side==='enemy'&&u.star?`　${'★'.repeat(u.star)}`:''}</span><button class="u-fold" onclick="event.stopPropagation();Battle.toggleInfo()">▾ 收起</button></div>
+        <div class="u-extra-body">
+          ${affixHtml}${talentHtml}
+          <div class="hint" style="margin-top:4px"><b>行动</b>：${actInfo}<br><b>状态</b>：${stsHtml}<br><b>暴击</b>：${u.critRate||0}% ／ 暴伤 ${u.critDmg||150}%${Battle.skillInfoHtml(u)}</div>
+          ${preview}
+        </div>
+      </div>`;
+  },
+  /* V488 悬浮层内「收起」按钮：只看当前展示单位，不依赖选中态 */
+  toggleInfo(){
+    if (!Battle.infoUnit) return;
+    Battle.infoOpen = !Battle.infoOpen;
+    Battle.renderInfo(Battle.infoUnit);
   },
 
   /* ---------- 日志与字幕 ---------- */
@@ -6319,7 +7076,7 @@ const Battle = {
     const b = Battle.b;
     const html = b.log.map(e=>`<div class="log-entry"><div class="log-turn">回合 ${e.turn}</div>${e.msgs.map(x=>`<div class="log-msg ${x.c}">· ${x.m}</div>`).join('')}</div>`).join('')
       || '<div class="wiki-p">暂无战斗记录</div>';
-    UI.modal(`<h3>📜 战斗记录<span class="close-x" onclick="UI.closeModal()">✕</span></h3>${html}${UI.closeRow()}`);
+    UI.modal(`<h3>📜 战斗记录</h3>${html}${UI.closeRow()}`);
   },
   /* 顶栏物资箱：弹窗查看本场战利品（V220 从我方面板迁出） */
   showLoot() {
@@ -6415,6 +7172,37 @@ const Battle = {
     wrap.classList.add('map-shake');
     clearTimeout(Battle._shakeT);
     Battle._shakeT = setTimeout(()=>wrap.classList.remove('map-shake'), 340);
+  },
+  /* V504 死亡特效：灰烬消散（全局统一，不区分敌我、不留尸体）。
+     死亡瞬间 hp=0，renderMap 会立刻移除原单位节点，因此在独立特效层复刻一个「影子图标」播完自动移除。
+     并发上限 4 个（爆炸/雷击/群伤同时多杀时避免低端机掉帧），超出只保留伤害飘字。 */
+  _deathFx: 0,
+  fxDeath(u) {
+    if (!u) return false;
+    if ((Battle._deathFx || 0) >= 4) return false;
+    const map = document.getElementById('battle-map');
+    if (!map) return false;
+    const wrap = map.parentElement;
+    const cell = map.children && map.children[u.row*Battle.COLS + u.col];
+    if (!wrap || !cell) return false;
+    let layer = wrap.querySelector('.battle-fx-layer');
+    if (!layer) { layer = document.createElement('div'); layer.className = 'battle-fx-layer'; wrap.appendChild(layer); }
+    const rect = (el)=> (typeof el.getBoundingClientRect==='function') ? el.getBoundingClientRect() : {left:0,top:0,width:0,height:0};
+    const cr = rect(cell), wr = rect(wrap);
+    const size = cr.width || cell.offsetWidth || 36;
+    const fx = document.createElement('div');
+    fx.className = 'death-fx';
+    fx.style.cssText = `left:${cr.left-wr.left}px;top:${cr.top-wr.top}px;width:${size}px;height:${size}px;`;
+    let dust = '';
+    for (let i=0;i<7;i++) {
+      const a = (i/7)*Math.PI*2, r = size*(0.34 + (i%3)*0.14);
+      dust += `<i style="--dx:${(Math.cos(a)*r).toFixed(1)}px;--dy:${(Math.sin(a)*r - size*0.4).toFixed(1)}px;animation-delay:${i*16}ms"></i>`;
+    }
+    fx.innerHTML = `<div class="ash">${u.icon || '🧍'}</div>${dust}`;
+    layer.appendChild(fx);
+    Battle._deathFx = (Battle._deathFx || 0) + 1;
+    setTimeout(()=>{ Battle._deathFx = Math.max(0, (Battle._deathFx||1) - 1); fx.remove(); }, 700);
+    return true;
   },
   /* 近战前冲：攻击者朝目标方向顶一下 */
   fxLunge(att, def) {
@@ -6623,7 +7411,7 @@ const Battle = {
   toggleSpeed() {
     const b = Battle.b;
     b.speed = b.speed===1?2:(b.speed===2?3:1);
-    document.getElementById('btn-speed').textContent = '加速 x'+b.speed;
+    document.getElementById('btn-speed').textContent = '加速 ×'+b.speed;
   },
 
   /* ---------- 玩家指令 ---------- */
@@ -6640,6 +7428,7 @@ const Battle = {
   cmdMove() {
     const b = Battle.b, u = b.selected;
     if (!u || u.side!=='ally' || b.phase!=='player') return;
+    if (u.merc) { UI.toast('🤝 佣兵由 AI 自动行动，不能手动操作'); return; }   // V489
     if (u.isTower) { UI.toast('防御工事无法移动，会自动开火'); return; }
     if (u.hasMoved) { UI.toast(u.hasAttacked ? '本回合已移动且攻击过，行动完毕' : '该角色本回合已移动过'); return; }   // 攻击/技能后仍可移动
     if (u.sts && u.sts.root) { UI.toast('⛓️ 被禁锢，本回合无法移动（仍可攻击 / 技能 / 休息）'); return; }
@@ -6649,6 +7438,7 @@ const Battle = {
   cmdAttack() {
     const b = Battle.b, u = b.selected;
     if (!u || u.side!=='ally' || b.phase!=='player') return;
+    if (u.merc) { UI.toast('🤝 佣兵由 AI 自动行动，不能手动操作'); return; }   // V489
     if (u.isTower) { UI.toast('防御工事会自动攻击，无需手动操作'); return; }
     if (u.hasAttacked) { UI.toast('该角色本回合已攻击过'); return; }
     b.mode='attack';
@@ -6667,6 +7457,7 @@ const Battle = {
   cmdSkill() {
     const b = Battle.b, u = b.selected;
     if (!u || u.side!=='ally' || b.phase!=='player') return;
+    if (u.merc) { UI.toast('🤝 佣兵由 AI 自动行动，不能手动操作'); return; }   // V489
     if (u.isTower) { UI.toast('防御工事会自动施放技能，无需手动操作'); return; }
     const list = Battle.unitSkills(u);
     if (!list.length) { UI.toast('该角色没有可用技能'); return; }
@@ -6689,6 +7480,7 @@ const Battle = {
   pickSkill(i) {
     const b = Battle.b, u = b.selected;
     if (!u || u.side!=='ally' || b.phase!=='player') return;
+    if (u.merc) { UI.toast('🤝 佣兵由 AI 自动行动，不能手动操作'); return; }   // V489
     const sk = Battle.unitSkills(u)[i];
     if (!sk) return;
     if (u.hasAttacked) { UI.toast('本回合已攻击过'); return; }
@@ -6781,6 +7573,7 @@ const Battle = {
   cmdDefend() {
     const b = Battle.b, u = b.selected;
     if (!u || u.side!=='ally' || b.phase!=='player') return;
+    if (u.merc) { UI.toast('🤝 佣兵由 AI 自动行动，不能手动操作'); return; }   // V489
     if (u.isTower) { UI.toast('防御工事无需体力，也不能休息'); return; }
     if (u.hasAttacked) { UI.toast('该角色本回合已行动完毕'); return; }   // 与置灰规则一致，防重复白嫖体力
     u.isDefending = true;   // V483 仅作「本回合已休息」标记（不再减伤）
@@ -6800,7 +7593,7 @@ const Battle = {
   },
   checkAllActed() {
     const b = Battle.b;
-    const alive = b.units.filter(u=>u.side==='ally'&&!u.isTower&&u.hp>0);
+    const alive = b.units.filter(u=>u.side==='ally'&&!u.isTower&&!u.merc&&u.hp>0);
     if (alive.length && alive.every(u=>u.hasAttacked && u.hasMoved)) {
       UI.toast('全员行动完毕，点击「结束行动」让丧尸行动');
     }
@@ -7047,6 +7840,51 @@ const Battle = {
     });
     b.units.filter(u=>u.hp>0 && !u.isTower && Battle.gasAt(u.row,u.col)).forEach(u=>Battle.gasHit(u));
     if (changed) { Battle.log('💨 毒气消散了', ''); Battle.renderMap(); }
+  },
+  /* ---------- V503 雷电覆盖层（雷雨/闪电天气） ---------- */
+  thunderAt(r, c) { const b=Battle.b; return !!(b && b.thunder && b.thunder[r+','+c] > 0); },
+  /* 当前天气是否落雷（DATA.WEATHERS 里带 thunder 标记） */
+  thunderWeather() {
+    const w = DATA.WEATHERS.find(x=>x.id===Game.g.weather);
+    return !!(w && w.thunder);
+  },
+  /* 回合开始：随机 data.cells 格落雷（只落在可通行地形上，水面/石头/废墟/桶上不导电），返回落雷坐标数组 */
+  spawnThunder(b) {
+    b = b || Battle.b;
+    if (!b || !Battle.thunderWeather()) return [];
+    b.thunder = {};
+    const pool = [];
+    for (let r=0;r<Battle.ROWS;r++) for (let c=0;c<Battle.COLS;c++) {
+      const T = DATA.TERRAIN[b.terrain[r][c]];
+      if (T && T.walk) pool.push([r,c]);
+    }
+    for (let i=pool.length-1;i>0;i--) { const j = rnd(0,i); const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+    const cells = pool.slice(0, Math.min(DATA.THUNDER.cells, pool.length));
+    cells.forEach(([r,c])=>{ b.thunder[r+','+c] = 1; });
+    return cells;
+  },
+  /* 回合结束：格内所有单位（含防御工事/佣兵、敌我无差别）受雷击伤害（结算防御）并眩晕；随后雷格消散 */
+  async tickThunder() {
+    const b = Battle.b;
+    if (!b || !b.thunder) return;
+    const keys = Object.keys(b.thunder).filter(k=>b.thunder[k] > 0);
+    if (!keys.length) return;
+    const src = { name:'雷电', icon:'⚡', side:'neutral', uid:null, row:null, col:null };   // 天灾伤害：无归属
+    Battle.log('⚡ 雷暴落雷！', 'crit');
+    Battle.subtitle('⚡ 雷暴落雷！');
+    for (const k of keys) {
+      const [r, c] = k.split(',').map(Number);
+      const v = Battle.unitAt(r, c);
+      if (!v || v.hp <= 0) continue;
+      const dmg = Math.max(1, DATA.THUNDER.dmg - Battle.effDef(v));
+      Battle.fxAt(r, c, 'fx-glowcell', 400);
+      await Battle.applyDamage(src, v, dmg, false, 1, '雷击');
+      if (v.hp > 0) Battle.applyStatus(v, 'stun', DATA.THUNDER.stun, null);
+      if (b.over) break;
+      await Battle.sleep(220);
+    }
+    b.thunder = {};          // 雷格只在当回合存在，结算后消散
+    Battle.renderMap();
   },
   /* 状态伤害结算（中毒/燃烧/流血共用）：击杀与伤害归属施加者 */
   statusDamage(u, key, label, cap) {
@@ -7330,6 +8168,11 @@ const Battle = {
   /* 我方倒下（重伤撤离）：hp 清零 + 体力清零 + 战报 + 字幕（cause 为原因短语，sub 可省略） */
   downAlly(victim, cause, sub) {
     victim.hp = 0;
+    if (victim.merc) {   // V489 佣兵：阵亡即契约结束，不占用重伤名额、不回营地
+      Battle.log(`🩸 ${victim.name} 阵亡，雇佣契约结束`, 'bad');
+      if (sub) Battle.subtitle(`💀 ${victim.name} 阵亡`);
+      return;
+    }
     victim.stamina = 0;                       // V403 战败退场：体力清零
     if (victim.ref) victim.ref.stamina = 0;   // 同步回角色（finish 再兜底一次）
     Battle.log(`🩸 ${victim.name} ${cause}，将被抬回营地（重伤，体力清零）`, 'bad');
@@ -7344,6 +8187,7 @@ const Battle = {
     if (!v || v.hp > 0 || v._deathDone) return false;   // 只结算一次（重复调用/被后续伤害再次触发时直接返回）
     v._deathDone = true;
     v.hp = 0;
+    Battle.fxDeath(v);   // V504 灰烬消散：敌我通用（含佣兵/防御工事/自爆同一条出口）
     const src = opt.src || null;
     if (v.isTower) { Battle.towerDown(v); return true; }   // 防御工事：本场消失，不计击杀
     if (src) Battle.stat(src, 'kill', 1);
@@ -7382,7 +8226,7 @@ const Battle = {
     const b = Battle.b;
     const got = Battle.rawDamage(def, dmg, att);   // 实际生效的伤害（不超量计算）；击杀统计统一由 handleDeath 处理
     /* sangshi 风格完整句子字幕：我方【张三】使用技能【奋力一击】，对敌方【丧尸】造成 35 点伤害 */
-    const sideOf = u => u.side==='ally' ? '我方' : '敌方';
+    const sideOf = u => u.side==='ally' ? '我方' : (u.side==='neutral' ? '天灾' : '敌方');
     const act = skillName ? `使用技能【${skillName}】` : '攻击';
     const sent = `${sideOf(att)}【${att.name}】${act}，对${sideOf(def)}【${def.name}】造成 ${dmg} 点伤害${crit?'（暴击）':''}`;
     Battle.log(`${att.icon} ${sent}${crit?' 💥':''}`, crit?'crit':'');
@@ -7863,6 +8707,28 @@ const Battle = {
     // 击杀经验在结算时统一发放，这里仅记录
   },
 
+  /* ---------- V489 佣兵自动作战 ---------- */
+  /* 玩家结束行动后、工事开火前统一行动：追击 + 普攻（无技能）；单只异常不影响回合流转 */
+  async mercPhase() {
+    const b = Battle.b;
+    const mercs = b.units.filter(u=>u.merc && u.hp>0 && !u.hasAttacked);
+    if (!mercs.length) return;
+    b.phase = 'auto';
+    Battle.log(`🤝 佣兵行动（${mercs.length} 名）`);
+    Battle.renderPanels();
+    for (const u of mercs) {
+      if (b.over || u.hp<=0) break;
+      try { await Battle.aiAct(u, b.units.filter(x=>x.side==='enemy'&&x.hp>0)); }
+      catch (err) {
+        console.error('mercAct error:', err);
+        Battle.log('⚠️ 一名佣兵行动异常，已跳过', 'bad');
+        (window.__errs = window.__errs||[]).push('mercAct: '+(err && err.message || err));
+      }
+      u.hasAttacked = true;
+      if (b.over) return;
+      await Battle.sleep(220);
+    }
+  },
   /* ---------- 防御工事自动作战 ---------- */
   /* 玩家行动结束后统一开火：弩塔优先穿射（直线内 ≥2 敌），否则各自普攻射程内最近敌人 */
   async towerPhase() {
@@ -7873,6 +8739,8 @@ const Battle = {
     for (const t of towers) {
       if (b.over) return;
       if (t.hp<=0) continue;
+      /* V503 雷击眩晕：被电麻的工事本回合无法开火 */
+      if (t.sts && t.sts.stun) { Battle.log(`⚡ ${t.name} 被雷击麻痹，本回合无法开火`, 'bad'); continue; }
       try { await Battle.towerAct(t); } catch (err) { console.error('towerAct error:', err); }
       await Battle.sleep(260);
     }
@@ -7912,7 +8780,7 @@ const Battle = {
   askEndTurn() {
     const b = Battle.b;
     if (!b || b.over || b.phase!=='player') return;
-    const idle = b.units.filter(u=>u.side==='ally'&&!u.isTower&&u.hp>0&&!u.hasAttacked);
+    const idle = b.units.filter(u=>u.side==='ally'&&!u.isTower&&!u.merc&&u.hp>0&&!u.hasAttacked);
     if (!idle.length) return Battle.endPlayerTurn();
     const names = idle.slice(0,6).map(u=>u.name).join('、') + (idle.length>6?'…':'');
     UI.modal(`<h3>⏭ 结束我方回合</h3>
@@ -7926,7 +8794,7 @@ const Battle = {
     const b = Battle.b;
     if (b.over || b.phase!=='player') return;
     /* 未行动的己方角色自动行动（原地攻击或休息，不移动、不使用技能；打完置灰；工事由 towerPhase 统一处理） */
-    const idle = b.units.filter(u=>u.side==='ally'&&!u.isTower&&u.hp>0&&!u.hasAttacked);
+    const idle = b.units.filter(u=>u.side==='ally'&&!u.isTower&&!u.merc&&u.hp>0&&!u.hasAttacked);
     if (idle.length) {
       UI.toast(`🤖 ${idle.length} 名角色未行动，原地攻击/休息中…`);
       b.phase = 'auto';
@@ -7939,6 +8807,8 @@ const Battle = {
         await Battle.sleep(260);
       }
     }
+    /* V489 佣兵 AI（顺序：玩家 → 佣兵 → 防御工事 → 敌人） */
+    if (!b.over) { await Battle.mercPhase(); if (b.over) return; }
     /* 防御工事自动开火（玩家行动结束后、丧尸行动前） */
     if (!b.over) { await Battle.towerPhase(); if (b.over) return; }
     Battle.tickStatuses('ally');   // V267 我方状态在我方回合结束递减（毒发/燃烧/治愈/眩晕计时）
@@ -7967,13 +8837,19 @@ const Battle = {
     Battle.tickIce();           // 冰冻地形 -1 回合（融化了就移除）
     Battle.tickFire();          // 火焰地形 -1 回合；仍在火中的单位持续点燃
     Battle.tickGas();           // 毒气地形 -1 回合（V242）；仍在毒气中的单位持续吸入
+    await Battle.tickThunder(); // V503 雷电地形：格内单位受雷击 + 眩晕，随后雷格消散
     Battle.checkBattleEnd();
     if (b.over) return;
     // 新回合
     b.turn++;
     b.phase = 'player';
     b.units.forEach(u=>{ if (u.side==='ally' && u.hp>0) Battle.newRoundReset(u); });
+    const struck = Battle.spawnThunder(b);   // V503 雷雨/闪电：新回合开始随机落雷
     Battle.log(`── 回合 ${b.turn} 开始 ──`);
+    if (struck.length) {
+      Battle.log(`⚡ 雷暴降临：${struck.length} 格落雷，回合结束结算`, 'bad');
+      Battle.subtitle('⚡ 雷暴降临！');
+    }
     Battle.renderPanels(); Battle.renderInfo(null); Battle.renderMap();
     UI.toast(`回合 ${b.turn}，轮到你了`);
   },
@@ -8348,9 +9224,9 @@ const Battle = {
       return t;
     };
     let atk = pickMax();
-    if (!atk && !chased && u.side==='enemy') {
-      // 射程内没有目标：丧尸按「实际距离（地形距离场）」朝最近目标追击移动（每回合一次）+ 到位复检；
-      // 我方自动行动不追击（原地行动），直接落到下方休息兜底
+    if (!atk && !chased && (u.side==='enemy' || u.merc)) {
+      // 射程内没有目标：丧尸 / 佣兵按「实际距离（地形距离场）」朝最近目标追击移动（每回合一次）+ 到位复检；
+      // 玩家角色的自动行动不追击（原地行动），直接落到下方休息兜底
       chased = true;
       await Battle.aiChase(u, foes);
       atk = pickMax();
@@ -8372,6 +9248,12 @@ const Battle = {
         /* V420 无目标且无路可走：写一条记录，方便排查「丧尸站着不动」是射程不够还是被障碍封死 */
         Battle.log(`💨 ${u.name} 射程内没有目标，且被地形挡住无法接近`, '');
       }
+    } else if (u.merc) {
+      // V489 佣兵无目标：原地待命（无体力，不进入休息回体分支）
+      u.hasAttacked = true;
+      Battle.log(`🤝 ${u.name} 没有可攻击的目标，原地待命`, '');
+      Battle.checkBattleEnd();
+      Battle.renderMap(); Battle.renderPanels();
     } else if (u.side==='ally') {
       // 我方自动行动：不移动（原地攻击或休息）；无普攻目标 → 与手动休息按钮一致：恢复 3 体力（V483 不再减伤）+ 流血结算
       u.isDefending = true; u.hasAttacked = true; u.hasMoved = true;
@@ -8393,7 +9275,7 @@ const Battle = {
     const b = Battle.b;
     if (b.over) return;
     const enemiesAlive = b.units.some(u=>u.side==='enemy'&&u.hp>0);
-    const alliesAlive = b.units.some(u=>u.side==='ally'&&!u.isTower&&u.hp>0);   // 仅角色决定胜负，工事不算存活
+    const alliesAlive = b.units.some(u=>u.side==='ally'&&!u.isTower&&!u.merc&&u.hp>0);   // 仅玩家角色决定胜负：工事与佣兵不算存活（V489）
     if (!enemiesAlive) return Battle.finish('win');
     if (!alliesAlive) return Battle.finish('lose');
   },
@@ -8417,14 +9299,14 @@ const Battle = {
     const g = Game.g;
     const loot = b.loot;
     const doubled = b.doubledReward ? 2 : 1;
-    // 战后续航消耗：外出探索结束时，按实际战斗回合数对全体出战角色再扣 回合×2 体力（最低 0）
-    const turnCost = b.horde ? 0 : Math.max(0, (b.turn||1) * 3);
+    // 战后续航消耗：外出探索结束时，按实际战斗回合数对全体出战角色再扣 回合×DATA.RULES.turnStamina 体力（最低 0）
+    const turnCost = b.horde ? 0 : Math.max(0, (b.turn||1) * DATA.RULES.turnStamina);
 
     // 我方状态回写（防御工事不是角色，不参与回写与结算）
     const downed = [];
     const bagRecovered = [];   // V436/V444/V446 战后回体：逐人记录本次战斗结束额外恢复的体力（帆布背包 +5 / 体力玉佩 +5）
     const hpRecovered = [];    // V445 玉佩回血：逐人记录实际恢复的生命（生命玉佩 +10，按上限截断后记实际值）
-    b.units.filter(u=>u.side==='ally' && !u.isTower).forEach(u=>{
+    b.units.filter(u=>u.side==='ally' && !u.isTower && !u.merc).forEach(u=>{
       const c = u.ref;
       if (u.hp<=0) { c.injured = true; c.hp = 1; downed.push(c.name); }
       else c.hp = u.hp;
@@ -8459,7 +9341,7 @@ const Battle = {
     if (result==='lose') expEach = Math.ceil(expEach/2);
     const expHalf = Math.ceil(expEach*0.5);
     const lvNotes = [];
-    b.units.filter(u=>u.side==='ally' && !u.isTower).forEach(u=>{
+    b.units.filter(u=>u.side==='ally' && !u.isTower && !u.merc).forEach(u=>{
       const r = Game.gainExp(u.ref, u.hp>0 ? expEach : expHalf);
       if (r.lv) lvNotes.push(u.ref.name+'→Lv.'+u.ref.level);
       if (u.hp<=0) u.ref.stamina = 0;   // V403 升级回体力不会让重伤者"复活"体力
@@ -8476,7 +9358,7 @@ const Battle = {
         hordeLoss = Game.applyHordeLoss(g);   // 营地失守：金币与全部资源 -30%，存活角色全员重伤
       }
     } else if (result==='win') {
-      rewards = Battle.zoneRewards(Battle.zoneDef(b.zone));   // 主产出 + 次产出统一随机
+      rewards = Battle.zoneRewards(Battle.zoneDef(b.zone), b.dangerMode);   // 主产出 + 次产出统一随机
       if (doubled>1) Object.keys(rewards).forEach(k=>rewards[k]*=2);
       /* V395 记录区域通关次数（探险页展示 ✅ 已通关 ×N） */
       g.zoneClears = g.zoneClears || {};
@@ -8499,7 +9381,7 @@ const Battle = {
     // 装备掉落：普通区域默认 20% 概率（加油站 15% 只掉武器）、「野外营地」60% 掉非消耗品装备（判定在 rollDropEquip 统一处理；d≤2 区域排除顶级武器）
     let dropEq = null;
     if (!b.horde && result==='win') {
-      dropEq = Battle.rollDropEquip(b.zone);
+      dropEq = Battle.rollDropEquip(b.zone, b.dangerMode);
       if (dropEq) Game.addEquip(dropEq.id, 1);
     }
 
@@ -8533,7 +9415,7 @@ const Battle = {
     const lossHtml = hordeLoss && Object.keys(hordeLoss).length
       ? `<div class="loot-line"><span>💀 营地被劫掠（-30%）</span><b style="color:var(--red2)">${Object.entries(hordeLoss).map(([k,v])=>UI.resIcon(k)+'-'+v).join('　')}</b></div>` : '';
     const lootHtml = Object.entries(loot).filter(([k,v])=>v>0).map(([k,v])=>`<div class="loot-line"><span>🧰 战斗中拾取</span><b>${UI.resIcon(k)} +${v}</b></div>`).join('');
-    const rwHtml = Object.entries(rewards).filter(([k,v])=>v>0).map(([k,v])=>`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':(result==='win'?'📦 区域搜集'+(doubled>1?'（丧尸潮奖励翻倍）':''):'📦')}</span><b>${UI.resIcon(k)} +${v}</b></div>`).join('');
+    const rwHtml = Object.entries(rewards).filter(([k,v])=>v>0).map(([k,v])=>`<div class="loot-line"><span>${b.horde?'🌊 守城奖励':(result==='win'?'📦 区域搜集'+(b.dangerMode?'（⚠️ 危险模式 +30%）':'')+(doubled>1?'（丧尸潮奖励翻倍）':''):'📦')}</span><b>${UI.resIcon(k)} +${v}</b></div>`).join('');
     const killGoldHtml = killed.length
       ? `<div class="loot-line"><span>☠️ 击杀赏金（${killed.length} 只）</span><b>${UI.resIcon('gold')} +${killGoldTotal}</b></div>` : '';
     // V354 变异击杀明细：让玩家直观看到「打变异体是赚的」
@@ -8576,6 +9458,7 @@ const Battle = {
       ${eStats.sort((x,y)=>y.dmg-x.dmg).map(statRow).join('') || '<div class="loot-line"><span>敌方</span><b>—</b></div>'}` : '';
     UI.modal(`${title}
       <div class="wiki-p" style="text-align:center;margin-bottom:8px">${b.zone.icon} ${b.zone.name} · 历时 ${b.turn} 回合</div>
+      ${b.dangerMode?`<div class="wiki-p" style="color:var(--red2);text-align:center">⚠️ 危险模式：变异词条率 +50% ｜ 通关资源 +30% ｜ 装备必掉</div>`:''}
       ${downed.length?`<div class="wiki-p" style="color:var(--red2)">🩸 重伤成员：${downed.join('、')}（体力清零，回基地后用药物治疗）</div>`:''}
       ${lvNotes.length?`<div class="wiki-p" style="color:var(--green2)">📈 升级：${lvNotes.join('，')}</div>`:''}
       <div class="wiki-p" style="color:var(--txt2)">按击败丧尸结算经验：每人 +${expEach}${result==='lose'?'（失败减半）':''}${result==='flee'?'（撤离，按击败数计）':''}${downed.length?`；重伤成员减半 +${expHalf}`:''}</div>

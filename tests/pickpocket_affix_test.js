@@ -18,7 +18,7 @@ const mkA = (name,uid,r,c) => Battle.mkAlly({ uid, name, cls:'civilian', level:1
   assert(!!PP && PP.name === '扒手' && PP.icon === '🪝', 'T1a 扒手已注册（🪝 扒手）');
   assert(PP.species === 'raider', 'T1b 扒手属劫掠者种类（图鉴归入 🗡️ 劫掠者 分组）');
   const pb = PP.base;
-  assert(pb.maxHp===150 && pb.atk===45 && pb.def===5 && pb.move===4 && pb.range===1, 'T1c 基础值 150 生命 / 45 攻 / 5 防 / 移速 4 / 射程 1');
+  assert(pb.maxHp===160 && pb.atk===45 && pb.def===5 && pb.move===4 && pb.range===1, 'T1c 基础值 160 生命 / 45 攻 / 5 防 / 移速 4 / 射程 1');
   assert(pb.critRate===5 && pb.critDmg===150, 'T1d 暴击 5% / 暴伤 150%');
   assert(PP.star === 2, 'T1e 星级 ⭐⭐（主力）');
 

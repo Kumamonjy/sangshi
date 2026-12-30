@@ -54,7 +54,7 @@ function mkB(units){
   const gold0 = g.res.gold, metal0 = g.res.metal, med0 = g.res.med, st0 = sci.stamina;
   Game.makeAntidote();
   const antiInBag = g.bagInst.filter(x=>x.id==='antidote').length;
-  assert(g.res.gold===gold0-10 && g.res.metal===metal0-2 && g.res.med===med0-6 && sci.stamina===st0-15, 'T5a 扣除 15⚡+10💰+2⚙️+6💊（V365 药耗对齐）');
+  assert(g.res.gold===gold0-10 && g.res.metal===metal0-2 && g.res.med===med0-6 && sci.stamina===st0-10, 'T5a 扣除 10⚡+10💰+2⚙️+6💊（V499 体力统一 10⚡）');
   assert(antiInBag===1, 'T5b 背包 +1 解毒针');
 
   // ===== T6 生产反路径 =====
@@ -65,9 +65,9 @@ function mkB(units){
   g.res.med = 10; sci.injured = true;
   Game.makeAntidote();
   assert(!g.bagInst.some(x=>x.id==='antidote'), 'T6b 重伤拒绝');
-  sci.injured = false; sci.stamina = 10;
+  sci.injured = false; sci.stamina = 9;
   Game.makeAntidote();
-  assert(!g.bagInst.some(x=>x.id==='antidote'), 'T6c 体力不足 15 拒绝');
+  assert(!g.bagInst.some(x=>x.id==='antidote'), 'T6c 体力不足 10 拒绝（V499）');
   sci.stamina = 100; g.labChef = null;
   Game.makeAntidote();
   assert(!g.bagInst.some(x=>x.id==='antidote'), 'T6d 无实验员拒绝');

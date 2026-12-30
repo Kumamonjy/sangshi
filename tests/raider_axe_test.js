@@ -11,7 +11,7 @@ const g = Game.g;
   const b0 = A.base;
   assert(b0.maxHp===320 && b0.atk===100 && b0.def===15 && b0.move===2 && b0.range===2 && b0.critRate===15 && b0.critDmg===200, 'T1b 基础属性 320/100/15/移2/射程2/暴15%/暴伤200%（V287 与蛮牛拉开⭐4辨识度）');
   assert(A.exp===30 && A.gold[0]===7 && A.gold[1]===10, 'T1c 经验 30（高于酒鬼 28）/ 金币 7-10');
-  assert(A.weight===0 && !A.boss, 'T1d 权重 0（不参与旧式权重池，仅按星级 + 物种大类抽取）/ 非 Boss');
+  assert(!('weight' in A) && !A.boss, 'T1d 无 weight 字段（V492 清理）/ 非 Boss');
 
   // ===== T2 技能参数 =====
   const sk = A.skills[0];

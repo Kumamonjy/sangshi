@@ -13,25 +13,25 @@ const g = Game.g;
   m = Game.produceMats('bandage', 'hospitalLv');
   assert(m.fabric===2 && m.med===2, 'T1b 医院 Lv.5：绷带 2🧵+3💊 → 2🧵+2💊');
   m = Game.produceMats('firstaid', 'hospitalLv');
-  assert(m.med===5 && m.gold===6, `T1c 急救丸 Lv.5：8💊+10💰 → ${m.med}💊+${m.gold}💰`);
+  assert(m.med===8 && m.gold===12, `T1c 急救丸 Lv.5：12💊+20💰 → ${m.med}💊+${m.gold}💰（V498）`);
   g.labLv = 5;
   m = Game.produceMats('antidote', 'labLv');
   assert(m.gold===6 && m.metal===2 && m.med===4, 'T1d 实验室 Lv.5：解毒针 10💰+2⚙️+6💊 → 6💰+2⚙️+4💊');
   assert(Game.buildDiscount('labLv')===0.6 && Game.buildDiscount('workshopLv')===1, 'T1e 折扣函数：实验室 Lv.5 = 0.6；工坊未建按 Lv.1');
 
   // ===== T2 体力不再随等级下降 =====
-  assert(Game.produceStamina(DATA.PRODUCE.antidote)===15 && Game.produceStamina(DATA.PRODUCE.bandage)===10, 'T2a 生产体力固定 15⚡/10⚡（与等级无关）');
-  assert(Game.produceStamina(DATA.PRODUCE.antidote, 'labLv')===15, 'T2b 旧调用方式仍返回 15⚡（兼容）');
+  assert(Game.produceStamina(DATA.PRODUCE.antidote)===10 && Game.produceStamina(DATA.PRODUCE.bandage)===10, 'T2a 生产体力统一固定 10⚡（V499，与等级无关）');
+  assert(Game.produceStamina(DATA.PRODUCE.antidote, 'labLv')===10, 'T2b 旧调用方式仍返回 10⚡（兼容）');
 
   // ===== T3 实际生产按折后材料扣费 =====
   const sci = Game.createChar('scientist', '林博士'); sci.stamina = 9999; g.chars.push(sci);
   Game.assignLab(sci.id);
   g.res.gold = 6; g.res.metal = 2; g.res.med = 4;
   const chk = Game.canProduce('antidote');
-  assert(chk.ok && chk.mats.gold===6 && chk.mats.med===4 && chk.stamina===15, 'T3a canProduce 使用折后材料 + 固定体力');
+  assert(chk.ok && chk.mats.gold===6 && chk.mats.med===4 && chk.stamina===10, 'T3a canProduce 使用折后材料 + 固定体力');
   Game.produce('antidote');
   assert((g.bagInst||[]).some(e=>e.id==='antidote'), 'T3b 生产成功入包');
-  assert(g.res.gold===0 && g.res.metal===0 && g.res.med===0 && sci.stamina===9984, 'T3c 实扣 6💰+2⚙️+4💊 / 15⚡');
+  assert(g.res.gold===0 && g.res.metal===0 && g.res.med===0 && sci.stamina===9989, 'T3c 实扣 6💰+2⚙️+4💊 / 10⚡（V499）');
   const chk2 = Game.canProduce('antidote');
   assert(!chk2.ok && chk2.why.includes('材料不足'), `T3d 缺料时给出提示（${chk2.why}）`);
   const lackTxt = Game.produceConfig('antidote').lackMsg('labLv');

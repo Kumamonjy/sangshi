@@ -7,7 +7,7 @@ const g = Game.g;
 (async () => {
   // T1 定义与分布
   const S = DATA.ZOMBIES.shrieker;
-  assert(S && S.name==='尖啸者' && S.icon==='📢' && S.skill && S.skill.name==='尖啸' && S.skill.cd===5, 'T1a 尖啸者定义（CD5）');
+  assert(S && S.name==='尖啸者' && S.icon==='📢' && S.skill && S.skill.name==='尖啸' && S.skill.cd===4, 'T1a 尖啸者定义（CD4）');
   assert(S.base.maxHp===200 && S.base.atk===40 && S.base.def===5 && S.base.move===2 && S.base.range===2, 'T1b 200❤️/40⚔️/5🛡️/移速2/射程2（V458 上调）');
   const can = id => Battle.zoneStarPool(DATA.ZONES.find(z=>z.id===id), 3).includes('shrieker');
   assert(can('hospital') && can('factory') && can('street') && can('base') && can('temple')
@@ -46,7 +46,7 @@ const g = Game.g;
   sh.cds['尖啸'] = 1; sh.hp = sh.maxHp - 5;
   const cnt3 = Battle.b.units.length;
   await Battle.zombieAct(sh);
-  assert(Battle.b.units.length>cnt3 && sh.cds['尖啸']===5, 'T5 CD=1 递减后当回合立即再尖啸并重新进入 CD5');
+  assert(Battle.b.units.length>cnt3 && sh.cds['尖啸']===4, 'T5 CD=1 递减后当回合立即再尖啸并重新进入 CD4');
 
   // T6 已取消召唤上限：场上已有 14 只丧尸时仍可尖啸
   sh.cds = {}; sh.hp = sh.maxHp - 5;

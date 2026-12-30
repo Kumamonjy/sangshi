@@ -19,9 +19,9 @@ const { UI, DATA, elems, Game, html } = setup();
   const body = elems['wiki-content'].innerHTML;
   // 建造价直读
   assert(body.includes('建造 100') && body.includes('建造 130'), 'T2a 厨房 100 / 工坊 130 建造价直读');
-  // 升级价 = Game.upCost 同函数（厨房 160 → ×1.1/×1.4/×1.7/×2.0，V255 公式 0.8+0.3×lv）
+  // 升级价 = Game.upCost 同函数（厨房 160 → ×1.1/×1.4/×1.7/×2.0，V255 公式 0.8+0.3×lv；V485 取整到 10）
   const kitchenUp = [1,2,3,4].map(l=>Game.upCost(DATA.KITCHEN,l)).join('/');
-  assert(kitchenUp==='176/224/272/320' && body.includes(`升级 ${kitchenUp}`), `T2b 厨房升级价与 upCost 一致（${kitchenUp}）`);
+  assert(kitchenUp==='180/220/270/320' && body.includes(`升级 ${kitchenUp}`), `T2b 厨房升级价与 upCost 一致（${kitchenUp}）`);
   const wsUp = [1,2,3,4].map(l=>Game.upCost(DATA.WORKSHOP,l)).join('/');
   assert(body.includes(`升级 ${wsUp}`), `T2c 工坊升级价与 upCost 一致（${wsUp}）`);
   // 上限直读

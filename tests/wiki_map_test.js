@@ -80,8 +80,8 @@ UI.wikiTab='fight'; UI.openWiki();
 const fightBody = elems['wiki-content'].innerHTML;
 assert(fightBody.includes('🌤️ 天气') && fightBody.includes('☀️ 晴朗') && fightBody.includes('🌦️ 小雨') && fightBody.includes('🌧️ 中雨') && fightBody.includes('⛈️ 大雨') && fightBody.includes('🌫️ 浓雾') && fightBody.includes('❄️ 下雪'), 'T10a 天气表收录六种天气');
 assert(fightBody.includes('攻击范围 -1') && fightBody.includes('移动力 -1') && fightBody.includes('天气每天刷新'), 'T10b 浓雾/下雪效果与刷新规则');
-assert(DATA.WEATHERS.find(w=>w.id==='sunny').prob==='50%' && DATA.WEATHERS.find(w=>w.id==='lightRain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='rain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='heavyRain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='fog').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='snow').prob==='10%', 'T10c 天气概率数据（晴50 / 小雨10 / 中雨10 / 大雨10 / 雾10 / 雪10）');
-assert(fightBody.includes('出现概率') && fightBody.includes('<td>50%</td>') && fightBody.includes('<td>10%</td>'), 'T10d 天气表显示概率列');
+assert(DATA.WEATHERS.find(w=>w.id==='sunny').prob==='40%' && DATA.WEATHERS.find(w=>w.id==='lightRain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='rain').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='heavyRain').prob==='5%' && DATA.WEATHERS.find(w=>w.id==='fog').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='snow').prob==='10%' && DATA.WEATHERS.find(w=>w.id==='thunderRain').prob==='5%' && DATA.WEATHERS.find(w=>w.id==='lightning').prob==='10%', 'T10c 天气概率数据（晴40 / 小雨10 / 中雨10 / 大雨5 / 雾10 / 雪10 / 雷雨5 / 闪电10）');
+assert(fightBody.includes('出现概率') && fightBody.includes('<td>40%</td>') && fightBody.includes('<td>10%</td>') && fightBody.includes('<td>5%</td>'), 'T10d 天气表显示概率列');
 
 // T11 基地防御（尸潮专属地图）：按相同格式并入探险地图表格（V424）
 UI.wikiTab='map'; UI.openWiki();

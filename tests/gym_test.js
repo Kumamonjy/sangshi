@@ -19,7 +19,7 @@ const [s1, s2] = g.chars;
   assert(g.gymLv===1, 'T2b 金币不足升级被拒');
   g.res.gold = 300;
   Game.upgradeGym();
-  assert(g.gymLv===2 && g.res.gold===135, 'T2c 升级到 Lv.2 扣 1.1×150=165');
+  assert(g.gymLv===2 && g.res.gold===130, 'T2c 升级到 Lv.2 扣 170（150×1.1 取整到 10）');
 
   // ===== T3 指派校验 =====
   s1.stamina = 100; s1.injured = false;

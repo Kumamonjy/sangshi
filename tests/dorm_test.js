@@ -19,7 +19,7 @@ const [s1, s2] = g.chars;
   assert(g.dormLv===1, 'T2b 金币不足升级被拒');
   g.res.gold = 500;
   Game.upgradeDorm();
-  assert(g.dormLv===2 && g.res.gold===346, 'T2c 升级到 Lv.2 扣 1.1×140=154');
+  assert(g.dormLv===2 && g.res.gold===350, 'T2c 升级到 Lv.2 扣 150（140×1.1 取整到 10）');
 
   // ===== T3 床位分配 =====
   Game.assignBed(s1.id);
@@ -91,7 +91,7 @@ const [s1, s2] = g.chars;
   UI.openDormModal();
   mh = elems['modal-body'].innerHTML;
   const others = g7.chars.filter(c=>!c.dead && c.id!==pick1.id);
-  assert(others.length===0 || !mh.includes('quickAssignBed'), 'T7h 满员后弹窗不渲染可点候选');
+  assert(others.length===0 || (!mh.includes(`Game.assignBed('${others[0].id}')`) && others.every(o=>mh.includes(o.name)) && mh.includes('床位已满')), 'T7h 满员后仍展示全部角色但不可点击（V495）');
   assert(g7.dormBeds.length===1, 'T7i 床位状态正确');
 
   console.log('--- done ---');

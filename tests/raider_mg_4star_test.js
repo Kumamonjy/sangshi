@@ -40,7 +40,7 @@ const Z = id => Battle.zoneDef(DATA.ZONES.find(z=>z.id===id));
 
   // ===== T4 劫掠医师：基础攻击 30→40 =====
   const MED = DATA.ZOMBIES.raider_medic;
-  assert(MED.base.atk===40 && MED.base.maxHp===180 && MED.base.def===5, 'T4a 医师攻击 40（生命 180 / 防御 5 不变）');
+  assert(MED.base.atk===40 && MED.base.maxHp===200 && MED.base.def===5, 'T4a 医师攻击 40（V491 生命 200 / 防御 5 不变）');
   const med = Battle.mkZombie('raider_medic', 6, 5, 1);
   assert(med.atk===40, 'T4b mkZombie 攻击 = 40');
   assert(Math.round(1.5*Battle.effAtk(med))===60, `T4c 「战地急救」回复量随攻提高（150%×40 = 60，实际 ${Math.round(1.5*Battle.effAtk(med))}）`);

@@ -77,7 +77,7 @@ const [s1, s2] = g.chars;
   const bandageBack = SB('bandage');
   assert(bandageBack && bandageBack.med===2 && bandageBack.fabric===1 && bandageBack.gold===undefined, 'T6f 绷带返还 2💊+1🧵（V365 3💊/2🧵 的一半，向上取整）');
   const firstaidBack = SB('firstaid');
-  assert(firstaidBack && firstaidBack.med===4 && firstaidBack.gold===undefined, 'T6g 急救丸返还 4💊（8 的一半）');
+  assert(firstaidBack && firstaidBack.med===6 && firstaidBack.gold===undefined, 'T6g 急救丸返还 6💊（V498 12💊 的一半）');
   // T6h/i V363 返还全部由函数按 DATA.SALVAGE 动态计算，不再写死单件清单
   const S = DATA.SALVAGE;
   assert(S && S.rate===0.5 && S.exclude.includes('gold') && S.base.stone.metal===2, 'T6h 分解配置：50% / 排除金币 / 石块基准 2⚙️');
@@ -152,7 +152,7 @@ const [s1, s2] = g.chars;
   ];
   UI.openSalvageModal();
   const mergeHtml = elems['modal-body'].innerHTML;
-  assert((mergeHtml.match(/绷带/g)||[]).length===1 && mergeHtml.includes('×3'), 'T11e 同种道具合并为一行并显示数量 ×3');
+  assert(mergeHtml.includes("Game.salvageEquip('svb1')") && !mergeHtml.includes('svb2') && mergeHtml.includes('×3'), 'T11e 同种道具合并为一行并显示数量 ×3');
   assert(mergeHtml.includes('解毒针') && mergeHtml.includes('×1'), 'T11f 单件同样显示 ×1');
   g.bagInst = bagBak;
   UI.openCraftModal();

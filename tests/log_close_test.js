@@ -18,9 +18,9 @@ const g = Game.g;
   assert(body.includes('📜 战斗记录'), 'T1a 弹窗打开且含标题');
   assert(body.includes('测试日志条目'), 'T1b 日志内容渲染');
 
-  // ===== T2 右上角小关闭按钮（复用闲置的 .close-x 样式） =====
-  assert(body.includes('<span class="close-x" onclick="UI.closeModal()">✕</span>'), 'T2a 右上角 ✕ 关闭按钮存在');
-  assert(body.indexOf('close-x') < body.indexOf('log-entry'), 'T2b 关闭按钮位于标题行（内容之前）');
+  // ===== T2 右上角小关闭按钮（V501 由 UI.modal 统一注入 .modal-x） =====
+  assert(body.includes('<span class="modal-x" onclick="UI.closeModal()">✕</span>'), 'T2a 右上角 ✕ 关闭按钮存在');
+  assert(body.indexOf('modal-x') < body.indexOf('log-entry'), 'T2b 关闭按钮位于标题行（内容之前）');
 
   // ===== T3 底部关闭按钮保留 =====
   assert(body.includes('onclick="UI.closeModal()">关闭</button>'), 'T3 底部关闭按钮仍在');

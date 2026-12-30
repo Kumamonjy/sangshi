@@ -20,8 +20,8 @@ const g = Game.g;
 
   // ===== T2 出战页文案 =====
   UI.renderTeam();
-  const tl = elems['team-limit'].textContent;
-  assert(tl.includes('最多 8 人出战'), 'T2 出战页显示「最多 8 人出战」');
+  const tl = elems['team-limit'].innerHTML;
+  assert(tl.includes('最多 8 人'), 'T2 出战页显示「最多 8 人」（V501 chips）');
 
   // ===== T3 出生落位：8 人全部在界内且互不重叠 =====
   const b = { units:[], terrain:Array.from({length:Battle.ROWS},()=>Array.from({length:Battle.COLS},()=>'plain')), ruins:{}, over:false };
@@ -35,7 +35,7 @@ const g = Game.g;
   assert(new Set(keys).size===8, 'T3d 落位互不重叠');
 
   // ===== T4 源码锚点 =====
-  assert(html.includes('const lim = 8;') && html.includes('最多选择 8 人出战'), 'T4 限制常量与提示同步为 8');
+  assert(html.includes('const lim = DATA.RULES.teamMax;') && html.includes('${DATA.RULES.teamMax} 人出战'), 'T4 限制常量与提示同源为 DATA.RULES.teamMax（8）');
   assert(html.includes('Battle.ROWS-3'), 'T4b 出生行区间锚定底部三行');
 
   // ===== T5 阵型随机（V473）：同一队伍多次开战落在不同格 =====
